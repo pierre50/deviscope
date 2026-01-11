@@ -1,8 +1,7 @@
 import cors from "@fastify/cors";
 import fastifyEnv from "@fastify/env";
 import Fastify from "fastify";
-import { profileRoutes } from "./routes/profiles";
-import { projectRoutes } from "./routes/projects";
+import { apiRoutes } from "./routes/api";
 
 const fastify = Fastify({ logger: true });
 
@@ -37,12 +36,10 @@ const start = async () => {
 			credentials: true,
 		});
 
-		await fastify.register(projectRoutes, { prefix: "/api" });
-		await fastify.register(profileRoutes, { prefix: "/api" });
-
 		fastify.get("/health", async () => {
-			return { status: "ok", service: "Deviscope API" };
+			return { status: "OK", timestamp: new Date().toISOString() };
 		});
+		fastify.register(apiRoutes, { prefix: "/api" });
 
 		await fastify.listen({ port: 3002, host: "0.0.0.0" });
 
