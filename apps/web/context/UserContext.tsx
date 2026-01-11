@@ -11,7 +11,7 @@ import {
 import { apiClient } from "@/lib/api-client";
 import { createClient } from "@/utils/supabase/client";
 
-interface UserProfile {
+export interface UserProfile {
 	id: string;
 	email: string;
 	first_name: string | null;
@@ -36,7 +36,6 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
 	const refreshProfile = useCallback(
 		async (currentSession?: any) => {
-			setLoading(true);
 			try {
 				let session = currentSession;
 				if (!session) {
@@ -62,28 +61,15 @@ export function UserProvider({ children }: { children: ReactNode }) {
 				setLoading(false);
 			}
 		},
-		[supabase],
+		[supabase, profile],
 	);
 
 	useEffect(() => {
-		const {
-			data: { subscription },
-		} = supabase.auth.onAuthStateChange(async (event, session) => {
-			if (session) {
-				await refreshProfile(session);
-			} else {
-				setProfile(null);
-				setLoading(false);
-			}
-		});
-
-		return () => subscription.unsubscribe();
-	}, [refreshProfile, supabase]);
+		refreshProfile();
+	}, [refreshProfile]);
 
 	return (
-		<UserContext.Provider
-			value={{ profile, loading, refreshProfile: () => refreshProfile() }}
-		>
+		<UserContext.Provider value={{ profile, loading, refreshProfile }}>
 			{children}
 		</UserContext.Provider>
 	);

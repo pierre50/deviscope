@@ -42,7 +42,7 @@ export default function DashboardHub() {
 						Voici le résumé de vos expertises en cours.
 					</p>
 				</div>
-				<Button onClick={() => router.push("/dashboard/new")} className="gap-2">
+				<Button onClick={() => router.push("/projects/new")} className="gap-2">
 					<Plus className="h-4 w-4" /> Nouvelle expertise
 				</Button>
 			</div>
@@ -90,7 +90,7 @@ export default function DashboardHub() {
 								<div
 									key={project.id}
 									onClick={() =>
-										router.push(`/dashboard/projects/${project.id}`)
+										router.push(`/projects/${project.id}`)
 									}
 									className="flex items-center justify-between p-4 border rounded-lg hover:bg-slate-50 cursor-pointer transition-colors"
 								>
@@ -118,7 +118,7 @@ export default function DashboardHub() {
 							</p>
 							<Button
 								variant="link"
-								onClick={() => router.push("/dashboard/new")}
+								onClick={() => router.push("/projects/new")}
 							>
 								Lancer votre première analyse
 							</Button>

@@ -44,7 +44,10 @@ export function NavUser() {
 								className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
 							>
 								<Avatar className="h-8 w-8 rounded-lg">
-									<AvatarImage src={profile?.avatarUrl} alt={profile?.first_name} />
+									<AvatarImage
+										src={profile?.avatarUrl}
+										alt={profile?.first_name}
+									/>
 									<AvatarFallback className="rounded-lg bg-blue-100 text-blue-700 font-bold">
 										{initial}
 									</AvatarFallback>

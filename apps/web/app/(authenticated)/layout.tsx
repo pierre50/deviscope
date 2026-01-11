@@ -1,6 +1,7 @@
 "use client";
 
-import { LayoutDashboard, Plus } from "lucide-react";
+import { LayoutDashboard, Loader2, Plus } from "lucide-react";
+import Link from "next/link";
 import { NavUser } from "@/components/dashboard/nav-user";
 import { ProjectList } from "@/components/dashboard/project-list";
 import { Separator } from "@/components/ui/separator";
@@ -18,12 +19,25 @@ import {
 	SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { ProjectProvider } from "@/context/ProjectContext";
+import { useUser } from "@/context/UserContext";
 
-export default function DashboardLayout({
+export default function AuthenticatedLayout({
 	children,
 }: {
 	children: React.ReactNode;
 }) {
+	const { profile, loading } = useUser();
+
+	if (!profile && loading) {
+		return (
+			<div className="flex h-screen w-full flex-col items-center justify-center bg-slate-50">
+				<Loader2 className="h-10 w-10 animate-spin text-blue-600" />
+				<p className="mt-4 text-slate-600 font-medium">
+					Préparation de votre espace...
+				</p>
+			</div>
+		);
+	}
 	return (
 		<ProjectProvider>
 			<SidebarProvider>
@@ -39,10 +53,10 @@ export default function DashboardLayout({
 							<SidebarMenu className="px-2">
 								<SidebarMenuItem>
 									<SidebarMenuButton asChild tooltip="Dashboard">
-										<a href="/dashboard">
+										<Link href="/dashboard">
 											<LayoutDashboard />
 											<span>Dashboard</span>
-										</a>
+										</Link>
 									</SidebarMenuButton>
 								</SidebarMenuItem>
 							</SidebarMenu>
@@ -55,10 +69,10 @@ export default function DashboardLayout({
 											variant="default"
 											className="bg-primary text-primary-foreground hover:bg-primary/90"
 										>
-											<a href="/dashboard/new">
+											<Link href="/projects/new">
 												<Plus className="h-4 w-4" />
 												<span>Nouveau Projet</span>
-											</a>
+											</Link>
 										</SidebarMenuButton>
 									</SidebarMenuItem>
 								</SidebarMenu>

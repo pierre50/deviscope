@@ -25,7 +25,10 @@ export default function RootLayout({
 }>) {
 	return (
 		<html lang="fr">
-			<body className={`${geistSans.variable} ${geistMono.variable}`}>
+			<body
+				className={`${geistSans.variable} ${geistMono.variable}`}
+				suppressHydrationWarning
+			>
 				<UserProvider>{children}</UserProvider>
 				<Toaster position="top-right" richColors />
 			</body>

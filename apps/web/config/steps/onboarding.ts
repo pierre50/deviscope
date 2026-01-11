@@ -11,19 +11,6 @@ export const onboardingSteps: Partial<Record<StepId, StepConfig>> = {
 	ASK_LASTNAME: {
 		question: "Parfait. Et quel est votre nom ?",
 		inputMode: "text-only",
-		nextStep: "ASK_ROLE",
-		scope: "profile",
-	},
-	ASK_ROLE: {
-		question: "Pour mieux vous accompagner, quel est votre profil ?",
-		inputMode: "none",
-		options: [
-			{ label: "Particulier", value: "individual" },
-			{ label: "Artisan / Entrepreneur", value: "pro" },
-			{ label: "Gestionnaire / Syndic", value: "manager" },
-			{ label: "Investisseur", value: "investor" },
-		],
-		actionLabel: "Valider mon profil",
 		nextStep: "START",
 		scope: "profile",
 	},

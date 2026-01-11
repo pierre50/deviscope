@@ -1,6 +1,6 @@
 "use client";
 
-import { ConversationalForm } from "@/components/dashboard/conversational-form";
+import { ConversationalForm } from "@/components/dashboard/conversationalForm/conversational-form";
 
 export default function DashboardPage() {
 	return (

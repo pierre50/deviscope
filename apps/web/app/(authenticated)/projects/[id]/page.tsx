@@ -4,7 +4,7 @@ import { AlertCircle, FileText, Loader2, PlusCircle } from "lucide-react";
 import { useParams } from "next/navigation"; // 1. Importe useParams
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ConversationalForm } from "@/components/dashboard/conversational-form";
+import { ConversationalForm } from "@/components/dashboard/conversationalForm/conversational-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiClient } from "@/lib/api-client";
 export default function ProjectPage() {

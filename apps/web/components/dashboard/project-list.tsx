@@ -44,7 +44,7 @@ export function ProjectList() {
 					<SidebarMenuItem key={project.id}>
 						<SidebarMenuButton asChild isActive={isActive}>
 							<Link
-								href={`/dashboard/projects/${project.id}`}
+								href={`/projects/${project.id}`}
 								className="flex items-center justify-between"
 							>
 								<div className="flex items-center gap-2 overflow-hidden">

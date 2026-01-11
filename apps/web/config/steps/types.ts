@@ -6,7 +6,6 @@ export type StepId =
 	| "ASK_FIRSTNAME"
 	| "ASK_LASTNAME"
 	| "ASK_LOCATION"
-	| "ASK_ROLE"
 	| "START"
 	| "TRAVAUX"
 	| "REPARATION_DETAIL"
@@ -29,7 +28,7 @@ export type StepInputMode = "text-only" | "file-only" | "mixed" | "none";
 export type StepConfigOption = {
 	label: string;
 	value: string;
-	nextStep: StepId;
+	nextStep?: StepId;
 	description?: string;
 	iconName?: keyof typeof LucideIcons;
 	colorScheme?: "blue" | "purple" | "emerald" | "orange" | "gray";
