@@ -25,13 +25,24 @@ async function getAuthHeaders(isFormData = false) {
 }
 
 export const apiClient = {
-	async get(endpoint: string) {
+	async get(
+		endpoint: string,
+		options: { responseType?: "json" | "blob" } = {},
+	) {
+		const { responseType = "json" } = options;
 		const headers = await getAuthHeaders();
-		const res = await fetch(`${API_URL}${endpoint}`, {
+		const finalUrl = endpoint.startsWith("http")
+			? endpoint
+			: `${API_URL}${endpoint}`;
+
+		const res = await fetch(finalUrl, {
 			method: "GET",
 			headers,
 		});
 		if (!res.ok) throw new Error("Erreur lors de la récupération");
+		if (responseType === "blob") {
+			return res.blob();
+		}
 		return res.json();
 	},
 

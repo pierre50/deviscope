@@ -1,9 +1,34 @@
 import cors from "@fastify/cors";
 import fastifyEnv from "@fastify/env";
-import Fastify from "fastify";
+import helmet from "@fastify/helmet";
+import multipart from "@fastify/multipart";
+import rateLimit from "@fastify/rate-limit";
+import Fastify, {
+	type FastifyInstance,
+	type FastifyReply,
+	type FastifyRequest,
+} from "fastify";
 import { apiRoutes } from "./routes/api";
 
-const fastify = Fastify({ logger: true });
+interface EnvConfig {
+	BACKEND_URL: string;
+	SUPABASE_URL: string;
+	SUPABASE_SERVICE_ROLE_KEY: string;
+	REPLICATE_API_TOKEN: string;
+	NODE_ENV: string;
+	PORT: string;
+}
+
+declare module "fastify" {
+	interface FastifyInstance {
+		config: EnvConfig;
+	}
+}
+
+const fastify: FastifyInstance = Fastify({
+	logger: true,
+	bodyLimit: 1048576,
+});
 
 const schema = {
 	type: "object",
@@ -11,11 +36,25 @@ const schema = {
 		"SUPABASE_URL",
 		"SUPABASE_SERVICE_ROLE_KEY",
 		"REPLICATE_API_TOKEN",
+		"BACKEND_URL",
 	],
 	properties: {
+		BACKEND_URL: {
+			type: "string",
+			default: "http://localhost:3002",
+		},
 		SUPABASE_URL: { type: "string" },
 		SUPABASE_SERVICE_ROLE_KEY: { type: "string" },
 		REPLICATE_API_TOKEN: { type: "string" },
+		NODE_ENV: {
+			type: "string",
+			enum: ["development", "production", "test"],
+			default: "development",
+		},
+		PORT: {
+			type: "string",
+			default: "3002",
+		},
 	},
 };
 
@@ -25,25 +64,75 @@ const options = {
 	dotenv: true,
 };
 
-const start = async () => {
+const start = async (): Promise<void> => {
 	try {
 		await fastify.register(fastifyEnv, options);
 
+		await fastify.register(helmet, {
+			contentSecurityPolicy: false,
+		});
+
+		await fastify.register(rateLimit, {
+			max: 100,
+			timeWindow: "1 minute",
+		});
+
+		await fastify.register(multipart, {
+			limits: {
+				fieldNameSize: 100,
+				fieldSize: 1000000,
+				fields: 10,
+				fileSize: 10485760,
+				files: 1,
+			},
+		});
+
 		await fastify.register(cors, {
-			origin: true,
+			origin:
+				fastify.config.NODE_ENV === "production"
+					? ["https://ton-site.com"]
+					: true,
 			methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
 			allowedHeaders: ["Content-Type", "Authorization"],
 			credentials: true,
 		});
 
+		fastify.setErrorHandler(
+			(error: any, request: FastifyRequest, reply: FastifyReply) => {
+				fastify.log.error(error);
+
+				if (error.code === "FST_REQ_FILE_TOO_LARGE") {
+					return reply.status(413).send({
+						error: "Payload Too Large",
+						message: "Le fichier est trop volumineux (max 10Mo)",
+					});
+				}
+
+				const statusCode = error.statusCode || 500;
+				reply.status(statusCode).send({
+					error: statusCode === 500 ? "Internal Server Error" : error.name,
+					message:
+						statusCode === 500
+							? "Une erreur inattendue est survenue sur le serveur"
+							: error.message,
+				});
+			},
+		);
+
 		fastify.get("/health", async () => {
-			return { status: "OK", timestamp: new Date().toISOString() };
+			return {
+				status: "OK",
+				timestamp: new Date().toISOString(),
+				env: fastify.config.NODE_ENV,
+			};
 		});
-		fastify.register(apiRoutes, { prefix: "/api" });
 
-		await fastify.listen({ port: 3002, host: "0.0.0.0" });
+		await fastify.register(apiRoutes, { prefix: "/api" });
 
-		console.log("🚀 API Deviscope lancée sur http://localhost:3002");
+		const port = Number(fastify.config.PORT) || 3002;
+		await fastify.listen({ port, host: "0.0.0.0" });
+
+		console.log(`🚀 API Deviscope lancée sur le port ${port}`);
 	} catch (err) {
 		fastify.log.error(err);
 		process.exit(1);

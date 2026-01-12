@@ -1,0 +1,93 @@
+import { AlertCircle, Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { apiClient } from "@/lib/api-client";
+import { PdfPreview } from "./pdf-preview";
+
+interface SecureMediaProps {
+	url: string;
+	type?: string;
+	alt?: string;
+	className?: string;
+}
+
+export const SecureMedia = ({
+	url,
+	type,
+	alt,
+	className,
+}: SecureMediaProps) => {
+	const [blobUrl, setBlobUrl] = useState<string>("");
+	const [status, setStatus] = useState<"loading" | "error" | "success">(
+		"loading",
+	);
+
+	useEffect(() => {
+		if (!url) return;
+
+		const loadMedia = async () => {
+			try {
+				setStatus("loading");
+				const blob = await apiClient.get(url, { responseType: "blob" });
+
+				const objectUrl = URL.createObjectURL(blob as Blob);
+				setBlobUrl(objectUrl);
+				setStatus("success");
+			} catch (err) {
+				console.error("Erreur de chargement média sécurisé:", err);
+				setStatus("error");
+			}
+		};
+
+		loadMedia();
+
+		// Nettoyage de la mémoire à la destruction du composant
+		return () => {
+			if (blobUrl) URL.revokeObjectURL(blobUrl);
+		};
+	}, [url]);
+
+	if (status === "loading") {
+		return (
+			<div
+				className={`${className} flex items-center justify-center bg-slate-50 animate-pulse rounded-md`}
+			>
+				<Loader2 className="w-5 h-5 animate-spin text-slate-400" />
+			</div>
+		);
+	}
+
+	if (status === "error") {
+		return (
+			<div
+				className={`${className} flex flex-col items-center justify-center bg-red-50 text-red-400 rounded-md border border-red-100`}
+			>
+				<AlertCircle className="w-5 h-5" />
+				<span className="text-[10px] mt-1">Erreur</span>
+			</div>
+		);
+	}
+
+	if (type === "application/pdf") {
+		return (
+			<div
+				className="group relative cursor-pointer"
+				onClick={() => window.open(blobUrl, "_blank")}
+			>
+				<PdfPreview url={url} />
+				<div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-md">
+					<span className="bg-white text-xs font-bold px-2 py-1 rounded shadow-sm">
+						Ouvrir
+					</span>
+				</div>
+			</div>
+		);
+	}
+
+	return (
+		<img
+			src={blobUrl}
+			alt={alt || "Média sécurisé"}
+			className={`${className} object-cover rounded-md`}
+		/>
+	);
+};

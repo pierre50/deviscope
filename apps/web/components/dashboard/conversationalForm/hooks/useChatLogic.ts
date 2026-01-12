@@ -88,7 +88,7 @@ export const useChatLogic = ({
 	};
 
 	const sendMessage = (text: string) => {
-		if (!stepData.actionLabel) {
+		if (!stepData.actionLabel && stepData.nextStep) {
 			handleNext(stepData.nextStep, text, text);
 		} else {
 			addMessage("user", { content: text });
@@ -191,7 +191,9 @@ export const useChatLogic = ({
 	const isStepValid = () => {
 		const currentAnswer = answers[currentStep];
 
-		if (stepData.isOptional) return true;
+		if (stepData.isOptional) {
+			return true;
+		}
 
 		switch (inputMode) {
 			case "text-only":

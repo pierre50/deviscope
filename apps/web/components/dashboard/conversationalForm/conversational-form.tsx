@@ -9,11 +9,12 @@ import { useChatLogic } from "./hooks/useChatLogic";
 import { useChatSync } from "./hooks/useChatSync";
 import { useExpertise } from "./hooks/useExpertise";
 import { useFileHandling } from "./hooks/useFileHandling";
-import type { Message, UploadedFile } from "./types";
+import type { Message, ProjectFile } from "./types";
 
 interface ConversationalFormProps {
 	projectId?: string;
 	initialData?: {
+		files?: ProjectFile[];
 		chat_state: {
 			currentStep: StepId;
 			messages: Message[];
@@ -43,7 +44,7 @@ export const ConversationalForm = ({
 	const [answers, setAnswers] = useState<Record<string, any>>(
 		initialData?.chat_state.answers || {},
 	);
-	const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
+	const [files, setFiles] = useState<ProjectFile[]>(initialData?.files || []);
 
 	const { syncChatState } = useChatSync({ projectId });
 
@@ -71,10 +72,11 @@ export const ConversationalForm = ({
 	const { handleFileUpload } = useFileHandling({
 		messages,
 		setMessages,
+		files,
+		setFiles,
+		setAnswers,
 		currentStep,
 		answers,
-		uploadedFiles,
-		setUploadedFiles,
 		projectId,
 		addMessage,
 		syncChatState,
@@ -86,8 +88,8 @@ export const ConversationalForm = ({
 		messages,
 		setCurrentStep,
 		answers,
-		uploadedFiles,
-		setUploadedFiles,
+		files,
+		setFiles,
 		projectId,
 		addMessage,
 		askStep,

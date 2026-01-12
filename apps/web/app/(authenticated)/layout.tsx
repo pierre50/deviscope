@@ -41,10 +41,7 @@ export default function AuthenticatedLayout({
 	return (
 		<ProjectProvider>
 			<SidebarProvider>
-				{/* Conteneur horizontal global */}
 				<div className="flex min-h-screen w-full">
-					{/* 1. SIDEBAR (Colonne de gauche) */}
-					{/* On s'assure qu'elle ne flotte pas au-dessus du reste */}
 					<Sidebar collapsible="icon" className="shrink-0 border-r">
 						<SidebarHeader className="p-4">
 							<h1 className="font-bold text-lg truncate">Deviscope</h1>
@@ -61,14 +58,10 @@ export default function AuthenticatedLayout({
 								</SidebarMenuItem>
 							</SidebarMenu>
 							<SidebarSeparator className="my-2" />
-							<SidebarGroup>
+							<SidebarGroup className="p-0">
 								<SidebarMenu className="px-2">
 									<SidebarMenuItem>
-										<SidebarMenuButton
-											asChild
-											variant="default"
-											className="bg-primary text-primary-foreground hover:bg-primary/90"
-										>
+										<SidebarMenuButton asChild variant="default">
 											<Link href="/projects/new">
 												<Plus className="h-4 w-4" />
 												<span>Nouveau Projet</span>
@@ -86,10 +79,7 @@ export default function AuthenticatedLayout({
 						<NavUser />
 					</Sidebar>
 
-					{/* 2. ZONE DE DROITE (Header + Content) */}
-					{/* C'est cette div qui doit prendre tout le reste de l'écran */}
 					<div className="flex flex-1 flex-col min-w-0 h-screen overflow-hidden">
-						{/* Header (Top Bar) */}
 						<header className="flex h-16 shrink-0 items-center gap-2 border-b bg-white px-6">
 							<SidebarTrigger />
 							<Separator orientation="vertical" className="mr-2 h-4" />
@@ -98,7 +88,6 @@ export default function AuthenticatedLayout({
 							</h2>
 						</header>
 
-						{/* Zone de contenu (Scrollable) */}
 						<main className="flex-1 overflow-y-auto bg-slate-50/50 p-6 md:p-8">
 							<div className="mx-auto max-w-7xl">{children}</div>
 						</main>

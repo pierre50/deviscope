@@ -1,14 +1,14 @@
 import type { StepId } from "@/config/steps";
 import { useProjects } from "@/context/ProjectContext";
 import { apiClient } from "@/lib/api-client";
-import type { Message, UploadedFile } from "../types";
+import type { Message, ProjectFile } from "../types";
 
 interface UseExpertiseProps {
 	messages: Message[];
 	setCurrentStep: React.Dispatch<React.SetStateAction<StepId>>;
 	answers: Record<string, any>;
-	uploadedFiles: UploadedFile[];
-	setUploadedFiles: React.Dispatch<React.SetStateAction<UploadedFile[]>>;
+	files: ProjectFile[];
+	setFiles: React.Dispatch<React.SetStateAction<ProjectFile[]>>;
 	projectId?: string;
 	addMessage: (
 		role: "bot" | "user",
@@ -28,8 +28,8 @@ export const useExpertise = ({
 	messages,
 	setCurrentStep,
 	answers,
-	uploadedFiles,
-	setUploadedFiles,
+	files,
+	setFiles,
 	projectId,
 	addMessage,
 	askStep,
@@ -41,30 +41,26 @@ export const useExpertise = ({
 	const handleStartExpertise = async () => {
 		setIsAnalyzing(true);
 
-		const selectedCategory = answers["START"];
-		const filesToAnalyze = uploadedFiles.filter((f) => f.status === "pending");
+		const newFiles = files.filter(
+			(f) => f.status === "success" || f.status === "uploading",
+		);
+
+		const allFilesContext = files.map((f) => ({
+			id: f.id,
+			name: f.name,
+			url: f.url,
+			type: f.type,
+		}));
 
 		const projectPayload = {
-			category: selectedCategory,
-			details: Object.entries(answers).reduce(
-				(acc, [step, val]) => {
-					acc[step] = Array.isArray(val) ? val.join(" | ") : val;
-					return acc;
-				},
-				{} as Record<string, string>,
-			),
-			newFiles: filesToAnalyze.map((f) => ({
-				name: f.file.name,
-				date: f.uploadedAt.toISOString(),
-			})),
-			allFilesCount: uploadedFiles.length,
-			userNotes: Object.entries(answers)
-				.filter(([key]) => key.includes("DETAIL") || key.includes("ANALYZE"))
-				.flatMap(([_, val]) => val),
+			category: answers["START"],
+			answers: answers,
+			newFilesIds: newFiles.map((f) => f.id),
+			allFiles: allFilesContext,
 			timestamp: new Date().toISOString(),
 		};
 
-		console.log("🚀 Lancement de l'analyse IA...");
+		console.log("🚀 Lancement de l'analyse IA (Comparaison incluse)...");
 
 		try {
 			const response = await apiClient.post(
@@ -73,36 +69,36 @@ export const useExpertise = ({
 			);
 			const aiData = response.data;
 
-			setUploadedFiles((prev) =>
-				prev.map((f) => ({ ...f, status: "analyzed" })),
-			);
+			setFiles((prev) => prev.map((f) => ({ ...f, status: "success" })));
 
 			let updatedMessages = messages.filter((m) => m.type !== "options");
 
-			for (const aiMsg of aiData.messages) {
-				updatedMessages = [
-					...updatedMessages,
-					{
-						role: "bot" as const,
-						type: aiMsg.type,
-						content: aiMsg.content,
-						fileData: aiMsg.fileData,
-					},
-				];
+			if (aiData.messages && Array.isArray(aiData.messages)) {
+				for (const aiMsg of aiData.messages) {
+					updatedMessages = [
+						...updatedMessages,
+						{
+							role: "bot",
+							type: aiMsg.type || "text",
+							content: aiMsg.content,
+							fileData: aiMsg.fileData,
+						},
+					];
+				}
 			}
 
 			const finalMessages = askStep("LOOP_WAITING", updatedMessages);
 			setCurrentStep("LOOP_WAITING");
 
 			await syncChatState("LOOP_WAITING", answers, finalMessages);
-
 			await refreshProjects();
 
-			console.log("✅ Expertise terminée et sauvegardée");
+			console.log("✅ Expertise terminée");
 		} catch (error) {
 			console.error("❌ Erreur expertise:", error);
 			addMessage("bot", {
-				content: "Désolé, une erreur est survenue lors de l'analyse IA.",
+				content:
+					"Désolé, l'IA n'a pas pu analyser vos documents pour le moment.",
 			});
 		} finally {
 			setIsAnalyzing(false);

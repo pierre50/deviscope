@@ -2,7 +2,6 @@ import type { FastifyInstance } from "fastify";
 import { ProjectService } from "../services/project.service";
 
 export async function projectRoutes(fastify: FastifyInstance) {
-	// 1. GET ALL - Uniquement les miens
 	fastify.get("/projects", async (request: any, reply) => {
 		try {
 			const projects = await ProjectService.getAll(request.user.id);
@@ -12,7 +11,6 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
-	// 2. GET ONE - Sécurisé par ID projet ET ID user
 	fastify.get("/projects/:id", async (request: any, reply) => {
 		const { id } = request.params as { id: string };
 		try {
@@ -25,14 +23,13 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
-	// 3. POST - Création
 	fastify.post("/projects", async (request: any, reply) => {
 		const { category, chat_state } = request.body as any;
 		try {
 			const newProject = await ProjectService.create({
 				category,
 				chat_state,
-				user_id: request.user.id, // Forcé par le token
+				user_id: request.user.id,
 			});
 			return reply.status(201).send({ data: newProject });
 		} catch (error: any) {
@@ -40,7 +37,6 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
-	// 4. PATCH - Mise à jour (Vérifie la propriété avant)
 	fastify.patch("/projects/:id", async (request: any, reply) => {
 		const { id } = request.params as { id: string };
 		const { chat_state, status } = request.body as any;
@@ -57,7 +53,6 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
-	// 5. DELETE - Sécurisé
 	fastify.delete("/projects/:id", async (request: any, reply) => {
 		const { id } = request.params as { id: string };
 		try {
@@ -70,7 +65,6 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
-	// 6. POST - Analyse IA (Vérifie la propriété avant)
 	fastify.post("/projects/:id/analyze", async (request: any, reply) => {
 		const { id } = request.params as { id: string };
 		try {
@@ -84,4 +78,59 @@ export async function projectRoutes(fastify: FastifyInstance) {
 			return reply.status(500).send({ error: error.message });
 		}
 	});
+
+	fastify.post("/projects/:id/upload", async (request: any, reply) => {
+		const { id } = request.params;
+		const data = await request.file();
+
+		if (!data) {
+			return reply.status(400).send({ error: "Aucun fichier détecté" });
+		}
+
+		try {
+			const buffer = await data.toBuffer();
+
+			const fileObject = await ProjectService.uploadProjectFile(
+				id,
+				request.user.id,
+				buffer,
+				data.filename,
+				data.mimetype,
+				buffer.length,
+				fastify.config.BACKEND_URL,
+			);
+
+			return {
+				data: {
+					file: fileObject,
+				},
+			};
+		} catch (error: any) {
+			request.log.error(error);
+			return reply.status(500).send({ error: "Erreur lors de l'upload" });
+		}
+	});
+
+	fastify.get(
+		"/projects/:projectId/files/:fileId/view",
+		async (request: any, reply) => {
+			const { projectId, fileId } = request.params;
+
+			try {
+				const { buffer, mimeType } = await ProjectService.getFileStream(
+					projectId,
+					fileId,
+					request.user.id,
+				);
+
+				return reply
+					.type(mimeType)
+					.header("Cache-Control", "public, max-age=3600")
+					.send(buffer);
+			} catch (error: any) {
+				request.log.error(error);
+				return reply.status(403).send({ error: "Accès refusé" });
+			}
+		},
+	);
 }

@@ -8,10 +8,10 @@ import { FilePreview } from "./file-preview";
 
 interface ChatMessageItemProps {
 	role: "bot" | "user";
-	content?: any; // Peut être du texte, du JSX ou un objet fichier
+	content?: any;
 	type?: "text" | "options" | "file";
 	options?: any[];
-	fileData?: any; // Données brutes du fichier (name, url, etc.)
+	fileData?: any;
 	onSelect?: (nextStep: StepId, label: string, value: string) => void;
 }
 
@@ -30,18 +30,15 @@ export const ChatMessageItem = ({
 				role === "user" ? "justify-end" : "justify-start",
 			)}
 		>
-			{/* 1. CAS DES OPTIONS (BOUTONS) */}
 			{type === "options" && options && onSelect ? (
 				<div className="w-full max-w-[85%]">
 					<ChatOptions options={options} onSelect={onSelect} />
 				</div>
-			) : /* 2. CAS DES FICHIERS (PREVIEW) */
-			type === "file" && fileData ? (
+			) : type === "file" && fileData ? (
 				<div className="max-w-[85%]">
 					<FilePreview fileData={fileData} />
 				</div>
 			) : (
-				/* 3. CAS DU TEXTE (MARKDOWN) */
 				<div
 					className={cn(
 						"max-w-[85%] p-4 rounded-2xl text-sm shadow-sm",
@@ -62,7 +59,6 @@ export const ChatMessageItem = ({
 							<ReactMarkdown>{content}</ReactMarkdown>
 						</div>
 					) : (
-						// Fallback si content est déjà du JSX
 						content
 					)}
 				</div>
