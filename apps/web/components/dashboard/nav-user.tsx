@@ -22,7 +22,7 @@ import { createClient } from "@/utils/supabase/client";
 
 export function NavUser() {
 	const { profile } = useUser();
-	const initial = profile?.first_name?.charAt(0) || "U";
+	const initial = profile?.firstName?.charAt(0) || "U";
 
 	const supabase = createClient();
 	const router = useRouter();
@@ -46,7 +46,7 @@ export function NavUser() {
 								<Avatar className="h-8 w-8 rounded-lg">
 									<AvatarImage
 										src={profile?.avatarUrl}
-										alt={profile?.first_name}
+										alt={profile?.firstName}
 									/>
 									<AvatarFallback className="rounded-lg bg-blue-100 text-blue-700 font-bold">
 										{initial}
@@ -54,7 +54,7 @@ export function NavUser() {
 								</Avatar>
 								<div className="grid flex-1 text-left text-sm leading-tight">
 									<span className="truncate font-semibold">
-										{profile?.first_name || "Utilisateur"}
+										{profile?.firstName || "Utilisateur"}
 									</span>
 									<span className="truncate text-xs text-muted-foreground">
 										{profile?.email}

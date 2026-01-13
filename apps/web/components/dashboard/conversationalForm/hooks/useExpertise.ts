@@ -1,24 +1,27 @@
+import { toast } from "sonner";
 import type { StepId } from "@/config/steps";
 import { useProjects } from "@/context/ProjectContext";
 import { apiClient } from "@/lib/api-client";
-import type { Message, ProjectFile } from "../types";
+import type {
+	AddMessageFn,
+	Message,
+	ProjectAnswers,
+	ProjectFile,
+} from "@/types/project";
 
 interface UseExpertiseProps {
 	messages: Message[];
+	currentStep: StepId;
 	setCurrentStep: React.Dispatch<React.SetStateAction<StepId>>;
-	answers: Record<string, any>;
+	answers: ProjectAnswers;
 	files: ProjectFile[];
 	setFiles: React.Dispatch<React.SetStateAction<ProjectFile[]>>;
 	projectId?: string;
-	addMessage: (
-		role: "bot" | "user",
-		payload: { content?: any; options?: any[]; fileData?: any },
-		type?: "text" | "options" | "file",
-	) => void;
+	addMessage: AddMessageFn;
 	askStep: (stepId: StepId, currentMessages: Message[]) => Message[];
 	syncChatState: (
 		step: StepId,
-		currentAnswers: any,
+		currentAnswers: ProjectAnswers,
 		currentMessages: Message[],
 	) => Promise<void>;
 	setIsAnalyzing: React.Dispatch<React.SetStateAction<boolean>>;
@@ -26,6 +29,7 @@ interface UseExpertiseProps {
 
 export const useExpertise = ({
 	messages,
+	currentStep,
 	setCurrentStep,
 	answers,
 	files,
@@ -78,8 +82,10 @@ export const useExpertise = ({
 					updatedMessages = [
 						...updatedMessages,
 						{
+							id: crypto.randomUUID(),
 							role: "bot",
 							type: aiMsg.type || "text",
+							stepId: currentStep,
 							content: aiMsg.content,
 							fileData: aiMsg.fileData,
 						},
@@ -93,12 +99,14 @@ export const useExpertise = ({
 			await syncChatState("LOOP_WAITING", answers, finalMessages);
 			await refreshProjects();
 
-			console.log("✅ Expertise terminée");
+			console.log("Expertise terminée");
 		} catch (error) {
-			console.error("❌ Erreur expertise:", error);
-			addMessage("bot", {
-				content:
-					"Désolé, l'IA n'a pas pu analyser vos documents pour le moment.",
+			console.error("Erreur expertise:", error);
+
+			toast.error("Analyse interrompue", {
+				description:
+					"Le serveur d'IA n'a pas pu traiter vos documents. Veuillez réessayer.",
+				duration: 5000,
 			});
 		} finally {
 			setIsAnalyzing(false);

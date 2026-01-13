@@ -1,8 +1,9 @@
 "use client";
 
-import { AlertCircle, ChevronRight, Clock, FileText, Plus } from "lucide-react";
+import { AlertCircle, Clock, FileText, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ProjectItem } from "@/components/dashboard/ProjectItem";
 import { Button } from "@/components/ui/button";
 import {
 	Card,
@@ -12,10 +13,11 @@ import {
 	CardTitle,
 } from "@/components/ui/card";
 import { apiClient } from "@/lib/api-client";
+import type { Project } from "@/types/project";
 
 export default function DashboardHub() {
 	const router = useRouter();
-	const [projects, setProjects] = useState<any[]>([]);
+	const [projects, setProjects] = useState<Project[]>([]);
 	const [loading, setLoading] = useState(true);
 
 	useEffect(() => {
@@ -34,7 +36,6 @@ export default function DashboardHub() {
 
 	return (
 		<div className="space-y-8">
-			{/* Header avec action principale */}
 			<div className="flex items-center justify-between">
 				<div>
 					<h2 className="text-3xl font-bold tracking-tight">Bonjour !</h2>
@@ -47,7 +48,6 @@ export default function DashboardHub() {
 				</Button>
 			</div>
 
-			{/* Statistiques rapides */}
 			<div className="grid gap-4 md:grid-cols-3">
 				<Card>
 					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -73,7 +73,6 @@ export default function DashboardHub() {
 				</Card>
 			</div>
 
-			{/* Liste des projets récents */}
 			<Card>
 				<CardHeader>
 					<CardTitle>Expertises récentes</CardTitle>
@@ -87,27 +86,7 @@ export default function DashboardHub() {
 					) : projects.length > 0 ? (
 						<div className="space-y-4">
 							{projects.map((project) => (
-								<div
-									key={project.id}
-									onClick={() =>
-										router.push(`/projects/${project.id}`)
-									}
-									className="flex items-center justify-between p-4 border rounded-lg hover:bg-slate-50 cursor-pointer transition-colors"
-								>
-									<div className="flex items-center gap-4">
-										<div className="p-2 bg-blue-100 rounded-full">
-											<FileText className="h-4 w-4 text-blue-600" />
-										</div>
-										<div>
-											<p className="font-medium text-sm">{project.category}</p>
-											<p className="text-xs text-muted-foreground">
-												Créé le{" "}
-												{new Date(project.created_at).toLocaleDateString()}
-											</p>
-										</div>
-									</div>
-									<ChevronRight className="h-4 w-4 text-slate-400" />
-								</div>
+								<ProjectItem key={project.id} project={project} />
 							))}
 						</div>
 					) : (

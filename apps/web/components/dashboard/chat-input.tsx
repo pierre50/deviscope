@@ -56,6 +56,7 @@ export const ChatInput = ({
 			)}
 		>
 			<input
+				id="file-upload"
 				type="file"
 				className="hidden"
 				ref={fileInputRef}
@@ -67,13 +68,17 @@ export const ChatInput = ({
 			<Button
 				variant="ghost"
 				size="icon"
+				asChild
 				className="rounded-xl hover:bg-gray-100 disabled:opacity-50"
 				disabled={!isFileAllowed}
 				onClick={() => {
 					return fileInputRef.current?.click();
 				}}
 			>
-				<Paperclip className="h-5 w-5 text-gray-400" />
+				<label htmlFor="file-upload">
+					<Paperclip className="h-5 w-5 text-gray-400" />
+					<span className="sr-only">Joindre un fichier</span>
+				</label>
 			</Button>
 
 			<input

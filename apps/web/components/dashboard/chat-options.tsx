@@ -1,6 +1,6 @@
 "use client";
 
-import * as LucideIcons from "lucide-react";
+import { Building2, Home, Key, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { StepConfigOption, StepId } from "@/config/steps";
 import { cn } from "@/lib/utils";
@@ -9,6 +9,13 @@ interface ChatOptionsProps {
 	options: StepConfigOption[];
 	onSelect: (nextStep: StepId, label: string, value: string) => void;
 }
+
+const iconMap = {
+	Home,
+	Key,
+	TrendingUp,
+	Building2,
+} as const;
 
 export const ChatOptions = ({ options, onSelect }: ChatOptionsProps) => {
 	const isSmartMode = options.some((opt) => opt.description || opt.iconName);
@@ -29,7 +36,7 @@ export const ChatOptions = ({ options, onSelect }: ChatOptionsProps) => {
 		return (
 			<div className="grid grid-cols-1 gap-3 w-full max-w-lg animate-in fade-in slide-in-from-bottom-2 duration-500">
 				{options.map((opt) => {
-					const Icon = opt.iconName ? (LucideIcons[opt.iconName] as any) : null;
+					const Icon = opt.iconName ? iconMap[opt.iconName] : null;
 
 					return (
 						<button

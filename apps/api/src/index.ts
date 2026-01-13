@@ -3,11 +3,13 @@ import fastifyEnv from "@fastify/env";
 import helmet from "@fastify/helmet";
 import multipart from "@fastify/multipart";
 import rateLimit from "@fastify/rate-limit";
+import camelcaseKeys from "camelcase-keys";
 import Fastify, {
 	type FastifyInstance,
 	type FastifyReply,
 	type FastifyRequest,
 } from "fastify";
+import snakecaseKeys from "snakecase-keys";
 import { apiRoutes } from "./routes/api";
 
 interface EnvConfig {
@@ -118,6 +120,21 @@ const start = async (): Promise<void> => {
 				});
 			},
 		);
+
+		fastify.addHook("preSerialization", async (request, reply, payload) => {
+			if (payload && typeof payload === "object") {
+				return camelcaseKeys(payload, { deep: true });
+			}
+			return payload;
+		});
+
+		fastify.addHook("preHandler", async (request, reply) => {
+			if (request.body && typeof request.body === "object") {
+				request.body = snakecaseKeys(request.body as Record<string, unknown>, {
+					deep: true,
+				});
+			}
+		});
 
 		fastify.get("/health", async () => {
 			return {

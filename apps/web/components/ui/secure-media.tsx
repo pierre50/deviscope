@@ -21,6 +21,7 @@ export const SecureMedia = ({
 		"loading",
 	);
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies:blobUrl is managed via cleanup to avoid infinite loops
 	useEffect(() => {
 		if (!url) return;
 
@@ -40,7 +41,6 @@ export const SecureMedia = ({
 
 		loadMedia();
 
-		// Nettoyage de la mémoire à la destruction du composant
 		return () => {
 			if (blobUrl) URL.revokeObjectURL(blobUrl);
 		};

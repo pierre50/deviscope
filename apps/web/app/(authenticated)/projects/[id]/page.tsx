@@ -2,15 +2,26 @@
 
 import { AlertCircle, FileText, Loader2, PlusCircle } from "lucide-react";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ConversationalForm } from "@/components/dashboard/conversationalForm/conversational-form";
+import { DocumentGrid } from "@/components/dashboard/document-grid";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiClient } from "@/lib/api-client";
+import type { Project, ProjectFile } from "@/types/project";
+
 export default function ProjectPage() {
 	const params = useParams();
-	const [project, setProject] = useState<any>(null);
+	const formRef = useRef<any>(null);
+	const [project, setProject] = useState<Project>();
 	const [loading, setLoading] = useState(true);
+	const [files, setFiles] = useState<ProjectFile[]>([]);
+
+	const handleManualUpload = (file: ProjectFile) => {
+		if (formRef.current) {
+			formRef.current.notifyExternalUpload(file);
+		}
+	};
 
 	useEffect(() => {
 		const fetchProject = async () => {
@@ -19,6 +30,7 @@ export default function ProjectPage() {
 
 				const projectData = res.data;
 				setProject(projectData);
+				setFiles(projectData.files || []);
 			} catch (error) {
 				console.error("Erreur fetch projet:", error);
 				toast.error("Impossible de charger le projet");
@@ -32,7 +44,6 @@ export default function ProjectPage() {
 		}
 	}, [params.id]);
 
-	// 1. ÉTAT CHARGEMENT
 	if (loading) {
 		return (
 			<div className="flex flex-col items-center justify-center h-[calc(100vh-200px)] gap-4">
@@ -56,12 +67,16 @@ export default function ProjectPage() {
 		);
 	}
 
-	const files = project.files || [];
-
 	return (
 		<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-140px)]">
 			<div className="lg:col-span-7 flex flex-col min-h-0">
-				<ConversationalForm projectId={project.id} initialData={project} />
+				<ConversationalForm
+					ref={formRef}
+					projectId={project.id}
+					files={files}
+					setFiles={setFiles}
+					initialData={project}
+				/>
 			</div>
 
 			<div className="lg:col-span-5 flex flex-col gap-4 overflow-y-auto pr-2">
@@ -94,6 +109,12 @@ export default function ProjectPage() {
 						</CardContent>
 					</Card>
 				)}
+
+				<DocumentGrid
+					projectId={project.id}
+					files={files}
+					onUploadSuccess={handleManualUpload}
+				/>
 
 				<Card className="bg-orange-50/30 border-orange-100">
 					<CardContent className="pt-4 text-xs text-orange-800">

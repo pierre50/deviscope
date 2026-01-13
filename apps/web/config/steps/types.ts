@@ -1,5 +1,3 @@
-import type * as LucideIcons from "lucide-react";
-
 export type StepScope = "profile" | "project";
 
 export type StepId =
@@ -25,12 +23,14 @@ export type FileType = "images" | "pdfs" | "all";
 
 export type StepInputMode = "text-only" | "file-only" | "mixed" | "none";
 
+export type IconName = "Home" | "Key" | "TrendingUp" | "Building2";
+
 export type StepConfigOption = {
 	label: string;
 	value: string;
-	nextStep?: StepId;
+	nextStep: StepId;
 	description?: string;
-	iconName?: keyof typeof LucideIcons;
+	iconName?: IconName;
 	colorScheme?: "blue" | "purple" | "emerald" | "orange" | "gray";
 };
 

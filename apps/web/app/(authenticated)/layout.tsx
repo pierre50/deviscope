@@ -43,8 +43,11 @@ export default function AuthenticatedLayout({
 			<SidebarProvider>
 				<div className="flex min-h-screen w-full">
 					<Sidebar collapsible="icon" className="shrink-0 border-r">
-						<SidebarHeader className="p-4">
-							<h1 className="font-bold text-lg truncate">Deviscope</h1>
+						<SidebarHeader className="p-4 flex flex-row items-center justify-between">
+							<h1 className="font-bold text-lg truncate group-data-[state=collapsed]:hidden">
+								Deviscope
+							</h1>
+							<SidebarTrigger className="-mr-2 ml-auto" />
 						</SidebarHeader>
 						<SidebarContent>
 							<SidebarMenu className="px-2">
@@ -81,8 +84,6 @@ export default function AuthenticatedLayout({
 
 					<div className="flex flex-1 flex-col min-w-0 h-screen overflow-hidden">
 						<header className="flex h-16 shrink-0 items-center gap-2 border-b bg-white px-6">
-							<SidebarTrigger />
-							<Separator orientation="vertical" className="mr-2 h-4" />
 							<h2 className="text-sm font-medium text-slate-500">
 								Tableau de bord
 							</h2>

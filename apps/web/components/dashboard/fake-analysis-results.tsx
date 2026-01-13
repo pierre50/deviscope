@@ -13,7 +13,6 @@ import { Card } from "@/components/ui/card";
 export const FakeAnalysisResults = () => {
 	return (
 		<div className="space-y-4 w-full animate-in fade-in slide-in-from-bottom-3 duration-700">
-			{/* --- CARD PRINCIPALE : LE BUDGET --- */}
 			<Card className="overflow-hidden border-none shadow-lg bg-gradient-to-br from-blue-600 to-blue-700 text-white">
 				<div className="p-6">
 					<div className="flex justify-between items-start">
@@ -47,7 +46,6 @@ export const FakeAnalysisResults = () => {
 				</div>
 			</Card>
 
-			{/* --- ANALYSE DES POINTS CLÉS --- */}
 			<div className="grid grid-cols-1 gap-3">
 				<div className="flex items-center gap-3 p-3 bg-white border rounded-2xl shadow-sm">
 					<div className="h-10 w-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 shrink-0">
@@ -78,7 +76,6 @@ export const FakeAnalysisResults = () => {
 				</div>
 			</div>
 
-			{/* --- SMALL FOOTER --- */}
 			<p className="text-[10px] text-center text-gray-400 italic">
 				Analyse basée sur 142 points de comparaison locaux.
 			</p>

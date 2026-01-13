@@ -3,15 +3,11 @@
 import ReactMarkdown from "react-markdown";
 import type { StepId } from "@/config/steps";
 import { cn } from "@/lib/utils";
+import type { Message } from "@/types/project";
 import { ChatOptions } from "./chat-options";
 import { FilePreview } from "./file-preview";
 
-interface ChatMessageItemProps {
-	role: "bot" | "user";
-	content?: any;
-	type?: "text" | "options" | "file";
-	options?: any[];
-	fileData?: any;
+interface ChatMessageItemProps extends Message {
 	onSelect?: (nextStep: StepId, label: string, value: string) => void;
 }
 
@@ -36,7 +32,7 @@ export const ChatMessageItem = ({
 				</div>
 			) : type === "file" && fileData ? (
 				<div className="max-w-[85%]">
-					<FilePreview fileData={fileData} />
+					<FilePreview fileData={fileData} showLabel />
 				</div>
 			) : (
 				<div

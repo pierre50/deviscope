@@ -1,7 +1,8 @@
+import { toast } from "sonner";
 import type { StepId } from "@/config/steps";
 import { useProjects } from "@/context/ProjectContext";
 import { apiClient } from "@/lib/api-client";
-import type { Message } from "../types";
+import type { Message, ProjectAnswers } from "@/types/project";
 
 interface UseChatSyncProps {
 	projectId?: string;
@@ -12,7 +13,7 @@ export const useChatSync = ({ projectId }: UseChatSyncProps) => {
 
 	const syncChatState = async (
 		step: StepId,
-		currentAnswers: any,
+		currentAnswers: ProjectAnswers,
 		currentMessages: Message[],
 	) => {
 		if (!projectId) {
@@ -27,12 +28,20 @@ export const useChatSync = ({ projectId }: UseChatSyncProps) => {
 			};
 
 			await apiClient.patch(`/projects/${projectId}`, {
-				chat_state: chatState,
+				chatState,
 			});
 			refreshProjects();
-			console.log("✅ Projet synchronisé");
+			console.log("Projet synchronisé");
 		} catch (err) {
-			console.error("❌ Erreur synchro", err);
+			toast.error(
+				"Problème de connexion : votre progression n'a pas pu être sauvegardée.",
+				{
+					description:
+						"Vérifiez votre internet ou réessayez d'envoyer votre réponse.",
+					duration: 4000,
+				},
+			);
+			console.error("Erreur synchro", err);
 		}
 	};
 

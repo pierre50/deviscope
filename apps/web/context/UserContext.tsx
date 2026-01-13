@@ -9,16 +9,8 @@ import {
 	useState,
 } from "react";
 import { apiClient } from "@/lib/api-client";
+import type { UserProfile } from "@/types/profile";
 import { createClient } from "@/utils/supabase/client";
-
-export interface UserProfile {
-	id: string;
-	email: string;
-	first_name: string | null;
-	last_name: string | null;
-	role: "admin" | "user" | "enterprise" | "guest";
-	onboarding_completed: boolean;
-}
 
 interface UserContextType {
 	profile: UserProfile | null;

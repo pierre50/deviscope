@@ -9,19 +9,20 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@/components/ui/dialog";
+import type { FileData } from "@/types/project";
 import { SecureMedia } from "../ui/secure-media";
 
 interface FilePreviewProps {
-	fileData: {
-		name: string;
-		url: string;
-		type: string;
-		size?: number;
-	};
+	fileData: FileData;
 	isBot?: boolean;
+	showLabel?: boolean;
 }
 
-export const FilePreview = ({ fileData, isBot = false }: FilePreviewProps) => {
+export const FilePreview = ({
+	fileData,
+	isBot = false,
+	showLabel = false,
+}: FilePreviewProps) => {
 	const handleDownload = (e: React.MouseEvent) => {
 		e.stopPropagation();
 		const link = document.createElement("a");
@@ -34,9 +35,11 @@ export const FilePreview = ({ fileData, isBot = false }: FilePreviewProps) => {
 
 	return (
 		<div className="flex flex-col gap-2 w-full max-w-[240px]">
-			<p className="text-[10px] uppercase font-bold opacity-60 tracking-wider">
-				{isBot ? "Document IA" : "Votre document"}
-			</p>
+			{showLabel && (
+				<p className="text-[10px] uppercase font-bold opacity-60 tracking-wider">
+					{isBot ? "Document IA" : "Votre document"}
+				</p>
+			)}
 
 			<div className="relative rounded-2xl border bg-white shadow-sm overflow-hidden border-slate-200 hover:border-blue-400 transition-colors">
 				<Dialog>
@@ -97,7 +100,7 @@ export const FilePreview = ({ fileData, isBot = false }: FilePreviewProps) => {
 					</div>
 					<Button
 						variant="outline"
-						size="icon" // On utilise la taille icon de shadcn
+						size="icon"
 						onClick={handleDownload}
 						className="h-7 w-7 bg-white hover:bg-slate-50 border-slate-200 shadow-sm"
 					>

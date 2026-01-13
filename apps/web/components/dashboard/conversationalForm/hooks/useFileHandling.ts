@@ -1,35 +1,29 @@
 import { PROJECT_TREE, type StepId } from "@/config/steps";
 import { apiClient } from "@/lib/api-client";
+import { validateProjectFile } from "@/lib/file-validation";
 import { quickScanFile } from "@/lib/scan";
-import type { Message, ProjectFile } from "../types";
-
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
-const ALLOWED_MIME_TYPES = [
-	"application/pdf",
-	"image/png",
-	"image/jpeg",
-	"image/webp",
-];
+import type {
+	AddMessageFn,
+	Message,
+	ProjectAnswers,
+	ProjectFile,
+} from "@/types/project";
 
 interface UseFileHandlingProps {
 	messages: Message[];
 	setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
 	currentStep: StepId;
-	answers: Record<string, any>;
+	answers: ProjectAnswers;
 	files: ProjectFile[];
 	setFiles: React.Dispatch<React.SetStateAction<ProjectFile[]>>;
 	projectId?: string;
-	addMessage: (
-		role: "bot" | "user",
-		payload: { content?: any; options?: any[]; fileData?: any },
-		type?: "text" | "options" | "file",
-	) => void;
+	addMessage: AddMessageFn;
 	syncChatState: (
 		step: StepId,
-		currentAnswers: any,
+		currentAnswers: ProjectAnswers,
 		currentMessages: Message[],
 	) => Promise<void>;
-	setAnswers: React.Dispatch<React.SetStateAction<Record<string, any>>>;
+	setAnswers: React.Dispatch<React.SetStateAction<ProjectAnswers>>;
 	setIsAnalyzing: React.Dispatch<React.SetStateAction<boolean>>;
 	handleNext: (
 		nextStep: StepId,
@@ -51,14 +45,88 @@ export const useFileHandling = ({
 	addMessage,
 	syncChatState,
 	setIsAnalyzing,
-	handleNext,
 }: UseFileHandlingProps) => {
 	const stepData = PROJECT_TREE[currentStep] || {
 		inputMode: "mixed",
 		allowedFileTypes: "all",
 		question: "",
 	};
-	const allowedFile = stepData.allowedFileTypes || "all";
+	const allowedFile = stepData.allowedFileTypes;
+
+	const completeFileChatInteraction = async (
+		file: { name: string; size: number; type: string },
+		finalUrl: string,
+	) => {
+		const updatedAnswers = { ...answers };
+		const existing = updatedAnswers[currentStep] || [];
+		updatedAnswers[currentStep] = [
+			...(Array.isArray(existing) ? existing : [existing]),
+			finalUrl,
+		];
+		setAnswers(updatedAnswers);
+
+		const cleanMessages = messages.filter((m) => m.type !== "options");
+		const userFileMsg: Message = {
+			id: crypto.randomUUID(),
+			role: "user",
+			type: "file",
+			stepId: currentStep,
+			fileData: {
+				name: file.name,
+				size: file.size,
+				type: file.type,
+				url: finalUrl,
+			},
+		};
+
+		let finalMessages = [...cleanMessages, userFileMsg];
+
+		if (currentStep !== "LOOP_WAITING") {
+			const botSuccessMsg: Message = {
+				id: crypto.randomUUID(),
+				role: "bot",
+				stepId: currentStep,
+				content: stepData?.uploadSuccessMessage || "Fichier bien reçu.",
+				type: "text",
+			};
+			finalMessages = [...finalMessages, botSuccessMsg];
+		}
+
+		setMessages(finalMessages);
+
+		if (projectId) {
+			await syncChatState(currentStep, updatedAnswers, finalMessages);
+		}
+	};
+
+	const injectExternalFile = async (newFile: ProjectFile) => {
+		setFiles((prev) => [...prev, newFile]);
+
+		setFiles((prev) => [
+			...prev,
+			{
+				...newFile,
+				status: "pending",
+			},
+		]);
+		addMessage("bot", {
+			content: `J'ai bien reçu votre document : ${newFile.name}. Je l'ajoute à l'expertise.`,
+		});
+		if (
+			stepData.inputMode &&
+			["mixed", "file-only"].includes(stepData.inputMode)
+		) {
+			await completeFileChatInteraction(newFile, newFile.url);
+		} else {
+			addMessage("bot", {
+				content: `En attendant, pourriez-vous répondre à ma question précédente ? \n\n **${stepData.question}**`,
+			});
+
+			if (projectId) {
+				await syncChatState(currentStep, answers, messages);
+			}
+		}
+	};
 
 	const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
 		const file = e.target.files?.[0];
@@ -66,47 +134,13 @@ export const useFileHandling = ({
 			return;
 		}
 
-		if (files.length >= 10) {
-			return addMessage("bot", {
-				content: "Vous avez atteint la limite de 10 fichiers pour ce projet.",
-			});
-		}
-
-		const allowed = allowedFile;
-		const isImage = file.type.startsWith("image/");
 		const isPdf = file.type === "application/pdf";
+		const validation = validateProjectFile(file, files, {
+			allowedMode: allowedFile,
+		});
 
-		if (allowed === "images" && !isImage) {
-			return addMessage("bot", {
-				content: "Désolé, je n'accepte que des images pour cette étape.",
-			});
-		}
-		if (allowed === "pdfs" && !isPdf) {
-			return addMessage("bot", {
-				content: "Veuillez envoyer un document au format PDF.",
-			});
-		}
-
-		const isDuplicate = files.some(
-			({ name, size }) => name === file.name && size === file.size,
-		);
-		if (isDuplicate) {
-			return addMessage("bot", {
-				content: "Ce document est déjà présent dans votre dossier.",
-			});
-		}
-
-		if (file.size > MAX_FILE_SIZE) {
-			return addMessage("bot", {
-				content: "Ce fichier est trop lourd. La limite est de 10 Mo.",
-			});
-		}
-
-		if (!ALLOWED_MIME_TYPES.includes(file.type)) {
-			return addMessage("bot", {
-				content:
-					"Format non supporté. Veuillez envoyer un PDF ou une image (PNG, JPEG, WebP).",
-			});
+		if (!validation.isValid) {
+			return addMessage("bot", { content: validation.error });
 		}
 
 		if (isPdf) {
@@ -135,12 +169,6 @@ export const useFileHandling = ({
 
 		const localUrl = URL.createObjectURL(file);
 		const localId = crypto.randomUUID();
-		const fileData = {
-			name: file.name,
-			size: file.size,
-			type: file.type,
-			url: localUrl,
-		};
 
 		let finalUrl = localUrl;
 
@@ -148,8 +176,12 @@ export const useFileHandling = ({
 			...prev,
 			{
 				id: localId,
+				url: localUrl,
+				name: file.name,
+				type: file.type,
+				size: file.size,
 				file,
-				uploadedAt: new Date(),
+				createdAt: new Date().toISOString(),
 				status: "pending",
 			},
 		]);
@@ -183,65 +215,13 @@ export const useFileHandling = ({
 			}
 		}
 
-		setAnswers((prev) => {
-			const existing = prev[currentStep] || [];
-			return {
-				...prev,
-				[currentStep]: [
-					...(Array.isArray(existing) ? existing : [existing]),
-					finalUrl,
-				],
-			};
-		});
-
-		const cleanMessages = messages.filter((m) => m.type !== "options");
-		const userFileMsg: Message = {
-			role: "user",
-			type: "file",
-			fileData: {
-				name: file.name,
-				size: file.size,
-				type: file.type,
-				url: finalUrl,
-			},
-		};
-
-		const messagesAfterUpload = [...cleanMessages, userFileMsg];
-
-		setMessages(messagesAfterUpload);
-		setFiles((prev) => [
-			...prev,
-			{
-				file,
-				id: crypto.randomUUID(),
-				uploadedAt: new Date(),
-				status: "pending" as const,
-			},
-		]);
+		await completeFileChatInteraction(file, finalUrl);
 
 		URL.revokeObjectURL(localUrl);
-
-		if (currentStep === "LOOP_WAITING") {
-			return;
-		}
-
-		const successMessage =
-			stepData.uploadSuccessMessage || "Fichier bien reçu.";
-		const botSuccessMsg: Message = {
-			role: "bot",
-			content: successMessage,
-			type: "text",
-		};
-
-		const finalMessages = [...messagesAfterUpload, botSuccessMsg];
-		setMessages(finalMessages);
-
-		if (projectId) {
-			await syncChatState(currentStep, answers, finalMessages);
-		}
 	};
 
 	return {
 		handleFileUpload,
+		injectExternalFile,
 	};
 };

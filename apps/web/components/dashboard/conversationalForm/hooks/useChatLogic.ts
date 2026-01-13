@@ -1,21 +1,27 @@
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { PROJECT_TREE, type StepId } from "@/config/steps";
 import { useProjects } from "@/context/ProjectContext";
 import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
-import type { Message } from "../types";
+import type {
+	AddMessageFn,
+	AddMessagePayload,
+	Message,
+	ProjectAnswers,
+} from "@/types/project";
 
 interface UseChatLogicProps {
 	messages: Message[];
 	setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
 	currentStep: StepId;
 	setCurrentStep: React.Dispatch<React.SetStateAction<StepId>>;
-	answers: Record<string, any>;
-	setAnswers: React.Dispatch<React.SetStateAction<Record<string, any>>>;
+	answers: ProjectAnswers;
+	setAnswers: React.Dispatch<React.SetStateAction<ProjectAnswers>>;
 	projectId?: string;
 	syncChatState: (
 		step: StepId,
-		currentAnswers: any,
+		currentAnswers: ProjectAnswers,
 		currentMessages: Message[],
 	) => Promise<void>;
 }
@@ -46,6 +52,7 @@ export const useChatLogic = ({
 		const step = PROJECT_TREE[stepId];
 
 		const botMessage: Message = {
+			id: crypto.randomUUID(),
 			role: "bot",
 			content: step.question,
 			type: "text",
@@ -57,6 +64,7 @@ export const useChatLogic = ({
 			newMessages = [
 				...newMessages,
 				{
+					id: crypto.randomUUID(),
 					role: "bot",
 					options: step.options,
 					type: "options",
@@ -69,14 +77,11 @@ export const useChatLogic = ({
 		return newMessages;
 	};
 
-	const addMessage = (
-		role: "bot" | "user",
-		payload: { content?: any; options?: any[]; fileData?: any },
-		type: "text" | "options" | "file" = "text",
-	) => {
+	const addMessage: AddMessageFn = (role, payload, type = "text") => {
 		setMessages((prev) => [
 			...prev,
 			{
+				id: crypto.randomUUID(),
 				role,
 				type,
 				content: payload.content,
@@ -117,6 +122,7 @@ export const useChatLogic = ({
 		const userMsg =
 			label && showInChat
 				? {
+						id: crypto.randomUUID(),
 						role: "user" as const,
 						stepId: currentStep,
 						content: label,
@@ -142,21 +148,30 @@ export const useChatLogic = ({
 
 		try {
 			if (scope === "profile") {
-				if (nextStep === "START") {
+				if (
+					nextStep === "START" &&
+					newAnswers["ASK_FIRSTNAME"] &&
+					newAnswers["ASK_LASTNAME"]
+				) {
 					await apiClient.patch("/profiles/me", {
-						first_name: newAnswers["ASK_FIRSTNAME"].join(","),
-						last_name: newAnswers["ASK_LASTNAME"].join(","),
+						firstName: newAnswers["ASK_FIRSTNAME"].join(","),
+						lastName: newAnswers["ASK_LASTNAME"].join(","),
 					});
 					await refreshProfile();
 				}
 			} else if (scope === "project") {
-				const projectAnswers = Object.keys(newAnswers).reduce((acc, stepId) => {
-					if (PROJECT_TREE[stepId as StepId]?.scope !== "profile") {
-						acc[stepId] = newAnswers[stepId as StepId];
-					}
-					return acc;
-				}, {} as any);
+				const projectAnswers = Object.keys(newAnswers).reduce<ProjectAnswers>(
+					(acc, stepId) => {
+						const step = stepId as StepId;
+						const answerValue = newAnswers[step];
 
+						if (PROJECT_TREE[step]?.scope !== "profile" && answerValue) {
+							acc[step as keyof ProjectAnswers] = answerValue;
+						}
+						return acc;
+					},
+					{} as ProjectAnswers,
+				);
 				const projectMessages = finalMessages.filter((message) => {
 					if (message.type === "options") {
 						return false;
@@ -170,7 +185,7 @@ export const useChatLogic = ({
 				if (!projectId) {
 					const response = await apiClient.post("/projects", {
 						category: value || "Général",
-						chat_state: {
+						chatState: {
 							currentStep: nextStep,
 							answers: projectAnswers,
 							messages: projectMessages,
@@ -184,6 +199,11 @@ export const useChatLogic = ({
 				}
 			}
 		} catch (e) {
+			const errorMsg = !projectId
+				? "Impossible de créer le projet. Vérifiez votre connexion."
+				: "Erreur de synchronisation des données.";
+
+			toast.error(errorMsg);
 			console.error("Erreur synchro:", e);
 		}
 	};

@@ -11,12 +11,10 @@ async function getAuthHeaders(isFormData = false) {
 
 	const headers: Record<string, string> = {};
 
-	// Injection du Token JWT
 	if (session?.access_token) {
 		headers["Authorization"] = `Bearer ${session.access_token}`;
 	}
 
-	// Gestion du Content-Type
 	if (!isFormData) {
 		headers["Content-Type"] = "application/json";
 	}

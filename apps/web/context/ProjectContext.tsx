@@ -8,9 +8,10 @@ import {
 	useState,
 } from "react";
 import { apiClient } from "@/lib/api-client";
+import type { Project } from "@/types/project";
 
 interface ProjectContextType {
-	projects: any[];
+	projects: Project[];
 	loading: boolean;
 	refreshProjects: () => Promise<void>;
 }
@@ -18,7 +19,7 @@ interface ProjectContextType {
 const ProjectContext = createContext<ProjectContextType | undefined>(undefined);
 
 export function ProjectProvider({ children }: { children: ReactNode }) {
-	const [projects, setProjects] = useState<any[]>([]);
+	const [projects, setProjects] = useState<Project[]>([]);
 	const [loading, setLoading] = useState(false);
 
 	const refreshProjects = useCallback(async () => {
