@@ -121,21 +121,26 @@ const start = async (): Promise<void> => {
 			},
 		);
 
+		const TECHNICAL_ID_REGEX = /^[A-Z0-9_]+$/;
+
 		fastify.addHook("preSerialization", async (request, reply, payload) => {
 			if (payload && typeof payload === "object") {
-				return camelcaseKeys(payload, { deep: true });
+				return camelcaseKeys(payload, {
+					deep: true,
+					exclude: [TECHNICAL_ID_REGEX],
+				});
 			}
 			return payload;
 		});
 
 		fastify.addHook("preHandler", async (request, reply) => {
 			if (request.body && typeof request.body === "object") {
-				request.body = snakecaseKeys(request.body as Record<string, unknown>, {
+				request.body = snakecaseKeys(request.body, {
 					deep: true,
+					exclude: [TECHNICAL_ID_REGEX],
 				});
 			}
 		});
-
 		fastify.get("/health", async () => {
 			return {
 				status: "OK",

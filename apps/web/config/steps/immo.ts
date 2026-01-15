@@ -1,4 +1,4 @@
-import type { StepConfig } from "./types";
+import type { StepConfig } from "@/types/steps";
 
 export const immoSteps: Partial<Record<string, StepConfig>> = {
 	IMMO: {

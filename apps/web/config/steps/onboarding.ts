@@ -1,4 +1,4 @@
-import type { StepConfig, StepId } from "./types";
+import type { StepConfig, StepId } from "@/types/steps";
 
 export const onboardingSteps: Partial<Record<StepId, StepConfig>> = {
 	ASK_FIRSTNAME: {

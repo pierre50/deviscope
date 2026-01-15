@@ -6,12 +6,20 @@ import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 import type {
 	AddMessageFn,
-	AddMessagePayload,
+	AskStepFn,
+	HandleNextFn,
+	LoopIndexes,
 	Message,
 	ProjectAnswers,
+	SyncChatStateFn,
 } from "@/types/project";
+import type { StepConfig } from "@/types/steps";
 
 interface UseChatLogicProps {
+	loopIndexes: LoopIndexes;
+	setLoopIndexes: React.Dispatch<React.SetStateAction<LoopIndexes>>;
+	path: StepId[];
+	setPath: React.Dispatch<React.SetStateAction<StepId[]>>;
 	messages: Message[];
 	setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
 	currentStep: StepId;
@@ -19,14 +27,14 @@ interface UseChatLogicProps {
 	answers: ProjectAnswers;
 	setAnswers: React.Dispatch<React.SetStateAction<ProjectAnswers>>;
 	projectId?: string;
-	syncChatState: (
-		step: StepId,
-		currentAnswers: ProjectAnswers,
-		currentMessages: Message[],
-	) => Promise<void>;
+	syncChatState: SyncChatStateFn;
 }
 
 export const useChatLogic = ({
+	loopIndexes,
+	setLoopIndexes,
+	path,
+	setPath,
 	messages,
 	setMessages,
 	currentStep,
@@ -39,7 +47,6 @@ export const useChatLogic = ({
 	const router = useRouter();
 	const { refreshProfile } = useUser();
 	const { refreshProjects } = useProjects();
-
 	const stepData = PROJECT_TREE[currentStep] || {
 		inputMode: "mixed",
 		allowedFileTypes: "all",
@@ -48,13 +55,90 @@ export const useChatLogic = ({
 	const inputMode = stepData.inputMode || "none";
 	const allowedFile = stepData.allowedFileTypes || "all";
 
-	const askStep = (stepId: StepId, currentMessages: Message[]) => {
+	const resolveNextStep = (
+		currentStepId: StepId,
+		newAnswers: ProjectAnswers,
+		path: StepId[],
+		value: any,
+		loopIndexes: LoopIndexes,
+		nextStep?: StepId,
+	): StepId | null => {
+		const stepData = PROJECT_TREE[currentStepId];
+		if (!stepData) return null;
+
+		if (stepData.loopConfig?.counterValueKey && stepData.loopConfig.loopId) {
+			const { counterValueKey, loopId, restartStep } = stepData.loopConfig;
+			const totalToReach = Number(newAnswers[counterValueKey]);
+			const currentIndex = loopIndexes[loopId] || 0;
+
+			if (currentIndex + 1 < totalToReach) {
+				return restartStep || null;
+			}
+		}
+
+		if (stepData.conditionalNextSteps) {
+			const conditionMet = stepData.conditionalNextSteps.find((cond) => {
+				const sourceVal =
+					cond.sourceStep === currentStepId
+						? value
+						: newAnswers[cond.sourceStep];
+				const normalized = Array.isArray(sourceVal)
+					? sourceVal.flat()
+					: [sourceVal];
+				return normalized.includes(cond.value);
+			});
+			if (conditionMet) return conditionMet.nextStep;
+		}
+
+		if (nextStep) return nextStep;
+
+		const backtrackingPath = [...path]
+			.reverse()
+			.filter((id) => (PROJECT_TREE[id]?.scope ?? "project") !== "profile");
+
+		for (const stepId of backtrackingPath) {
+			const parentConfig = PROJECT_TREE[stepId];
+			if (!parentConfig?.conditionalNextSteps) continue;
+
+			const nextCond = parentConfig.conditionalNextSteps.find((cond) => {
+				const sourceValue = newAnswers[cond.sourceStep];
+				if (!sourceValue) return false;
+
+				const isMet = Array.isArray(sourceValue)
+					? sourceValue.includes(cond.value)
+					: sourceValue === cond.value;
+
+				const alreadyVisited = Object.keys(newAnswers).some(
+					(key) => key === cond.nextStep || key.startsWith(`${cond.nextStep}_`),
+				);
+
+				return isMet && !alreadyVisited;
+			});
+
+			if (nextCond) return nextCond.nextStep;
+		}
+
+		return null;
+	};
+
+	const formatQuestion = (step: StepConfig, indexes?: LoopIndexes): string => {
+		if (!step.question) return "";
+
+		const loopId = step.loopConfig?.loopId;
+		const currentIndex = loopId
+			? (indexes?.[loopId] ?? loopIndexes[loopId] ?? 0)
+			: 0;
+
+		const replacementValue = (currentIndex + 1).toString();
+		return step.question.replace(/{n}/g, replacementValue);
+	};
+	const askStep: AskStepFn = (stepId, currentMessages, indexes) => {
 		const step = PROJECT_TREE[stepId];
 
 		const botMessage: Message = {
 			id: crypto.randomUUID(),
 			role: "bot",
-			content: step.question,
+			content: formatQuestion(step, indexes),
 			type: "text",
 			stepId,
 		};
@@ -110,11 +194,11 @@ export const useChatLogic = ({
 		}
 	};
 
-	const handleNext = async (
-		nextStep: StepId,
-		label?: string,
-		value?: string,
-		showInChat: boolean = true,
+	const handleNext: HandleNextFn = async (
+		nextStep,
+		label,
+		value,
+		showInChat = true,
 	) => {
 		const scope = stepData?.scope ?? "project";
 		const cleanMessages = messages.filter((m) => m.type !== "options");
@@ -134,22 +218,57 @@ export const useChatLogic = ({
 			: cleanMessages;
 
 		const newAnswers = { ...answers };
+		let newLoopIndexes = { ...loopIndexes };
+
 		if (value) {
-			const existing = newAnswers[currentStep];
-			newAnswers[currentStep] = Array.isArray(existing)
-				? [...existing, value]
-				: [value];
+			const existing = newAnswers[currentStep] || [];
+			const currentArray = Array.isArray(existing) ? existing : [existing];
+			const incomingValues = Array.isArray(value) ? value : [value];
+
+			newAnswers[currentStep] = Array.from(
+				new Set([...currentArray, ...incomingValues]),
+			);
 		}
 
-		const finalMessages = askStep(nextStep, messagesAfterUser);
+		let targetStep = resolveNextStep(
+			currentStep,
+			newAnswers,
+			path,
+			value,
+			loopIndexes,
+			nextStep,
+		);
 
+		if (stepData.loopConfig?.counterValueKey) {
+			const { counterValueKey, loopId } = stepData.loopConfig;
+			const total = Number(newAnswers[counterValueKey]);
+			const current = loopIndexes[loopId] || 0;
+
+			if (current + 1 < total) {
+				newLoopIndexes = { ...loopIndexes, [loopId]: current + 1 };
+				setLoopIndexes(newLoopIndexes);
+			}
+		}
+
+		if (!targetStep) {
+			targetStep = "FINAL_CONFIRM";
+		}
+
+		const finalMessages = askStep(
+			targetStep,
+			messagesAfterUser,
+			newLoopIndexes,
+		);
+
+		const newPath = [...path, targetStep];
 		setAnswers(newAnswers);
-		setCurrentStep(nextStep);
+		setPath(newPath);
+		setCurrentStep(targetStep);
 
 		try {
 			if (scope === "profile") {
 				if (
-					nextStep === "START" &&
+					targetStep === "START" &&
 					newAnswers["ASK_FIRSTNAME"] &&
 					newAnswers["ASK_LASTNAME"]
 				) {
@@ -176,18 +295,21 @@ export const useChatLogic = ({
 					if (message.type === "options") {
 						return false;
 					}
-
 					const messageStepId = message.stepId as StepId;
 					const messageScope = PROJECT_TREE[messageStepId]?.scope ?? "project";
-
+					return messageScope !== "profile";
+				});
+				const projectPath = newPath.filter((stepId) => {
+					const messageScope = PROJECT_TREE[stepId]?.scope ?? "project";
 					return messageScope !== "profile";
 				});
 				if (!projectId) {
 					const response = await apiClient.post("/projects", {
 						category: value || "Général",
 						chatState: {
-							currentStep: nextStep,
+							currentStep: targetStep,
 							answers: projectAnswers,
+							path: projectPath,
 							messages: projectMessages,
 						},
 					});
@@ -195,7 +317,13 @@ export const useChatLogic = ({
 					router.push(`/projects/${newProject.id}`);
 					await refreshProjects();
 				} else {
-					await syncChatState(nextStep, projectAnswers, projectMessages);
+					await syncChatState(
+						targetStep,
+						projectAnswers,
+						projectMessages,
+						projectPath,
+						newLoopIndexes,
+					);
 				}
 			}
 		} catch (e) {

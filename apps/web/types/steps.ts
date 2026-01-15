@@ -23,16 +23,31 @@ export type FileType = "images" | "pdfs" | "all";
 
 export type StepInputMode = "text-only" | "file-only" | "mixed" | "none";
 
+export type OptionsMode = "single" | "multiple";
+
 export type IconName = "Home" | "Key" | "TrendingUp" | "Building2";
+
+export interface LoopConfig {
+	counterValueKey?: string;
+	loopId: string;
+	exitStep?: StepId;
+	restartStep?: StepId;
+}
 
 export type StepConfigOption = {
 	label: string;
 	value: string;
-	nextStep: StepId;
+	nextStep?: StepId;
 	description?: string;
 	iconName?: IconName;
 	colorScheme?: "blue" | "purple" | "emerald" | "orange" | "gray";
 };
+
+export interface ConditionalStep {
+	sourceStep: StepId;
+	value: string;
+	nextStep: StepId;
+}
 
 export interface StepConfig {
 	question: string;
@@ -41,7 +56,10 @@ export interface StepConfig {
 	allowedFileTypes?: FileType;
 	actionLabel?: string;
 	nextStep?: StepId;
+	conditionalNextSteps?: ConditionalStep[];
 	isOptional?: boolean;
 	options?: StepConfigOption[];
+	optionsMode?: OptionsMode;
 	scope?: StepScope;
+	loopConfig?: LoopConfig;
 }

@@ -1,19 +1,21 @@
 "use client";
 
 import ReactMarkdown from "react-markdown";
-import type { StepId } from "@/config/steps";
+import type { OptionsMode, StepId } from "@/config/steps";
 import { cn } from "@/lib/utils";
 import type { Message } from "@/types/project";
 import { ChatOptions } from "./chat-options";
 import { FilePreview } from "./file-preview";
 
 interface ChatMessageItemProps extends Message {
-	onSelect?: (nextStep: StepId, label: string, value: string) => void;
+	optionsMode?: OptionsMode;
+	onSelect?: (nextStep: StepId | null, label: string, value: string) => void;
 }
 
 export const ChatMessageItem = ({
 	role,
 	content,
+	optionsMode,
 	type,
 	options,
 	fileData,
@@ -28,7 +30,11 @@ export const ChatMessageItem = ({
 		>
 			{type === "options" && options && onSelect ? (
 				<div className="w-full max-w-[85%]">
-					<ChatOptions options={options} onSelect={onSelect} />
+					<ChatOptions
+						options={options}
+						mode={optionsMode}
+						onSelect={onSelect}
+					/>
 				</div>
 			) : type === "file" && fileData ? (
 				<div className="max-w-[85%]">

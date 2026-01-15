@@ -1,8 +1,7 @@
 import { toast } from "sonner";
-import type { StepId } from "@/config/steps";
 import { useProjects } from "@/context/ProjectContext";
 import { apiClient } from "@/lib/api-client";
-import type { Message, ProjectAnswers } from "@/types/project";
+import type { SyncChatStateFn } from "@/types/project";
 
 interface UseChatSyncProps {
 	projectId?: string;
@@ -11,10 +10,12 @@ interface UseChatSyncProps {
 export const useChatSync = ({ projectId }: UseChatSyncProps) => {
 	const { refreshProjects } = useProjects();
 
-	const syncChatState = async (
-		step: StepId,
-		currentAnswers: ProjectAnswers,
-		currentMessages: Message[],
+	const syncChatState: SyncChatStateFn = async (
+		step,
+		answers,
+		messages,
+		path,
+		loopIndexes,
 	) => {
 		if (!projectId) {
 			return;
@@ -23,8 +24,10 @@ export const useChatSync = ({ projectId }: UseChatSyncProps) => {
 		try {
 			const chatState = {
 				currentStep: step,
-				answers: currentAnswers,
-				messages: currentMessages.filter((m) => m.type !== "options"),
+				answers,
+				path,
+				loopIndexes,
+				messages: messages.filter((message) => message.type !== "options"),
 			};
 
 			await apiClient.patch(`/projects/${projectId}`, {

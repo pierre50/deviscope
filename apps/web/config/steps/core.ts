@@ -1,10 +1,10 @@
-import type { StepConfig } from "./types";
+import type { StepConfig } from "@/types/steps";
 
 export const coreSteps: Partial<Record<string, StepConfig>> = {
 	START: {
 		question: "Quel type de projet souhaitez-vous analyser ?",
 		options: [
-			{ label: "🏠 Travaux", value: "TRAVAUX", nextStep: "TRAVAUX" },
+			{ label: "🏠 Travaux", value: "TRAVAUX", nextStep: "TRAVAUX_START" },
 			{ label: "🏢 Projet Achat Immo", value: "IMMO", nextStep: "IMMO" },
 			{ label: "📄 Analyse Devis", value: "DEVIS", nextStep: "DEVIS" },
 			{ label: "🚗 Auto", value: "AUTO", nextStep: "AUTO" },

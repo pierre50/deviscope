@@ -1,16 +1,21 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { StepId } from "@/config/steps";
+import type { OptionsMode, StepId } from "@/config/steps";
 import type { Message } from "@/types/project";
 import { ChatMessageItem } from "./chat-message-item";
 
 interface ChatMessagesProps {
 	messages: Message[];
-	onSelect?: (nextStep: StepId, label: string, value: string) => void;
+	optionsMode?: OptionsMode;
+	onSelect?: (nextStep: StepId | null, label: string, value: string) => void;
 }
 
-export const ChatMessages = ({ messages, onSelect }: ChatMessagesProps) => {
+export const ChatMessages = ({
+	messages,
+	optionsMode,
+	onSelect,
+}: ChatMessagesProps) => {
 	const scrollRef = useRef<HTMLDivElement>(null);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll needs to trigger whenever messages array updates
@@ -33,7 +38,12 @@ export const ChatMessages = ({ messages, onSelect }: ChatMessagesProps) => {
 				}
 
 				return (
-					<ChatMessageItem key={message.id} {...message} onSelect={onSelect} />
+					<ChatMessageItem
+						key={message.id}
+						optionsMode={optionsMode}
+						{...message}
+						onSelect={onSelect}
+					/>
 				);
 			})}
 		</div>

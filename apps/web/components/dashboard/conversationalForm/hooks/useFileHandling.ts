@@ -4,12 +4,17 @@ import { validateProjectFile } from "@/lib/file-validation";
 import { quickScanFile } from "@/lib/scan";
 import type {
 	AddMessageFn,
+	HandleNextFn,
+	LoopIndexes,
 	Message,
 	ProjectAnswers,
 	ProjectFile,
+	SyncChatStateFn,
 } from "@/types/project";
 
 interface UseFileHandlingProps {
+	loopIndexes: LoopIndexes;
+	path: StepId[];
 	messages: Message[];
 	setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
 	currentStep: StepId;
@@ -18,22 +23,15 @@ interface UseFileHandlingProps {
 	setFiles: React.Dispatch<React.SetStateAction<ProjectFile[]>>;
 	projectId?: string;
 	addMessage: AddMessageFn;
-	syncChatState: (
-		step: StepId,
-		currentAnswers: ProjectAnswers,
-		currentMessages: Message[],
-	) => Promise<void>;
+	syncChatState: SyncChatStateFn;
 	setAnswers: React.Dispatch<React.SetStateAction<ProjectAnswers>>;
 	setIsAnalyzing: React.Dispatch<React.SetStateAction<boolean>>;
-	handleNext: (
-		nextStep: StepId,
-		label?: string,
-		value?: string,
-		showInChat?: boolean,
-	) => Promise<void>;
+	handleNext: HandleNextFn;
 }
 
 export const useFileHandling = ({
+	loopIndexes,
+	path,
 	messages,
 	setMessages,
 	setAnswers,
@@ -95,7 +93,13 @@ export const useFileHandling = ({
 		setMessages(finalMessages);
 
 		if (projectId) {
-			await syncChatState(currentStep, updatedAnswers, finalMessages);
+			await syncChatState(
+				currentStep,
+				updatedAnswers,
+				finalMessages,
+				path,
+				loopIndexes,
+			);
 		}
 	};
 
@@ -123,7 +127,7 @@ export const useFileHandling = ({
 			});
 
 			if (projectId) {
-				await syncChatState(currentStep, answers, messages);
+				await syncChatState(currentStep, answers, messages, path, loopIndexes);
 			}
 		}
 	};

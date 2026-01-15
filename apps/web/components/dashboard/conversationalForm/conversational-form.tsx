@@ -51,6 +51,12 @@ export const ConversationalForm = forwardRef(
 		const [answers, setAnswers] = useState<ProjectAnswers>(
 			initialData?.chatState.answers || {},
 		);
+		const [path, setPath] = useState<StepId[]>(
+			initialData?.chatState.path || [],
+		);
+		const [loopIndexes, setLoopIndexes] = useState<Record<string, number>>(
+			initialData?.chatState.loopIndexes || {},
+		);
 
 		const { syncChatState } = useChatSync({ projectId });
 
@@ -65,6 +71,10 @@ export const ConversationalForm = forwardRef(
 			inputMode,
 			allowedFile,
 		} = useChatLogic({
+			loopIndexes,
+			setLoopIndexes,
+			path,
+			setPath,
 			messages,
 			setMessages,
 			currentStep,
@@ -76,6 +86,8 @@ export const ConversationalForm = forwardRef(
 		});
 
 		const { handleFileUpload, injectExternalFile } = useFileHandling({
+			loopIndexes,
+			path,
 			messages,
 			setMessages,
 			files,
@@ -91,6 +103,8 @@ export const ConversationalForm = forwardRef(
 		});
 
 		const { handleStartExpertise } = useExpertise({
+			loopIndexes,
+			path,
 			messages,
 			currentStep,
 			setCurrentStep,
@@ -160,16 +174,31 @@ export const ConversationalForm = forwardRef(
 					return;
 				}
 
-				syncChatState(currentStep, answers, messages);
+				syncChatState(currentStep, answers, messages, path, loopIndexes);
 			}, 2000);
 
 			return () => clearTimeout(timer);
-		}, [messages, answers, currentStep, projectId, isAnalyzing, syncChatState]);
+		}, [
+			messages,
+			answers,
+			currentStep,
+			projectId,
+			isAnalyzing,
+			syncChatState,
+			path,
+		]);
 
 		return (
 			<div className="flex flex-col h-[650px] w-full max-w-3xl mx-auto border rounded-3xl bg-white shadow-xl overflow-hidden">
 				<div className="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50/30">
-					<ChatMessages messages={messages} onSelect={handleNext} />
+					<ChatMessages
+						messages={messages}
+						optionsMode={stepData.optionsMode}
+						onSelect={(stepId, label, value) => {
+							const targetStep = stepId || stepData.nextStep;
+							handleNext(targetStep, label, value);
+						}}
+					/>
 
 					{stepData.actionLabel && (
 						<div className="px-6 py-2 border-t bg-white flex justify-end">

@@ -4,12 +4,17 @@ import { useProjects } from "@/context/ProjectContext";
 import { apiClient } from "@/lib/api-client";
 import type {
 	AddMessageFn,
+	AskStepFn,
+	LoopIndexes,
 	Message,
 	ProjectAnswers,
 	ProjectFile,
+	SyncChatStateFn,
 } from "@/types/project";
 
 interface UseExpertiseProps {
+	loopIndexes: LoopIndexes;
+	path: StepId[];
 	messages: Message[];
 	currentStep: StepId;
 	setCurrentStep: React.Dispatch<React.SetStateAction<StepId>>;
@@ -18,16 +23,14 @@ interface UseExpertiseProps {
 	setFiles: React.Dispatch<React.SetStateAction<ProjectFile[]>>;
 	projectId?: string;
 	addMessage: AddMessageFn;
-	askStep: (stepId: StepId, currentMessages: Message[]) => Message[];
-	syncChatState: (
-		step: StepId,
-		currentAnswers: ProjectAnswers,
-		currentMessages: Message[],
-	) => Promise<void>;
+	askStep: AskStepFn;
+	syncChatState: SyncChatStateFn;
 	setIsAnalyzing: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const useExpertise = ({
+	loopIndexes,
+	path,
 	messages,
 	currentStep,
 	setCurrentStep,
@@ -35,7 +38,6 @@ export const useExpertise = ({
 	files,
 	setFiles,
 	projectId,
-	addMessage,
 	askStep,
 	syncChatState,
 	setIsAnalyzing,
@@ -96,7 +98,13 @@ export const useExpertise = ({
 			const finalMessages = askStep("LOOP_WAITING", updatedMessages);
 			setCurrentStep("LOOP_WAITING");
 
-			await syncChatState("LOOP_WAITING", answers, finalMessages);
+			await syncChatState(
+				"LOOP_WAITING",
+				answers,
+				finalMessages,
+				path,
+				loopIndexes,
+			);
 			await refreshProjects();
 
 			console.log("Expertise terminée");
