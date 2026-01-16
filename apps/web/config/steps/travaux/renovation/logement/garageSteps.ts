@@ -24,6 +24,5 @@ export const garageSteps: Record<string, StepConfig> = {
 					"Inclut l'isolation thermique et les finitions pour une pièce de vie.",
 			},
 		],
-		nextStep: null,
 	},
 };

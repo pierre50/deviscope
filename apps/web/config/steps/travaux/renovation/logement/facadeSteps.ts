@@ -20,6 +20,5 @@ export const facadeSteps: Record<string, StepConfig> = {
 		description:
 			"Dimensions en m² (largeur x longueur). Utilisez le point (.) pour les décimales. ex : 45.5 m²",
 		inputMode: "text-only",
-		nextStep: null,
 	},
 };

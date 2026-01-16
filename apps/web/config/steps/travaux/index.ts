@@ -19,7 +19,6 @@ export const travauxSteps: Record<string, StepConfig> = {
 				nextStep: "RENOVATION_TYPE",
 			},
 		],
-		completenessWeight: 5,
 	},
 
 	...reparationSteps,

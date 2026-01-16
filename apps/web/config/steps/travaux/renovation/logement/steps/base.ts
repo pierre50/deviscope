@@ -15,14 +15,12 @@ export const createBaseSteps = (
 		[`${prefix}_SURFACE`]: {
 			question: `Quelle est la surface totale de ${label} (en m²) ?`,
 			inputMode: "text-only",
-			completenessWeight: 10,
 			nextStep: `${prefix}_PIECES`,
 		},
 
 		[`${prefix}_PIECES`]: {
 			question: `Combien de pièces comporte ${label} ?`,
 			inputMode: "text-only",
-			completenessWeight: 10,
 			nextStep: `${prefix}_METIERS`,
 		},
 
@@ -101,7 +99,6 @@ export const createBaseSteps = (
 				},
 			],
 			nextStep: "FINAL_CONFIRM",
-			completenessWeight: 30,
 		},
-	};
+	} as any;
 };

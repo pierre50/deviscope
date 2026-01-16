@@ -14,6 +14,5 @@ export const createCloisonsSteps = (
 			{ label: "Verrière", value: "verriere" },
 			{ label: "Verrière sur muret", value: "verriere_muret" },
 		],
-		nextStep: null,
 	},
 });
