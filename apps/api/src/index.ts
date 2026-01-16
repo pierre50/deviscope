@@ -95,7 +95,7 @@ const start = async (): Promise<void> => {
 		await fastify.register(cors, {
 			origin:
 				fastify.config.NODE_ENV === "production"
-					? ["https://ton-site.com"]
+					? ["https://www.deviscope.fr", "https://deviscope.fr"]
 					: true,
 			methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
 			allowedHeaders: ["Content-Type", "Authorization"],
