@@ -1,20 +1,46 @@
 import type { FastifyInstance } from "fastify";
-import { ProfileService } from "../services/profile.service";
+import { AuthService } from "@/services/auth.service";
+import { ProfileService } from "@/services/profile.service";
 
 export async function profileRoutes(fastify: FastifyInstance) {
 	const profileService = new ProfileService(fastify);
+	const authService = new AuthService(fastify);
 
-	fastify.get("/profiles/me", async (request) => {
+	fastify.get("/me", async (request) => {
 		const userId = (request.user as any).id;
 		const profile = await profileService.getByUserId(userId);
 		return { data: profile };
 	});
 
-	fastify.patch("/profiles/me", async (request) => {
+	fastify.patch("/me", async (request) => {
 		const userId = (request.user as any).id;
-		const updates = request.body;
 
-		const profile = await profileService.update(userId, updates);
+		const { first_name, last_name, zip_code, region } = request.body as any;
+
+		const profile = await profileService.update(userId, {
+			first_name,
+			last_name,
+			zip_code,
+			region,
+		});
 		return { data: profile, success: true };
+	});
+
+	fastify.delete("/me", async (request, reply) => {
+		const authHeader = request.headers.authorization;
+		if (!authHeader) return reply.status(401).send({ message: "Non autorisé" });
+
+		const token = authHeader.replace("Bearer ", "");
+
+		try {
+			const userId = await authService.getUserIdFromToken(token);
+			await authService.deleteUserFull(userId);
+
+			return reply.status(204).send();
+		} catch (error) {
+			return reply
+				.status(500)
+				.send({ message: "Erreur lors de la suppression du compte" });
+		}
 	});
 }

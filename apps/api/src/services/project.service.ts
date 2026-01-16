@@ -85,8 +85,8 @@ export class ProjectService {
 
 			if (storageError) {
 				this.fastify.log.error(
-					"Erreur lors de la suppression des fichiers storage:",
 					storageError,
+					"Erreur lors de la suppression des fichiers storage",
 				);
 			}
 		}

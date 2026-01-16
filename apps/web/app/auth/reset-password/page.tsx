@@ -53,19 +53,13 @@ export default function ResetPasswordPage() {
 		setLoading(true);
 
 		try {
-			// 2. Appel à ton API Fastify avec le token en header
-			// On peut le passer manuellement ici pour être sûr
-			await apiClient.post(
-				"/auth/reset-password",
-				{ password },
-				false, // isFormData
-				{ Authorization: `Bearer ${token}` }, // On injecte le token du lien
-			);
+			await apiClient.post("/auth/reset-password", { password }, false, {
+				Authorization: `Bearer ${token}`,
+			});
 
 			setIsCompleted(true);
 			toast.success("Mot de passe mis à jour avec succès !");
 
-			// 3. On nettoie tout
 			logout();
 
 			setTimeout(() => {

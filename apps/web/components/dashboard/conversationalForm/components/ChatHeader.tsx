@@ -21,7 +21,7 @@ import type {
 	ProjectAnswers,
 	ProjectFile,
 } from "@/types/project";
-import { Button } from "../ui/button";
+import { Button } from "../../../ui/button";
 
 interface ChatHeaderProps {
 	messagesCount: number;
@@ -74,7 +74,6 @@ export function ChatHeader({
 
 	return (
 		<div className="flex-none w-full bg-white border-b relative">
-			{/* Barre de progression */}
 			<div className="absolute top-0 left-0 w-full h-[3px] bg-slate-100">
 				<div
 					className="h-full bg-blue-600 transition-all duration-700 ease-in-out"
@@ -83,7 +82,6 @@ export function ChatHeader({
 			</div>
 
 			<div className="px-6 py-4 flex justify-between items-center">
-				{/* GAUCHE : Statut */}
 				<div className="flex items-center gap-2 flex-1">
 					<div
 						className={`h-2 w-2 rounded-full ${projectId ? "bg-green-500" : "bg-blue-500 animate-pulse"}`}
@@ -93,7 +91,6 @@ export function ChatHeader({
 					</span>
 				</div>
 
-				{/* MILIEU : Pourcentage */}
 				<div className="flex flex-col items-center flex-1">
 					<span className="text-[9px] font-bold text-slate-400 uppercase tracking-tight">
 						Avancement
@@ -105,7 +102,6 @@ export function ChatHeader({
 					</div>
 				</div>
 
-				{/* DROITE : Action Recommencer avec AlertDialog */}
 				<div className="flex justify-end flex-1">
 					{!projectId && !profile && messagesCount > 1 && (
 						<AlertDialog>

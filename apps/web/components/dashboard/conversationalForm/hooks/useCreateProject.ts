@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { useProjects } from "@/context/ProjectContext";
+import { useProjects } from "@/context/ProjectsContext";
 import { apiClient } from "@/lib/api-client";
 import type { Message, ProjectAnswers } from "@/types/project";
 import type { StepId } from "@/types/steps";

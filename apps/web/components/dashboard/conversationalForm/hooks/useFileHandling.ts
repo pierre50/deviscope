@@ -104,8 +104,6 @@ export const useFileHandling = ({
 	};
 
 	const injectExternalFile = async (newFile: ProjectFile) => {
-		setFiles((prev) => [...prev, newFile]);
-
 		setFiles((prev) => [
 			...prev,
 			{

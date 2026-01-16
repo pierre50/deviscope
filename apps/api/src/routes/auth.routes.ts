@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { AuthService } from "../services/auth.service";
+import { AuthService } from "@/services/auth.service";
 
 export async function authRoutes(fastify: FastifyInstance) {
 	const authService = new AuthService(fastify);
@@ -13,21 +13,22 @@ export async function authRoutes(fastify: FastifyInstance) {
 			);
 		}
 
-		const { data, error } =
-			await fastify.supabase.auth.exchangeCodeForSession(code);
+		try {
+			const data = await authService.exchangeCodeForSession(code);
 
-		if (error || !data.session) {
+			const frontendUrl = new URL(
+				`${fastify.config.FRONTEND_URL}/auth/session`,
+			);
+			frontendUrl.searchParams.set("access_token", data.session.access_token);
+			frontendUrl.searchParams.set("refresh_token", data.session.refresh_token);
+
+			return reply.redirect(frontendUrl.toString());
+		} catch (error: any) {
 			fastify.log.error(error);
 			return reply.redirect(
 				`${fastify.config.FRONTEND_URL}/login?error=auth_failed`,
 			);
 		}
-
-		const frontendUrl = new URL(`${fastify.config.FRONTEND_URL}/auth/session`);
-		frontendUrl.searchParams.set("access_token", data.session.access_token);
-		frontendUrl.searchParams.set("refresh_token", data.session.refresh_token);
-
-		return reply.redirect(frontendUrl.toString());
 	});
 
 	fastify.post("/auth/signup", async (request, reply) => {
@@ -47,6 +48,7 @@ export async function authRoutes(fastify: FastifyInstance) {
 			const data = await authService.signIn(request.body as any);
 			return { data, success: true };
 		} catch (error: any) {
+			console.log(error);
 			return reply.status(401).send({ message: "Identifiants invalides" });
 		}
 	});
@@ -54,6 +56,11 @@ export async function authRoutes(fastify: FastifyInstance) {
 	fastify.post("/auth/forgot-password", async (request, reply) => {
 		try {
 			const { email } = request.body as { email: string };
+
+			if (!email || typeof email !== "string" || !email.includes("@")) {
+				return reply.status(400).send({ message: "Email valide requis" });
+			}
+
 			const origin = request.headers.origin || "http://localhost:3000";
 
 			await authService.sendResetPasswordEmail(email, origin);
@@ -74,22 +81,7 @@ export async function authRoutes(fastify: FastifyInstance) {
 		}
 
 		try {
-			const {
-				data: { user },
-				error: authError,
-			} = await fastify.supabase.auth.getUser(token);
-
-			if (authError || !user) {
-				return reply.status(401).send({ message: "Lien expiré ou invalide" });
-			}
-
-			const { error: updateError } =
-				await fastify.supabase.auth.admin.updateUserById(user.id, {
-					password: password,
-				});
-
-			if (updateError) throw updateError;
-
+			await authService.resetPasswordWithToken(token, password);
 			return { message: "Mot de passe mis à jour" };
 		} catch (error: any) {
 			fastify.log.error(error);

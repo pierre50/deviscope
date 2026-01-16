@@ -1,50 +1,56 @@
 "use client";
 
-import {
-	createContext,
-	type ReactNode,
-	useCallback,
-	useContext,
-	useState,
-} from "react";
+import type React from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { apiClient } from "@/lib/api-client";
 import type { Project } from "@/types/project";
 
-interface ProjectContextType {
-	projects: Project[];
+type ProjectContextType = {
+	project: Project | null;
 	loading: boolean;
-	refreshProjects: () => Promise<void>;
-}
+	refreshProject: () => Promise<void>;
+};
 
 const ProjectContext = createContext<ProjectContextType | undefined>(undefined);
 
-export function ProjectProvider({ children }: { children: ReactNode }) {
-	const [projects, setProjects] = useState<Project[]>([]);
-	const [loading, setLoading] = useState(false);
+export function ProjectProvider({
+	children,
+	projectId,
+}: {
+	children: React.ReactNode;
+	projectId: string;
+}) {
+	const [project, setProject] = useState<Project | null>(null);
+	const [loading, setLoading] = useState(true);
 
-	const refreshProjects = useCallback(async () => {
-		setLoading(true);
+	const fetchProject = async () => {
 		try {
-			const res = await apiClient.get("/projects");
-			setProjects(res.data || []);
-		} catch (err) {
-			console.error("Erreur lors du fetch des projets", err);
+			const res = await apiClient.get(`/projects/${projectId}`);
+			setProject(res.data);
+		} catch (error) {
+			console.error("Erreur chargement projet:", error);
 		} finally {
 			setLoading(false);
 		}
-	}, []);
+	};
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: fetch only on projectId change
+	useEffect(() => {
+		fetchProject();
+	}, [projectId]);
 
 	return (
-		<ProjectContext.Provider value={{ projects, loading, refreshProjects }}>
+		<ProjectContext.Provider
+			value={{ project, loading, refreshProject: fetchProject }}
+		>
 			{children}
 		</ProjectContext.Provider>
 	);
 }
 
-export function useProjects() {
+export const useProject = () => {
 	const context = useContext(ProjectContext);
-	if (!context) {
-		return { projects: [], loading: false, refreshProjects: () => {} };
-	}
+	if (!context)
+		throw new Error("useProject doit être utilisé dans un ProjectProvider");
 	return context;
-}
+};

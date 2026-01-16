@@ -25,6 +25,13 @@ export const SecureMedia = ({
 	useEffect(() => {
 		if (!url) return;
 
+		// Les blob URLs peuvent être utilisées directement
+		if (url.startsWith("blob:")) {
+			setBlobUrl(url);
+			setStatus("success");
+			return;
+		}
+
 		const loadMedia = async () => {
 			try {
 				setStatus("loading");
@@ -42,7 +49,7 @@ export const SecureMedia = ({
 		loadMedia();
 
 		return () => {
-			if (blobUrl) URL.revokeObjectURL(blobUrl);
+			if (blobUrl && !blobUrl.startsWith("blob:")) URL.revokeObjectURL(blobUrl);
 		};
 	}, [url]);
 
@@ -69,17 +76,18 @@ export const SecureMedia = ({
 
 	if (type === "application/pdf") {
 		return (
-			<div
-				className="group relative cursor-pointer"
+			<button
+				type="button"
+				className="group relative cursor-pointer w-full text-left focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-md"
 				onClick={() => window.open(blobUrl, "_blank")}
 			>
 				<PdfPreview url={url} />
-				<div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-md">
+				<div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity flex items-center justify-center rounded-md">
 					<span className="bg-white text-xs font-bold px-2 py-1 rounded shadow-sm">
 						Ouvrir
 					</span>
 				</div>
-			</div>
+			</button>
 		);
 	}
 

@@ -5,7 +5,7 @@ import type { OptionsMode, StepId } from "@/config/steps";
 import { cn } from "@/lib/utils";
 import type { Message } from "@/types/project";
 import { ChatOptions } from "./chat-options";
-import { FilePreview } from "./file-preview";
+import { FilePreview } from "../../file-preview";
 
 interface ChatMessageItemProps extends Message {
 	optionsMode?: OptionsMode;

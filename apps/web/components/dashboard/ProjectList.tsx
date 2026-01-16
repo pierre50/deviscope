@@ -9,12 +9,11 @@ import {
 	SidebarMenuButton,
 	SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { useProjects } from "@/context/ProjectContext";
+import { useProjects } from "@/context/ProjectsContext";
 
 export function ProjectList() {
 	const pathname = usePathname();
 
-	
 	const { projects, loading, refreshProjects } = useProjects();
 
 	useEffect(() => {

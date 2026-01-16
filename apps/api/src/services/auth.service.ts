@@ -53,8 +53,8 @@ export class AuthService {
 			return authData.user;
 		} catch (error) {
 			this.fastify.log.error(
-				"CRITICAL: Profil fail, rollback de l'user auth:",
 				error,
+				"CRITICAL: Profil fail, rollback de l'user auth",
 			);
 
 			await this.fastify.supabase.auth.admin.deleteUser(authData.user.id);
@@ -99,7 +99,45 @@ export class AuthService {
 		return data;
 	}
 
-	private async getUserIdFromToken(token: string) {
+	async exchangeCodeForSession(code: string) {
+		const { data, error } =
+			await this.fastify.supabase.auth.exchangeCodeForSession(code);
+
+		if (error) throw error;
+		if (!data.session) throw new Error("Aucune session créée");
+
+		return data;
+	}
+
+	async resetPasswordWithToken(token: string, password: string) {
+		const {
+			data: { user },
+			error: authError,
+		} = await this.fastify.supabase.auth.getUser(token);
+
+		if (authError || !user) throw new Error("Lien expiré ou invalide");
+
+		const { error: updateError } =
+			await this.fastify.supabase.auth.admin.updateUserById(user.id, {
+				password,
+			});
+
+		if (updateError) throw updateError;
+	}
+
+	async deleteUserFull(userId: string) {
+		await this.fastify.supabase.storage
+			.from("documents")
+			.remove([`${userId}/`]);
+
+		await this.fastify.supabase.from("profiles").delete().eq("id", userId);
+
+		const { error } = await this.fastify.supabase.auth.admin.deleteUser(userId);
+
+		if (error) throw error;
+	}
+
+	async getUserIdFromToken(token: string) {
 		const {
 			data: { user },
 			error,

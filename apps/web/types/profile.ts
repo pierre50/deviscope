@@ -5,4 +5,17 @@ export interface UserProfile {
 	lastName?: string;
 	avatarUrl?: string;
 	role: "admin" | "user" | "enterprise" | "guest";
+	zipCode?: string;
+	region?: string;
+	country?: string;
+	creditsBalance: number;
+	planType: "free" | "pro" | "enterprise";
+	subscriptionStatus:
+		| "active"
+		| "past_due"
+		| "canceled"
+		| "unpaid"
+		| "inactive";
+	stripeCustomerId?: string;
+	nextResetDate?: string;
 }

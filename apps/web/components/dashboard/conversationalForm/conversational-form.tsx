@@ -18,9 +18,9 @@ import type {
 	ProjectAnswers,
 	ProjectFile,
 } from "@/types/project";
-import { ChatHeader } from "../ChatHeader";
-import { ChatInput } from "../chat-input";
-import { ChatMessages } from "../chat-messages";
+import { ChatHeader } from "./components/ChatHeader";
+import { ChatInput } from "./components/chat-input";
+import { ChatMessages } from "./components/chat-messages";
 import { useChatLogic } from "./hooks/useChatLogic";
 import { useChatSync } from "./hooks/useChatSync";
 import { useCreateProject } from "./hooks/useCreateProject";
@@ -214,6 +214,7 @@ export const ConversationalForm = forwardRef(
 			path,
 		]);
 
+		// biome-ignore lint/correctness/useExhaustiveDependencies: create project after user connected
 		useEffect(() => {
 			if (profile && !projectId) {
 				const hasAnswers = Object.keys(answers).length > 0;

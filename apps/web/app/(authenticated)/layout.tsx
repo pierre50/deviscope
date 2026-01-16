@@ -4,6 +4,7 @@ import { LayoutDashboard, Loader2, Plus } from "lucide-react";
 import Link from "next/link";
 import { NavUser } from "@/components/dashboard/NavUser";
 import { ProjectList } from "@/components/dashboard/ProjectList";
+import { SidebarCredits } from "@/components/dashboard/SidebarCredits";
 import {
 	Sidebar,
 	SidebarContent,
@@ -17,7 +18,7 @@ import {
 	SidebarSeparator,
 	SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { ProjectProvider } from "@/context/ProjectContext";
+import { ProjectsProvider } from "@/context/ProjectsContext";
 import { useUser } from "@/context/UserContext";
 
 export default function AuthenticatedLayout({
@@ -39,7 +40,7 @@ export default function AuthenticatedLayout({
 	}
 
 	return (
-		<ProjectProvider>
+		<ProjectsProvider>
 			<SidebarProvider>
 				<div className="flex min-h-screen w-full">
 					<Sidebar collapsible="icon" className="shrink-0 border-r">
@@ -79,22 +80,13 @@ export default function AuthenticatedLayout({
 								<ProjectList />
 							</SidebarGroup>
 						</SidebarContent>
+						<SidebarCredits />
 						<NavUser />
 					</Sidebar>
 
-					<div className="flex flex-1 flex-col min-w-0 h-screen overflow-hidden">
-						<header className="flex h-16 shrink-0 items-center gap-2 border-b bg-white px-6">
-							<h2 className="text-sm font-medium text-slate-500">
-								Tableau de bord
-							</h2>
-						</header>
-
-						<main className="flex-1 overflow-y-auto bg-slate-50/50 p-6 md:p-8">
-							<div className="mx-auto max-w-7xl">{children}</div>
-						</main>
-					</div>
+					<div className="w-full h-full px-0">{children}</div>
 				</div>
 			</SidebarProvider>
-		</ProjectProvider>
+		</ProjectsProvider>
 	);
 }

@@ -71,9 +71,6 @@ export const ChatInput = ({
 				asChild
 				className="rounded-xl hover:bg-gray-100 disabled:opacity-50"
 				disabled={!isFileAllowed}
-				onClick={() => {
-					return fileInputRef.current?.click();
-				}}
 			>
 				<label htmlFor="file-upload">
 					<Paperclip className="h-5 w-5 text-gray-400" />
@@ -82,9 +79,6 @@ export const ChatInput = ({
 			</Button>
 
 			<input
-				disabled={!isTextAllowed}
-				value={inputValue}
-				onChange={(e) => setInputValue(e.target.value)}
 				className={cn(
 					"flex-1 px-4 py-2 text-sm bg-gray-100 rounded-xl focus:outline-none focus:ring-2 transition-all",
 					!isTextAllowed

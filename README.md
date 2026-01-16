@@ -138,3 +138,4 @@ pnpm i
 pnpm dev
 pnpm exec supabase migration new xxx
 pnpm exec supabase db push
+stripe listen --forward-to localhost:3002/api/webhooks/stripe

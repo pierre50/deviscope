@@ -1,7 +1,7 @@
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import type { StepId } from "@/config/steps";
-import { useProjects } from "@/context/ProjectContext";
+import { useProjects } from "@/context/ProjectsContext";
 import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 import type {

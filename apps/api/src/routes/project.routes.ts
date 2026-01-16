@@ -1,10 +1,10 @@
 import type { FastifyInstance } from "fastify";
-import { ProjectService } from "../services/project.service";
+import { ProjectService } from "@/services/project.service";
 
 export async function projectRoutes(fastify: FastifyInstance) {
 	const projectService = new ProjectService(fastify);
 
-	fastify.get("/projects", async (request, reply) => {
+	fastify.get("/", async (request, reply) => {
 		try {
 			const projects = await projectService.getAll((request.user as any).id);
 			return { data: projects };
@@ -13,7 +13,7 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
-	fastify.get("/projects/:id", async (request, reply) => {
+	fastify.get("/:id", async (request, reply) => {
 		const { id } = request.params as { id: string };
 		try {
 			const project = await projectService.getById(
@@ -28,7 +28,7 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
-	fastify.post("/projects", async (request, reply) => {
+	fastify.post("/", async (request, reply) => {
 		const { category, chat_state } = request.body as any;
 		try {
 			const newProject = await projectService.create({
@@ -42,7 +42,7 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
-	fastify.patch("/projects/:id", async (request, reply) => {
+	fastify.patch("/:id", async (request, reply) => {
 		const { id } = request.params as { id: string };
 		const { chat_state, status } = request.body as any;
 		try {
@@ -62,7 +62,7 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
-	fastify.delete("/projects/:id", async (request, reply) => {
+	fastify.delete("/:id", async (request, reply) => {
 		const { id } = request.params as { id: string };
 		try {
 			await projectService.delete(id, (request.user as any).id);
@@ -74,7 +74,7 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
-	fastify.post("/projects/:id/analyze", async (request, reply) => {
+	fastify.post("/:id/analyze", async (request, reply) => {
 		const { id } = request.params as { id: string };
 		try {
 			const aiResult = await projectService.analyze(
@@ -88,7 +88,7 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
-	fastify.post("/projects/:id/upload", async (request, reply) => {
+	fastify.post("/:id/upload", async (request, reply) => {
 		const { id } = request.params as { id: string };
 		const data = await request.file();
 
@@ -120,7 +120,7 @@ export async function projectRoutes(fastify: FastifyInstance) {
 	});
 
 	fastify.get(
-		"/projects/:projectId/files/:fileId/view",
+		"/:projectId/files/:fileId/view",
 		async (request, reply) => {
 			const { projectId, fileId } = request.params as {
 				projectId: string;

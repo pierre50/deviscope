@@ -1,6 +1,7 @@
 "use client";
 
 import { LogOut, Mail, MoreHorizontal, Settings } from "lucide-react";
+import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
 	DropdownMenu,
@@ -22,10 +23,6 @@ export function NavUser() {
 	const { profile, logout } = useUser();
 
 	const initial = profile?.firstName?.charAt(0) || "U";
-
-	const handleLogout = () => {
-		logout();
-	};
 
 	return (
 		<SidebarFooter className="p-4">
@@ -65,10 +62,12 @@ export function NavUser() {
 							sideOffset={4}
 						>
 							<DropdownMenuGroup>
-								<DropdownMenuItem className="cursor-pointer gap-2">
-									<Settings className="h-4 w-4" />
-									Paramètres
-								</DropdownMenuItem>
+								<Link href="/settings" className="w-full">
+									<DropdownMenuItem className="cursor-pointer gap-2">
+										<Settings className="h-4 w-4" />
+										Paramètres
+									</DropdownMenuItem>
+								</Link>
 								<DropdownMenuItem className="cursor-pointer gap-2">
 									<Mail className="h-4 w-4" />
 									Nous contacter
@@ -78,7 +77,7 @@ export function NavUser() {
 							<DropdownMenuSeparator />
 
 							<DropdownMenuItem
-								onClick={handleLogout}
+								onClick={logout}
 								className="cursor-pointer gap-2 text-red-600 focus:text-red-600 focus:bg-red-50"
 							>
 								<LogOut className="h-4 w-4" />

@@ -1,20 +1,16 @@
 "use client";
 
 import { AlertCircle, FileText, Loader2, PlusCircle } from "lucide-react";
-import { useParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+import { useRef, useState } from "react";
 import { ConversationalForm } from "@/components/dashboard/conversationalForm/conversational-form";
 import { DocumentGrid } from "@/components/dashboard/document-grid";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { apiClient } from "@/lib/api-client";
-import type { Project, ProjectFile } from "@/types/project";
+import { useProject } from "@/context/ProjectContext";
+import type { ProjectFile } from "@/types/project";
 
 export default function ProjectPage() {
-	const params = useParams();
 	const formRef = useRef<any>(null);
-	const [project, setProject] = useState<Project>();
-	const [loading, setLoading] = useState(true);
+	const { project, loading } = useProject();
 	const [files, setFiles] = useState<ProjectFile[]>([]);
 
 	const handleManualUpload = (file: ProjectFile) => {
@@ -22,27 +18,6 @@ export default function ProjectPage() {
 			formRef.current.notifyExternalUpload(file);
 		}
 	};
-
-	useEffect(() => {
-		const fetchProject = async () => {
-			try {
-				const res = await apiClient.get(`/projects/${params.id}`);
-
-				const projectData = res.data;
-				setProject(projectData);
-				setFiles(projectData.files || []);
-			} catch (error) {
-				console.error("Erreur fetch projet:", error);
-				toast.error("Impossible de charger le projet");
-			} finally {
-				setLoading(false);
-			}
-		};
-
-		if (params.id) {
-			fetchProject();
-		}
-	}, [params.id]);
 
 	if (loading) {
 		return (

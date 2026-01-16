@@ -10,8 +10,25 @@ import Fastify, {
 	type FastifyRequest,
 } from "fastify";
 import snakecaseKeys from "snakecase-keys";
-import supabasePlugin from "./plugins/supabase"; // On va créer ce petit fichier
-import { apiRoutes } from "./routes/api";
+import supabasePlugin from "@/plugins/supabase";
+import { apiRoutes } from "@/routes/api";
+import { stripeWebhook } from "./webhooks/stripe.webhook";
+
+declare module "fastify" {
+	interface FastifyRequest {
+		user: {
+			id: string;
+			email: string;
+			firstName?: string;
+			lastName?: string;
+			avatarUrl?: string;
+			role: "admin" | "user" | "enterprise" | "guest";
+			zipCode?: string;
+			region?: string;
+			country?: string;
+		};
+	}
+}
 
 interface EnvConfig {
 	BACKEND_URL: string;
@@ -22,6 +39,8 @@ interface EnvConfig {
 	REPLICATE_API_TOKEN: string;
 	NODE_ENV: string;
 	PORT: string;
+	STRIPE_SECRET_KEY: string;
+	STRIPE_WEBHOOK_SECRET: string;
 }
 
 declare module "fastify" {
@@ -44,6 +63,8 @@ const schema = {
 		"REPLICATE_API_TOKEN",
 		"BACKEND_URL",
 		"FRONTEND_URL",
+		"STRIPE_SECRET_KEY",
+		"STRIPE_WEBHOOK_SECRET",
 	],
 	properties: {
 		BACKEND_URL: { type: "string", default: "http://localhost:3002" },
@@ -58,6 +79,8 @@ const schema = {
 			default: "development",
 		},
 		PORT: { type: "string", default: "3002" },
+		STRIPE_SECRET_KEY: { type: "string" },
+		STRIPE_WEBHOOK_SECRET: { type: "string" },
 	},
 };
 
@@ -133,7 +156,7 @@ const start = async (): Promise<void> => {
 
 		fastify.addHook("preHandler", async (request) => {
 			if (request.body && typeof request.body === "object") {
-				request.body = snakecaseKeys(request.body as object, {
+				request.body = snakecaseKeys(request.body as any, {
 					deep: true,
 					exclude: [TECHNICAL_ID_REGEX],
 				});
@@ -144,6 +167,8 @@ const start = async (): Promise<void> => {
 			status: "OK",
 			timestamp: new Date().toISOString(),
 		}));
+
+		await fastify.register(stripeWebhook, { prefix: "/api/webhooks" });
 
 		await fastify.register(apiRoutes, { prefix: "/api" });
 
