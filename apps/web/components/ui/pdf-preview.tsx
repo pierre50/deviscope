@@ -22,17 +22,13 @@ export const PdfPreview = ({
 		const render = async () => {
 			try {
 				setLoading(true);
-				// 2. Récupération du fichier via ton client sécurisé
 				const blob = await apiClient.get(url, { responseType: "blob" });
 				const arrayBuffer = await (blob as Blob).arrayBuffer();
 
-				// 3. Chargement du document
 				const loadingTask = pdfjs.getDocument({ data: arrayBuffer });
 				const pdf = await loadingTask.promise;
 				const page = await pdf.getPage(1);
 
-				// 4. Préparation du rendu Canvas
-				// On met une échelle un peu plus haute (1.5) pour que ce soit net
 				const viewport = page.getViewport({ scale: 1.5 });
 
 				if (!isMounted || !canvasRef.current) return;
@@ -46,9 +42,9 @@ export const PdfPreview = ({
 				const renderContext = {
 					canvasContext: context!,
 					viewport: viewport,
+					canvas: canvas,
 				};
 
-				// 5. Rendu visuel
 				await page.render(renderContext).promise;
 
 				if (isMounted) setLoading(false);

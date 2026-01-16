@@ -1,3 +1,5 @@
+"use client";
+
 import { Loader2 } from "lucide-react";
 import {
 	forwardRef,
@@ -6,6 +8,7 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { AuthModal } from "@/components/auth/AuthModal";
 import { Button } from "@/components/ui/button";
 import { PROJECT_TREE, type StepId } from "@/config/steps";
 import { useUser } from "@/context/UserContext";
@@ -15,16 +18,18 @@ import type {
 	ProjectAnswers,
 	ProjectFile,
 } from "@/types/project";
+import { ChatHeader } from "../ChatHeader";
 import { ChatInput } from "../chat-input";
 import { ChatMessages } from "../chat-messages";
 import { useChatLogic } from "./hooks/useChatLogic";
 import { useChatSync } from "./hooks/useChatSync";
+import { useCreateProject } from "./hooks/useCreateProject";
 import { useExpertise } from "./hooks/useExpertise";
 import { useFileHandling } from "./hooks/useFileHandling";
 
 interface ConversationalFormProps {
 	projectId?: string;
-	initialData?: Project;
+	initialData?: Partial<Project> & { chatState: any };
 	files: ProjectFile[];
 	setFiles: React.Dispatch<React.SetStateAction<ProjectFile[]>>;
 }
@@ -36,6 +41,7 @@ export const ConversationalForm = forwardRef(
 	) => {
 		const isFirstRender = useRef(true);
 
+		const { createProject, isCreating } = useCreateProject();
 		const { profile } = useUser();
 
 		const [messages, setMessages] = useState<Message[]>(
@@ -43,8 +49,7 @@ export const ConversationalForm = forwardRef(
 		);
 
 		const [currentStep, setCurrentStep] = useState<StepId>(
-			initialData?.chatState.currentStep ||
-				(profile?.firstName ? "START" : "ASK_FIRSTNAME"),
+			initialData?.chatState.currentStep || "START",
 		);
 
 		const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -57,6 +62,7 @@ export const ConversationalForm = forwardRef(
 		const [loopIndexes, setLoopIndexes] = useState<Record<string, number>>(
 			initialData?.chatState.loopIndexes || {},
 		);
+		const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
 		const { syncChatState } = useChatSync({ projectId });
 
@@ -124,6 +130,24 @@ export const ConversationalForm = forwardRef(
 			},
 		}));
 
+		const onFinalClick = async () => {
+			if (!profile) {
+				setIsAuthModalOpen(true);
+			} else {
+				await handleStartExpertise();
+			}
+		};
+
+		const handleCreateAndRedirect = async () => {
+			await createProject({
+				category: answers["START"]?.[0] || "Général",
+				currentStep: currentStep,
+				answers: answers,
+				path: path,
+				messages: messages.filter((m) => m.type !== "options"),
+			});
+		};
+
 		useEffect(() => {
 			const initChat = () => {
 				if (messages.length === 0) {
@@ -159,8 +183,9 @@ export const ConversationalForm = forwardRef(
 			return () => clearTimeout(timer);
 		}, [askStep, messages, currentStep]);
 
+		// biome-ignore lint/correctness/useExhaustiveDependencies: do not use profile to avoid early saves
 		useEffect(() => {
-			if (!projectId || isAnalyzing) {
+			if (profile && (!projectId || isAnalyzing)) {
 				return;
 			}
 			if (isFirstRender.current) {
@@ -185,12 +210,45 @@ export const ConversationalForm = forwardRef(
 			projectId,
 			isAnalyzing,
 			syncChatState,
+			loopIndexes,
 			path,
 		]);
 
+		useEffect(() => {
+			if (profile && !projectId) {
+				const hasAnswers = Object.keys(answers).length > 0;
+
+				if (hasAnswers) {
+					handleCreateAndRedirect();
+				}
+			}
+		}, [profile, projectId]);
+
 		return (
-			<div className="flex flex-col h-[650px] w-full max-w-3xl mx-auto border rounded-3xl bg-white shadow-xl overflow-hidden">
+			<div className="flex flex-col h-full w-full bg-white overflow-hidden border rounded-3xl shadow-xl">
+				<ChatHeader
+					messagesCount={messages.length}
+					currentStep={currentStep}
+					path={path}
+					setMessages={setMessages}
+					setAnswers={setAnswers}
+					setPath={setPath}
+					setLoopIndexes={setLoopIndexes}
+					setCurrentStep={setCurrentStep}
+					setFiles={setFiles}
+				/>
 				<div className="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50/30">
+					{isCreating && (
+						<div className="absolute inset-0 z-50 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center">
+							<Loader2 className="h-10 w-10 animate-spin text-blue-600 mb-4" />
+							<p className="font-bold text-lg text-slate-800">
+								Préparation de votre espace...
+							</p>
+							<p className="text-sm text-slate-500">
+								Analyse de vos données en cours
+							</p>
+						</div>
+					)}
 					<ChatMessages
 						messages={messages}
 						optionsMode={stepData.optionsMode}
@@ -209,7 +267,7 @@ export const ConversationalForm = forwardRef(
 										currentStep === "LOOP_WAITING" ||
 										stepData.nextStep === "FINAL_CONFIRM"
 									) {
-										handleStartExpertise();
+										onFinalClick();
 									} else if (stepData.nextStep) {
 										handleNext(
 											stepData.nextStep,
@@ -236,7 +294,7 @@ export const ConversationalForm = forwardRef(
 						<div className="flex justify-center pt-4">
 							<Button
 								className="bg-blue-600 hover:scale-105 transition-all text-white px-8 py-6 rounded-2xl shadow-lg"
-								onClick={handleStartExpertise}
+								onClick={onFinalClick}
 							>
 								🚀 Lancer l'expertise IA
 							</Button>
@@ -246,20 +304,25 @@ export const ConversationalForm = forwardRef(
 						<div className="flex justify-center pt-4">
 							<Button
 								className="bg-blue-600 hover:scale-105 transition-all text-white px-8 py-6 rounded-2xl shadow-lg"
-								onClick={handleStartExpertise}
+								onClick={onFinalClick}
 							>
 								🚀 Re-lancer l'expertise IA
 							</Button>
 						</div>
 					)}
 				</div>
-
 				<ChatInput
 					onFileSelect={handleFileUpload}
 					allowedFileTypes={allowedFile}
 					onSendMessage={sendMessage}
 					mode={inputMode}
 					placeholder={getPlaceholder()}
+				/>
+
+				<AuthModal
+					open={isAuthModalOpen}
+					defaultMode="signup"
+					onOpenChange={setIsAuthModalOpen}
 				/>
 			</div>
 		);

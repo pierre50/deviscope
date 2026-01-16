@@ -2,19 +2,24 @@ import type { FastifyInstance } from "fastify";
 import { ProjectService } from "../services/project.service";
 
 export async function projectRoutes(fastify: FastifyInstance) {
-	fastify.get("/projects", async (request: any, reply) => {
+	const projectService = new ProjectService(fastify);
+
+	fastify.get("/projects", async (request, reply) => {
 		try {
-			const projects = await ProjectService.getAll(request.user.id);
+			const projects = await projectService.getAll((request.user as any).id);
 			return { data: projects };
 		} catch (error: any) {
 			return reply.status(500).send({ error: error.message });
 		}
 	});
 
-	fastify.get("/projects/:id", async (request: any, reply) => {
+	fastify.get("/projects/:id", async (request, reply) => {
 		const { id } = request.params as { id: string };
 		try {
-			const project = await ProjectService.getById(id, request.user.id);
+			const project = await projectService.getById(
+				id,
+				(request.user as any).id,
+			);
 			if (!project)
 				return reply.status(404).send({ error: "Projet non trouvé" });
 			return { data: project };
@@ -23,13 +28,13 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
-	fastify.post("/projects", async (request: any, reply) => {
+	fastify.post("/projects", async (request, reply) => {
 		const { category, chat_state } = request.body as any;
 		try {
-			const newProject = await ProjectService.create({
+			const newProject = await projectService.create({
 				category,
 				chat_state,
-				user_id: request.user.id,
+				user_id: (request.user as any).id,
 			});
 			return reply.status(201).send({ data: newProject });
 		} catch (error: any) {
@@ -37,14 +42,18 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
-	fastify.patch("/projects/:id", async (request: any, reply) => {
+	fastify.patch("/projects/:id", async (request, reply) => {
 		const { id } = request.params as { id: string };
 		const { chat_state, status } = request.body as any;
 		try {
-			const updatedProject = await ProjectService.update(id, request.user.id, {
-				chat_state,
-				status,
-			});
+			const updatedProject = await projectService.update(
+				id,
+				(request.user as any).id,
+				{
+					chat_state,
+					status,
+				},
+			);
 			return { data: updatedProject };
 		} catch (error: any) {
 			return reply
@@ -53,10 +62,10 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
-	fastify.delete("/projects/:id", async (request: any, reply) => {
+	fastify.delete("/projects/:id", async (request, reply) => {
 		const { id } = request.params as { id: string };
 		try {
-			await ProjectService.delete(id, request.user.id);
+			await projectService.delete(id, (request.user as any).id);
 			return reply.status(204).send();
 		} catch (error: any) {
 			return reply
@@ -65,12 +74,12 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
-	fastify.post("/projects/:id/analyze", async (request: any, reply) => {
+	fastify.post("/projects/:id/analyze", async (request, reply) => {
 		const { id } = request.params as { id: string };
 		try {
-			const aiResult = await ProjectService.analyze(
+			const aiResult = await projectService.analyze(
 				id,
-				request.user.id,
+				(request.user as any).id,
 				request.body,
 			);
 			return { data: aiResult };
@@ -79,8 +88,8 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
-	fastify.post("/projects/:id/upload", async (request: any, reply) => {
-		const { id } = request.params;
+	fastify.post("/projects/:id/upload", async (request, reply) => {
+		const { id } = request.params as { id: string };
 		const data = await request.file();
 
 		if (!data) {
@@ -90,9 +99,9 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		try {
 			const buffer = await data.toBuffer();
 
-			const fileObject = await ProjectService.uploadProjectFile(
+			const fileObject = await projectService.uploadProjectFile(
 				id,
-				request.user.id,
+				(request.user as any).id,
 				buffer,
 				data.filename,
 				data.mimetype,
@@ -100,27 +109,29 @@ export async function projectRoutes(fastify: FastifyInstance) {
 				fastify.config.BACKEND_URL,
 			);
 
-			return {
-				data: {
-					file: fileObject,
-				},
-			};
+			return { data: { file: fileObject } };
 		} catch (error: any) {
 			request.log.error(error);
-			return reply.status(500).send({ error: "Erreur lors de l'upload" });
+			const statusCode = error.statusCode || 500;
+			return reply
+				.status(statusCode)
+				.send({ error: error.message || "Erreur lors de l'upload" });
 		}
 	});
 
 	fastify.get(
 		"/projects/:projectId/files/:fileId/view",
-		async (request: any, reply) => {
-			const { projectId, fileId } = request.params;
+		async (request, reply) => {
+			const { projectId, fileId } = request.params as {
+				projectId: string;
+				fileId: string;
+			};
 
 			try {
-				const { buffer, mimeType } = await ProjectService.getFileStream(
+				const { buffer, mimeType } = await projectService.getFileStream(
 					projectId,
 					fileId,
-					request.user.id,
+					(request.user as any).id,
 				);
 
 				return reply

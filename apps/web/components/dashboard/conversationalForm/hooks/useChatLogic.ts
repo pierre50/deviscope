@@ -1,9 +1,6 @@
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { PROJECT_TREE, type StepId } from "@/config/steps";
-import { useProjects } from "@/context/ProjectContext";
 import { useUser } from "@/context/UserContext";
-import { apiClient } from "@/lib/api-client";
 import type {
 	AddMessageFn,
 	AskStepFn,
@@ -14,6 +11,7 @@ import type {
 	SyncChatStateFn,
 } from "@/types/project";
 import type { StepConfig } from "@/types/steps";
+import { useCreateProject } from "./useCreateProject";
 
 interface UseChatLogicProps {
 	loopIndexes: LoopIndexes;
@@ -44,9 +42,12 @@ export const useChatLogic = ({
 	setAnswers,
 	projectId,
 }: UseChatLogicProps) => {
-	const router = useRouter();
-	const { refreshProfile } = useUser();
-	const { refreshProjects } = useProjects();
+	const userContext = useUser();
+
+	const { createProject } = useCreateProject();
+
+	const isGuest = !projectId && !userContext?.profile;
+
 	const stepData = PROJECT_TREE[currentStep] || {
 		inputMode: "mixed",
 		allowedFileTypes: "all",
@@ -139,6 +140,7 @@ export const useChatLogic = ({
 			id: crypto.randomUUID(),
 			role: "bot",
 			content: formatQuestion(step, indexes),
+			description: step.description,
 			type: "text",
 			stepId,
 		};
@@ -266,19 +268,7 @@ export const useChatLogic = ({
 		setCurrentStep(targetStep);
 
 		try {
-			if (scope === "profile") {
-				if (
-					targetStep === "START" &&
-					newAnswers["ASK_FIRSTNAME"] &&
-					newAnswers["ASK_LASTNAME"]
-				) {
-					await apiClient.patch("/profiles/me", {
-						firstName: newAnswers["ASK_FIRSTNAME"].join(","),
-						lastName: newAnswers["ASK_LASTNAME"].join(","),
-					});
-					await refreshProfile();
-				}
-			} else if (scope === "project") {
+			if (scope === "project") {
 				const projectAnswers = Object.keys(newAnswers).reduce<ProjectAnswers>(
 					(acc, stepId) => {
 						const step = stepId as StepId;
@@ -303,19 +293,14 @@ export const useChatLogic = ({
 					const messageScope = PROJECT_TREE[stepId]?.scope ?? "project";
 					return messageScope !== "profile";
 				});
-				if (!projectId) {
-					const response = await apiClient.post("/projects", {
+				if (!projectId && !isGuest) {
+					await createProject({
 						category: value || "Général",
-						chatState: {
-							currentStep: targetStep,
-							answers: projectAnswers,
-							path: projectPath,
-							messages: projectMessages,
-						},
+						currentStep: targetStep,
+						answers: projectAnswers,
+						path: projectPath,
+						messages: projectMessages,
 					});
-					const newProject = response.data.data || response.data;
-					router.push(`/projects/${newProject.id}`);
-					await refreshProjects();
 				} else {
 					await syncChatState(
 						targetStep,

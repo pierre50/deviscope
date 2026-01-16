@@ -15,6 +15,7 @@ interface ChatMessageItemProps extends Message {
 export const ChatMessageItem = ({
 	role,
 	content,
+	description,
 	optionsMode,
 	type,
 	options,
@@ -59,6 +60,11 @@ export const ChatMessageItem = ({
 							)}
 						>
 							<ReactMarkdown>{content}</ReactMarkdown>
+							{description && (
+								<p className="mt-2 text-xs text-gray-500 italic border-t pt-2 border-gray-100">
+									{description}
+								</p>
+							)}
 						</div>
 					) : (
 						content

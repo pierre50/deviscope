@@ -1,0 +1,50 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { ConversationalForm } from "@/components/dashboard/conversationalForm/conversational-form";
+import type { Project, ProjectFile } from "@/types/project";
+
+export default function LandingPage() {
+	const [files, setFiles] = useState<ProjectFile[]>([]);
+	const [initialData, setInitialData] = useState<
+		Partial<Project> & { chatState: any }
+	>();
+	const [isLoading, setIsLoading] = useState(true);
+
+	useEffect(() => {
+		const savedData = localStorage.getItem("temp_deviscope_project");
+		if (savedData) {
+			try {
+				setInitialData({ chatState: JSON.parse(savedData) });
+			} catch (e) {
+				console.error("Erreur localStorage", e);
+			}
+		}
+		setIsLoading(false);
+	}, []);
+
+	if (isLoading) return null;
+
+	return (
+		<div className="flex flex-col items-center justify-center text-center p-6 space-y-8 py-12 md:py-20">
+			<div className="space-y-4">
+				<h1 className="text-5xl md:text-6xl font-extrabold tracking-tight">
+					Ne signez plus vos devis{" "}
+					<span className="text-blue-600">les yeux fermés.</span>
+				</h1>
+				<p className="max-w-[600px] mx-auto text-lg text-muted-foreground">
+					Simulez le prix de vos travaux, analysez vos devis par IA et comparez
+					les tarifs des artisans.
+				</p>
+			</div>
+
+			<div className="w-full max-w-4xl aspect-[4/5] md:aspect-video max-h-[750px] bg-white rounded-3xl shadow-2xl shadow-blue-100 border border-slate-200 overflow-hidden relative">
+				<ConversationalForm
+					files={files}
+					initialData={initialData}
+					setFiles={setFiles}
+				/>
+			</div>
+		</div>
+	);
+}

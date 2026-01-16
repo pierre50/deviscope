@@ -1,8 +1,11 @@
-import { supabase } from "../lib/supabase";
+import crypto from "node:crypto";
+import type { FastifyInstance } from "fastify";
 
-export const ProjectService = {
+export class ProjectService {
+	constructor(private fastify: FastifyInstance) {}
+
 	async getAll(userId: string) {
-		const { data, error } = await supabase.client
+		const { data, error } = await this.fastify.supabase
 			.from("projects")
 			.select("*")
 			.eq("user_id", userId)
@@ -11,10 +14,10 @@ export const ProjectService = {
 
 		if (error) throw error;
 		return data;
-	},
+	}
 
 	async getById(id: string, userId: string) {
-		const { data, error } = await supabase.client
+		const { data, error } = await this.fastify.supabase
 			.from("projects")
 			.select(`
                 *,
@@ -26,14 +29,14 @@ export const ProjectService = {
 
 		if (error) throw error;
 		return data;
-	},
+	}
 
 	async create(payload: {
 		category: string;
 		chat_state: any;
 		user_id: string;
 	}) {
-		const { data, error } = await supabase.client
+		const { data, error } = await this.fastify.supabase
 			.from("projects")
 			.insert([payload])
 			.select()
@@ -41,12 +44,12 @@ export const ProjectService = {
 
 		if (error) throw error;
 		return data;
-	},
+	}
 
 	async update(id: string, userId: string, updates: any) {
 		if (Object.keys(updates).length === 0) return null;
 
-		const { data, error } = await supabase.client
+		const { data, error } = await this.fastify.supabase
 			.from("projects")
 			.update(updates)
 			.eq("id", id)
@@ -56,16 +59,16 @@ export const ProjectService = {
 
 		if (error) throw error;
 		return data;
-	},
+	}
 
 	async delete(id: string, userId: string) {
-		const { data: filesToDelete } = await supabase.client
+		const { data: filesToDelete } = await this.fastify.supabase
 			.from("project_files")
 			.select("storage_path")
 			.eq("project_id", id)
 			.eq("user_id", userId);
 
-		const { error: deleteError } = await supabase.client
+		const { error: deleteError } = await this.fastify.supabase
 			.from("projects")
 			.delete()
 			.eq("id", id)
@@ -76,12 +79,12 @@ export const ProjectService = {
 		if (filesToDelete && filesToDelete.length > 0) {
 			const paths = filesToDelete.map((f) => f.storage_path);
 
-			const { error: storageError } = await supabase.client.storage
+			const { error: storageError } = await this.fastify.supabase.storage
 				.from("project-files")
 				.remove(paths);
 
 			if (storageError) {
-				console.error(
+				this.fastify.log.error(
 					"Erreur lors de la suppression des fichiers storage:",
 					storageError,
 				);
@@ -89,20 +92,20 @@ export const ProjectService = {
 		}
 
 		return true;
-	},
+	}
 
 	async analyze(id: string, userId: string, payload: any) {
 		const project = await this.getById(id, userId);
 		if (!project) throw new Error("Projet non trouvé ou accès refusé");
 
-		console.log(
-			`🤖 Simulation IA pour le projet ${id} de l'utilisateur ${userId}`,
-			payload,
+		this.fastify.log.info(
+			{ projectId: id, userId, payload },
+			"🤖 Lancement de l'analyse IA",
 		);
 
 		await new Promise((resolve) => setTimeout(resolve, 2500));
 
-		const aiResponse = {
+		return {
 			messages: [
 				{
 					role: "bot",
@@ -128,9 +131,7 @@ export const ProjectService = {
 				},
 			],
 		};
-
-		return aiResponse;
-	},
+	}
 
 	async uploadProjectFile(
 		projectId: string,
@@ -158,15 +159,13 @@ export const ProjectService = {
 			throw err;
 		}
 
-		const MAX_SIZE = 10 * 1024 * 1024;
-		if (size > MAX_SIZE) {
+		if (size > 10 * 1024 * 1024) {
 			const err = new Error("Le fichier est trop lourd (max 10Mo)");
 			(err as any).statusCode = 400;
 			throw err;
 		}
 
-		const currentFilesCount = project.files?.length || 0;
-		if (currentFilesCount >= 10) {
+		if ((project.files?.length || 0) >= 10) {
 			const err = new Error("Limite de 10 fichiers atteinte pour ce projet");
 			(err as any).statusCode = 400;
 			throw err;
@@ -176,16 +175,16 @@ export const ProjectService = {
 		const safeFileName = fileName.replace(/[^a-z0-9.]/gi, "_").toLowerCase();
 		const filePath = `${userId}/${projectId}/${fileId}_${safeFileName}`;
 
-		const { error: uploadError } = await supabase.client.storage
+		const { error: uploadError } = await this.fastify.supabase.storage
 			.from("project-files")
 			.upload(filePath, file, { contentType: mimeType, upsert: false });
 
 		if (uploadError) throw uploadError;
 
-		const cleanBaseUrl = baseUrl.replace(/\/$/, ""); // On enlève le slash final au cas où
+		const cleanBaseUrl = baseUrl.replace(/\/$/, "");
 		const proxyUrl = `${cleanBaseUrl}/api/projects/${projectId}/files/${fileId}/view`;
 
-		const { data: dbFile, error: dbError } = await supabase.client
+		const { data: dbFile, error: dbError } = await this.fastify.supabase
 			.from("project_files")
 			.insert({
 				id: fileId,
@@ -202,10 +201,10 @@ export const ProjectService = {
 
 		if (dbError) throw dbError;
 		return dbFile;
-	},
+	}
 
 	async getFileStream(projectId: string, fileId: string, userId: string) {
-		const { data: dbFile, error: dbError } = await supabase.client
+		const { data: dbFile, error: dbError } = await this.fastify.supabase
 			.from("project_files")
 			.select("storage_path, type")
 			.eq("id", fileId)
@@ -217,7 +216,7 @@ export const ProjectService = {
 			throw new Error("Fichier non trouvé ou accès refusé");
 		}
 
-		const { data, error: storageError } = await supabase.client.storage
+		const { data, error: storageError } = await this.fastify.supabase.storage
 			.from("project-files")
 			.download(dbFile.storage_path);
 
@@ -229,5 +228,5 @@ export const ProjectService = {
 			buffer,
 			mimeType: dbFile.type,
 		};
-	},
-};
+	}
+}

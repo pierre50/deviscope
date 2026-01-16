@@ -52,6 +52,7 @@ export interface Message {
 	id: string;
 	role: MessageRole;
 	content?: string;
+	description?: string;
 	type?: "text" | "file" | "options" | "system";
 	options?: StepConfigOption[];
 	createdAt?: string;

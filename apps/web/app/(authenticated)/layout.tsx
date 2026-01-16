@@ -2,9 +2,8 @@
 
 import { LayoutDashboard, Loader2, Plus } from "lucide-react";
 import Link from "next/link";
-import { NavUser } from "@/components/dashboard/nav-user";
-import { ProjectList } from "@/components/dashboard/project-list";
-import { Separator } from "@/components/ui/separator";
+import { NavUser } from "@/components/dashboard/NavUser";
+import { ProjectList } from "@/components/dashboard/ProjectList";
 import {
 	Sidebar,
 	SidebarContent,
@@ -38,6 +37,7 @@ export default function AuthenticatedLayout({
 			</div>
 		);
 	}
+
 	return (
 		<ProjectProvider>
 			<SidebarProvider>

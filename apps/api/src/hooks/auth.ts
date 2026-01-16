@@ -1,5 +1,4 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { supabase } from "../lib/supabase";
 
 export const authenticate = async (
 	request: FastifyRequest,
@@ -12,13 +11,14 @@ export const authenticate = async (
 	}
 
 	const token = authHeader.replace("Bearer ", "");
+
 	const {
 		data: { user },
 		error,
-	} = await supabase.client.auth.getUser(token);
+	} = await request.server.supabase.auth.getUser(token);
 
 	if (error || !user) {
-		return reply.status(401).send({ error: "Session invalide" });
+		return reply.status(401).send({ error: "Session invalide ou expirée" });
 	}
 
 	(request as any).user = user;

@@ -10,11 +10,14 @@ import Fastify, {
 	type FastifyRequest,
 } from "fastify";
 import snakecaseKeys from "snakecase-keys";
+import supabasePlugin from "./plugins/supabase"; // On va créer ce petit fichier
 import { apiRoutes } from "./routes/api";
 
 interface EnvConfig {
 	BACKEND_URL: string;
+	FRONTEND_URL: string;
 	SUPABASE_URL: string;
+	SUPABASE_ANON_KEY: string;
 	SUPABASE_SERVICE_ROLE_KEY: string;
 	REPLICATE_API_TOKEN: string;
 	NODE_ENV: string;
@@ -36,16 +39,17 @@ const schema = {
 	type: "object",
 	required: [
 		"SUPABASE_URL",
+		"SUPABASE_ANON_KEY",
 		"SUPABASE_SERVICE_ROLE_KEY",
 		"REPLICATE_API_TOKEN",
 		"BACKEND_URL",
+		"FRONTEND_URL",
 	],
 	properties: {
-		BACKEND_URL: {
-			type: "string",
-			default: "http://localhost:3002",
-		},
+		BACKEND_URL: { type: "string", default: "http://localhost:3002" },
+		FRONTEND_URL: { type: "string", default: "http://localhost:3000" },
 		SUPABASE_URL: { type: "string" },
+		SUPABASE_ANON_KEY: { type: "string" },
 		SUPABASE_SERVICE_ROLE_KEY: { type: "string" },
 		REPLICATE_API_TOKEN: { type: "string" },
 		NODE_ENV: {
@@ -53,10 +57,7 @@ const schema = {
 			enum: ["development", "production", "test"],
 			default: "development",
 		},
-		PORT: {
-			type: "string",
-			default: "3002",
-		},
+		PORT: { type: "string", default: "3002" },
 	},
 };
 
@@ -69,6 +70,8 @@ const options = {
 const start = async (): Promise<void> => {
 	try {
 		await fastify.register(fastifyEnv, options);
+
+		await fastify.register(supabasePlugin);
 
 		await fastify.register(helmet, {
 			contentSecurityPolicy: false,
@@ -102,21 +105,16 @@ const start = async (): Promise<void> => {
 		fastify.setErrorHandler(
 			(error: any, request: FastifyRequest, reply: FastifyReply) => {
 				fastify.log.error(error);
-
 				if (error.code === "FST_REQ_FILE_TOO_LARGE") {
 					return reply.status(413).send({
 						error: "Payload Too Large",
 						message: "Le fichier est trop volumineux (max 10Mo)",
 					});
 				}
-
 				const statusCode = error.statusCode || 500;
 				reply.status(statusCode).send({
 					error: statusCode === 500 ? "Internal Server Error" : error.name,
-					message:
-						statusCode === 500
-							? "Une erreur inattendue est survenue sur le serveur"
-							: error.message,
+					message: statusCode === 500 ? "Erreur serveur" : error.message,
 				});
 			},
 		);
@@ -125,7 +123,7 @@ const start = async (): Promise<void> => {
 
 		fastify.addHook("preSerialization", async (request, reply, payload) => {
 			if (payload && typeof payload === "object") {
-				return camelcaseKeys(payload, {
+				return camelcaseKeys(payload as object, {
 					deep: true,
 					exclude: [TECHNICAL_ID_REGEX],
 				});
@@ -133,21 +131,19 @@ const start = async (): Promise<void> => {
 			return payload;
 		});
 
-		fastify.addHook("preHandler", async (request, reply) => {
+		fastify.addHook("preHandler", async (request) => {
 			if (request.body && typeof request.body === "object") {
-				request.body = snakecaseKeys(request.body, {
+				request.body = snakecaseKeys(request.body as object, {
 					deep: true,
 					exclude: [TECHNICAL_ID_REGEX],
 				});
 			}
 		});
-		fastify.get("/health", async () => {
-			return {
-				status: "OK",
-				timestamp: new Date().toISOString(),
-				env: fastify.config.NODE_ENV,
-			};
-		});
+
+		fastify.get("/health", async () => ({
+			status: "OK",
+			timestamp: new Date().toISOString(),
+		}));
 
 		await fastify.register(apiRoutes, { prefix: "/api" });
 

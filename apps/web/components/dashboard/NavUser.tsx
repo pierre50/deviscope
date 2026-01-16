@@ -1,7 +1,6 @@
 "use client";
 
 import { LogOut, Mail, MoreHorizontal, Settings } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
 	DropdownMenu,
@@ -18,19 +17,14 @@ import {
 	SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { useUser } from "@/context/UserContext";
-import { createClient } from "@/utils/supabase/client";
 
 export function NavUser() {
-	const { profile } = useUser();
+	const { profile, logout } = useUser();
+
 	const initial = profile?.firstName?.charAt(0) || "U";
 
-	const supabase = createClient();
-	const router = useRouter();
-
-	const handleLogout = async () => {
-		await supabase.auth.signOut();
-		router.push("/login");
-		router.refresh();
+	const handleLogout = () => {
+		logout();
 	};
 
 	return (

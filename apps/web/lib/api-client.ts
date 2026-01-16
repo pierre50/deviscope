@@ -1,18 +1,16 @@
-import { createClient } from "@/utils/supabase/client";
-
 const API_URL =
 	process.env.NEXT_PUBLIC_FASTIFY_API_URL || "http://localhost:3002/api";
 
 async function getAuthHeaders(isFormData = false) {
-	const supabase = createClient();
-	const {
-		data: { session },
-	} = await supabase.auth.getSession();
+	const token =
+		typeof window !== "undefined"
+			? localStorage.getItem("supabase.access_token")
+			: null;
 
 	const headers: Record<string, string> = {};
 
-	if (session?.access_token) {
-		headers["Authorization"] = `Bearer ${session.access_token}`;
+	if (token) {
+		headers["Authorization"] = `Bearer ${token}`;
 	}
 
 	if (!isFormData) {
@@ -44,11 +42,19 @@ export const apiClient = {
 		return res.json();
 	},
 
-	async post(endpoint: string, data: any, isFormData = false) {
-		const headers = await getAuthHeaders(isFormData);
+	async post(
+		endpoint: string,
+		data: any,
+		isFormData = false,
+		customHeaders = {},
+	) {
+		const defaultHeaders = await getAuthHeaders(isFormData);
 		const res = await fetch(`${API_URL}${endpoint}`, {
 			method: "POST",
-			headers,
+			headers: {
+				...defaultHeaders,
+				...customHeaders,
+			},
 			body: isFormData ? data : JSON.stringify(data),
 		});
 		if (!res.ok) throw new Error("Erreur lors de l'envoi");

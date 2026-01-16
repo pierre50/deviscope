@@ -1,5 +1,6 @@
 import { toast } from "sonner";
 import { useProjects } from "@/context/ProjectContext";
+import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 import type { SyncChatStateFn } from "@/types/project";
 
@@ -9,6 +10,9 @@ interface UseChatSyncProps {
 
 export const useChatSync = ({ projectId }: UseChatSyncProps) => {
 	const { refreshProjects } = useProjects();
+	const userContext = useUser();
+
+	const isGuest = !projectId && !userContext?.profile;
 
 	const syncChatState: SyncChatStateFn = async (
 		step,
@@ -17,19 +21,25 @@ export const useChatSync = ({ projectId }: UseChatSyncProps) => {
 		path,
 		loopIndexes,
 	) => {
+		const chatState = {
+			currentStep: step,
+			answers,
+			path,
+			loopIndexes,
+			messages: messages.filter((message) => message.type !== "options"),
+		};
+
 		if (!projectId) {
+			if (isGuest) {
+				localStorage.setItem(
+					"temp_deviscope_project",
+					JSON.stringify(chatState),
+				);
+			}
 			return;
 		}
 
 		try {
-			const chatState = {
-				currentStep: step,
-				answers,
-				path,
-				loopIndexes,
-				messages: messages.filter((message) => message.type !== "options"),
-			};
-
 			await apiClient.patch(`/projects/${projectId}`, {
 				chatState,
 			});

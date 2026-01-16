@@ -7,7 +7,7 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 			{ label: "🏠 Travaux", value: "TRAVAUX", nextStep: "TRAVAUX_START" },
 			{ label: "🏢 Projet Achat Immo", value: "IMMO", nextStep: "IMMO" },
 			{ label: "📄 Analyse Devis", value: "DEVIS", nextStep: "DEVIS" },
-			{ label: "🚗 Auto", value: "AUTO", nextStep: "AUTO" },
+			{ label: "🚗 Auto", value: "AUTO", nextStep: "AUTO_MODELE" },
 		],
 	},
 	FINAL_CONFIRM: {

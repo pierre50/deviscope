@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import {
 	createContext,
 	type ReactNode,
@@ -10,58 +11,79 @@ import {
 } from "react";
 import { apiClient } from "@/lib/api-client";
 import type { UserProfile } from "@/types/profile";
-import { createClient } from "@/utils/supabase/client";
 
 interface UserContextType {
 	profile: UserProfile | null;
 	loading: boolean;
 	refreshProfile: () => Promise<void>;
+	logout: () => void;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export function UserProvider({ children }: { children: ReactNode }) {
-	const supabase = createClient();
-
 	const [profile, setProfile] = useState<UserProfile | null>(null);
 	const [loading, setLoading] = useState(true);
+	const router = useRouter();
+	const pathname = usePathname();
 
-	const refreshProfile = useCallback(
-		async (currentSession?: any) => {
-			try {
-				let session = currentSession;
-				if (!session) {
-					const { data } = await supabase.auth.getSession();
-					session = data.session;
-				}
+	const logout = useCallback(() => {
+		localStorage.removeItem("supabase.access_token");
+		localStorage.removeItem("supabase.refresh_token");
+		setProfile(null);
+		router.push("/login");
+	}, [router]);
 
-				if (!session) {
-					setProfile(null);
-					return;
-				}
+	const refreshProfile = useCallback(async () => {
+		const token =
+			typeof window !== "undefined"
+				? localStorage.getItem("supabase.access_token")
+				: null;
 
-				const res = await apiClient.get("/profiles/me");
-
-				setProfile({
-					...res.data,
-					email: session.user?.email,
-				});
-			} catch (err) {
-				console.error("Erreur lors du fetch du profil", err);
-				setProfile(null);
-			} finally {
-				setLoading(false);
+		if (!token) {
+			setProfile(null);
+			setLoading(false);
+			if (
+				pathname.startsWith("/dashboard") ||
+				pathname.startsWith("/projects")
+			) {
+				router.push("/login");
 			}
-		},
-		[supabase],
-	);
+			return;
+		}
+
+		try {
+			const res = await apiClient.get("/profiles/me");
+
+			if (res?.data) {
+				setProfile(res.data);
+			} else {
+				throw new Error("Profil vide");
+			}
+		} catch (err) {
+			console.error("Session invalide ou erreur API", err);
+			logout();
+		} finally {
+			setLoading(false);
+		}
+	}, [pathname, router, logout]);
 
 	useEffect(() => {
 		refreshProfile();
 	}, [refreshProfile]);
 
+	useEffect(() => {
+		const handleStorageChange = (e: StorageEvent) => {
+			if (e.key === "supabase.access_token") {
+				refreshProfile();
+			}
+		};
+		window.addEventListener("storage", handleStorageChange);
+		return () => window.removeEventListener("storage", handleStorageChange);
+	}, [refreshProfile]);
+
 	return (
-		<UserContext.Provider value={{ profile, loading, refreshProfile }}>
+		<UserContext.Provider value={{ profile, loading, refreshProfile, logout }}>
 			{children}
 		</UserContext.Provider>
 	);

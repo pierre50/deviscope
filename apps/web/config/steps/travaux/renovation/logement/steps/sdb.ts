@@ -1,22 +1,22 @@
 import type { StepConfig } from "@/types/steps";
 
-export const sdbSteps: Record<string, StepConfig> = {
-	SDB_COUNT: {
+export const createSdbSteps = (prefix: string): Record<string, StepConfig> => ({
+	[`${prefix}_SDB_COUNT`]: {
 		question: "Combien de salles de bain et/ou wc voulez vous rénover ?",
 		inputMode: "text-only",
 		description:
-			"Exemple : Si vous avez 1 salle de bain + 1 salle d’eau + 1 wc indépendant, choisissez 3",
-		nextStep: "SDB_DETAIL_SURFACE",
+			"Exemple : Si vous avez 1 salle de bain + 1 salle d'eau + 1 wc indépendant, choisissez 3",
+		nextStep: `${prefix}_SDB_DETAIL_SURFACE`,
 	},
-	SDB_DETAIL_SURFACE: {
+	[`${prefix}_SDB_DETAIL_SURFACE`]: {
 		question: "Salle de bain n°{n} : Quelle est la surface ?",
 		inputMode: "text-only",
-		nextStep: "SDB_DETAIL_ELEMENTS",
+		nextStep: `${prefix}_SDB_DETAIL_ELEMENTS`,
 		loopConfig: {
 			loopId: "sdblist",
 		},
 	},
-	SDB_DETAIL_ELEMENTS: {
+	[`${prefix}_SDB_DETAIL_ELEMENTS`]: {
 		question: "Quels éléments pour la n°{n} ?",
 		optionsMode: "multiple",
 		options: [
@@ -26,9 +26,9 @@ export const sdbSteps: Record<string, StepConfig> = {
 			{ label: "Meubles – vasques", value: "meubles_vasques" },
 		],
 		loopConfig: {
-			counterValueKey: "SDB_COUNT",
+			counterValueKey: `${prefix}_SDB_COUNT`,
 			loopId: "sdblist",
-			restartStep: "SDB_DETAIL_SURFACE",
+			restartStep: `${prefix}_SDB_DETAIL_SURFACE`,
 		},
 	},
-};
+});

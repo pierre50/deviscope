@@ -44,9 +44,7 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
 export function useProjects() {
 	const context = useContext(ProjectContext);
 	if (!context) {
-		throw new Error(
-			"useProjects doit être utilisé à l'intérieur de ProjectProvider",
-		);
+		return { projects: [], loading: false, refreshProjects: () => {} };
 	}
 	return context;
 }

@@ -1,6 +1,8 @@
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import type { StepId } from "@/config/steps";
 import { useProjects } from "@/context/ProjectContext";
+import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 import type {
 	AddMessageFn,
@@ -45,17 +47,25 @@ export const useExpertise = ({
 	const { refreshProjects } = useProjects();
 
 	const handleStartExpertise = async () => {
+		if (!projectId) {
+			toast.error("Erreur de session", {
+				description:
+					"Le projet n'a pas pu être initialisé. Veuillez réessayer.",
+			});
+			return;
+		}
+
 		setIsAnalyzing(true);
 
 		const newFiles = files.filter(
-			(f) => f.status === "success" || f.status === "uploading",
+			(file) => file.status === "success" || file.status === "uploading",
 		);
 
-		const allFilesContext = files.map((f) => ({
-			id: f.id,
-			name: f.name,
-			url: f.url,
-			type: f.type,
+		const allFilesContext = files.map((file) => ({
+			id: file.id,
+			name: file.name,
+			url: file.url,
+			type: file.type,
 		}));
 
 		const projectPayload = {

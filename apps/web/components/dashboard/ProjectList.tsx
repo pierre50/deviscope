@@ -14,6 +14,7 @@ import { useProjects } from "@/context/ProjectContext";
 export function ProjectList() {
 	const pathname = usePathname();
 
+	
 	const { projects, loading, refreshProjects } = useProjects();
 
 	useEffect(() => {
