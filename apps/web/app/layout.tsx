@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 import { AuthGuard } from "@/components/auth/AuthGuard";
+import ComingSoon from "@/components/public/ComingSoon";
 import { UserProvider } from "@/context/UserContext";
 
 const geistSans = localFont({
@@ -25,15 +26,21 @@ export default function RootLayout({
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
+	const isMaintenance = process.env.NEXT_PUBLIC_MAINTENANCE_MODE === "true";
+
 	return (
 		<html lang="fr">
 			<body
 				className={`${geistSans.variable} ${geistMono.variable}`}
 				suppressHydrationWarning
 			>
-				<UserProvider>
-					<AuthGuard>{children}</AuthGuard>
-				</UserProvider>
+				{isMaintenance ? (
+					<ComingSoon />
+				) : (
+					<UserProvider>
+						<AuthGuard>{children}</AuthGuard>
+					</UserProvider>
+				)}
 				<Toaster position="top-right" richColors />
 			</body>
 		</html>

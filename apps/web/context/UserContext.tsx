@@ -31,7 +31,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
 		localStorage.removeItem("supabase.access_token");
 		localStorage.removeItem("supabase.refresh_token");
 		setProfile(null);
-		router.push("/login");
+		router.push("/");
 	}, [router]);
 
 	const refreshProfile = useCallback(async () => {
