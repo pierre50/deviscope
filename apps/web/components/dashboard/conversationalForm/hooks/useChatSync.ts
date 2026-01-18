@@ -1,58 +1,42 @@
+import type { SyncChatStateFn } from "@deviscope/shared";
 import { useCallback } from "react";
-import { toast } from "sonner";
-import { useProjects } from "@/context/ProjectsContext";
 import { useUser } from "@/context/UserContext";
-import { apiClient } from "@/lib/api-client";
-import type { SyncChatStateFn } from "@/types/project";
+import { useUpdateProject } from "../../hooks/useUpdateProject";
 
 interface UseChatSyncProps {
 	projectId?: string;
 }
 
 export const useChatSync = ({ projectId }: UseChatSyncProps) => {
-	const { refreshProjects } = useProjects();
 	const userContext = useUser();
-
+	const { updateProject } = useUpdateProject(projectId);
 	const isGuest = !projectId && !userContext?.profile;
 
 	const syncChatState: SyncChatStateFn = useCallback(
-		async (step, answers, messages, path, loopIndexes) => {
+		async ({ stepId, answers, messages, path, loopIndexes, name }) => {
 			const chatState = {
-				currentStep: step,
+				currentStep: stepId,
 				answers,
 				path,
 				loopIndexes,
 				messages: messages.filter((message) => message.type !== "options"),
 			};
 
+			const payload = {
+				name: name && name.charAt(0).toUpperCase() + name.slice(1),
+				chatState,
+			};
+
 			if (!projectId) {
 				if (isGuest) {
 					localStorage.setItem(
 						"temp_deviscope_project",
-						JSON.stringify(chatState),
+						JSON.stringify(payload),
 					);
 				}
 				return;
 			}
-
-			try {
-				await apiClient.patch(`/projects/${projectId}`, {
-					chatState,
-				});
-				// Optionnel : rafraîchir seulement si nécessaire
-				// refreshProjects();
-				console.log("Projet synchronisé");
-			} catch (err) {
-				toast.error(
-					"Problème de connexion : votre progression n'a pas pu être sauvegardée.",
-					{
-						description:
-							"Vérifiez votre internet ou réessayez d'envoyer votre réponse.",
-						duration: 4000,
-					},
-				);
-				console.error("Erreur synchro", err);
-			}
+			updateProject(payload);
 		},
 		[projectId, isGuest],
 	);

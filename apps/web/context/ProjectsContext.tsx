@@ -1,17 +1,20 @@
 "use client";
 
+import type { ProjectListItem } from "@deviscope/shared";
 import {
 	createContext,
+	type Dispatch,
 	type ReactNode,
+	type SetStateAction,
 	useCallback,
 	useContext,
 	useState,
 } from "react";
 import { apiClient } from "@/lib/api-client";
-import type { Project } from "@/types/project";
 
 interface ProjectsContextType {
-	projects: Project[];
+	projects: ProjectListItem[];
+	setProjects: Dispatch<SetStateAction<ProjectListItem[]>>;
 	loading: boolean;
 	refreshProjects: () => Promise<void>;
 }
@@ -21,7 +24,7 @@ const ProjectsContext = createContext<ProjectsContextType | undefined>(
 );
 
 export function ProjectsProvider({ children }: { children: ReactNode }) {
-	const [projects, setProjects] = useState<Project[]>([]);
+	const [projects, setProjects] = useState<ProjectListItem[]>([]);
 	const [loading, setLoading] = useState(false);
 
 	const refreshProjects = useCallback(async () => {
@@ -37,7 +40,9 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
 	}, []);
 
 	return (
-		<ProjectsContext.Provider value={{ projects, loading, refreshProjects }}>
+		<ProjectsContext.Provider
+			value={{ projects, setProjects, loading, refreshProjects }}
+		>
 			{children}
 		</ProjectsContext.Provider>
 	);
@@ -46,7 +51,12 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
 export function useProjects() {
 	const context = useContext(ProjectsContext);
 	if (!context) {
-		return { projects: [], loading: false, refreshProjects: () => {} };
+		return {
+			projects: [],
+			loading: false,
+			setProjects: () => {},
+			refreshProjects: () => {},
+		};
 	}
 	return context;
 }

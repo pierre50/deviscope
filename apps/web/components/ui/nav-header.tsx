@@ -13,11 +13,11 @@ interface Tab {
 }
 
 interface NavHeaderProps {
-	title?: string;
+	title?: React.ReactNode;
 	subtitle?: string;
 	backHref?: string;
 	loading?: boolean;
-	actions?: React.ReactNode; // Pour ajouter des boutons à droite
+	actions?: React.ReactNode;
 	tabs?: Tab[];
 	className?: string;
 }
@@ -53,9 +53,9 @@ export function NavHeader({
 						{loading ? (
 							<div className="h-6 w-48 bg-slate-200 animate-pulse rounded mb-1" />
 						) : (
-							title && (
-								<h1 className="text-xl font-bold text-slate-900">{title}</h1>
-							)
+							<div className="text-xl font-bold text-slate-900 leading-tight">
+								{title}
+							</div>
 						)}
 
 						{subtitle && !loading && (

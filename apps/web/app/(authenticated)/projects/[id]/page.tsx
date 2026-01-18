@@ -1,34 +1,19 @@
 "use client";
 
-import { AlertCircle, FileText, Loader2, PlusCircle } from "lucide-react";
+import type { ProjectFile } from "@deviscope/shared";
+import { AlertCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { ConversationalForm } from "@/components/dashboard/conversationalForm/conversational-form";
-import { DocumentGrid } from "@/components/dashboard/document-grid";
+import { ConversationalForm } from "@/components/dashboard/conversationalForm/ConversationalForm";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useProject } from "@/context/ProjectContext";
-import type { ProjectFile } from "@/types/project";
 
 export default function ProjectPage() {
 	const formRef = useRef<any>(null);
-	const { project, loading } = useProject();
-	const [files, setFiles] = useState<ProjectFile[]>([]);
-
-	const handleManualUpload = (file: ProjectFile) => {
-		if (formRef.current) {
-			formRef.current.notifyExternalUpload(file);
-		}
-	};
-
-	if (loading) {
-		return (
-			<div className="flex flex-col items-center justify-center h-[calc(100vh-200px)] gap-4">
-				<Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-				<p className="text-muted-foreground animate-pulse">
-					Chargement de votre expertise...
-				</p>
-			</div>
-		);
-	}
+	const router = useRouter();
+	const { project } = useProject();
+	const [files, setFiles] = useState<ProjectFile[]>(project?.files || []);
 
 	if (!project) {
 		return (
@@ -44,7 +29,7 @@ export default function ProjectPage() {
 
 	return (
 		<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-140px)]">
-			<div className="lg:col-span-7 flex flex-col min-h-0">
+			<div className="lg:col-span-8 flex flex-col min-h-0">
 				<ConversationalForm
 					ref={formRef}
 					projectId={project.id}
@@ -54,45 +39,38 @@ export default function ProjectPage() {
 				/>
 			</div>
 
-			<div className="lg:col-span-5 flex flex-col gap-4 overflow-y-auto pr-2">
-				{files.length === 0 ? (
-					<Card className="border-dashed bg-slate-50/50">
-						<CardHeader>
-							<CardTitle className="text-sm text-muted-foreground flex items-center gap-2">
-								<PlusCircle className="h-4 w-4" />
-								Synthèse du projet
-							</CardTitle>
-						</CardHeader>
-						<CardContent className="text-center py-10">
-							<FileText className="h-10 w-10 text-slate-300 mx-auto mb-3" />
-							<p className="text-sm text-slate-500">
-								Envoyez votre premier devis dans le chat <br />
-								pour lancer l'analyse automatique.
-							</p>
-						</CardContent>
-					</Card>
-				) : (
-					<Card className="border-blue-100 shadow-sm">
-						<CardHeader className="pb-2">
-							<CardTitle className="text-lg">Expertise Live</CardTitle>
-						</CardHeader>
-						<CardContent>
-							<div className="text-2xl font-bold text-blue-600 mb-4">
-								{project.totalAmount || "0 €"} HT
-							</div>
-							<div className="space-y-2">{/* Tes stats ici */}</div>
-						</CardContent>
-					</Card>
-				)}
+			<div className="lg:col-span-4 flex flex-col gap-4 overflow-y-auto pr-2">
+				<Card className="border-blue-100 shadow-sm bg-white">
+					<CardHeader className="pb-2">
+						<CardTitle className="text-lg">Expertise Live</CardTitle>
+					</CardHeader>
+					<CardContent>
+						<div className="text-3xl font-bold text-blue-600">
+							{project.totalAmount || "0 €"} HT
+						</div>
+						<p className="text-sm text-muted-foreground mt-1">
+							Basé sur {files.length} document{files.length > 1 ? "s" : ""}
+						</p>
+					</CardContent>
+				</Card>
 
-				<DocumentGrid
-					projectId={project.id}
-					files={files}
-					onUploadSuccess={handleManualUpload}
-				/>
+				<Card className="bg-slate-50 border-dashed">
+					<CardContent className="pt-6 flex flex-col items-center text-center">
+						<p className="text-sm text-slate-600 mb-3">
+							Besoin de gérer vos fichiers ?
+						</p>
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={() => router.push(`/projects/${project.id}/documents`)}
+						>
+							Voir tous les documents
+						</Button>
+					</CardContent>
+				</Card>
 
 				<Card className="bg-orange-50/30 border-orange-100">
-					<CardContent className="pt-4 text-xs text-orange-800">
+					<CardContent className="pt-4 text-xs text-orange-800 italic">
 						<strong>Conseil IA :</strong> Pensez à demander une attestation
 						d'assurance décennale à votre artisan.
 					</CardContent>

@@ -1,8 +1,9 @@
 "use client";
 
-import { LayoutDashboard, Loader2, Plus } from "lucide-react";
+import { LayoutDashboard, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { NavUser } from "@/components/dashboard/NavUser";
+import { NewProjectButton } from "@/components/dashboard/NewProjectButton";
 import { ProjectList } from "@/components/dashboard/ProjectList";
 import { SidebarCredits } from "@/components/dashboard/SidebarCredits";
 import {
@@ -63,16 +64,7 @@ export default function AuthenticatedLayout({
 							</SidebarMenu>
 							<SidebarSeparator className="my-2" />
 							<SidebarGroup className="p-0">
-								<SidebarMenu className="px-2">
-									<SidebarMenuItem>
-										<SidebarMenuButton asChild variant="default">
-											<Link href="/projects/new">
-												<Plus className="h-4 w-4" />
-												<span>Nouveau Projet</span>
-											</Link>
-										</SidebarMenuButton>
-									</SidebarMenuItem>
-								</SidebarMenu>
+								<NewProjectButton />
 								<SidebarSeparator className="my-2" />
 								<SidebarGroupLabel className="px-4 text-[10px] uppercase font-semibold text-slate-500">
 									Projets récents

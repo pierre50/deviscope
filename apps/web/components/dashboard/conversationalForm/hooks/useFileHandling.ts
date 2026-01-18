@@ -1,7 +1,3 @@
-import { PROJECT_TREE, type StepId } from "@/config/steps";
-import { apiClient } from "@/lib/api-client";
-import { validateProjectFile } from "@/lib/file-validation";
-import { quickScanFile } from "@/lib/scan";
 import type {
 	AddMessageFn,
 	HandleNextFn,
@@ -10,7 +6,11 @@ import type {
 	ProjectAnswers,
 	ProjectFile,
 	SyncChatStateFn,
-} from "@/types/project";
+} from "@deviscope/shared";
+import { validateProjectFile } from "@deviscope/shared";
+import { PROJECT_TREE, type StepId } from "@/config/steps";
+import { apiClient } from "@/lib/api-client";
+import { quickScanFile } from "@/lib/scan";
 
 interface UseFileHandlingProps {
 	loopIndexes: LoopIndexes;
@@ -51,15 +51,12 @@ export const useFileHandling = ({
 	};
 	const allowedFile = stepData.allowedFileTypes;
 
-	const completeFileChatInteraction = async (
-		file: { name: string; size: number; type: string },
-		finalUrl: string,
-	) => {
+	const completeFileChatInteraction = async (file: ProjectFile) => {
 		const updatedAnswers = { ...answers };
 		const existing = updatedAnswers[currentStep] || [];
 		updatedAnswers[currentStep] = [
 			...(Array.isArray(existing) ? existing : [existing]),
-			finalUrl,
+			file.url,
 		];
 		setAnswers(updatedAnswers);
 
@@ -73,7 +70,7 @@ export const useFileHandling = ({
 				name: file.name,
 				size: file.size,
 				type: file.type,
-				url: finalUrl,
+				url: file.url,
 			},
 		};
 
@@ -93,40 +90,13 @@ export const useFileHandling = ({
 		setMessages(finalMessages);
 
 		if (projectId) {
-			await syncChatState(
-				currentStep,
-				updatedAnswers,
-				finalMessages,
+			await syncChatState({
+				stepId: currentStep,
+				answers: updatedAnswers,
+				messages: finalMessages,
 				path,
 				loopIndexes,
-			);
-		}
-	};
-
-	const injectExternalFile = async (newFile: ProjectFile) => {
-		setFiles((prev) => [
-			...prev,
-			{
-				...newFile,
-				status: "pending",
-			},
-		]);
-		addMessage("bot", {
-			content: `J'ai bien reçu votre document : ${newFile.name}. Je l'ajoute à l'expertise.`,
-		});
-		if (
-			stepData.inputMode &&
-			["mixed", "file-only"].includes(stepData.inputMode)
-		) {
-			await completeFileChatInteraction(newFile, newFile.url);
-		} else {
-			addMessage("bot", {
-				content: `En attendant, pourriez-vous répondre à ma question précédente ? \n\n **${stepData.question}**`,
 			});
-
-			if (projectId) {
-				await syncChatState(currentStep, answers, messages, path, loopIndexes);
-			}
 		}
 	};
 
@@ -169,61 +139,31 @@ export const useFileHandling = ({
 			}
 		}
 
-		const localUrl = URL.createObjectURL(file);
-		const localId = crypto.randomUUID();
-
-		let finalUrl = localUrl;
-
-		setFiles((prev) => [
-			...prev,
-			{
-				id: localId,
-				url: localUrl,
-				name: file.name,
-				type: file.type,
-				size: file.size,
-				file,
-				createdAt: new Date().toISOString(),
-				status: "pending",
-			},
-		]);
-
 		if (projectId) {
 			try {
 				const formData = new FormData();
 				formData.append("file", file);
 
-				const uploadRes = await apiClient.post(
+				const { data } = await apiClient.post(
 					`/projects/${projectId}/upload`,
 					formData,
 					true,
 				);
 
-				finalUrl = uploadRes.data.file.url;
+				const finalFile = data.file;
 
-				setFiles((prev) =>
-					prev.map((f) =>
-						f.id === localId ? { ...f, status: "success", url: finalUrl } : f,
-					),
-				);
+				setFiles((prev) => [...prev, finalFile]);
+				await completeFileChatInteraction(finalFile);
 			} catch (error) {
 				console.error("Erreur upload:", error);
-				setFiles((prev) =>
-					prev.map((f) => (f.id === localId ? { ...f, status: "error" } : f)),
-				);
 				return addMessage("bot", {
 					content: "Erreur lors de l'envoi du fichier au serveur.",
 				});
 			}
 		}
-
-		await completeFileChatInteraction(file, finalUrl);
-
-		URL.revokeObjectURL(localUrl);
 	};
 
 	return {
 		handleFileUpload,
-		injectExternalFile,
 	};
 };

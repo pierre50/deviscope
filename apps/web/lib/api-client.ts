@@ -6,59 +6,68 @@ async function getAuthHeaders(isFormData = false, hasBody = false) {
 		typeof window !== "undefined"
 			? localStorage.getItem("supabase.access_token")
 			: null;
-
 	const headers: Record<string, string> = {};
 
-	if (token) {
-		headers["Authorization"] = `Bearer ${token}`;
-	}
-
-	if (!isFormData && hasBody) {
-		headers["Content-Type"] = "application/json";
-	}
+	if (token) headers["Authorization"] = `Bearer ${token}`;
+	if (!isFormData && hasBody) headers["Content-Type"] = "application/json";
 
 	return headers;
 }
 
-export const apiClient = {
-	async get(
-		endpoint: string,
-		options: { responseType?: "json" | "blob" } = {},
+async function handleResponse(res: Response) {
+	if (!res.ok) {
+		if (res.status === 401 && typeof window !== "undefined") {
+			localStorage.removeItem("supabase.access_token");
+			const currentPath = window.location.pathname;
+			window.location.href = `/login?next=${encodeURIComponent(currentPath)}`;
+			return;
+		}
+
+		let errorMessage = "Une erreur est survenue";
+		try {
+			const errorData = await res.json();
+			errorMessage = errorData.message || errorMessage;
+		} catch (e) {}
+
+		throw new Error(errorMessage);
+	}
+
+	if (res.status === 204) return null;
+
+	const contentType = res.headers.get("content-type");
+	if (
+		contentType &&
+		(contentType.includes("application/pdf") || contentType.includes("image/"))
 	) {
-		const { responseType = "json" } = options;
+		return res.blob();
+	}
+
+	return res.json();
+}
+
+export const apiClient = {
+	async get(endpoint: string) {
 		const headers = await getAuthHeaders();
 		const finalUrl = endpoint.startsWith("http")
 			? endpoint
 			: `${API_URL}${endpoint}`;
-
-		const res = await fetch(finalUrl, {
-			method: "GET",
-			headers,
-		});
-		if (!res.ok) throw new Error("Erreur lors de la récupération");
-		if (responseType === "blob") {
-			return res.blob();
-		}
-		return res.json();
+		const res = await fetch(finalUrl, { method: "GET", headers });
+		return handleResponse(res);
 	},
 
 	async post(
 		endpoint: string,
-		data: any,
+		data: any = {},
 		isFormData = false,
 		customHeaders = {},
 	) {
 		const defaultHeaders = await getAuthHeaders(isFormData, !isFormData);
 		const res = await fetch(`${API_URL}${endpoint}`, {
 			method: "POST",
-			headers: {
-				...defaultHeaders,
-				...customHeaders,
-			},
+			headers: { ...defaultHeaders, ...customHeaders },
 			body: isFormData ? data : JSON.stringify(data),
 		});
-		if (!res.ok) throw new Error("Erreur lors de l'envoi");
-		return res.json();
+		return handleResponse(res);
 	},
 
 	async patch(endpoint: string, data: any) {
@@ -68,8 +77,7 @@ export const apiClient = {
 			headers,
 			body: JSON.stringify(data),
 		});
-		if (!res.ok) throw new Error("Erreur lors de la mise à jour");
-		return res.json();
+		return handleResponse(res);
 	},
 
 	async delete(endpoint: string) {
@@ -77,16 +85,7 @@ export const apiClient = {
 		const finalUrl = endpoint.startsWith("http")
 			? endpoint
 			: `${API_URL}${endpoint}`;
-
-		const res = await fetch(finalUrl, {
-			method: "DELETE",
-			headers,
-		});
-
-		if (!res.ok) throw new Error("Erreur lors de la suppression");
-
-		if (res.status === 204) return null;
-
-		return res.json();
+		const res = await fetch(finalUrl, { method: "DELETE", headers });
+		return handleResponse(res);
 	},
 };

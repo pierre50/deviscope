@@ -1,6 +1,3 @@
-import { toast } from "sonner";
-import { PROJECT_TREE, type StepId } from "@/config/steps";
-import { useUser } from "@/context/UserContext";
 import type {
 	AddMessageFn,
 	AskStepFn,
@@ -8,12 +5,16 @@ import type {
 	LoopIndexes,
 	Message,
 	ProjectAnswers,
+	StepConfig,
 	SyncChatStateFn,
-} from "@/types/project";
-import type { StepConfig } from "@/types/steps";
-import { useCreateProject } from "./useCreateProject";
+} from "@deviscope/shared";
+import { toast } from "sonner";
+import { PROJECT_TREE, type StepId } from "@/config/steps";
+import { useUser } from "@/context/UserContext";
 
 interface UseChatLogicProps {
+	name: string;
+	setName: React.Dispatch<React.SetStateAction<string>>;
 	loopIndexes: LoopIndexes;
 	setLoopIndexes: React.Dispatch<React.SetStateAction<LoopIndexes>>;
 	path: StepId[];
@@ -29,6 +30,8 @@ interface UseChatLogicProps {
 }
 
 export const useChatLogic = ({
+	setName,
+	name,
 	loopIndexes,
 	setLoopIndexes,
 	path,
@@ -42,11 +45,7 @@ export const useChatLogic = ({
 	setAnswers,
 	projectId,
 }: UseChatLogicProps) => {
-	const userContext = useUser();
-
-	const { createProject } = useCreateProject();
-
-	const isGuest = !projectId && !userContext?.profile;
+	const { profile } = useUser();
 
 	const stepData = PROJECT_TREE[currentStep] || {
 		inputMode: "mixed",
@@ -93,9 +92,7 @@ export const useChatLogic = ({
 
 		if (nextStep) return nextStep;
 
-		const backtrackingPath = [...path]
-			.reverse()
-			.filter((id) => (PROJECT_TREE[id]?.scope ?? "project") !== "profile");
+		const backtrackingPath = [...path].reverse();
 
 		for (const stepId of backtrackingPath) {
 			const parentConfig = PROJECT_TREE[stepId];
@@ -122,7 +119,11 @@ export const useChatLogic = ({
 		return null;
 	};
 
-	const formatQuestion = (step: StepConfig, indexes?: LoopIndexes): string => {
+	const formatQuestion = (
+		step: StepConfig,
+		answers: ProjectAnswers,
+		indexes?: LoopIndexes,
+	): string => {
 		if (!step.question) return "";
 
 		const loopId = step.loopConfig?.loopId;
@@ -130,16 +131,32 @@ export const useChatLogic = ({
 			? (indexes?.[loopId] ?? loopIndexes[loopId] ?? 0)
 			: 0;
 
-		const replacementValue = (currentIndex + 1).toString();
-		return step.question.replace(/{n}/g, replacementValue);
+		return step.question.replace(/{([\w.]+)}/g, (match, key) => {
+			if (key === "n") {
+				return (currentIndex + 1).toString();
+			}
+
+			if (key.startsWith("profile.")) {
+				const profileKey = key.replace("profile.", "");
+				return (profile as any)?.[profileKey] ?? match;
+			}
+
+			const answerValue = answers[key];
+			if (answerValue && Array.isArray(answerValue) && answerValue.length > 0) {
+				return answerValue[0]?.toString() ?? match;
+			}
+
+			return match;
+		});
 	};
-	const askStep: AskStepFn = (stepId, currentMessages, indexes) => {
+
+	const askStep: AskStepFn = (stepId, currentMessages, answers, indexes) => {
 		const step = PROJECT_TREE[stepId];
 
 		const botMessage: Message = {
 			id: crypto.randomUUID(),
 			role: "bot",
-			content: formatQuestion(step, indexes),
+			content: formatQuestion(step, answers, indexes),
 			description: step.description,
 			type: "text",
 			stepId,
@@ -202,8 +219,19 @@ export const useChatLogic = ({
 		value,
 		showInChat = true,
 	) => {
-		const scope = stepData?.scope ?? "project";
 		const cleanMessages = messages.filter((m) => m.type !== "options");
+
+		let newName: string = name ?? "";
+
+		if (stepData.addToTitle) {
+			const option = stepData.options?.find((opt) => opt.value === value);
+			const nameValue: string =
+				option?.tag ?? option?.label ?? value?.toString() ?? "";
+			if (nameValue) {
+				newName = !newName ? nameValue : `${newName} ${nameValue}`;
+			}
+			setName(newName);
+		}
 
 		const userMsg =
 			label && showInChat
@@ -259,6 +287,7 @@ export const useChatLogic = ({
 		const finalMessages = askStep(
 			targetStep,
 			messagesAfterUser,
+			newAnswers,
 			newLoopIndexes,
 		);
 
@@ -268,49 +297,15 @@ export const useChatLogic = ({
 		setCurrentStep(targetStep);
 
 		try {
-			if (scope === "project") {
-				const projectAnswers = Object.keys(newAnswers).reduce<ProjectAnswers>(
-					(acc, stepId) => {
-						const step = stepId as StepId;
-						const answerValue = newAnswers[step];
-
-						if (PROJECT_TREE[step]?.scope !== "profile" && answerValue) {
-							acc[step as keyof ProjectAnswers] = answerValue;
-						}
-						return acc;
-					},
-					{} as ProjectAnswers,
-				);
-				const projectMessages = finalMessages.filter((message) => {
-					if (message.type === "options") {
-						return false;
-					}
-					const messageStepId = message.stepId as StepId;
-					const messageScope = PROJECT_TREE[messageStepId]?.scope ?? "project";
-					return messageScope !== "profile";
-				});
-				const projectPath = newPath.filter((stepId) => {
-					const messageScope = PROJECT_TREE[stepId]?.scope ?? "project";
-					return messageScope !== "profile";
-				});
-				if (!projectId && !isGuest) {
-					await createProject({
-						category: value || "Général",
-						currentStep: targetStep,
-						answers: projectAnswers,
-						path: projectPath,
-						messages: projectMessages,
-					});
-				} else {
-					await syncChatState(
-						targetStep,
-						projectAnswers,
-						projectMessages,
-						projectPath,
-						newLoopIndexes,
-					);
-				}
-			}
+			const options = {
+				stepId: targetStep,
+				name: newName,
+				answers: newAnswers,
+				messages: finalMessages,
+				path: newPath,
+				loopIndexes: newLoopIndexes,
+			};
+			await syncChatState(options);
 		} catch (e) {
 			const errorMsg = !projectId
 				? "Impossible de créer le projet. Vérifiez votre connexion."

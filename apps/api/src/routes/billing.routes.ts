@@ -33,10 +33,10 @@ export async function billingRoutes(fastify: FastifyInstance) {
 			const userId = (request.user as any).id;
 			const userEmail = (request.user as any).email;
 
-			const { price_id, is_subscription, credits_amount } = request.body as {
-				price_id: string;
-				is_subscription: boolean;
-				credits_amount?: number;
+			const { priceId, isSubscription, creditsAmount } = request.body as {
+				priceId: string;
+				isSubscription: boolean;
+				creditsAmount?: number;
 			};
 
 			const profile = await creditsService.getBalance(userId);
@@ -44,14 +44,14 @@ export async function billingRoutes(fastify: FastifyInstance) {
 			const session = await stripe.checkout.sessions.create({
 				customer_email: profile.stripeCustomerId ? undefined : userEmail,
 				customer: profile.stripeCustomerId || undefined,
-				line_items: [{ price: price_id, quantity: 1 }],
-				mode: is_subscription ? "subscription" : "payment",
+				line_items: [{ price: priceId, quantity: 1 }],
+				mode: isSubscription ? "subscription" : "payment",
 				success_url: `${fastify.config.FRONTEND_URL}/settings/pricing?success=true`,
 				cancel_url: `${fastify.config.FRONTEND_URL}/settings/pricing?canceled=true`,
 				metadata: {
 					user_id: userId,
-					price_id: price_id,
-					credits_Amount: credits_amount ? credits_amount.toString() : "0",
+					price_id: priceId,
+					credits_Amount: creditsAmount ? creditsAmount.toString() : "0",
 				},
 			});
 

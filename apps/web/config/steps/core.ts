@@ -1,15 +1,34 @@
-import type { StepConfig } from "@/types/steps";
+import type { StepConfig } from "@deviscope/shared";
 
 export const coreSteps: Partial<Record<string, StepConfig>> = {
 	START: {
-		question: "Quel type de projet souhaitez-vous analyser ?",
+		question: "👋 Bienvenue sur Deviscope",
+		description: "Comment puis-je vous aider aujourd'hui ?",
+		addToTitle: true,
 		options: [
-			{ label: "🏠 Travaux", value: "TRAVAUX", nextStep: "TRAVAUX_START" },
-			{ label: "🏢 Projet Achat Immo", value: "IMMO", nextStep: "IMMO" },
-			{ label: "📄 Analyse Devis", value: "DEVIS", nextStep: "DEVIS" },
-			{ label: "🚗 Auto", value: "AUTO", nextStep: "AUTO_MODELE" },
+			{
+				value: "HAS_DOCS",
+				label: "🔍 Analyser mes Devis",
+				description:
+					"Vérifier les prix, la technique ou comparer plusieurs offres reçues.",
+				tag: "analyse",
+				iconName: "FileSearch",
+				colorScheme: "emerald",
+				nextStep: "DEVIS_UPLOAD",
+			},
+			{
+				value: "NO_DOCS",
+				label: "📊 Simuler un Budget",
+				description:
+					"Estimer le coût d'un projet de travaux ou d'une réparation.",
+				tag: "simulation",
+				iconName: "Calculator",
+				colorScheme: "blue",
+				nextStep: "CHOIX_DOMAINE_SIMU",
+			},
 		],
 	},
+
 	FINAL_CONFIRM: {
 		question:
 			"Parfait, j'ai réuni toutes les informations nécessaires pour votre expertise. On lance l'analyse ?",

@@ -13,6 +13,17 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
+	fastify.get("/archived", async (request, reply) => {
+		try {
+			const projects = await projectService.getArchived(
+				(request.user as any).id,
+			);
+			return { data: projects };
+		} catch (error: any) {
+			return reply.status(500).send({ error: error.message });
+		}
+	});
+
 	fastify.get("/:id", async (request, reply) => {
 		const { id } = request.params as { id: string };
 		try {
@@ -29,12 +40,12 @@ export async function projectRoutes(fastify: FastifyInstance) {
 	});
 
 	fastify.post("/", async (request, reply) => {
-		const { category, chat_state } = request.body as any;
+		const { name, chatState } = request.body as any;
 		try {
 			const newProject = await projectService.create({
-				category,
-				chat_state,
-				user_id: (request.user as any).id,
+				name,
+				chatState,
+				userId: (request.user as any).id,
 			});
 			return reply.status(201).send({ data: newProject });
 		} catch (error: any) {
@@ -44,13 +55,14 @@ export async function projectRoutes(fastify: FastifyInstance) {
 
 	fastify.patch("/:id", async (request, reply) => {
 		const { id } = request.params as { id: string };
-		const { chat_state, status } = request.body as any;
+		const { name, chatState, status } = request.body as any;
 		try {
 			const updatedProject = await projectService.update(
 				id,
 				(request.user as any).id,
 				{
-					chat_state,
+					name,
+					chatState,
 					status,
 				},
 			);
@@ -119,29 +131,26 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
-	fastify.get(
-		"/:projectId/files/:fileId/view",
-		async (request, reply) => {
-			const { projectId, fileId } = request.params as {
-				projectId: string;
-				fileId: string;
-			};
+	fastify.get("/:projectId/files/:fileId/view", async (request, reply) => {
+		const { projectId, fileId } = request.params as {
+			projectId: string;
+			fileId: string;
+		};
 
-			try {
-				const { buffer, mimeType } = await projectService.getFileStream(
-					projectId,
-					fileId,
-					(request.user as any).id,
-				);
+		try {
+			const { buffer, mimeType } = await projectService.getFileStream(
+				projectId,
+				fileId,
+				(request.user as any).id,
+			);
 
-				return reply
-					.type(mimeType)
-					.header("Cache-Control", "public, max-age=3600")
-					.send(buffer);
-			} catch (error: any) {
-				request.log.error(error);
-				return reply.status(403).send({ error: "Accès refusé" });
-			}
-		},
-	);
+			return reply
+				.type(mimeType)
+				.header("Cache-Control", "public, max-age=3600")
+				.send(buffer);
+		} catch (error: any) {
+			request.log.error(error);
+			return reply.status(403).send({ error: "Accès refusé" });
+		}
+	});
 }

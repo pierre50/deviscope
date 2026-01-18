@@ -16,9 +16,13 @@ export function ProjectList() {
 
 	const { projects, loading, refreshProjects } = useProjects();
 
+	console.log("projects", projects);
+
 	useEffect(() => {
-		refreshProjects();
-	}, [refreshProjects]);
+		if (projects.length === 0) {
+			refreshProjects();
+		}
+	}, [refreshProjects, projects.length]);
 
 	if (loading) {
 		return (
@@ -51,7 +55,9 @@ export function ProjectList() {
 									<div
 										className={`h-1.5 w-1.5 rounded-full shrink-0 ${isActive ? "bg-primary" : "bg-slate-300"}`}
 									/>
-									<span className="truncate text-xs">{project.category}</span>
+									<span className="truncate text-xs">
+										{project.name || "Nouveau Projet"}
+									</span>
 								</div>
 								<ChevronRight
 									className={`h-3 w-3 shrink-0 transition-transform ${isActive ? "rotate-90 opacity-100" : "opacity-50"}`}

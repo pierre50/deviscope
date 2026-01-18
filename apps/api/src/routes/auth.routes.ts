@@ -14,13 +14,14 @@ export async function authRoutes(fastify: FastifyInstance) {
 		}
 
 		try {
-			const data = await authService.exchangeCodeForSession(code);
+			const { accessToken, refreshToken } =
+				await authService.exchangeCodeForSession(code);
 
 			const frontendUrl = new URL(
 				`${fastify.config.FRONTEND_URL}/auth/session`,
 			);
-			frontendUrl.searchParams.set("access_token", data.session.access_token);
-			frontendUrl.searchParams.set("refresh_token", data.session.refresh_token);
+			frontendUrl.searchParams.set("access_token", accessToken);
+			frontendUrl.searchParams.set("refresh_token", refreshToken);
 
 			return reply.redirect(frontendUrl.toString());
 		} catch (error: any) {

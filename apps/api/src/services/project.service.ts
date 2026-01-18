@@ -1,19 +1,43 @@
 import crypto from "node:crypto";
+import {
+	type Project,
+	type ProjectFile,
+	type ProjectListItem,
+	validateProjectFile,
+} from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
+import { mapToCamel } from "@/utils/mapping";
+import { CreditsService } from "./credits.service";
 
 export class ProjectService {
-	constructor(private fastify: FastifyInstance) {}
+	private creditsService: CreditsService;
 
+	constructor(private fastify: FastifyInstance) {
+		this.creditsService = new CreditsService(fastify);
+	}
 	async getAll(userId: string) {
-		const { data, error } = await this.fastify.supabase
+		const { data: projects, error } = await this.fastify.supabase
 			.from("projects")
-			.select("*")
+			.select("id, status, name, created_at")
 			.eq("user_id", userId)
+			.neq("status", "archived")
 			.order("created_at", { ascending: false })
 			.limit(50);
 
 		if (error) throw error;
-		return data;
+		return mapToCamel<ProjectListItem[]>(projects);
+	}
+
+	async getArchived(userId: string) {
+		const { data: projects, error } = await this.fastify.supabase
+			.from("projects")
+			.select("id, status, name, created_at")
+			.eq("user_id", userId)
+			.eq("status", "archived")
+			.order("created_at", { ascending: false });
+
+		if (error) throw error;
+		return mapToCamel<ProjectListItem[]>(projects);
 	}
 
 	async getById(id: string, userId: string) {
@@ -21,44 +45,66 @@ export class ProjectService {
 			.from("projects")
 			.select(`
                 *,
-                files:project_files(*)
+               	files:project_files(
+					id,
+					name,
+					url,
+					type,
+					size,
+					status,
+					created_at,
+					project_id
+            	)
             `)
 			.eq("id", id)
 			.eq("user_id", userId)
 			.single();
 
 		if (error) throw error;
-		return data;
+		return mapToCamel<Project>(data);
 	}
 
-	async create(payload: {
-		category: string;
-		chat_state: any;
-		user_id: string;
-	}) {
+	async create(payload: { name?: string; chatState?: any; userId: string }) {
 		const { data, error } = await this.fastify.supabase
 			.from("projects")
-			.insert([payload])
+			.insert({
+				category: "toto",
+				name: payload.name,
+				chat_state: payload.chatState,
+				user_id: payload.userId,
+			})
 			.select()
 			.single();
 
 		if (error) throw error;
-		return data;
+
+		return mapToCamel<Project>(data);
 	}
 
-	async update(id: string, userId: string, updates: any) {
-		if (Object.keys(updates).length === 0) return null;
+	async update(
+		id: string,
+		userId: string,
+		payload: { name?: string; chatState?: any; status?: string },
+	) {
+		const { name, chatState, status } = payload;
+
+		const updateData: any = {};
+		if (name !== undefined) updateData.name = name;
+		if (chatState !== undefined) updateData.chat_state = chatState;
+		if (status !== undefined) updateData.status = status;
+
+		if (Object.keys(updateData).length === 0) return null;
 
 		const { data, error } = await this.fastify.supabase
 			.from("projects")
-			.update(updates)
+			.update(updateData)
 			.eq("id", id)
 			.eq("user_id", userId)
 			.select()
 			.single();
 
 		if (error) throw error;
-		return data;
+		return mapToCamel<Project>(data);
 	}
 
 	async delete(id: string, userId: string) {
@@ -98,9 +144,24 @@ export class ProjectService {
 		const project = await this.getById(id, userId);
 		if (!project) throw new Error("Projet non trouvé ou accès refusé");
 
+		try {
+			await this.creditsService.useCredits(
+				userId,
+				1,
+				`Analyse du projet: ${id}`,
+			);
+		} catch (error: any) {
+			if (error.message === "INSUFFICIENT_CREDITS") {
+				const creditError = new Error("Pas assez de crédits");
+				(creditError as any).statusCode = 402;
+				throw creditError;
+			}
+			throw error;
+		}
+
 		this.fastify.log.info(
-			{ projectId: id, userId, payload },
-			"🤖 Lancement de l'analyse IA",
+			{ id, userId },
+			"🚀 Crédit débité, début de l'analyse",
 		);
 
 		await new Promise((resolve) => setTimeout(resolve, 2500));
@@ -145,28 +206,13 @@ export class ProjectService {
 		const project = await this.getById(projectId, userId);
 		if (!project) throw new Error("Projet non trouvé ou accès refusé");
 
-		const allowedTypes = [
-			"application/pdf",
-			"image/jpeg",
-			"image/png",
-			"image/webp",
-		];
-		if (!allowedTypes.includes(mimeType)) {
-			const err = new Error(
-				"Format de fichier non autorisé (PDF, JPG, PNG uniquement)",
-			);
-			(err as any).statusCode = 400;
-			throw err;
-		}
+		const validation = validateProjectFile(
+			{ name: fileName, size, type: mimeType },
+			project.files || [],
+		);
 
-		if (size > 10 * 1024 * 1024) {
-			const err = new Error("Le fichier est trop lourd (max 10Mo)");
-			(err as any).statusCode = 400;
-			throw err;
-		}
-
-		if ((project.files?.length || 0) >= 10) {
-			const err = new Error("Limite de 10 fichiers atteinte pour ce projet");
+		if (!validation.isValid) {
+			const err = new Error(validation.error);
 			(err as any).statusCode = 400;
 			throw err;
 		}
@@ -196,11 +242,11 @@ export class ProjectService {
 				size: size,
 				storage_path: filePath,
 			})
-			.select()
+			.select("id, name, url, type, size, status, created_at, project_id")
 			.single();
 
 		if (dbError) throw dbError;
-		return dbFile;
+		return mapToCamel<ProjectFile>(dbFile);
 	}
 
 	async getFileStream(projectId: string, fileId: string, userId: string) {

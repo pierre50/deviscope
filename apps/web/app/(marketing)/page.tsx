@@ -1,8 +1,8 @@
 "use client";
 
+import type { Project, ProjectFile } from "@deviscope/shared";
 import { useEffect, useState } from "react";
-import { ConversationalForm } from "@/components/dashboard/conversationalForm/conversational-form";
-import type { Project, ProjectFile } from "@/types/project";
+import { ConversationalForm } from "@/components/dashboard/conversationalForm/ConversationalForm";
 
 export default function LandingPage() {
 	const [files, setFiles] = useState<ProjectFile[]>([]);
@@ -15,7 +15,8 @@ export default function LandingPage() {
 		const savedData = localStorage.getItem("temp_deviscope_project");
 		if (savedData) {
 			try {
-				setInitialData({ chatState: JSON.parse(savedData) });
+				const result = JSON.parse(savedData);
+				setInitialData({ chatState: result.chatState, name: result.name });
 			} catch (e) {
 				console.error("Erreur localStorage", e);
 			}

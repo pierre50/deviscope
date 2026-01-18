@@ -29,7 +29,7 @@ export default function SettingsLayout({
 			icon: User,
 			active: pathname === "/settings",
 		},
-		{
+		/*{
 			name: "Apparence",
 			href: "/settings/appearance",
 			icon: Palette,
@@ -40,12 +40,12 @@ export default function SettingsLayout({
 			href: "/settings/notifications",
 			icon: Bell,
 			active: pathname === "/settings/notifications",
-		},
+		},*/
 		{
 			name: "Facturation",
-			href: "/settings/billing",
+			href: "/settings/pricing",
 			icon: CreditCard,
-			active: pathname === "/settings/billing",
+			active: pathname === "/settings/pricing",
 		},
 		{
 			name: "Sécurité",

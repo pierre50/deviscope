@@ -1,18 +1,14 @@
-import type { StepConfig, StepId } from "@/types/steps";
-import { autoSteps } from "./auto";
+import type { StepConfig, StepId } from "@deviscope/shared";
+import { commonSteps } from "./common";
 import { coreSteps } from "./core";
 import { devisSteps } from "./devis";
-import { immoSteps } from "./immo";
-import { onboardingSteps } from "./onboarding";
-import { travauxSteps } from "./travaux/index";
+import { simulationSteps } from "./simulation";
 
-export * from "@/types/steps";
+export * from "@deviscope/shared";
 
 export const PROJECT_TREE: Record<StepId, StepConfig> = {
 	...coreSteps,
-	...onboardingSteps,
-	...travauxSteps,
-	...immoSteps,
+	...commonSteps,
 	...devisSteps,
-	...autoSteps,
+	...simulationSteps,
 } as Record<StepId, StepConfig>;

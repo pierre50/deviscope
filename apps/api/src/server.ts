@@ -3,13 +3,11 @@ import fastifyEnv from "@fastify/env";
 import helmet from "@fastify/helmet";
 import multipart from "@fastify/multipart";
 import rateLimit from "@fastify/rate-limit";
-import camelcaseKeys from "camelcase-keys";
 import Fastify, {
 	type FastifyInstance,
 	type FastifyReply,
 	type FastifyRequest,
 } from "fastify";
-import snakecaseKeys from "snakecase-keys";
 import supabasePlugin from "@/plugins/supabase";
 import { apiRoutes } from "@/routes/api";
 import { stripeWebhook } from "./webhooks/stripe.webhook";
@@ -141,27 +139,6 @@ const start = async (): Promise<void> => {
 				});
 			},
 		);
-
-		const TECHNICAL_ID_REGEX = /^[A-Z0-9_]+$/;
-
-		fastify.addHook("preSerialization", async (request, reply, payload) => {
-			if (payload && typeof payload === "object") {
-				return camelcaseKeys(payload as object, {
-					deep: true,
-					exclude: [TECHNICAL_ID_REGEX],
-				});
-			}
-			return payload;
-		});
-
-		fastify.addHook("preHandler", async (request) => {
-			if (request.body && typeof request.body === "object") {
-				request.body = snakecaseKeys(request.body as any, {
-					deep: true,
-					exclude: [TECHNICAL_ID_REGEX],
-				});
-			}
-		});
 
 		fastify.get("/health", async () => ({
 			status: "OK",

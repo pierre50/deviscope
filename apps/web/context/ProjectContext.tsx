@@ -1,12 +1,13 @@
 "use client";
 
+import type { Project } from "@deviscope/shared";
 import type React from "react";
 import { createContext, useContext, useEffect, useState } from "react";
 import { apiClient } from "@/lib/api-client";
-import type { Project } from "@/types/project";
 
 type ProjectContextType = {
 	project: Project | null;
+	setProject: React.Dispatch<React.SetStateAction<Project | null>>;
 	loading: boolean;
 	refreshProject: () => Promise<void>;
 };
@@ -41,7 +42,7 @@ export function ProjectProvider({
 
 	return (
 		<ProjectContext.Provider
-			value={{ project, loading, refreshProject: fetchProject }}
+			value={{ project, setProject, loading, refreshProject: fetchProject }}
 		>
 			{children}
 		</ProjectContext.Provider>

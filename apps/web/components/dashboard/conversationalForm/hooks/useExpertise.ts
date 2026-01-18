@@ -1,9 +1,3 @@
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-import type { StepId } from "@/config/steps";
-import { useProjects } from "@/context/ProjectsContext";
-import { useUser } from "@/context/UserContext";
-import { apiClient } from "@/lib/api-client";
 import type {
 	AddMessageFn,
 	AskStepFn,
@@ -12,7 +6,10 @@ import type {
 	ProjectAnswers,
 	ProjectFile,
 	SyncChatStateFn,
-} from "@/types/project";
+} from "@deviscope/shared";
+import { toast } from "sonner";
+import type { StepId } from "@/config/steps";
+import { apiClient } from "@/lib/api-client";
 
 interface UseExpertiseProps {
 	loopIndexes: LoopIndexes;
@@ -44,8 +41,6 @@ export const useExpertise = ({
 	syncChatState,
 	setIsAnalyzing,
 }: UseExpertiseProps) => {
-	const { refreshProjects } = useProjects();
-
 	const handleStartExpertise = async () => {
 		if (!projectId) {
 			toast.error("Erreur de session", {
@@ -69,7 +64,6 @@ export const useExpertise = ({
 		}));
 
 		const projectPayload = {
-			category: answers["START"],
 			answers: answers,
 			newFilesIds: newFiles.map((f) => f.id),
 			allFiles: allFilesContext,
@@ -105,17 +99,16 @@ export const useExpertise = ({
 				}
 			}
 
-			const finalMessages = askStep("LOOP_WAITING", updatedMessages);
+			const finalMessages = askStep("LOOP_WAITING", updatedMessages, answers);
 			setCurrentStep("LOOP_WAITING");
 
-			await syncChatState(
-				"LOOP_WAITING",
+			await syncChatState({
+				stepId: "LOOP_WAITING",
 				answers,
-				finalMessages,
+				messages: finalMessages,
 				path,
 				loopIndexes,
-			);
-			await refreshProjects();
+			});
 
 			console.log("Expertise terminée");
 		} catch (error) {

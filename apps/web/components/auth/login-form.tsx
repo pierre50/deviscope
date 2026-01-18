@@ -41,11 +41,11 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
 		try {
 			const res = await apiClient.post("/auth/signin", { email, password });
 
-			const { session } = res.data;
+			const { accessToken, refreshToken } = res.data;
 
-			if (session?.accessToken) {
-				localStorage.setItem("supabase.access_token", session.accessToken);
-				localStorage.setItem("supabase.refresh_token", session.refreshToken);
+			if (accessToken) {
+				localStorage.setItem("supabase.access_token", accessToken);
+				localStorage.setItem("supabase.refresh_token", refreshToken);
 
 				toast.success("Content de vous revoir !");
 				onSuccess();

@@ -1,5 +1,6 @@
 "use client";
 
+import type { UserProfile } from "@deviscope/shared";
 import { usePathname, useRouter } from "next/navigation";
 import {
 	createContext,
@@ -10,7 +11,6 @@ import {
 	useState,
 } from "react";
 import { apiClient } from "@/lib/api-client";
-import type { UserProfile } from "@/types/profile";
 
 interface UserContextType {
 	profile: UserProfile | null;

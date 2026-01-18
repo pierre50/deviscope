@@ -1,5 +1,11 @@
 "use client";
 
+import type {
+	LoopIndexes,
+	Message,
+	ProjectAnswers,
+	ProjectFile,
+} from "@deviscope/shared";
 import { RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -15,12 +21,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import type { StepId } from "@/config/steps";
 import { useUser } from "@/context/UserContext";
-import type {
-	LoopIndexes,
-	Message,
-	ProjectAnswers,
-	ProjectFile,
-} from "@/types/project";
 import { Button } from "../../../ui/button";
 
 interface ChatHeaderProps {

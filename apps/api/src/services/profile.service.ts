@@ -1,4 +1,6 @@
+import type { UserProfile } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
+import { mapToCamel } from "@/utils/mapping";
 
 export class ProfileService {
 	constructor(private fastify: FastifyInstance) {}
@@ -25,19 +27,22 @@ export class ProfileService {
 			throw new Error("Utilisateur non trouvé dans Auth");
 		}
 
-		return {
+		return mapToCamel<UserProfile>({
 			...profile,
 			email: user.email,
-		};
+		});
 	}
 
-	async update(userId: string, updates: any) {
+	async update(userId: string, updates: Partial<UserProfile>) {
 		if (Object.keys(updates).length === 0) return null;
 
-		const { data, error } = await this.fastify.supabase
+		const { data: profile, error } = await this.fastify.supabase
 			.from("profiles")
 			.update({
-				...updates,
+				first_name: updates.firstName,
+				last_name: updates.lastName,
+				zip_code: updates.zipCode,
+				region: updates.region,
 				updated_at: new Date().toISOString(),
 			})
 			.eq("id", userId)
@@ -51,6 +56,6 @@ export class ProfileService {
 			);
 			throw error;
 		}
-		return data;
+		return mapToCamel<UserProfile>(profile);
 	}
 }

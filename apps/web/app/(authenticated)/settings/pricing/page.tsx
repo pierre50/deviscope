@@ -25,11 +25,6 @@ export default function PricingSettings() {
 	const percentage = ((maxCredits - currentCredits) / maxCredits) * 100;
 	const isPro = profile?.planType === "pro";
 
-	/**
-	 * Action universelle pour Stripe
-	 * On passe l'ID du prix, le type (abonnement ou pack)
-	 * et le montant de crédits pour les packs.
-	 */
 	const handleCheckout = async (
 		priceId: string,
 		isSubscription: boolean,
@@ -39,7 +34,7 @@ export default function PricingSettings() {
 			const { data } = await apiClient.post("/billing/create-checkout", {
 				priceId,
 				isSubscription,
-				creditsAmount, // Transmis au back pour les metadata Stripe
+				creditsAmount,
 			});
 
 			if (data.url) {
@@ -64,7 +59,6 @@ export default function PricingSettings() {
 
 	return (
 		<div className="space-y-8">
-			{/* 1. Jauge de consommation */}
 			<Card className="border-slate-200 shadow-none bg-slate-50/50">
 				<CardHeader className="pb-4">
 					<div className="flex justify-between items-start">
@@ -107,7 +101,6 @@ export default function PricingSettings() {
 			</Card>
 
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-				{/* 2. Abonnement Pro */}
 				<div className="space-y-4">
 					<h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider">
 						Abonnement
@@ -123,7 +116,6 @@ export default function PricingSettings() {
 							buttonVariant={isPro ? "outline" : "default"}
 							highlight={!isPro}
 							disabled={isPro}
-							// Ici on passe isSubscription: true
 							onAction={() => handleCheckout(plan.stripePriceId, true, 500)}
 						/>
 					))}
@@ -156,29 +148,30 @@ export default function PricingSettings() {
 				</div>
 			</div>
 
-			{/* 4. Portail Stripe */}
-			<div className="flex flex-col sm:flex-row items-center justify-between p-5 border border-dashed border-slate-300 rounded-2xl bg-white gap-4">
-				<div className="flex items-center gap-4">
-					<div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-						<CreditCard className="text-slate-600" size={24} />
+			{profile?.stripeCustomerId && (
+				<div className="flex flex-col sm:flex-row items-center justify-between p-5 border border-dashed border-slate-300 rounded-2xl bg-white gap-4">
+					<div className="flex items-center gap-4">
+						<div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+							<CreditCard className="text-slate-600" size={24} />
+						</div>
+						<div>
+							<p className="text-sm font-bold text-slate-900">
+								Factures & Paiement
+							</p>
+							<p className="text-xs text-slate-500">
+								Gérez votre carte bancaire et téléchargez vos factures PDF.
+							</p>
+						</div>
 					</div>
-					<div>
-						<p className="text-sm font-bold text-slate-900">
-							Factures & Paiement
-						</p>
-						<p className="text-xs text-slate-500">
-							Gérez votre carte bancaire et téléchargez vos factures PDF.
-						</p>
-					</div>
+					<Button
+						onClick={handleOpenPortal}
+						variant="outline"
+						className="font-bold border-slate-200"
+					>
+						Gérer sur Stripe
+					</Button>
 				</div>
-				<Button
-					onClick={handleOpenPortal}
-					variant="outline"
-					className="font-bold border-slate-200"
-				>
-					Gérer sur Stripe
-				</Button>
-			</div>
+			)}
 		</div>
 	);
 }

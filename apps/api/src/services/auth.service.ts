@@ -4,15 +4,8 @@ export class AuthService {
 	constructor(private fastify: FastifyInstance) {}
 
 	async signUp(payload: any) {
-		const {
-			email,
-			password,
-			first_name,
-			last_name,
-			country,
-			region,
-			zip_code,
-		} = payload;
+		const { email, password, firstName, lastName, country, region, zipCode } =
+			payload;
 
 		const redirectUrl = `${this.fastify.config.BACKEND_URL}/api/auth/callback`;
 
@@ -21,7 +14,7 @@ export class AuthService {
 				email,
 				password,
 				options: {
-					data: { first_name, last_name },
+					data: { first_name: firstName, last_name: lastName },
 					emailRedirectTo: redirectUrl,
 				},
 			});
@@ -36,11 +29,11 @@ export class AuthService {
 				.upsert(
 					{
 						id: authData.user.id,
-						first_name,
-						last_name,
+						first_name: firstName,
+						last_name: lastName,
 						country,
 						region,
-						zip_code,
+						zip_code: zipCode,
 						updated_at: new Date().toISOString(),
 					},
 					{
@@ -73,7 +66,10 @@ export class AuthService {
 		);
 
 		if (error) throw error;
-		return data;
+		return {
+			accessToken: data.session.access_token,
+			refreshToken: data.session.refresh_token,
+		};
 	}
 
 	async sendResetPasswordEmail(email: string, origin: string) {
@@ -106,7 +102,10 @@ export class AuthService {
 		if (error) throw error;
 		if (!data.session) throw new Error("Aucune session créée");
 
-		return data;
+		return {
+			accessToken: data.session.access_token,
+			refreshToken: data.session.refresh_token,
+		};
 	}
 
 	async resetPasswordWithToken(token: string, password: string) {

@@ -1,11 +1,11 @@
 "use client";
 
+import type { ProjectListItem } from "@deviscope/shared";
 import { ChevronRight, FileText } from "lucide-react";
 import { useRouter } from "next/navigation";
-import type { Project } from "@/types/project";
 
 interface ProjectItemProps {
-	project: Project;
+	project: ProjectListItem;
 }
 
 export const ProjectItem = ({ project }: ProjectItemProps) => {
@@ -23,7 +23,7 @@ export const ProjectItem = ({ project }: ProjectItemProps) => {
 				</div>
 				<div>
 					<h4 className="font-semibold text-sm text-gray-900 leading-none mb-1">
-						{project.category}
+						{project.name}
 					</h4>
 					<p className="text-xs text-muted-foreground">
 						Créé le{" "}
