@@ -38,7 +38,7 @@ export const useChatSync = ({ projectId }: UseChatSyncProps) => {
 			}
 			updateProject(payload);
 		},
-		[projectId, isGuest],
+		[projectId, isGuest, updateProject],
 	);
 
 	return {

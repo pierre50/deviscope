@@ -14,6 +14,13 @@ type ProjectContextType = {
 
 const ProjectContext = createContext<ProjectContextType | undefined>(undefined);
 
+const fallbackProjectContext: ProjectContextType = {
+	project: null,
+	setProject: () => {},
+	loading: false,
+	refreshProject: async () => {},
+};
+
 export function ProjectProvider({
 	children,
 	projectId,
@@ -51,7 +58,8 @@ export function ProjectProvider({
 
 export const useProject = () => {
 	const context = useContext(ProjectContext);
-	if (!context)
-		throw new Error("useProject doit être utilisé dans un ProjectProvider");
+	if (!context) {
+		return fallbackProjectContext;
+	}
 	return context;
 };

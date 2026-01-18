@@ -1,4 +1,6 @@
 import type { StepConfig } from "@deviscope/shared";
+import { devisSteps } from "./devis";
+import { simulationSteps } from "./simulation";
 
 export const coreSteps: Partial<Record<string, StepConfig>> = {
 	START: {
@@ -14,10 +16,10 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 				tag: "analyse",
 				iconName: "FileSearch",
 				colorScheme: "emerald",
-				nextStep: "DEVIS_UPLOAD",
+				nextStep: "DEVIS_COUNT",
 			},
 			{
-				value: "NO_DOCS",
+				value: "SIMULATION",
 				label: "📊 Simuler un Budget",
 				description:
 					"Estimer le coût d'un projet de travaux ou d'une réparation.",
@@ -46,4 +48,6 @@ Vous souhaitez affiner ce résultat ? Le chat reste ouvert pour :
 		inputMode: "mixed",
 		allowedFileTypes: "all",
 	},
+	...simulationSteps,
+	...devisSteps,
 };

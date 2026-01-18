@@ -5,11 +5,15 @@ import { FilePreview } from "./FilePreview";
 
 interface DocumentGridProps {
 	files: ProjectFile[];
+	columns?: string;
 }
 
-export const DocumentGrid = ({ files }: DocumentGridProps) => {
+export const DocumentGrid = ({
+	files,
+	columns = "grid-cols-2",
+}: DocumentGridProps) => {
 	return (
-		<div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+		<div className={`grid ${columns} gap-3`}>
 			{files.map((file) => (
 				<div
 					key={file.id}

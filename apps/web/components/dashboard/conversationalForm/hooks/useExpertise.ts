@@ -1,14 +1,15 @@
 import type {
 	AddMessageFn,
+	AnalyseProjectBody,
 	AskStepFn,
 	LoopIndexes,
 	Message,
 	ProjectAnswers,
 	ProjectFile,
+	StepId,
 	SyncChatStateFn,
 } from "@deviscope/shared";
 import { toast } from "sonner";
-import type { StepId } from "@/config/steps";
 import { apiClient } from "@/lib/api-client";
 
 interface UseExpertiseProps {
@@ -52,22 +53,24 @@ export const useExpertise = ({
 
 		setIsAnalyzing(true);
 
-		const newFiles = files.filter(
-			(file) => file.status === "success" || file.status === "uploading",
-		);
+		/*const newFiles = files.filter((file) => file.status === "success");
 
 		const allFilesContext = files.map((file) => ({
 			id: file.id,
 			name: file.name,
 			url: file.url,
 			type: file.type,
-		}));
+		}));*/
 
-		const projectPayload = {
-			answers: answers,
-			newFilesIds: newFiles.map((f) => f.id),
-			allFiles: allFilesContext,
-			timestamp: new Date().toISOString(),
+		const projectPayload: AnalyseProjectBody = {
+			category: "SIMULATION",
+			chatState: {
+				answers,
+				messages,
+				path,
+				currentStep,
+				loopIndexes,
+			},
 		};
 
 		console.log("🚀 Lancement de l'analyse IA (Comparaison incluse)...");

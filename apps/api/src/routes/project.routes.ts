@@ -1,3 +1,8 @@
+import type {
+	AnalyseProjectBody,
+	CreateProjectBody,
+	UpdateProjectBody,
+} from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import { ProjectService } from "@/services/project.service";
 
@@ -39,8 +44,8 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
-	fastify.post("/", async (request, reply) => {
-		const { name, chatState } = request.body as any;
+	fastify.post<{ Body: CreateProjectBody }>("/", async (request, reply) => {
+		const { name, chatState } = request.body;
 		try {
 			const newProject = await projectService.create({
 				name,
@@ -53,9 +58,9 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
-	fastify.patch("/:id", async (request, reply) => {
+	fastify.patch<{ Body: UpdateProjectBody }>("/:id", async (request, reply) => {
 		const { id } = request.params as { id: string };
-		const { name, chatState, status } = request.body as any;
+		const { name, chatState, status } = request.body;
 		try {
 			const updatedProject = await projectService.update(
 				id,
@@ -86,19 +91,24 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
-	fastify.post("/:id/analyze", async (request, reply) => {
-		const { id } = request.params as { id: string };
-		try {
-			const aiResult = await projectService.analyze(
-				id,
-				(request.user as any).id,
-				request.body,
-			);
-			return { data: aiResult };
-		} catch (error: any) {
-			return reply.status(500).send({ error: error.message });
-		}
-	});
+	fastify.post<{ Body: AnalyseProjectBody }>(
+		"/:id/analyze",
+		async (request, reply) => {
+			const { id } = request.params as { id: string };
+			const { chatState, category } = request.body;
+			try {
+				const aiResult = await projectService.analyze(
+					id,
+					(request.user as any).id,
+					chatState,
+					category,
+				);
+				return { data: aiResult };
+			} catch (error: any) {
+				return reply.status(500).send({ error: error.message });
+			}
+		},
+	);
 
 	fastify.post("/:id/upload", async (request, reply) => {
 		const { id } = request.params as { id: string };
@@ -153,4 +163,24 @@ export async function projectRoutes(fastify: FastifyInstance) {
 			return reply.status(403).send({ error: "Accès refusé" });
 		}
 	});
+
+	fastify.get<{ Params: { id: string } }>(
+		"/:id/analysis",
+		async (request, reply) => {
+			const { id } = request.params;
+			const userId = (request.user as any).id;
+
+			try {
+				const analysis = await projectService.getLatestAnalysis(id, userId);
+				if (!analysis) {
+					return reply
+						.status(404)
+						.send({ message: "Aucune analyse trouvée pour ce projet." });
+				}
+				return { data: analysis };
+			} catch (error: any) {
+				return reply.status(500).send({ error: error.message });
+			}
+		},
+	);
 }

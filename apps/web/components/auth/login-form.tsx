@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
+import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 
 interface LoginFormProps {
@@ -14,6 +15,7 @@ interface LoginFormProps {
 }
 
 export function LoginForm({ onSuccess }: LoginFormProps) {
+	const { setProfile } = useUser();
 	const [loading, setLoading] = useState(false);
 	const [resetLoading, setResetLoading] = useState(false);
 	const [email, setEmail] = useState("");
@@ -39,13 +41,18 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
 		e.preventDefault();
 		setLoading(true);
 		try {
-			const res = await apiClient.post("/auth/signin", { email, password });
+			const response = await apiClient.post("/auth/signin", {
+				email,
+				password,
+			});
 
-			const { accessToken, refreshToken } = res.data;
+			const { session, profile } = response.data;
 
-			if (accessToken) {
-				localStorage.setItem("supabase.access_token", accessToken);
-				localStorage.setItem("supabase.refresh_token", refreshToken);
+			if (session?.accessToken) {
+				localStorage.setItem("supabase.access_token", session.accessToken);
+				localStorage.setItem("supabase.refresh_token", session.refreshToken);
+
+				setProfile(profile);
 
 				toast.success("Content de vous revoir !");
 				onSuccess();

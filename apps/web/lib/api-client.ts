@@ -17,10 +17,12 @@ async function getAuthHeaders(isFormData = false, hasBody = false) {
 async function handleResponse(res: Response) {
 	if (!res.ok) {
 		if (res.status === 401 && typeof window !== "undefined") {
-			localStorage.removeItem("supabase.access_token");
 			const currentPath = window.location.pathname;
-			window.location.href = `/login?next=${encodeURIComponent(currentPath)}`;
-			return;
+			if (currentPath !== "/login") {
+				localStorage.removeItem("supabase.access_token");
+				window.location.href = `/login?next=${encodeURIComponent(currentPath)}`;
+				return;
+			}
 		}
 
 		let errorMessage = "Une erreur est survenue";

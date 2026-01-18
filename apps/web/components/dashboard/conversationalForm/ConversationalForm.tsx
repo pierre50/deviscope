@@ -5,12 +5,13 @@ import type {
 	Project,
 	ProjectAnswers,
 	ProjectFile,
+	StepId,
 } from "@deviscope/shared";
 import { Loader2 } from "lucide-react";
 import { forwardRef, useEffect, useRef, useState } from "react";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { Button } from "@/components/ui/button";
-import { PROJECT_TREE, type StepId } from "@/config/steps";
+import { PROJECT_TREE } from "@/config/steps";
 import { useUser } from "@/context/UserContext";
 import { useCreateProject } from "../hooks/useCreateProject";
 import { ChatHeader } from "./components/ChatHeader";

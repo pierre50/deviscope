@@ -53,10 +53,10 @@ function ProjectLayoutContent({
 			active: pathname === `/projects/${projectId}`,
 		},
 		{
-			name: "Documents",
-			href: `/projects/${projectId}/documents`,
+			name: "Expertise & Devis",
+			href: `/projects/${projectId}/expertise`,
 			icon: Files,
-			active: pathname === `/projects/${projectId}/documents`,
+			active: pathname === `/projects/${projectId}/expertise`,
 		},
 		{
 			name: "Réglages",

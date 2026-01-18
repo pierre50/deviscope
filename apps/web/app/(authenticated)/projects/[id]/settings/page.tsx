@@ -15,11 +15,10 @@ import { apiClient } from "@/lib/api-client";
 
 export default function SettingsPage() {
 	const router = useRouter();
-	const { project, refreshProject, loading: projectLoading } = useProject();
+	const { project, loading: projectLoading } = useProject();
 	const { setProjects } = useProjects();
 	const { updateProject, isUpdating } = useUpdateProject(project?.id);
 	const [name, setName] = useState(project?.name || "");
-	const [isSaving, setIsSaving] = useState(false);
 	const [isDeleting, setIsDeleting] = useState(false);
 
 	React.useEffect(() => {

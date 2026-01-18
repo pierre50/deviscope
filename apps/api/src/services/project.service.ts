@@ -1,19 +1,25 @@
 import crypto from "node:crypto";
-import {
-	type Project,
-	type ProjectFile,
-	type ProjectListItem,
-	validateProjectFile,
+import type {
+	ChatState,
+	Message,
+	Project,
+	ProjectFile,
+	ProjectListItem,
+	StepId,
 } from "@deviscope/shared";
+import { validateProjectFile } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import { mapToCamel } from "@/utils/mapping";
 import { CreditsService } from "./credits.service";
+import { AIService } from "./openai.service";
 
 export class ProjectService {
 	private creditsService: CreditsService;
+	private aiService: AIService;
 
 	constructor(private fastify: FastifyInstance) {
 		this.creditsService = new CreditsService(fastify);
+		this.aiService = new AIService(fastify);
 	}
 	async getAll(userId: string) {
 		const { data: projects, error } = await this.fastify.supabase
@@ -64,7 +70,11 @@ export class ProjectService {
 		return mapToCamel<Project>(data);
 	}
 
-	async create(payload: { name?: string; chatState?: any; userId: string }) {
+	async create(payload: {
+		name?: string;
+		chatState?: Partial<ChatState>;
+		userId: string;
+	}) {
 		const { data, error } = await this.fastify.supabase
 			.from("projects")
 			.insert({
@@ -84,7 +94,7 @@ export class ProjectService {
 	async update(
 		id: string,
 		userId: string,
-		payload: { name?: string; chatState?: any; status?: string },
+		payload: { name?: string; chatState?: ChatState; status?: string },
 	) {
 		const { name, chatState, status } = payload;
 
@@ -140,7 +150,12 @@ export class ProjectService {
 		return true;
 	}
 
-	async analyze(id: string, userId: string, payload: any) {
+	async analyze(
+		id: string,
+		userId: string,
+		chatState: ChatState,
+		category: StepId,
+	) {
 		const project = await this.getById(id, userId);
 		if (!project) throw new Error("Projet non trouvé ou accès refusé");
 
@@ -164,35 +179,146 @@ export class ProjectService {
 			"🚀 Crédit débité, début de l'analyse",
 		);
 
-		await new Promise((resolve) => setTimeout(resolve, 2500));
+		const { history, imagesB64 } = await this.prepareAIContext(
+			chatState,
+			project.id,
+			userId,
+		);
+
+		const aiResult = await this.aiService.generateAnalysis(
+			category,
+			history,
+			imagesB64,
+		);
+		const { data: analysis, error: analysisError } = await this.fastify.supabase
+			.from("project_analyses")
+			.insert({
+				project_id: id,
+				user_id: userId,
+				data: aiResult.data,
+				metadata: aiResult.metadata,
+			})
+			.select()
+			.single();
+
+		if (analysisError) {
+			this.fastify.log.error(
+				{ err: analysisError },
+				"Erreur sauvegarde analyse",
+			);
+			throw new Error("Erreur lors de l'enregistrement de l'analyse");
+		}
+
+		return analysis;
+	}
+
+	async getLatestAnalysis(projectId: string, userId: string) {
+		const { data, error } = await this.fastify.supabase
+			.from("project_analyses")
+			.select("*")
+			.eq("project_id", projectId)
+			.eq("user_id", userId)
+			.order("created_at", { ascending: false })
+			.limit(1)
+			.single();
+
+		if (error) {
+			if (error.code === "PGRST116") return null;
+
+			this.fastify.log.error(
+				{ err: error, projectId },
+				"Erreur getLatestAnalysis",
+			);
+			throw new Error("Impossible de récupérer l'analyse");
+		}
+
+		return data;
+	}
+
+	private prepareAIContext = async (
+		chatState: ChatState,
+		projectId: string,
+		userId: string,
+	): Promise<{
+		history: { step: string; question: string; answer: string }[];
+		imagesB64: string[];
+	}> => {
+		const { path, messages }: { path: string[]; messages: Message[] } =
+			chatState;
+
+		const history = path
+			.map((stepId) => {
+				const botMsg = messages.find(
+					(m) => m.stepId === stepId && m.role === "bot",
+				);
+
+				const userMessages = messages.filter(
+					(m) => m.stepId === stepId && m.role === "user",
+				);
+
+				if (!botMsg || userMessages.length === 0) return null;
+
+				const combinedAnswer = userMessages
+					.map((m) => {
+						if (m.type === "file" && m.fileData) {
+							return `[Fichier: ${m.fileData.name}]`;
+						}
+						return m.content;
+					})
+					.join(" / ");
+
+				return {
+					step: stepId,
+					question: botMsg.content,
+					answer: combinedAnswer,
+				};
+			})
+			.filter(
+				(item): item is { step: string; question: string; answer: string } =>
+					item !== null,
+			);
+
+		const fileUrls = messages
+			.filter(
+				(m): m is Message & { fileData: { url: string } } =>
+					m.type === "file" && !!m.fileData?.url,
+			)
+			.map((m) => m.fileData.url);
+
+		const imagesB64 = (
+			await Promise.all(
+				fileUrls.map(async (url) => {
+					try {
+						const parts = url.split("/");
+						const viewIndex = parts.indexOf("view");
+						const fileId = viewIndex !== -1 ? parts[viewIndex - 1] : null;
+
+						if (!fileId) {
+							this.fastify.log.warn(
+								`Impossible d'extraire l'ID du fichier depuis l'URL: ${url}`,
+							);
+							return null;
+						}
+
+						const { buffer } = await this.getFileStream(
+							projectId,
+							fileId,
+							userId,
+						);
+						return buffer.toString("base64");
+					} catch (error) {
+						this.fastify.log.error(error, `Erreur conversion image ${url}`);
+						return null;
+					}
+				}),
+			)
+		).filter((img): img is string => img !== null);
 
 		return {
-			messages: [
-				{
-					role: "bot",
-					type: "text",
-					content: "Analyse terminée ! J'ai passé au crible vos documents.",
-				},
-				{
-					role: "bot",
-					type: "file",
-					content: "Voici votre rapport d'expertise détaillé au format PDF.",
-					fileData: {
-						name: "Expertise_Technique.pdf",
-						type: "application/pdf",
-						size: 102400,
-						url: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
-					},
-				},
-				{
-					role: "bot",
-					type: "text",
-					content:
-						"En résumé : Le devis est conforme, mais j'ai noté une incohérence sur les prix des matériaux au m².",
-				},
-			],
+			history,
+			imagesB64,
 		};
-	}
+	};
 
 	async uploadProjectFile(
 		projectId: string,

@@ -16,36 +16,52 @@ export const autoSteps: Partial<Record<string, StepConfig>> = {
 		inputMode: "text-only",
 		nextStep: "AUTO_MODELE",
 	},
+
 	AUTO_MODELE: {
 		question: "Quel véhicule souhaitez-vous faire réparer ?",
 		addToTitle: true,
 		description:
 			"Marque et modèle (ex: Audi A3) ou l'immatriculation pour plus de précision.",
 		inputMode: "text-only",
-		nextStep: "AUTO_MOTORISATION",
+		nextStep: "AUTO_CARBURANT",
 	},
 
-	AUTO_MOTORISATION: {
-		question: "Motorisation et boîte de vitesses",
-		description:
-			"Ces informations sont cruciales pour le chiffrage des pièces et de la main d'œuvre.",
-		inputMode: "none",
-		optionsMode: "multiple",
+	AUTO_CARBURANT: {
+		question: "Quelle est la motorisation ?",
+		optionsMode: "single",
 		options: [
 			{ label: "Essence", value: "essence" },
 			{ label: "Diesel", value: "diesel" },
-			{ label: "Hybride", value: "hybride" },
+			{ label: "Hybride / Hybride Rechargeable", value: "hybride" },
 			{ label: "Électrique", value: "electrique" },
-			{ label: "Boîte Automatique", value: "bva" },
-			{ label: "Boîte Manuelle", value: "bvm" },
 		],
-		nextStep: "AUTO_ANNEE_KM",
+		nextStep: "AUTO_BOITE",
 	},
 
-	AUTO_ANNEE_KM: {
-		question: "Année et Kilométrage actuel",
-		description: "Exemple: 2017 - 115 000 km",
+	AUTO_BOITE: {
+		question: "Type de boîte de vitesses",
+		optionsMode: "single",
+		options: [
+			{ label: "Manuelle", value: "bvm" },
+			{ label: "Automatique", value: "bva" },
+		],
+		nextStep: "AUTO_ANNEE",
+	},
+
+	AUTO_ANNEE: {
+		question: "Quelle est l'année de mise en circulation ?",
+		description: "L'année indiquée sur votre carte grise (Case B).",
 		inputMode: "text-only",
+		placeholder: "Ex: 2018",
+		nextStep: "AUTO_KM",
+	},
+
+	AUTO_KM: {
+		question: "Quel est le kilométrage actuel ?",
+		description:
+			"Une estimation précise permet d'anticiper les entretiens liés à l'usure.",
+		inputMode: "text-only",
+		placeholder: "Ex: 125000",
 		nextStep: "AUTO_VIN",
 	},
 

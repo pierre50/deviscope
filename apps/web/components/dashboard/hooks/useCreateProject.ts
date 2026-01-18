@@ -1,6 +1,7 @@
 "use client";
 
 import type {
+	CreateProjectBody,
 	Message,
 	ProjectAnswers,
 	ProjectListItem,
@@ -29,7 +30,7 @@ export const useCreateProject = () => {
 	const createProject = async (data?: CreateProjectPayload) => {
 		setIsCreating(true);
 		try {
-			const response = await apiClient.post("/projects", {
+			const payload: CreateProjectBody = {
 				name: data?.name,
 				chatState: {
 					currentStep: data?.stepId || "START",
@@ -37,7 +38,8 @@ export const useCreateProject = () => {
 					path: data?.path,
 					messages: data?.messages,
 				},
-			});
+			};
+			const response = await apiClient.post("/projects", payload);
 
 			const newProject = response.data;
 

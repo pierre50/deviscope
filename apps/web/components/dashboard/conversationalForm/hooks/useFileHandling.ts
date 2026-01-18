@@ -5,10 +5,11 @@ import type {
 	Message,
 	ProjectAnswers,
 	ProjectFile,
+	StepId,
 	SyncChatStateFn,
 } from "@deviscope/shared";
 import { validateProjectFile } from "@deviscope/shared";
-import { PROJECT_TREE, type StepId } from "@/config/steps";
+import { PROJECT_TREE } from "@/config/steps";
 import { apiClient } from "@/lib/api-client";
 import { quickScanFile } from "@/lib/scan";
 

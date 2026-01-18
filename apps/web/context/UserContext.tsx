@@ -4,10 +4,13 @@ import type { UserProfile } from "@deviscope/shared";
 import { usePathname, useRouter } from "next/navigation";
 import {
 	createContext,
+	type Dispatch,
 	type ReactNode,
+	type SetStateAction,
 	useCallback,
 	useContext,
 	useEffect,
+	useRef,
 	useState,
 } from "react";
 import { apiClient } from "@/lib/api-client";
@@ -15,6 +18,7 @@ import { apiClient } from "@/lib/api-client";
 interface UserContextType {
 	profile: UserProfile | null;
 	loading: boolean;
+	setProfile: Dispatch<SetStateAction<UserProfile | null>>;
 	refreshProfile: () => Promise<void>;
 	logout: () => void;
 }
@@ -24,6 +28,7 @@ const UserContext = createContext<UserContextType | undefined>(undefined);
 export function UserProvider({ children }: { children: ReactNode }) {
 	const [profile, setProfile] = useState<UserProfile | null>(null);
 	const [loading, setLoading] = useState(true);
+	const isRefreshing = useRef(false);
 	const router = useRouter();
 	const pathname = usePathname();
 
@@ -68,22 +73,40 @@ export function UserProvider({ children }: { children: ReactNode }) {
 		}
 	}, [pathname, router, logout]);
 
-	useEffect(() => {
-		refreshProfile();
-	}, [refreshProfile]);
+	const safeRefresh = async () => {
+		if (isRefreshing.current) return;
+		isRefreshing.current = true;
+		try {
+			await refreshProfile();
+		} finally {
+			isRefreshing.current = false;
+		}
+	};
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies:oninit profile fetch
 	useEffect(() => {
+		if (!profile) {
+			safeRefresh();
+		}
+
 		const handleStorageChange = (e: StorageEvent) => {
 			if (e.key === "supabase.access_token") {
-				refreshProfile();
+				if (e.newValue) {
+					safeRefresh();
+				} else {
+					setProfile(null);
+				}
 			}
 		};
+
 		window.addEventListener("storage", handleStorageChange);
 		return () => window.removeEventListener("storage", handleStorageChange);
-	}, [refreshProfile]);
+	}, []);
 
 	return (
-		<UserContext.Provider value={{ profile, loading, refreshProfile, logout }}>
+		<UserContext.Provider
+			value={{ profile, loading, setProfile, refreshProfile, logout }}
+		>
 			{children}
 		</UserContext.Provider>
 	);

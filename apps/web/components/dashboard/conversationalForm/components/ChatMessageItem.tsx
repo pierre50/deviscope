@@ -1,8 +1,7 @@
 "use client";
 
-import type { Message } from "@deviscope/shared";
-import ReactMarkdown from "react-markdown";
-import type { OptionsMode, StepId } from "@/config/steps";
+import type { Message, OptionsMode, StepId } from "@deviscope/shared";
+import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
 import { useUser } from "@/context/UserContext";
 import { cn } from "@/lib/utils";
 import { FilePreview } from "../../FilePreview";
@@ -12,7 +11,6 @@ interface ChatMessageItemProps extends Message {
 	optionsMode?: OptionsMode;
 	onSelect?: (nextStep: StepId | null, label: string, value: string) => void;
 }
-
 export const ChatMessageItem = ({
 	role,
 	content,
@@ -62,7 +60,7 @@ export const ChatMessageItem = ({
 									: "text-gray-800",
 							)}
 						>
-							<ReactMarkdown>{content}</ReactMarkdown>
+							<MarkdownRenderer content={content} />
 							{description && (
 								<p className="mt-2 text-xs text-gray-500 italic border-t pt-2 border-gray-100">
 									{description}

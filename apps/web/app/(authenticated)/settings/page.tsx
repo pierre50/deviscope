@@ -11,7 +11,7 @@ import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 
 export default function ProfileSettingsPage() {
-	const { profile, refreshProfile } = useUser();
+	const { profile, setProfile } = useUser();
 	const [isSaving, setIsSaving] = useState(false);
 	const [formData, setFormData] = useState({
 		email: "",
@@ -25,8 +25,8 @@ export default function ProfileSettingsPage() {
 		e.preventDefault();
 		setIsSaving(true);
 		try {
-			await apiClient.patch("/profiles/me", formData);
-			refreshProfile();
+			const res = await apiClient.patch("/profiles/me", formData);
+			setProfile(res.data);
 			toast.success("Profil mis à jour !");
 		} catch (err) {
 			toast.error("Erreur lors de la sauvegarde");

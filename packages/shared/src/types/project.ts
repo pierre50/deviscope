@@ -64,6 +64,34 @@ export interface Message {
 	fileData?: FileData;
 }
 
+export interface AISimulationResult {
+	metadata: {
+		domain: string;
+		detected_location: string;
+		confidence_index: number;
+	};
+	expertise_visuelle: string;
+	chiffrage: {
+		main_d_oeuvre: Array<{
+			tache: string;
+			heures: number;
+			taux_horaire: number;
+			total: number;
+		}>;
+		fournitures_et_pieces: Array<{
+			nom: string;
+			quantite: number;
+			prix_unitaire: number;
+			type: string;
+		}>;
+		total_ht: number;
+		tva: number;
+		total_ttc: number;
+	};
+	devis_markdown: string;
+	conseils_techniques: string[];
+}
+
 export interface ProjectFile {
 	id: string;
 	name: string;
@@ -77,6 +105,30 @@ export interface ProjectFile {
 	file?: File;
 }
 
+export interface ChatState {
+	path: StepId[];
+	currentStep: StepId;
+	messages: Message[];
+	answers: ProjectAnswers;
+	loopIndexes: LoopIndexes;
+}
+
+export type AnalyseProjectBody = {
+	category: string;
+	chatState: ChatState;
+};
+
+export interface UpdateProjectBody {
+	name?: string;
+	chatState?: ChatState;
+	status?: "pending" | "archived";
+}
+
+export interface CreateProjectBody {
+	name?: string;
+	chatState: Partial<ChatState>;
+}
+
 export interface Project {
 	id: string;
 	name: string;
@@ -85,13 +137,7 @@ export interface Project {
 	createdAt: string;
 	updatedAt?: string;
 	totalAmount?: number;
-	chatState: {
-		path: StepId[];
-		currentStep: StepId;
-		messages: Message[];
-		answers: ProjectAnswers;
-		loopIndexes: LoopIndexes;
-	};
+	chatState: ChatState;
 	status?: "pending" | "archived";
 }
 

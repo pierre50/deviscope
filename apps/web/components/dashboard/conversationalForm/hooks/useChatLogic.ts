@@ -6,10 +6,11 @@ import type {
 	Message,
 	ProjectAnswers,
 	StepConfig,
+	StepId,
 	SyncChatStateFn,
 } from "@deviscope/shared";
 import { toast } from "sonner";
-import { PROJECT_TREE, type StepId } from "@/config/steps";
+import { PROJECT_TREE } from "@/config/steps";
 import { useUser } from "@/context/UserContext";
 
 interface UseChatLogicProps {
@@ -143,7 +144,7 @@ export const useChatLogic = ({
 
 			const answerValue = answers[key];
 			if (answerValue && Array.isArray(answerValue) && answerValue.length > 0) {
-				return answerValue[0]?.toString() ?? match;
+				return answerValue[currentIndex || 0]?.toString() ?? match;
 			}
 
 			return match;

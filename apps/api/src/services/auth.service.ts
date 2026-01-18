@@ -1,7 +1,12 @@
 import type { FastifyInstance } from "fastify";
+import { ProfileService } from "./profile.service";
 
 export class AuthService {
-	constructor(private fastify: FastifyInstance) {}
+	private profileService: ProfileService;
+
+	constructor(private fastify: FastifyInstance) {
+		this.profileService = new ProfileService(fastify);
+	}
 
 	async signUp(payload: any) {
 		const { email, password, firstName, lastName, country, region, zipCode } =
@@ -58,18 +63,44 @@ export class AuthService {
 
 	async signIn(payload: any) {
 		const { email, password } = payload;
-		const { data, error } = await this.fastify.supabase.auth.signInWithPassword(
-			{
+
+		const { data: authData, error: authError } =
+			await this.fastify.supabase.auth.signInWithPassword({
 				email,
 				password,
-			},
-		);
+			});
 
-		if (error) throw error;
-		return {
-			accessToken: data.session.access_token,
-			refreshToken: data.session.refresh_token,
-		};
+		if (authError || !authData.user || !authData.session) {
+			this.fastify.log.warn({ email }, "Échec de connexion Supabase Auth");
+			const error = new Error(authError?.message || "Identifiants invalides");
+			(error as any).statusCode = 401;
+			throw error;
+		}
+
+		const userId = authData.user.id;
+
+		try {
+			const profile = await this.profileService.getByUserId(userId);
+
+			return {
+				session: {
+					accessToken: authData.session.access_token,
+					refreshToken: authData.session.refresh_token,
+					expiresAt: authData.session.expires_at,
+				},
+				profile,
+			};
+		} catch (err) {
+			this.fastify.log.error(
+				{ userId },
+				"Utilisateur authentifié mais profil introuvable",
+			);
+			const profileError = new Error(
+				"Profil utilisateur incomplet ou inexistant",
+			);
+			(profileError as any).statusCode = 403; // Forbidden
+			throw profileError;
+		}
 	}
 
 	async sendResetPasswordEmail(email: string, origin: string) {

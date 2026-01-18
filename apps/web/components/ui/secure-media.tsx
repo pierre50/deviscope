@@ -25,7 +25,6 @@ export const SecureMedia = ({
 	useEffect(() => {
 		if (!url) return;
 
-		// Les blob URLs peuvent être utilisées directement
 		if (url.startsWith("blob:")) {
 			setBlobUrl(url);
 			setStatus("success");
@@ -35,7 +34,7 @@ export const SecureMedia = ({
 		const loadMedia = async () => {
 			try {
 				setStatus("loading");
-				const blob = await apiClient.get(url, { responseType: "blob" });
+				const blob = await apiClient.get(url);
 
 				const objectUrl = URL.createObjectURL(blob as Blob);
 				setBlobUrl(objectUrl);

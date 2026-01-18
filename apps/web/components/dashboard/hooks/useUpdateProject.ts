@@ -1,6 +1,6 @@
 "use client";
 
-import type { Project, ProjectListItem } from "@deviscope/shared";
+import type { ProjectListItem, UpdateProjectBody } from "@deviscope/shared";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { useProject } from "@/context/ProjectContext";
@@ -13,7 +13,7 @@ export const useUpdateProject = (projectId?: string) => {
 	const [isUpdating, setIsUpdating] = useState(false);
 
 	const updateProject = useCallback(
-		async (payload: Partial<Project>) => {
+		async (payload: UpdateProjectBody) => {
 			if (!projectId) return;
 
 			setIsUpdating(true);
