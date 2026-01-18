@@ -23,7 +23,7 @@ export const ProjectItem = ({ project }: ProjectItemProps) => {
 				</div>
 				<div>
 					<h4 className="font-semibold text-sm text-gray-900 leading-none mb-1">
-						{project.name}
+						{project.name || "Nouveau Projet"}
 					</h4>
 					<p className="text-xs text-muted-foreground">
 						Créé le{" "}

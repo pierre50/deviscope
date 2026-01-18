@@ -15,8 +15,11 @@ import { Progress } from "@/components/ui/Progress";
 import { CREDIT_PACKS, SUBSCRIPTION_PLANS } from "@/constants/pricing";
 import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 export default function PricingSettings() {
+	const hasShownToast = useRef(false);
 	const { profile } = useUser();
 
 	const QUOTAS = { free: 50, pro: 500, enterprise: 5000 };
@@ -24,6 +27,8 @@ export default function PricingSettings() {
 	const currentCredits = profile?.creditsBalance ?? 0;
 	const percentage = ((maxCredits - currentCredits) / maxCredits) * 100;
 	const isPro = profile?.planType === "pro";
+
+	const searchParams = useSearchParams();
 
 	const handleCheckout = async (
 		priceId: string,
@@ -56,6 +61,25 @@ export default function PricingSettings() {
 			toast.error("Impossible d'ouvrir le portail de facturation");
 		}
 	};
+
+	useEffect(() => {
+		if (hasShownToast.current) return;
+        const success = searchParams.get("success");
+        const canceled = searchParams.get("canceled");
+
+        if (success) {
+            toast.success("Paiement réussi !", {
+                description: "Votre compte a été mis à jour. Merci de votre confiance."
+            });
+        }
+
+        if (canceled) {
+            toast.error("Paiement annulé", {
+                description: "La transaction n'a pas été finalisée. Vous n'avez pas été débité."
+            });
+        }
+		hasShownToast.current = true;
+    }, [searchParams]);
 
 	return (
 		<div className="space-y-8">

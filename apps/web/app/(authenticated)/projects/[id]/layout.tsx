@@ -89,7 +89,6 @@ function ProjectLayoutContent({
 				tabs={tabs}
 				actions={
 					<div className="flex items-center gap-2">
-						{/* 3. Bouton d'archivage dynamique */}
 						<Button
 							variant="outline"
 							size="sm"
@@ -103,7 +102,7 @@ function ProjectLayoutContent({
 							)}
 							{isArchived ? "Désarchiver" : "Archiver"}
 						</Button>
-						{!isArchived && <Button size="sm">Partager</Button>}
+						{/*!isArchived && <Button size="sm">Partager</Button>*/}
 					</div>
 				}
 			/>

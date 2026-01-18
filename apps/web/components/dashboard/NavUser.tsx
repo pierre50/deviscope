@@ -68,10 +68,12 @@ export function NavUser() {
 										Paramètres
 									</DropdownMenuItem>
 								</Link>
-								<DropdownMenuItem className="cursor-pointer gap-2">
-									<Mail className="h-4 w-4" />
-									Nous contacter
-								</DropdownMenuItem>
+								<Link href="/contact" className="w-full">
+									<DropdownMenuItem className="cursor-pointer gap-2">
+										<Mail className="h-4 w-4" />
+										Nous contacter
+									</DropdownMenuItem>
+								</Link>
 							</DropdownMenuGroup>
 
 							<DropdownMenuSeparator />
