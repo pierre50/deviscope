@@ -164,7 +164,11 @@ export const useChatLogic = ({
 		};
 		let newMessages = [...currentMessages, botMessage];
 
-		if (step.options && step.options.length > 0 && stepId !== "FINAL_CONFIRM") {
+		if (
+			step.options &&
+			step.options.length > 0 &&
+			stepId !== "ANALYSE_CONFIRM"
+		) {
 			newMessages = [
 				...newMessages,
 				{
@@ -218,7 +222,7 @@ export const useChatLogic = ({
 		nextStep,
 		label,
 		value,
-		showInChat = true,
+		params = {},
 	) => {
 		const cleanMessages = messages.filter((m) => m.type !== "options");
 
@@ -235,12 +239,13 @@ export const useChatLogic = ({
 		}
 
 		const userMsg =
-			label && showInChat
+			label && !params.hideInChat
 				? {
 						id: crypto.randomUUID(),
 						role: "user" as const,
 						stepId: currentStep,
 						content: label,
+						fromOptions: params.fromOptions,
 						type: "text" as const,
 					}
 				: null;
@@ -282,7 +287,7 @@ export const useChatLogic = ({
 		}
 
 		if (!targetStep) {
-			targetStep = "FINAL_CONFIRM";
+			targetStep = "ANALYSE_CONFIRM";
 		}
 
 		const finalMessages = askStep(
@@ -336,7 +341,7 @@ export const useChatLogic = ({
 	};
 
 	const getPlaceholder = () => {
-		if (currentStep === "FINAL_CONFIRM") {
+		if (currentStep === "ANALYSE_CONFIRM") {
 			return "Prêt pour l'expertise...";
 		}
 

@@ -1,6 +1,7 @@
 "use client";
 
 import type {
+	ActionStep,
 	Message,
 	Project,
 	ProjectAnswers,
@@ -8,12 +9,15 @@ import type {
 	StepId,
 } from "@deviscope/shared";
 import { Loader2 } from "lucide-react";
-import { forwardRef, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { forwardRef, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { Button } from "@/components/ui/button";
 import { PROJECT_TREE } from "@/config/steps";
 import { useUser } from "@/context/UserContext";
 import { useCreateProject } from "../hooks/useCreateProject";
+import { useUpdateProject } from "../hooks/useUpdateProject";
 import { ChatHeader } from "./components/ChatHeader";
 import { ChatInput } from "./components/ChatInput";
 import { ChatMessages } from "./components/ChatMessages";
@@ -34,6 +38,8 @@ export const ConversationalForm = forwardRef(
 		{ projectId, initialData, files, setFiles }: ConversationalFormProps,
 		ref,
 	) => {
+		const router = useRouter();
+		const { updateProject } = useUpdateProject(projectId);
 		const isFirstRender = useRef(true);
 
 		const { createProject, isCreating } = useCreateProject();
@@ -58,7 +64,23 @@ export const ConversationalForm = forwardRef(
 			initialData?.chatState.loopIndexes || {},
 		);
 		const [name, setName] = useState<string>(initialData?.name || "");
+
 		const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+
+		const category = useMemo(() => {
+			const lastDevisStart = path.lastIndexOf("DEVIS_START");
+			const lastSimuStart = path.lastIndexOf("SIMULATION_START");
+
+			if (lastDevisStart !== -1 && lastDevisStart > lastSimuStart) {
+				return "ANALYSE";
+			}
+
+			if (lastSimuStart !== -1) {
+				return "SIMULATION";
+			}
+
+			return "INITIAL";
+		}, [path]);
 
 		const { syncChatState } = useChatSync({ projectId });
 
@@ -107,6 +129,7 @@ export const ConversationalForm = forwardRef(
 		});
 
 		const { handleStartExpertise } = useExpertise({
+			category,
 			loopIndexes,
 			path,
 			messages,
@@ -127,17 +150,55 @@ export const ConversationalForm = forwardRef(
 				setIsAuthModalOpen(true);
 			} else {
 				await handleStartExpertise();
+				if (stepData.nextStep) {
+					handleNext(stepData.nextStep);
+				}
 			}
 		};
 
 		const handleCreateAndRedirect = async () => {
 			await createProject({
+				category,
 				name: answers["START"]?.[0] || "Général",
 				stepId: currentStep,
 				answers: answers,
 				path: path,
 				messages: messages.filter((m) => m.type !== "options"),
 			});
+		};
+
+		const executeAction = async (action: ActionStep) => {
+			switch (action) {
+				case "ARCHIVE_AND_REDIRECT":
+					updateProject({ status: "archived" });
+					toast.success("Projet archivé");
+					router.push("/dashboard");
+					return;
+
+				case "SEARCH_PRO":
+					//TOTO: search google API
+					return;
+				default:
+					return;
+			}
+		};
+
+		const onSaveEdit = (messageId: string, newContent: any, stepId: StepId) => {
+			const nextMessages = messages.map((m) =>
+				m.id === messageId ? { ...m, content: newContent } : m,
+			);
+
+			const nextStepValues = nextMessages
+				.filter((m) => m.stepId === stepId && m.role === "user")
+				.map((m) => (m.type === "file" ? m.fileData?.url : m.content));
+
+			setMessages(nextMessages);
+			setAnswers({
+				...answers,
+				[stepId]: nextStepValues,
+			});
+
+			//TODO SAVE
 		};
 
 		useEffect(() => {
@@ -157,7 +218,7 @@ export const ConversationalForm = forwardRef(
 				if (
 					hasOptionsInConfig &&
 					!hasOptionsInMessages &&
-					currentStep !== "FINAL_CONFIRM"
+					currentStep !== "ANALYSE_CONFIRM"
 				) {
 					setMessages((prev) => [
 						...prev.filter((m) => m.type !== "options"),
@@ -251,9 +312,22 @@ export const ConversationalForm = forwardRef(
 					<ChatMessages
 						messages={messages}
 						optionsMode={stepData.optionsMode}
-						onSelect={(stepId, label, value) => {
+						onSaveEdit={onSaveEdit}
+						onSelect={(option) => {
+							if (option.actionStep) {
+								executeAction(option.actionStep);
+							} else {
+								const targetStep = option.nextStep || stepData.nextStep;
+								handleNext(targetStep, option.label, option.value, {
+									fromOptions: true,
+								});
+							}
+						}}
+						onMultipleSelect={(stepId, label, value) => {
 							const targetStep = stepId || stepData.nextStep;
-							handleNext(targetStep, label, value);
+							handleNext(targetStep, label, value, {
+								fromOptions: true,
+							});
 						}}
 					/>
 
@@ -261,19 +335,23 @@ export const ConversationalForm = forwardRef(
 						<div className="px-6 py-2 border-t bg-white flex justify-end">
 							<Button
 								disabled={!isStepValid() || isAnalyzing}
-								onClick={() => {
-									if (
-										currentStep === "LOOP_WAITING" ||
-										stepData.nextStep === "FINAL_CONFIRM"
-									) {
-										onFinalClick();
-									} else if (stepData.nextStep) {
+								onClick={async () => {
+									if (stepData.nextStep) {
 										handleNext(
 											stepData.nextStep,
 											stepData.actionLabel,
 											undefined,
-											false,
+											{ hideInChat: true },
 										);
+									} else {
+										console.warn("Not next step founded");
+										// TODO: handle that
+										/*handleNext(
+											stepData.nextStep,
+											stepData.actionLabel,
+											undefined,
+											false,
+										);*/
 									}
 								}}
 								className="bg-blue-600 rounded-xl"
@@ -289,23 +367,13 @@ export const ConversationalForm = forwardRef(
 						</div>
 					)}
 
-					{currentStep === "FINAL_CONFIRM" && (
+					{stepData.actionStep === "START_ANALYSE" && (
 						<div className="flex justify-center pt-4">
 							<Button
 								className="bg-blue-600 hover:scale-105 transition-all text-white px-8 py-6 rounded-2xl shadow-lg"
 								onClick={onFinalClick}
 							>
 								🚀 Lancer l'expertise IA
-							</Button>
-						</div>
-					)}
-					{currentStep === "LOOP_WAITING" && (
-						<div className="flex justify-center pt-4">
-							<Button
-								className="bg-blue-600 hover:scale-105 transition-all text-white px-8 py-6 rounded-2xl shadow-lg"
-								onClick={onFinalClick}
-							>
-								🚀 Re-lancer l'expertise IA
 							</Button>
 						</div>
 					)}

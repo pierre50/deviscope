@@ -88,17 +88,17 @@ export const createBaseSteps = (
 					nextStep: "APPART_ETAGE",
 				},
 				{
-					sourceStep: "TYPE_LOGEMENT",
-					value: "MAISON",
+					sourceStep: `${prefix}_METIERS"`,
+					value: "facade",
 					nextStep: "MAISON_FACADE",
 				},
 				{
-					sourceStep: "TYPE_LOGEMENT",
-					value: "MAISON",
+					sourceStep: `${prefix}_METIERS"`,
+					value: "garage",
 					nextStep: "MAISON_GARAGE_SURFACE",
 				},
 			],
-			nextStep: "LOCATION_CHECK",
+			nextStep: "ADDITIONAL_INFO",
 		},
 	} as any;
 };

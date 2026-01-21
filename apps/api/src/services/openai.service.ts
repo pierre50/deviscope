@@ -24,37 +24,17 @@ export class AIService {
 			.map((h) => `${h.question}\nRéponse: ${h.answer}`)
 			.join("\n\n");
 
-		return this.generateSimulation({
-			description,
-			images,
-			category,
-		});
+		switch (category) {
+			case "DEVIS_ANALYSIS":
 
-		let result;
-		switch (type) {
-			case "SIMULATION": {
-				// On transforme le tableau history en texte clair pour le LLM
-				const formattedHistory = history
-					.map((h) => `Question: ${h.question}\nRéponse: ${h.answer}`)
-					.join("\n\n");
-
-				result = await this.generateSimulation({
-					description: formattedHistory,
-					images: imagesB64,
-					category: chatState.answers.CHOIX_DOMAINE_SIMU?.[0] || "Général",
+				
+			default:
+				return this.generateSimulation({
+					description,
+					images,
+					category,
 				});
-				break;
-			}
-			// ... autres cas
 		}
-
-		return {
-			data: result,
-			metadata: {
-				model: "gpt-4o",
-				processed_at: new Date().toISOString(),
-			},
-		};
 	}
 
 	private async generateSimulation(context: {

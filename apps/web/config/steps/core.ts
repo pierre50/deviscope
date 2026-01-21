@@ -16,7 +16,7 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 				tag: "analyse",
 				iconName: "FileSearch",
 				colorScheme: "emerald",
-				nextStep: "DEVIS_COUNT",
+				nextStep: "DEVIS_START",
 			},
 			{
 				value: "SIMULATION",
@@ -26,28 +26,88 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 				tag: "simulation",
 				iconName: "Calculator",
 				colorScheme: "blue",
-				nextStep: "CHOIX_DOMAINE_SIMU",
+				nextStep: "SIMULATION_START",
 			},
 		],
 	},
 
-	FINAL_CONFIRM: {
+	AFTER_ANALYSIS_HUB: {
+		question: "### 🔍 Analyse terminée ! Quelle est la suite ?",
+		description:
+			"L'estimation est prête. Vous pouvez maintenant affiner le résultat, comparer vos devis ou trouver un professionnel.",
+		options: [
+			{
+				label: "Obtenir mon estimation IA",
+				value: "START_SIMULATION",
+				iconName: "Sparkles",
+				description:
+					"Je vais chiffrer moi-même les réparations pour voir si elles correspondent à votre budget ou vos devis.",
+				nextStep: "SIMULATION_START",
+				//TODOCONDITION : HAS NO SIMULATION YET
+			},
+			{
+				label: "Comparer avec un ou plusieurs devis",
+				value: "COMPARE_QUOTE",
+				iconName: "FileSearch",
+				description:
+					"Vérifiez la cohérence des tarifs et prestations de vos documents par rapport à mon expertise.",
+				nextStep: "DEVIS_START",
+			},
+			{
+				label: "Affiner ou modifier l'expertise",
+				value: "REFINE_ANALYSIS",
+				iconName: "PlusCircle",
+				description:
+					"Ajoutez des photos, des détails oubliés ou modifiez vos informations pour plus de précision.",
+				nextStep: "ADD_MORE_DETAILS",
+			},
+			{
+				label: "Trouver un pro autour de moi",
+				value: "FIND_LOCAL_PRO",
+				iconName: "MapPin",
+				description: "Voir les entreprises recommandées dans votre secteur.",
+				nextStep: "PRO_SEARCH_RADIUS",
+			},
+			{
+				label: "Terminer et archiver le projet",
+				value: "FINISH_AND_ARCHIVE",
+				iconName: "Archive",
+				description:
+					"Le projet sera classé dans vos archives et vous serez redirigé vers votre tableau de bord.",
+				actionStep: "ARCHIVE_AND_REDIRECT",
+			},
+		],
+	},
+
+	ADD_MORE_DETAILS: {
+		question: "Affiner ou modifier l'expertise",
+		description:
+			"Ajoutez des photos, des détails oubliés ou modifiez vos informations pour plus de précision.",
+		inputMode: "mixed",
+		actionLabel: "Enregistrer et continuer",
+		nextStep: "ANALYSE_CONFIRM",
+	},
+
+	PRO_SEARCH_RADIUS: {
+		question: "📍 Rayon de recherche",
+		description:
+			"Dans quel périmètre souhaitez-vous trouver un professionnel ?",
+		options: [
+			{ label: "5 km", value: "5" },
+			{ label: "10 km", value: "10" },
+			{ label: "25 km", value: "25" },
+			{ label: "Peu importe", value: "99" },
+		],
+		actionStep: "SEARCH_PRO",
+	},
+
+	ANALYSE_CONFIRM: {
 		question:
 			"Parfait, j'ai réuni toutes les informations nécessaires pour votre expertise. On lance l'analyse ?",
+		actionStep: "START_ANALYSE",
+		nextStep: "AFTER_ANALYSIS_HUB",
 	},
 
-	LOOP_WAITING: {
-		question: `### ✅ Analyse terminée
-    
-Vous souhaitez affiner ce résultat ? Le chat reste ouvert pour :
-* **Préciser** des surfaces ou matériaux (ex: *"C'est du parquet, pas du carrelage"*)
-* **Ajouter** des photos ou des documents supplémentaires
-* **Comparer** en envoyant un devis d'artisan
-
-**Une fois vos modifications envoyées, cliquez sur le bouton ci-dessous pour mettre à jour l'expertise.**`,
-		inputMode: "mixed",
-		allowedFileTypes: "all",
-	},
 	...simulationSteps,
 	...devisSteps,
 };

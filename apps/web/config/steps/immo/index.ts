@@ -1,4 +1,4 @@
-import type { StepConfig } from "@deviscope/shared";
+/*import type { StepConfig } from "@deviscope/shared";
 
 export const immoSteps: Partial<Record<string, StepConfig>> = {
 	IMMO: {
@@ -51,6 +51,7 @@ export const immoSteps: Partial<Record<string, StepConfig>> = {
 		uploadSuccessMessage:
 			"Annonce reçue ! Je prépare l'estimation des travaux (Éco, Standard, Luxe) et le calcul du coût total.",
 		actionLabel: "Lancer l'expertise",
-		nextStep: "FINAL_CONFIRM",
+		nextStep: "ANALYSE_CONFIRM",
 	},
 };
+*/

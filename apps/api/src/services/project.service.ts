@@ -13,6 +13,55 @@ import { mapToCamel } from "@/utils/mapping";
 import { CreditsService } from "./credits.service";
 import { AIService } from "./openai.service";
 
+const FAKE_DATA = {
+	breakdown: {
+		details_generaux: [
+			{
+				item: "Réparation de l'infiltration",
+				remarque:
+					"Dépend de l'origine de l'infiltration (toiture, gouttière, etc.).",
+				estimation_paliers: "1500€ - 3000€",
+			},
+			{
+				item: "Traitement des murs",
+				remarque: "Nettoyage et traitement anti-moisissure.",
+				estimation_paliers: "1000€ - 2000€",
+			},
+			{
+				item: "Réfection des finitions",
+				remarque: "Reprise de l'enduit et peinture.",
+				estimation_paliers: "500€ - 2000€",
+			},
+		],
+		total_ttc_probable: 4500,
+		fourchette_estimation: {
+			max: 7000,
+			min: 3000,
+		},
+	},
+	expertise:
+		"La photo montre un mur avec des traces d'humidité importantes, probablement dues à une infiltration d'eau. Cela peut être causé par une fuite de toiture, un problème de gouttière ou une infiltration par les murs extérieurs. Les dommages visibles incluent des taches d'humidité et potentiellement de la moisissure.",
+	priceRange: {
+		max: 7000,
+		min: 3000,
+	},
+	devisMarkdown:
+		"Génère un RAPPORT D'EXPERTISE complet. \n# Expertise : Mur avec traces d'humidité\n## 1. Diagnostic des dommages\nLe mur présente des traces d'humidité importantes, probablement dues à une infiltration d'eau. Cela pourrait être causé par une fuite de toiture, un problème de gouttière ou une infiltration par les murs extérieurs.\n## 2. Analyse des coûts par scénarios (Min / Réaliste / Pessimiste)\n- **Min** : 3000€\n- **Réaliste** : 4500€\n- **Pessimiste** : 7000€\n## 3. Verdict de l'expert\nIl est crucial de traiter l'origine de l'infiltration pour éviter des dommages structurels plus graves. Réparation nécessaire pour éviter la détérioration.",
+	technicalPoints: [
+		"Identifier et réparer la source de l'infiltration d'eau.",
+		"Traiter les murs avec un produit anti-moisissure.",
+		"Consulter un professionnel pour une évaluation complète.",
+	],
+};
+
+const FAKE_METADATA = {
+	domain: "Habitation & Travaux",
+	category: "SIMULATION",
+	location: "50320 (Manche)",
+	analyzedAt: "2026-01-18T23:28:30.970Z",
+	confidenceIndex: 0.9,
+};
+
 export class ProjectService {
 	private creditsService: CreditsService;
 	private aiService: AIService;
@@ -74,11 +123,12 @@ export class ProjectService {
 		name?: string;
 		chatState?: Partial<ChatState>;
 		userId: string;
+		category: string;
 	}) {
 		const { data, error } = await this.fastify.supabase
 			.from("projects")
 			.insert({
-				category: "toto",
+				category: payload.category,
 				name: payload.name,
 				chat_state: payload.chatState,
 				user_id: payload.userId,
@@ -94,14 +144,20 @@ export class ProjectService {
 	async update(
 		id: string,
 		userId: string,
-		payload: { name?: string; chatState?: ChatState; status?: string },
+		payload: {
+			name?: string;
+			category?: string;
+			chatState?: ChatState;
+			status?: string;
+		},
 	) {
-		const { name, chatState, status } = payload;
+		const { name, chatState, status, category } = payload;
 
 		const updateData: any = {};
 		if (name !== undefined) updateData.name = name;
 		if (chatState !== undefined) updateData.chat_state = chatState;
 		if (status !== undefined) updateData.status = status;
+		if (category !== undefined) updateData.category = category;
 
 		if (Object.keys(updateData).length === 0) return null;
 
@@ -154,8 +210,12 @@ export class ProjectService {
 		id: string,
 		userId: string,
 		chatState: ChatState,
-		category: StepId,
+		category: string,
 	) {
+		return {
+			data: FAKE_DATA,
+			metadata: FAKE_METADATA,
+		};
 		const project = await this.getById(id, userId);
 		if (!project) throw new Error("Projet non trouvé ou accès refusé");
 

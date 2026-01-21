@@ -23,6 +23,13 @@ export const autoSteps: Partial<Record<string, StepConfig>> = {
 		description:
 			"Marque et modèle (ex: Audi A3) ou l'immatriculation pour plus de précision.",
 		inputMode: "text-only",
+		conditionalNextSteps: [
+			{
+				sourceStep: "AUTO_TYPE",
+				value: "esthetique",
+				nextStep: "AUTO_VIN",
+			},
+		],
 		nextStep: "AUTO_CARBURANT",
 	},
 
@@ -35,6 +42,7 @@ export const autoSteps: Partial<Record<string, StepConfig>> = {
 			{ label: "Hybride / Hybride Rechargeable", value: "hybride" },
 			{ label: "Électrique", value: "electrique" },
 		],
+
 		nextStep: "AUTO_BOITE",
 	},
 

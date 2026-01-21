@@ -77,16 +77,14 @@ export const useFileHandling = ({
 
 		let finalMessages = [...cleanMessages, userFileMsg];
 
-		if (currentStep !== "LOOP_WAITING") {
-			const botSuccessMsg: Message = {
-				id: crypto.randomUUID(),
-				role: "bot",
-				stepId: currentStep,
-				content: stepData?.uploadSuccessMessage || "Fichier bien reçu.",
-				type: "text",
-			};
-			finalMessages = [...finalMessages, botSuccessMsg];
-		}
+		const botSuccessMsg: Message = {
+			id: crypto.randomUUID(),
+			role: "bot",
+			stepId: currentStep,
+			content: stepData?.uploadSuccessMessage || "Fichier bien reçu.",
+			type: "text",
+		};
+		finalMessages = [...finalMessages, botSuccessMsg];
 
 		setMessages(finalMessages);
 

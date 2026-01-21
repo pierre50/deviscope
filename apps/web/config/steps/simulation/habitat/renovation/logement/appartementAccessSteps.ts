@@ -15,6 +15,5 @@ export const appartementAccesSteps: Record<string, StepConfig> = {
 			{ label: "Oui", value: "true" },
 			{ label: "Non", value: "false" },
 		],
-		nextStep: "LOCATION_CHECK",
 	},
 };

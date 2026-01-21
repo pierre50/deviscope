@@ -20,6 +20,6 @@ export const piecesSteps: Partial<Record<string, StepConfig>> = {
 		conditionalNextSteps: [
 			{ sourceStep: "CHOIX_PIECES", value: "sdb", nextStep: "SDB_COUNT" },
 		],
-		nextStep: "LOCATION_CHECK",
+		nextStep: "ADDITIONAL_INFO",
 	},
 };

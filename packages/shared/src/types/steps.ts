@@ -11,6 +11,7 @@ export type StepId =
 	| "IMMO"
 	| "AUTO"
 	| "DEVIS"
+	| "ANALYSE_CONFIRM"
 	// === Project Details ===
 	| "REPARATION_DETAIL"
 	| "RENOVATION_DETAIL"
@@ -116,6 +117,11 @@ export type StepInputMode = "text-only" | "file-only" | "mixed" | "none";
 
 export type OptionsMode = "single" | "multiple";
 
+export type ActionStep =
+	| "START_ANALYSE"
+	| "ARCHIVE_AND_REDIRECT"
+	| "SEARCH_PRO";
+
 export type IconName =
 	| "Home"
 	| "Key"
@@ -140,6 +146,7 @@ export type StepConfigOption = {
 	description?: string;
 	tag?: string;
 	iconName?: IconName;
+	actionStep?: ActionStep;
 	colorScheme?: "blue" | "purple" | "emerald" | "orange" | "gray";
 };
 
@@ -158,6 +165,7 @@ export interface StepConfig {
 	allowedFileTypes?: FileType;
 	actionLabel?: string;
 	nextStep?: StepId;
+	actionStep?: ActionStep;
 	conditionalNextSteps?: ConditionalStep[];
 	isOptional?: boolean;
 	options?: StepConfigOption[];

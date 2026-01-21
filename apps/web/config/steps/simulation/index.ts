@@ -3,7 +3,7 @@ import { autoSteps } from "./auto";
 import { habitatSteps } from "./habitat";
 
 export const simulationSteps: Partial<Record<string, StepConfig>> = {
-	CHOIX_DOMAINE_SIMU: {
+	SIMULATION_START: {
 		question: "📊 Simulation de budget",
 		description: "Dans quel domaine souhaitez-vous estimer vos frais ?",
 		addToTitle: true,

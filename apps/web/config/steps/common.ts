@@ -1,7 +1,24 @@
 import type { StepConfig } from "@deviscope/shared";
 
 export const commonSteps: Partial<Record<string, StepConfig>> = {
+	ADDITIONAL_INFO: {
+		question: "📝 Avez-vous d'autres précisions à ajouter ?",
+		description:
+			"C'est le moment de me donner le champ libre. Vous pouvez décrire des détails invisibles sur les photos, mentionner une urgence ou une contrainte particulière.",
+		inputMode: "text-only",
+		nextStep: "LOCATION_CHECK",
+		actionLabel: "J'ai fini",
+		options: [
+			{
+				label: "Non, c'est tout pour moi",
+				value: "NO_ADDITIONAL_INFO",
+				iconName: "ArrowRight",
+				nextStep: "LOCATION_CHECK",
+			},
+		],
+	},
 	LOCATION_CHECK: {
+		// TODO: condition hide it if already have the value
 		question:
 			"📍 Lieu de l'expertise, les tarifs varient selon la région. Votre projet se situe-t-il bien à **{profile.zipCode} ({profile.region})** ?",
 		description: "Cela me permet d'ajuster mes bases de prix au marché local.",
@@ -10,7 +27,7 @@ export const commonSteps: Partial<Record<string, StepConfig>> = {
 				label: "Oui, c'est exact",
 				value: "CURRENT_LOCATION",
 				iconName: "Check",
-				nextStep: "FINAL_CONFIRM",
+				nextStep: "ANALYSE_CONFIRM",
 			},
 			{
 				label: "Non, changer le lieu",
@@ -25,6 +42,6 @@ export const commonSteps: Partial<Record<string, StepConfig>> = {
 		question: "### 📮 Quel est le code postal du projet ?",
 		inputMode: "text-only",
 		placeholder: "Ex: 33000",
-		nextStep: "FINAL_CONFIRM",
+		nextStep: "ANALYSE_CONFIRM",
 	},
 };

@@ -1,20 +1,33 @@
 "use client";
 
-import type { Message } from "@deviscope/shared";
+import type {
+	Message,
+	OptionsMode,
+	StepConfigOption,
+	StepId,
+} from "@deviscope/shared";
 import { useEffect, useRef } from "react";
-import type { OptionsMode, StepId } from "@/config/steps";
 import { ChatMessageItem } from "./ChatMessageItem";
 
 interface ChatMessagesProps {
 	messages: Message[];
 	optionsMode?: OptionsMode;
-	onSelect?: (nextStep: StepId | null, label: string, value: string) => void;
+	onSaveEdit: (messageId: string, newContent: any, stepId: StepId) => void;
+	onSelect?: (option: StepConfigOption) => void;
+	onMultipleSelect?: (
+		nextStep: StepId | null,
+		label: string,
+		value: any,
+	) => void;
 }
 
 export const ChatMessages = ({
 	messages,
 	optionsMode,
 	onSelect,
+
+	onSaveEdit,
+	onMultipleSelect,
 }: ChatMessagesProps) => {
 	const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -42,7 +55,9 @@ export const ChatMessages = ({
 						key={message.id}
 						optionsMode={optionsMode}
 						{...message}
+						onSaveEdit={onSaveEdit}
 						onSelect={onSelect}
+						onMultipleSelect={onMultipleSelect}
 					/>
 				);
 			})}

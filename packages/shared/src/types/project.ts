@@ -15,7 +15,10 @@ export type HandleNextFn = (
 	nextStep?: StepId,
 	label?: string,
 	value?: string,
-	showInChat?: boolean,
+	params?: {
+		hideInChat?: boolean;
+		fromOptions?: boolean;
+	},
 ) => void;
 
 export type AddMessagePayload = {

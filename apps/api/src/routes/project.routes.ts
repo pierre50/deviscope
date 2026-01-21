@@ -45,10 +45,11 @@ export async function projectRoutes(fastify: FastifyInstance) {
 	});
 
 	fastify.post<{ Body: CreateProjectBody }>("/", async (request, reply) => {
-		const { name, chatState } = request.body;
+		const { name, chatState, category } = request.body;
 		try {
 			const newProject = await projectService.create({
 				name,
+				category,
 				chatState,
 				userId: (request.user as any).id,
 			});
@@ -60,12 +61,13 @@ export async function projectRoutes(fastify: FastifyInstance) {
 
 	fastify.patch<{ Body: UpdateProjectBody }>("/:id", async (request, reply) => {
 		const { id } = request.params as { id: string };
-		const { name, chatState, status } = request.body;
+		const { name, chatState, status, category } = request.body;
 		try {
 			const updatedProject = await projectService.update(
 				id,
 				(request.user as any).id,
 				{
+					category,
 					name,
 					chatState,
 					status,

@@ -1,16 +1,21 @@
 "use client";
 
+import type { OptionsMode, StepConfigOption, StepId } from "@deviscope/shared";
 import { Building2, Check, Home, Key, TrendingUp } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { OptionsMode, StepConfigOption, StepId } from "@/config/steps";
 import { cn } from "@/lib/utils";
 
 interface ChatOptionsProps {
 	options: StepConfigOption[];
 	mode?: OptionsMode;
 	nextStepDefault?: StepId | null;
-	onSelect: (nextStep: StepId | null, label: string, value: any) => void;
+	onSelect?: (option: StepConfigOption) => void;
+	onMultipleSelect?: (
+		nextStep: StepId | null,
+		label: string,
+		value: any,
+	) => void;
 }
 
 const iconMap = {
@@ -25,6 +30,7 @@ export const ChatOptions = ({
 	mode = "single",
 	nextStepDefault,
 	onSelect,
+	onMultipleSelect,
 }: ChatOptionsProps) => {
 	const [selectedValues, setSelectedValues] = useState<string[]>([]);
 	const isMultiple = mode === "multiple";
@@ -38,7 +44,7 @@ export const ChatOptions = ({
 					: [...prev, opt.value],
 			);
 		} else {
-			onSelect(opt.nextStep || null, opt.label, opt.value);
+			onSelect?.(opt);
 		}
 	};
 
@@ -48,7 +54,7 @@ export const ChatOptions = ({
 			.map((opt) => opt.label)
 			.join(", ");
 
-		onSelect(nextStepDefault || null, selectedLabels, selectedValues);
+		onMultipleSelect?.(nextStepDefault || null, selectedLabels, selectedValues);
 	};
 
 	const getColorClasses = (scheme = "gray", isSelected = false) => {

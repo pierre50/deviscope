@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { apiClient } from "@/lib/api-client";
 
 interface UseExpertiseProps {
+	category: string;
 	loopIndexes: LoopIndexes;
 	path: StepId[];
 	messages: Message[];
@@ -29,17 +30,14 @@ interface UseExpertiseProps {
 }
 
 export const useExpertise = ({
+	category,
 	loopIndexes,
 	path,
 	messages,
 	currentStep,
-	setCurrentStep,
 	answers,
-	files,
 	setFiles,
 	projectId,
-	askStep,
-	syncChatState,
 	setIsAnalyzing,
 }: UseExpertiseProps) => {
 	const handleStartExpertise = async () => {
@@ -53,17 +51,8 @@ export const useExpertise = ({
 
 		setIsAnalyzing(true);
 
-		/*const newFiles = files.filter((file) => file.status === "success");
-
-		const allFilesContext = files.map((file) => ({
-			id: file.id,
-			name: file.name,
-			url: file.url,
-			type: file.type,
-		}));*/
-
 		const projectPayload: AnalyseProjectBody = {
-			category: "SIMULATION",
+			category,
 			chatState: {
 				answers,
 				messages,
@@ -102,18 +91,7 @@ export const useExpertise = ({
 				}
 			}
 
-			const finalMessages = askStep("LOOP_WAITING", updatedMessages, answers);
-			setCurrentStep("LOOP_WAITING");
-
-			await syncChatState({
-				stepId: "LOOP_WAITING",
-				answers,
-				messages: finalMessages,
-				path,
-				loopIndexes,
-			});
-
-			console.log("Expertise terminée");
+			return { updatedMessages, answers };
 		} catch (error) {
 			console.error("Erreur expertise:", error);
 

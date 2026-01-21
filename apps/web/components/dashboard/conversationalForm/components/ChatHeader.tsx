@@ -5,6 +5,7 @@ import type {
 	Message,
 	ProjectAnswers,
 	ProjectFile,
+	StepId,
 } from "@deviscope/shared";
 import { RotateCcw } from "lucide-react";
 import { toast } from "sonner";
@@ -19,7 +20,6 @@ import {
 	AlertDialogTitle,
 	AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import type { StepId } from "@/config/steps";
 import { useUser } from "@/context/UserContext";
 import { Button } from "../../../ui/button";
 
@@ -50,7 +50,7 @@ export function ChatHeader({
 }: ChatHeaderProps) {
 	const { profile } = useUser();
 
-	const isFinalStep = currentStep === "FINAL_CONFIRM";
+	const isFinalStep = currentStep === "ANALYSE_CONFIRM";
 	const estimatedTotalSteps = 12;
 	const progressPercentage = isFinalStep
 		? 100
