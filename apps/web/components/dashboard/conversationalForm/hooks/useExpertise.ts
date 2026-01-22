@@ -4,7 +4,9 @@ import type {
 	AskStepFn,
 	LoopIndexes,
 	Message,
+	ProjectAnalysisType,
 	ProjectAnswers,
+	ProjectCategory,
 	ProjectFile,
 	StepId,
 	SyncChatStateFn,
@@ -13,7 +15,9 @@ import { toast } from "sonner";
 import { apiClient } from "@/lib/api-client";
 
 interface UseExpertiseProps {
-	category: string;
+	activeGroupId: string;
+	category: ProjectCategory;
+	currentAction: ProjectAnalysisType;
 	loopIndexes: LoopIndexes;
 	path: StepId[];
 	messages: Message[];
@@ -30,7 +34,9 @@ interface UseExpertiseProps {
 }
 
 export const useExpertise = ({
+	activeGroupId,
 	category,
+	currentAction,
 	loopIndexes,
 	path,
 	messages,
@@ -53,16 +59,16 @@ export const useExpertise = ({
 
 		const projectPayload: AnalyseProjectBody = {
 			category,
+			type: currentAction,
 			chatState: {
 				answers,
 				messages,
+				activeGroupId,
 				path,
 				currentStep,
 				loopIndexes,
 			},
 		};
-
-		console.log("🚀 Lancement de l'analyse IA (Comparaison incluse)...");
 
 		try {
 			const response = await apiClient.post(
@@ -82,6 +88,7 @@ export const useExpertise = ({
 						{
 							id: crypto.randomUUID(),
 							role: "bot",
+							groupId: activeGroupId,
 							type: aiMsg.type || "text",
 							stepId: currentStep,
 							content: aiMsg.content,

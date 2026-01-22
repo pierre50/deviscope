@@ -97,13 +97,12 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		"/:id/analyze",
 		async (request, reply) => {
 			const { id } = request.params as { id: string };
-			const { chatState, category } = request.body;
+			const { chatState, category, type } = request.body;
 			try {
 				const aiResult = await projectService.analyze(
 					id,
 					(request.user as any).id,
-					chatState,
-					category,
+					{ chatState, type, category },
 				);
 				return { data: aiResult };
 			} catch (error: any) {
@@ -173,7 +172,7 @@ export async function projectRoutes(fastify: FastifyInstance) {
 			const userId = (request.user as any).id;
 
 			try {
-				const analysis = await projectService.getLatestAnalysis(id, userId);
+				const analysis = await projectService.getProjectAnalyses(id, userId);
 				if (!analysis) {
 					return reply
 						.status(404)

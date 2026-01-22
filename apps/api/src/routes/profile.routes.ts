@@ -15,7 +15,6 @@ export async function profileRoutes(fastify: FastifyInstance) {
 	fastify.patch("/me", async (request) => {
 		const userId = (request.user as any).id;
 
-		console.log(request.body);
 		const { firstName, lastName, zipCode, region } = request.body as any;
 
 		const profile = await profileService.update(userId, {

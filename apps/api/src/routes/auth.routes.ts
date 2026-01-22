@@ -49,7 +49,6 @@ export async function authRoutes(fastify: FastifyInstance) {
 			const data = await authService.signIn(request.body as any);
 			return { data, success: true };
 		} catch (error: any) {
-			console.log(error);
 			return reply.status(401).send({ message: "Identifiants invalides" });
 		}
 	});

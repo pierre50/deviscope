@@ -7,6 +7,8 @@ export type StepId =
 	| "ASK_LOCATION"
 	// === Main Navigation ===
 	| "START"
+	| "DEVIS_START"
+	| "SIMULATION_START"
 	| "TRAVAUX"
 	| "IMMO"
 	| "AUTO"

@@ -5,6 +5,8 @@ import type {
 	LoopIndexes,
 	Message,
 	ProjectAnswers,
+	ProjectCategory,
+	ProjectGroupAnswers,
 	StepConfig,
 	StepId,
 	SyncChatStateFn,
@@ -14,6 +16,10 @@ import { PROJECT_TREE } from "@/config/steps";
 import { useUser } from "@/context/UserContext";
 
 interface UseChatLogicProps {
+	category: ProjectCategory;
+	setCategory: React.Dispatch<React.SetStateAction<ProjectCategory>>;
+	activeGroupId: string;
+	setActiveGroupId: React.Dispatch<React.SetStateAction<string>>;
 	name: string;
 	setName: React.Dispatch<React.SetStateAction<string>>;
 	loopIndexes: LoopIndexes;
@@ -31,6 +37,10 @@ interface UseChatLogicProps {
 }
 
 export const useChatLogic = ({
+	category,
+	setCategory,
+	setActiveGroupId,
+	activeGroupId,
 	setName,
 	name,
 	loopIndexes,
@@ -58,7 +68,7 @@ export const useChatLogic = ({
 
 	const resolveNextStep = (
 		currentStepId: StepId,
-		newAnswers: ProjectAnswers,
+		groupAnswers: ProjectGroupAnswers,
 		path: StepId[],
 		value: any,
 		loopIndexes: LoopIndexes,
@@ -69,7 +79,7 @@ export const useChatLogic = ({
 
 		if (stepData.loopConfig?.counterValueKey && stepData.loopConfig.loopId) {
 			const { counterValueKey, loopId, restartStep } = stepData.loopConfig;
-			const totalToReach = Number(newAnswers[counterValueKey]);
+			const totalToReach = Number(groupAnswers[counterValueKey]);
 			const currentIndex = loopIndexes[loopId] || 0;
 
 			if (currentIndex + 1 < totalToReach) {
@@ -82,13 +92,15 @@ export const useChatLogic = ({
 				const sourceVal =
 					cond.sourceStep === currentStepId
 						? value
-						: newAnswers[cond.sourceStep];
+						: groupAnswers[cond.sourceStep];
 				const normalized = Array.isArray(sourceVal)
 					? sourceVal.flat()
 					: [sourceVal];
 				return normalized.includes(cond.value);
 			});
-			if (conditionMet) return conditionMet.nextStep;
+			if (conditionMet) {
+				return conditionMet.nextStep;
+			}
 		}
 
 		if (nextStep) return nextStep;
@@ -100,14 +112,14 @@ export const useChatLogic = ({
 			if (!parentConfig?.conditionalNextSteps) continue;
 
 			const nextCond = parentConfig.conditionalNextSteps.find((cond) => {
-				const sourceValue = newAnswers[cond.sourceStep];
+				const sourceValue = groupAnswers[cond.sourceStep];
 				if (!sourceValue) return false;
 
 				const isMet = Array.isArray(sourceValue)
 					? sourceValue.includes(cond.value)
 					: sourceValue === cond.value;
 
-				const alreadyVisited = Object.keys(newAnswers).some(
+				const alreadyVisited = Object.keys(groupAnswers).some(
 					(key) => key === cond.nextStep || key.startsWith(`${cond.nextStep}_`),
 				);
 
@@ -122,14 +134,19 @@ export const useChatLogic = ({
 
 	const formatQuestion = (
 		step: StepConfig,
-		answers: ProjectAnswers,
-		indexes?: LoopIndexes,
+		{
+			groupAnswers,
+			loopIndexes: newLoopIndexes,
+		}: {
+			groupAnswers: ProjectGroupAnswers;
+			loopIndexes?: LoopIndexes;
+		},
 	): string => {
 		if (!step.question) return "";
 
 		const loopId = step.loopConfig?.loopId;
 		const currentIndex = loopId
-			? (indexes?.[loopId] ?? loopIndexes[loopId] ?? 0)
+			? (newLoopIndexes?.[loopId] ?? loopIndexes[loopId] ?? 0)
 			: 0;
 
 		return step.question.replace(/{([\w.]+)}/g, (match, key) => {
@@ -142,7 +159,7 @@ export const useChatLogic = ({
 				return (profile as any)?.[profileKey] ?? match;
 			}
 
-			const answerValue = answers[key];
+			const answerValue = groupAnswers[key];
 			if (answerValue && Array.isArray(answerValue) && answerValue.length > 0) {
 				return answerValue[currentIndex || 0]?.toString() ?? match;
 			}
@@ -151,13 +168,21 @@ export const useChatLogic = ({
 		});
 	};
 
-	const askStep: AskStepFn = (stepId, currentMessages, answers, indexes) => {
+	const askStep: AskStepFn = (
+		stepId,
+		currentMessages,
+		{ answers, loopIndexes, groupId },
+	) => {
 		const step = PROJECT_TREE[stepId];
 
 		const botMessage: Message = {
 			id: crypto.randomUUID(),
 			role: "bot",
-			content: formatQuestion(step, answers, indexes),
+			groupId,
+			content: formatQuestion(step, {
+				groupAnswers: answers[groupId] ?? {},
+				loopIndexes,
+			}),
 			description: step.description,
 			type: "text",
 			stepId,
@@ -174,6 +199,7 @@ export const useChatLogic = ({
 				{
 					id: crypto.randomUUID(),
 					role: "bot",
+					groupId,
 					options: step.options,
 					type: "options",
 					stepId,
@@ -190,6 +216,7 @@ export const useChatLogic = ({
 			...prev,
 			{
 				id: crypto.randomUUID(),
+				groupId: activeGroupId,
 				role,
 				type,
 				content: payload.content,
@@ -205,14 +232,18 @@ export const useChatLogic = ({
 			handleNext(stepData.nextStep, text, text);
 		} else {
 			addMessage("user", { content: text });
+
 			setAnswers((prev) => {
-				const existing = prev[currentStep] || [];
+				const currentGroupAnswers = prev[activeGroupId] || {};
+				const existing = currentGroupAnswers[currentStep] || [];
+				const currentArray = Array.isArray(existing) ? existing : [existing];
+
 				return {
 					...prev,
-					[currentStep]: [
-						...(Array.isArray(existing) ? existing : [existing]),
-						text,
-					],
+					[activeGroupId]: {
+						...currentGroupAnswers,
+						[currentStep]: [...currentArray, text],
+					},
 				};
 			});
 		}
@@ -226,8 +257,27 @@ export const useChatLogic = ({
 	) => {
 		const cleanMessages = messages.filter((m) => m.type !== "options");
 
-		let newName: string = name ?? "";
+		let newCategory = category;
+		if (currentStep === "START") {
+			newCategory = value as ProjectCategory;
+			setCategory(newCategory);
+		}
 
+		let nextActiveGroupId = activeGroupId;
+
+		const SIMULATION_CATEGORIES = ["AUTO_TYPE", "HABITAT_TYPE"];
+
+		if (
+			nextStep &&
+			["DEVIS_START", ...SIMULATION_CATEGORIES].includes(nextStep)
+		) {
+			nextActiveGroupId = crypto.randomUUID();
+			setActiveGroupId(nextActiveGroupId);
+		}
+
+		const safeGroupId = nextActiveGroupId ?? "default_session";
+
+		let newName: string = name ?? "";
 		if (stepData.addToTitle) {
 			const option = stepData.options?.find((opt) => opt.value === value);
 			const nameValue: string =
@@ -245,30 +295,37 @@ export const useChatLogic = ({
 						role: "user" as const,
 						stepId: currentStep,
 						content: label,
+						groupId: safeGroupId,
 						fromOptions: params.fromOptions,
 						type: "text" as const,
 					}
 				: null;
+
 		const messagesAfterUser = userMsg
 			? [...cleanMessages, userMsg]
 			: cleanMessages;
 
 		const newAnswers = { ...answers };
+		if (!newAnswers[safeGroupId]) {
+			newAnswers[safeGroupId] = {};
+		}
+
+		const currentGroupAnswers = newAnswers[safeGroupId];
 		let newLoopIndexes = { ...loopIndexes };
 
-		if (value) {
-			const existing = newAnswers[currentStep] || [];
+		if (value !== undefined && value !== null) {
+			const existing = currentGroupAnswers[currentStep] || [];
 			const currentArray = Array.isArray(existing) ? existing : [existing];
 			const incomingValues = Array.isArray(value) ? value : [value];
 
-			newAnswers[currentStep] = Array.from(
+			currentGroupAnswers[currentStep] = Array.from(
 				new Set([...currentArray, ...incomingValues]),
 			);
 		}
 
 		let targetStep = resolveNextStep(
 			currentStep,
-			newAnswers,
+			currentGroupAnswers,
 			path,
 			value,
 			loopIndexes,
@@ -277,7 +334,9 @@ export const useChatLogic = ({
 
 		if (stepData.loopConfig?.counterValueKey) {
 			const { counterValueKey, loopId } = stepData.loopConfig;
-			const total = Number(newAnswers[counterValueKey]);
+
+			const rawCounter = currentGroupAnswers[counterValueKey];
+			const total = Number(rawCounter ?? 0);
 			const current = loopIndexes[loopId] || 0;
 
 			if (current + 1 < total) {
@@ -290,12 +349,11 @@ export const useChatLogic = ({
 			targetStep = "ANALYSE_CONFIRM";
 		}
 
-		const finalMessages = askStep(
-			targetStep,
-			messagesAfterUser,
-			newAnswers,
-			newLoopIndexes,
-		);
+		const finalMessages = askStep(targetStep, messagesAfterUser, {
+			answers: newAnswers,
+			loopIndexes: newLoopIndexes,
+			groupId: safeGroupId,
+		});
 
 		const newPath = [...path, targetStep];
 		setAnswers(newAnswers);
@@ -304,11 +362,13 @@ export const useChatLogic = ({
 
 		try {
 			const options = {
+				category: newCategory,
 				stepId: targetStep,
 				name: newName,
 				answers: newAnswers,
 				messages: finalMessages,
 				path: newPath,
+				activeGroupId: safeGroupId,
 				loopIndexes: newLoopIndexes,
 			};
 			await syncChatState(options);
@@ -323,8 +383,11 @@ export const useChatLogic = ({
 	};
 
 	const isStepValid = () => {
-		const currentAnswer = answers[currentStep];
+		const currentAnswer = answers?.[activeGroupId]?.[currentStep];
 
+		if (!currentAnswer) {
+			return false;
+		}
 		if (stepData.isOptional) {
 			return true;
 		}

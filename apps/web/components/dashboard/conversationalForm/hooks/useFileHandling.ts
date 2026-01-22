@@ -14,6 +14,7 @@ import { apiClient } from "@/lib/api-client";
 import { quickScanFile } from "@/lib/scan";
 
 interface UseFileHandlingProps {
+	activeGroupId: string;
 	loopIndexes: LoopIndexes;
 	path: StepId[];
 	messages: Message[];
@@ -31,6 +32,7 @@ interface UseFileHandlingProps {
 }
 
 export const useFileHandling = ({
+	activeGroupId,
 	loopIndexes,
 	path,
 	messages,
@@ -54,11 +56,18 @@ export const useFileHandling = ({
 
 	const completeFileChatInteraction = async (file: ProjectFile) => {
 		const updatedAnswers = { ...answers };
-		const existing = updatedAnswers[currentStep] || [];
-		updatedAnswers[currentStep] = [
+
+		if (!updatedAnswers[activeGroupId]) {
+			updatedAnswers[activeGroupId] = {};
+		}
+
+		const existing = updatedAnswers[activeGroupId][currentStep] || [];
+
+		updatedAnswers[activeGroupId][currentStep] = [
 			...(Array.isArray(existing) ? existing : [existing]),
 			file.url,
 		];
+
 		setAnswers(updatedAnswers);
 
 		const cleanMessages = messages.filter((m) => m.type !== "options");
@@ -66,6 +75,7 @@ export const useFileHandling = ({
 			id: crypto.randomUUID(),
 			role: "user",
 			type: "file",
+			groupId: activeGroupId,
 			stepId: currentStep,
 			fileData: {
 				name: file.name,
@@ -79,6 +89,7 @@ export const useFileHandling = ({
 
 		const botSuccessMsg: Message = {
 			id: crypto.randomUUID(),
+			groupId: activeGroupId,
 			role: "bot",
 			stepId: currentStep,
 			content: stepData?.uploadSuccessMessage || "Fichier bien reçu.",
@@ -95,6 +106,7 @@ export const useFileHandling = ({
 				messages: finalMessages,
 				path,
 				loopIndexes,
+				activeGroupId,
 			});
 		}
 	};

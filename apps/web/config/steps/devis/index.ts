@@ -9,7 +9,7 @@ export const devisSteps: Partial<Record<string, StepConfig>> = {
 	},
 
 	DEVIS_ASSOCIATION_FILES: {
-		question: "Quels fichiers appartiennent à **{DEVIS_NOM_ENTREPRISE}** ?",
+		question: "Quels fichiers appartiennent à **{DEVIS_START}** ?",
 		description: "Cochez le devis et les photos/annexes liés à cet artisan.",
 		inputMode: "file-only",
 		actionLabel: "J'ai fini",
@@ -17,7 +17,7 @@ export const devisSteps: Partial<Record<string, StepConfig>> = {
 	},
 
 	DEVIS_USER_REMARKS: {
-		question: "Un doute ou une précision pour **{DEVIS_NOM_ENTREPRISE}** ?",
+		question: "Un doute ou une précision pour **{DEVIS_START}** ?",
 		description:
 			"Un détail technique, une inquiétude ou une photo de près d'un défaut à signaler ? (Optionnel)",
 		inputMode: "mixed",

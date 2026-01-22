@@ -29,7 +29,7 @@ export default function RootLayout({
 	const isMaintenance = process.env.NEXT_PUBLIC_MAINTENANCE_MODE === "true";
 
 	return (
-		<html lang="fr">
+		<html lang="fr" suppressHydrationWarning>
 			<body
 				className={`${geistSans.variable} ${geistMono.variable}`}
 				suppressHydrationWarning

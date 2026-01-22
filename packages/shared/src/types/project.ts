@@ -2,13 +2,30 @@ import type { StepConfigOption, StepId } from "./steps";
 
 export type MessageRole = "user" | "bot" | "assistant";
 
+export type ProjectCategory =
+	| "building"
+	| "auto"
+	| "health"
+	| "garden"
+	| "it"
+	| "other";
+
+export type ProjectAnalysisType =
+	| "initial"
+	| "simulation"
+	| "quote_analysis"
+	| "comparison";
+
 export type LoopIndexes = Record<string, number>;
 
 export type AskStepFn = (
 	stepId: StepId,
 	currentMessages: Message[],
-	answers: ProjectAnswers,
-	indexes?: LoopIndexes,
+	context: {
+		answers: ProjectAnswers;
+		groupId: string;
+		loopIndexes?: LoopIndexes;
+	},
 ) => Message[];
 
 export type HandleNextFn = (
@@ -31,8 +48,10 @@ export interface SyncChatStateParams {
 	stepId: StepId;
 	answers: ProjectAnswers;
 	messages: Message[];
+	activeGroupId: string;
 	path: StepId[];
 	name?: string;
+	category: ProjectCategory;
 	loopIndexes: LoopIndexes;
 }
 
@@ -44,10 +63,13 @@ export type AddMessageFn = (
 	type?: Message["type"],
 ) => void;
 
-export interface ProjectAnswers {
+export interface ProjectGroupAnswers {
 	[stepId: string]: string[];
 }
 
+export interface ProjectAnswers {
+	[groupId: string]: ProjectGroupAnswers;
+}
 export interface FileData {
 	name: string;
 	url: string;
@@ -65,6 +87,7 @@ export interface Message {
 	createdAt?: string;
 	stepId: StepId;
 	fileData?: FileData;
+	groupId: string;
 }
 
 export interface AISimulationResult {
@@ -112,22 +135,26 @@ export interface ChatState {
 	path: StepId[];
 	currentStep: StepId;
 	messages: Message[];
+	activeGroupId: string;
 	answers: ProjectAnswers;
 	loopIndexes: LoopIndexes;
 }
 
 export type AnalyseProjectBody = {
-	category: string;
+	type: ProjectAnalysisType;
+	category: ProjectCategory;
 	chatState: ChatState;
 };
 
 export interface UpdateProjectBody {
 	name?: string;
+	category?: ProjectCategory;
 	chatState?: ChatState;
 	status?: "pending" | "archived";
 }
 
 export interface CreateProjectBody {
+	category?: string;
 	name?: string;
 	chatState: Partial<ChatState>;
 }
@@ -136,7 +163,7 @@ export interface Project {
 	id: string;
 	name: string;
 	files: ProjectFile[];
-	category: string;
+	category: ProjectCategory;
 	createdAt: string;
 	updatedAt?: string;
 	totalAmount?: number;
@@ -149,19 +176,46 @@ export type ProjectListItem = Pick<
 	"id" | "status" | "createdAt" | "name"
 >;
 
-/* NOT USED YES GOTTA BE THE ANALYSIS RESULT 
-interface ProjectAnalysis {
-  type: 'SIMULATION' | 'QUOTE_ANALYSIS' | 'COMPARISON';
-  summary: string; // Le texte court pour le header
-  details: {
-    items: Array<{
-      label: string;
-      price: number;
-      isOverpriced: boolean; // Comparaison avec prix marché
-      comment: string;
-    }>;
-    totalHT: number;
-    pointsOfVigilance: string[];
-    missingItems: string[]; // Ce qui manque (ex: décennale)
-  };
-}*/
+export interface ProjectAnalysis {
+	id: string;
+	type: ProjectAnalysisType;
+	data?: any;
+	metadata?: any;
+	createdAt: string;
+}
+
+export interface AIHistoryItem {
+	step: string;
+	question: string;
+	answer: string;
+}
+
+export type ExtractedText = {
+	type: "text";
+	value: string;
+};
+
+export type ExtractedImage = {
+	type: "image_url";
+	value: string;
+	mimeType: string;
+};
+
+export type ExtractedContent = ExtractedImage | ExtractedText;
+
+export interface SimulationContext {
+	history: AIHistoryItem[];
+	fileContents: ExtractedContent[];
+	pastAnalyses: ProjectAnalysis[];
+}
+
+export interface QuoteAnalysisContext {
+	history: AIHistoryItem[];
+	simulationResult: ProjectAnalysis | null;
+	quoteFiles: ExtractedContent[];
+}
+
+export interface ComparisonContext {
+	simulation: ProjectAnalysis | null;
+	quotesToCompare: ProjectAnalysis[];
+}

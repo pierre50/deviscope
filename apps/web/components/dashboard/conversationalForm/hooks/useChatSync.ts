@@ -13,16 +13,27 @@ export const useChatSync = ({ projectId }: UseChatSyncProps) => {
 	const isGuest = !projectId && !userContext?.profile;
 
 	const syncChatState: SyncChatStateFn = useCallback(
-		async ({ stepId, answers, messages, path, loopIndexes, name }) => {
+		async ({
+			stepId,
+			answers,
+			messages,
+			path,
+			activeGroupId,
+			loopIndexes,
+			name,
+			category,
+		}) => {
 			const chatState = {
 				currentStep: stepId,
 				answers,
 				path,
 				loopIndexes,
+				activeGroupId,
 				messages: messages.filter((message) => message.type !== "options"),
 			};
 
 			const payload = {
+				category,
 				name: name && name.charAt(0).toUpperCase() + name.slice(1),
 				chatState,
 			};

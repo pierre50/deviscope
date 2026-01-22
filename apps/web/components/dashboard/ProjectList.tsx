@@ -16,8 +16,6 @@ export function ProjectList() {
 
 	const { projects, loading, refreshProjects } = useProjects();
 
-	console.log("projects", projects);
-
 	useEffect(() => {
 		if (projects.length === 0) {
 			refreshProjects();

@@ -2,7 +2,7 @@
 
 import { Loader2 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useUser } from "@/context/UserContext";
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
@@ -10,9 +10,13 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 	const router = useRouter();
 	const pathname = usePathname();
 
+	const [mounted, setMounted] = useState(false);
+
 	const publicPages = ["/login", "/register", "/auth/reset-password", "/"];
 
 	useEffect(() => {
+		setMounted(true);
+
 		if (!loading) {
 			const isPublicPage = publicPages.includes(pathname);
 
@@ -24,10 +28,10 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 		}
 	}, [profile, loading, pathname, router]);
 
-	if (loading) {
+	if (!mounted || loading) {
 		return (
 			<div className="flex h-screen w-full items-center justify-center bg-white">
-				<Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+				{mounted && <Loader2 className="h-8 w-8 animate-spin text-blue-600" />}
 			</div>
 		);
 	}

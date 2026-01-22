@@ -1,14 +1,24 @@
 import crypto from "node:crypto";
 import type {
+	AIHistoryItem,
 	ChatState,
+	ComparisonContext,
+	ExtractedContent,
 	Message,
 	Project,
+	ProjectAnalysis,
+	ProjectAnalysisType,
+	ProjectCategory,
 	ProjectFile,
 	ProjectListItem,
-	StepId,
+	QuoteAnalysisContext,
+	SimulationContext,
 } from "@deviscope/shared";
 import { validateProjectFile } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
+import { PDFParse } from "pdf-parse";
+import { fromBuffer } from "pdf2pic";
+import { optimizeImage } from "@/utils/image";
 import { mapToCamel } from "@/utils/mapping";
 import { CreditsService } from "./credits.service";
 import { AIService } from "./openai.service";
@@ -123,12 +133,12 @@ export class ProjectService {
 		name?: string;
 		chatState?: Partial<ChatState>;
 		userId: string;
-		category: string;
+		category?: ProjectCategory;
 	}) {
 		const { data, error } = await this.fastify.supabase
 			.from("projects")
 			.insert({
-				category: payload.category,
+				category: payload.category || "other",
 				name: payload.name,
 				chat_state: payload.chatState,
 				user_id: payload.userId,
@@ -146,7 +156,7 @@ export class ProjectService {
 		userId: string,
 		payload: {
 			name?: string;
-			category?: string;
+			category?: ProjectCategory;
 			chatState?: ChatState;
 			status?: string;
 		},
@@ -209,16 +219,19 @@ export class ProjectService {
 	async analyze(
 		id: string,
 		userId: string,
-		chatState: ChatState,
-		category: string,
+		context: {
+			chatState: ChatState;
+			type: ProjectAnalysisType;
+			category: ProjectCategory;
+		},
 	) {
-		return {
-			data: FAKE_DATA,
-			metadata: FAKE_METADATA,
-		};
 		const project = await this.getById(id, userId);
 		if (!project) throw new Error("Projet non trouvé ou accès refusé");
 
+		const { chatState, type, category } = context;
+		if (!category) {
+			throw new Error("Erreur lors de l'analyse la categorie et manquante");
+		}
 		try {
 			await this.creditsService.useCredits(
 				userId,
@@ -239,24 +252,53 @@ export class ProjectService {
 			"🚀 Crédit débité, début de l'analyse",
 		);
 
-		const { history, imagesB64 } = await this.prepareAIContext(
-			chatState,
-			project.id,
-			userId,
-		);
+		/*
+		return {
+			data: FAKE_DATA,
+			metadata: FAKE_METADATA,
+		};*/
 
-		const aiResult = await this.aiService.generateAnalysis(
-			category,
-			history,
-			imagesB64,
-		);
+		let aiResult;
+		switch (type) {
+			case "simulation": {
+				const { history, fileContents, pastAnalyses } =
+					await this.prepareSimulationContext(chatState, project.id, userId);
+
+				aiResult = await this.aiService.generateSimulation({
+					category,
+					history,
+					files: fileContents,
+					pastAnalyses,
+				});
+				break;
+			}
+			case "quote_analysis": {
+				const { history, simulationResult, quoteFiles } =
+					await this.prepareQuoteAnalysisContext(chatState, project.id, userId);
+
+				aiResult = await this.aiService.generateQuoteAnalysis({
+					category,
+					history,
+					simulation: simulationResult,
+					files: quoteFiles,
+				});
+				break;
+			}
+			default:
+				throw new Error("Erreur lors de l'analyse le type et manquant");
+		}
+
+		if (!aiResult) {
+			throw new Error("Erreur lors de l'analyse problème avec l'IA");
+		}
+
 		const { data: analysis, error: analysisError } = await this.fastify.supabase
 			.from("project_analyses")
 			.insert({
 				project_id: id,
+				type,
 				user_id: userId,
-				data: aiResult.data,
-				metadata: aiResult.metadata,
+				data: aiResult,
 			})
 			.select()
 			.single();
@@ -269,116 +311,49 @@ export class ProjectService {
 			throw new Error("Erreur lors de l'enregistrement de l'analyse");
 		}
 
-		return analysis;
+		const { simulation, quotesToCompare } = await this.prepareComparisonContext(
+			project.id,
+			userId,
+		);
+
+		return mapToCamel<ProjectAnalysis>(analysis);
 	}
 
-	async getLatestAnalysis(projectId: string, userId: string) {
-		const { data, error } = await this.fastify.supabase
+	async getProjectAnalyses(
+		projectId: string,
+		userId: string,
+		filters?: {
+			type?: ProjectAnalysisType;
+			limit?: number;
+		},
+	): Promise<ProjectAnalysis[]> {
+		let query = this.fastify.supabase
 			.from("project_analyses")
 			.select("*")
 			.eq("project_id", projectId)
 			.eq("user_id", userId)
-			.order("created_at", { ascending: false })
-			.limit(1)
-			.single();
+			.order("created_at", { ascending: false });
 
-		if (error) {
-			if (error.code === "PGRST116") return null;
-
-			this.fastify.log.error(
-				{ err: error, projectId },
-				"Erreur getLatestAnalysis",
-			);
-			throw new Error("Impossible de récupérer l'analyse");
+		if (filters?.type) {
+			query = query.eq("type", filters.type);
 		}
 
-		return data;
-	}
+		if (filters?.limit) {
+			query = query.limit(filters.limit);
+		}
 
-	private prepareAIContext = async (
-		chatState: ChatState,
-		projectId: string,
-		userId: string,
-	): Promise<{
-		history: { step: string; question: string; answer: string }[];
-		imagesB64: string[];
-	}> => {
-		const { path, messages }: { path: string[]; messages: Message[] } =
-			chatState;
+		const { data, error } = await query;
 
-		const history = path
-			.map((stepId) => {
-				const botMsg = messages.find(
-					(m) => m.stepId === stepId && m.role === "bot",
-				);
-
-				const userMessages = messages.filter(
-					(m) => m.stepId === stepId && m.role === "user",
-				);
-
-				if (!botMsg || userMessages.length === 0) return null;
-
-				const combinedAnswer = userMessages
-					.map((m) => {
-						if (m.type === "file" && m.fileData) {
-							return `[Fichier: ${m.fileData.name}]`;
-						}
-						return m.content;
-					})
-					.join(" / ");
-
-				return {
-					step: stepId,
-					question: botMsg.content,
-					answer: combinedAnswer,
-				};
-			})
-			.filter(
-				(item): item is { step: string; question: string; answer: string } =>
-					item !== null,
+		if (error) {
+			this.fastify.log.error(
+				{ err: error, projectId },
+				"Erreur getProjectAnalyses",
 			);
+			throw new Error("Impossible de récupérer les analyses");
+		}
 
-		const fileUrls = messages
-			.filter(
-				(m): m is Message & { fileData: { url: string } } =>
-					m.type === "file" && !!m.fileData?.url,
-			)
-			.map((m) => m.fileData.url);
-
-		const imagesB64 = (
-			await Promise.all(
-				fileUrls.map(async (url) => {
-					try {
-						const parts = url.split("/");
-						const viewIndex = parts.indexOf("view");
-						const fileId = viewIndex !== -1 ? parts[viewIndex - 1] : null;
-
-						if (!fileId) {
-							this.fastify.log.warn(
-								`Impossible d'extraire l'ID du fichier depuis l'URL: ${url}`,
-							);
-							return null;
-						}
-
-						const { buffer } = await this.getFileStream(
-							projectId,
-							fileId,
-							userId,
-						);
-						return buffer.toString("base64");
-					} catch (error) {
-						this.fastify.log.error(error, `Erreur conversion image ${url}`);
-						return null;
-					}
-				}),
-			)
-		).filter((img): img is string => img !== null);
-
-		return {
-			history,
-			imagesB64,
-		};
-	};
+		return mapToCamel<ProjectAnalysis[]>(data);
+	}
 
 	async uploadProjectFile(
 		projectId: string,
@@ -461,4 +436,197 @@ export class ProjectService {
 			mimeType: dbFile.type,
 		};
 	}
+
+	private extractChatHistory(chatState: ChatState): AIHistoryItem[] {
+		const { path, messages, activeGroupId } = chatState;
+		const groupMessages = messages.filter((m) => m.groupId === activeGroupId);
+
+		return path
+			.map((stepId) => {
+				const botMsg = groupMessages.find(
+					(m) => m.stepId === stepId && m.role === "bot",
+				);
+				const userMsgs = groupMessages.filter(
+					(m) => m.stepId === stepId && m.role === "user",
+				);
+
+				if (!botMsg?.content || userMsgs.length === 0) return null;
+
+				return {
+					step: stepId as string,
+					question: botMsg.content,
+					answer: userMsgs
+						.map(
+							(m) =>
+								m.content ||
+								(m.fileData ? `[Fichier: ${m.fileData.name}]` : ""),
+						)
+						.join(" / "),
+				};
+			})
+			.filter((item): item is AIHistoryItem => item !== null);
+	}
+
+	private extractFileContent = async (
+		messages: Message[],
+		activeGroupId: string,
+		projectId: string,
+		userId: string,
+	): Promise<ExtractedContent[]> => {
+		const files = messages.filter(
+			(m): m is Message & { fileData: { url: string; contentType: string } } =>
+				m.groupId === activeGroupId && m.type === "file" && !!m.fileData?.url,
+		);
+
+		const contents = await Promise.all(
+			files.map(async (msg) => {
+				try {
+					const url = msg.fileData.url;
+					const contentType = msg.fileData.contentType || "";
+
+					const parts = url.split("/");
+					const viewIndex = parts.indexOf("view");
+					const fileId = viewIndex !== -1 ? parts[viewIndex - 1] : null;
+					if (!fileId) return null;
+
+					const { buffer } = await this.getFileStream(
+						projectId,
+						fileId,
+						userId,
+					);
+
+					if (
+						contentType.includes("pdf") ||
+						msg.fileData.name.endsWith(".pdf")
+					) {
+						const results: ExtractedContent[] = [];
+
+						const parser = new PDFParse({ data: buffer });
+						const result = await parser.getText();
+						await parser.destroy();
+
+						results.push({
+							type: "text",
+							value: `[CONTENU TEXTUEL DU PDF : ${msg.fileData.name}]\n${result.text}`,
+						});
+
+						const options = {
+							density: 150,
+							saveFilename: `page_${Date.now()}`,
+							savePath: "./tmp",
+							format: "png",
+							width: 1200,
+						};
+
+						try {
+							const convert = fromBuffer(buffer, options);
+							const output = await convert.bulk(-1, {
+								responseType: "base64",
+							});
+
+							output.forEach((page) => {
+								results.push({
+									type: "image_url" as const,
+									value: page.base64 || "",
+									mimeType: "image/png",
+								});
+							});
+						} catch (err) {
+							this.fastify.log.error(err, "Erreur conversion image PDF");
+						}
+
+						return results;
+					}
+					const optimized = await optimizeImage(buffer);
+					return {
+						type: "image_url",
+						value: optimized.data,
+						mimeType: optimized.mimeType,
+					};
+				} catch (error) {
+					this.fastify.log.error(error, `Erreur traitement fichier`);
+					return null;
+				}
+			}),
+		);
+
+		return contents.flat().filter((c): c is ExtractedContent => c !== null);
+	};
+
+	private prepareSimulationContext = async (
+		chatState: ChatState,
+		projectId: string,
+		userId: string,
+	): Promise<SimulationContext> => {
+		const history = this.extractChatHistory(chatState);
+
+		const fileContents = await this.extractFileContent(
+			chatState.messages,
+			chatState.activeGroupId,
+			projectId,
+			userId,
+		);
+
+		const pastAnalyses = await this.getProjectAnalyses(projectId, userId, {
+			type: "quote_analysis",
+		});
+
+		return {
+			history,
+			fileContents,
+			pastAnalyses,
+		};
+	};
+
+	private prepareQuoteAnalysisContext = async (
+		chatState: ChatState,
+		projectId: string,
+		userId: string,
+	): Promise<QuoteAnalysisContext> => {
+		const { messages, activeGroupId } = chatState;
+		const history = this.extractChatHistory(chatState);
+
+		const lastSimulationResults = await this.getProjectAnalyses(
+			projectId,
+			userId,
+			{
+				type: "simulation",
+				limit: 1,
+			},
+		);
+
+		const quoteFiles = await this.extractFileContent(
+			messages,
+			activeGroupId,
+			projectId,
+			userId,
+		);
+
+		return {
+			history,
+			simulationResult: lastSimulationResults?.[0] || null,
+			quoteFiles,
+		};
+	};
+
+	private prepareComparisonContext = async (
+		projectId: string,
+		userId: string,
+	): Promise<ComparisonContext | null> => {
+		const simulations = await this.getProjectAnalyses(projectId, userId, {
+			type: "simulation",
+			limit: 1,
+		});
+
+		const quotes = await this.getProjectAnalyses(projectId, userId, {
+			type: "quote_analysis",
+		});
+
+		if (quotes.length < 2) return null;
+
+		return {
+			simulation: simulations?.[0] || null,
+			quotesToCompare: quotes,
+		};
+	};
 }

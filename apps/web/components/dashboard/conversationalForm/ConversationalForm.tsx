@@ -4,7 +4,9 @@ import type {
 	ActionStep,
 	Message,
 	Project,
+	ProjectAnalysisType,
 	ProjectAnswers,
+	ProjectCategory,
 	ProjectFile,
 	StepId,
 } from "@deviscope/shared";
@@ -57,6 +59,9 @@ export const ConversationalForm = forwardRef(
 		const [answers, setAnswers] = useState<ProjectAnswers>(
 			initialData?.chatState.answers || {},
 		);
+		const [activeGroupId, setActiveGroupId] = useState<string>(
+			initialData?.chatState.activeGroupId || crypto.randomUUID(),
+		);
 		const [path, setPath] = useState<StepId[]>(
 			initialData?.chatState.path || [],
 		);
@@ -67,20 +72,33 @@ export const ConversationalForm = forwardRef(
 
 		const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
-		const category = useMemo(() => {
-			const lastDevisStart = path.lastIndexOf("DEVIS_START");
-			const lastSimuStart = path.lastIndexOf("SIMULATION_START");
+		const currentAction = useMemo<ProjectAnalysisType>(() => {
+			const SIMULATION_CATEGORIES = ["AUTO_TYPE", "HABITAT_TYPE"];
 
-			if (lastDevisStart !== -1 && lastDevisStart > lastSimuStart) {
-				return "ANALYSE";
+			const lastDevisIndex = path.lastIndexOf("DEVIS_START");
+
+			let lastSimuIndex = -1;
+			for (let i = path.length - 1; i >= 0; i--) {
+				if (SIMULATION_CATEGORIES.includes(path[i] as ProjectCategory)) {
+					lastSimuIndex = i;
+					break;
+				}
 			}
 
-			if (lastSimuStart !== -1) {
-				return "SIMULATION";
+			if (lastDevisIndex !== -1 && lastDevisIndex > lastSimuIndex) {
+				return "quote_analysis";
 			}
 
-			return "INITIAL";
+			if (lastSimuIndex !== -1) {
+				return "simulation";
+			}
+
+			return "initial";
 		}, [path]);
+
+		const [category, setCategory] = useState<ProjectCategory>(
+			initialData?.category || "other",
+		);
 
 		const { syncChatState } = useChatSync({ projectId });
 
@@ -95,6 +113,10 @@ export const ConversationalForm = forwardRef(
 			inputMode,
 			allowedFile,
 		} = useChatLogic({
+			setCategory,
+			category,
+			setActiveGroupId,
+			activeGroupId,
 			name,
 			setName,
 			loopIndexes,
@@ -126,10 +148,13 @@ export const ConversationalForm = forwardRef(
 			syncChatState,
 			setIsAnalyzing,
 			handleNext,
+			activeGroupId,
 		});
 
 		const { handleStartExpertise } = useExpertise({
+			activeGroupId,
 			category,
+			currentAction,
 			loopIndexes,
 			path,
 			messages,
@@ -158,8 +183,7 @@ export const ConversationalForm = forwardRef(
 
 		const handleCreateAndRedirect = async () => {
 			await createProject({
-				category,
-				name: answers["START"]?.[0] || "Général",
+				name,
 				stepId: currentStep,
 				answers: answers,
 				path: path,
@@ -184,27 +208,42 @@ export const ConversationalForm = forwardRef(
 		};
 
 		const onSaveEdit = (messageId: string, newContent: any, stepId: StepId) => {
+			const editedMsg = messages.find((m) => m.id === messageId);
+			if (!editedMsg) return;
+
+			const targetGroupId = editedMsg.groupId || activeGroupId;
+
 			const nextMessages = messages.map((m) =>
 				m.id === messageId ? { ...m, content: newContent } : m,
 			);
 
 			const nextStepValues = nextMessages
-				.filter((m) => m.stepId === stepId && m.role === "user")
+				.filter(
+					(m) =>
+						m.groupId === targetGroupId &&
+						m.stepId === stepId &&
+						m.role === "user",
+				)
 				.map((m) => (m.type === "file" ? m.fileData?.url : m.content));
 
 			setMessages(nextMessages);
-			setAnswers({
-				...answers,
-				[stepId]: nextStepValues,
-			});
 
-			//TODO SAVE
+			setAnswers((prev) => ({
+				...prev,
+				[targetGroupId]: {
+					...(prev[targetGroupId] || {}),
+					[stepId]: nextStepValues,
+				},
+			}));
+
+			// TODO: SYNC/SAVE avec le targetGroupId pour marquer le groupe comme "OUTDATED"
 		};
 
+		// biome-ignore lint/correctness/useExhaustiveDependencies: onmounted init step
 		useEffect(() => {
 			const initChat = () => {
 				if (messages.length === 0) {
-					askStep(currentStep, [], answers);
+					askStep(currentStep, [], { answers, groupId: activeGroupId });
 					return;
 				}
 
@@ -228,13 +267,14 @@ export const ConversationalForm = forwardRef(
 							options: stepConfig.options,
 							type: "options" as const,
 							stepId: currentStep,
+							groupId: activeGroupId,
 						},
 					]);
 				}
 			};
 			const timer = setTimeout(initChat, 100);
 			return () => clearTimeout(timer);
-		}, [askStep, messages, currentStep, answers]);
+		}, []);
 
 		// biome-ignore lint/correctness/useExhaustiveDependencies: do not use profile to avoid early saves
 		useEffect(() => {
@@ -253,7 +293,9 @@ export const ConversationalForm = forwardRef(
 				}
 
 				syncChatState({
+					category,
 					stepId: currentStep,
+					activeGroupId,
 					answers,
 					messages,
 					path,

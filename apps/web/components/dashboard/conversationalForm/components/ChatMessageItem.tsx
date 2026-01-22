@@ -157,7 +157,11 @@ export const ChatMessageItem = ({
 								)}
 
 								<div className="p-4 flex flex-col gap-3">
+									<label htmlFor={`edit-${id}`} className="sr-only">
+										Modifier votre message
+									</label>
 									<Textarea
+										id={`edit-${id}`}
 										className="w-full bg-transparent text-white border-none focus-visible:ring-0 p-0 text-sm resize-none shadow-none min-h-[60px]"
 										value={tempContent}
 										onChange={(e) => setTempContent(e.target.value)}
@@ -171,6 +175,7 @@ export const ChatMessageItem = ({
 										className="hidden"
 										onChange={handleFileChange}
 										accept="image/*,application/pdf"
+										aria-label="Sélectionner un fichier"
 									/>
 
 									<div className="flex justify-end gap-2 pt-2 border-t border-white/10">

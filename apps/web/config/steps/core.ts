@@ -4,16 +4,42 @@ import { simulationSteps } from "./simulation";
 
 export const coreSteps: Partial<Record<string, StepConfig>> = {
 	START: {
-		question: "👋 Bienvenue sur Deviscope",
-		description: "Comment puis-je vous aider aujourd'hui ?",
+		question: "Quel est le domaine de votre projet ?",
+		description:
+			"Sélectionnez une catégorie pour obtenir une expertise adaptée.",
 		addToTitle: true,
+		nextStep: "ACTION_SELECTION",
+		options: [
+			{
+				value: "building",
+				label: "🏠 Bâtiment / Travaux",
+				tag: "Bâtiment",
+			},
+			{
+				value: "auto",
+				label: "🚗 Automobile / Moto",
+				tag: "Automobile",
+			},
+			{
+				value: "health",
+				label: "🦷 Santé / Dentaire",
+			},
+			{
+				value: "garden",
+				label: "🌳 Jardin / Paysagisme",
+			},
+			{ value: "it", label: "💻 Informatique" },
+			{ value: "other", label: "📦 Autre" },
+		],
+	},
+	ACTION_SELECTION: {
+		question: "Que souhaitez-vous faire ?",
+		description: "Choisissez le type d'analyse pour votre projet.",
 		options: [
 			{
 				value: "HAS_DOCS",
 				label: "🔍 Analyser mes Devis",
-				description:
-					"Vérifier les prix, la technique ou comparer plusieurs offres reçues.",
-				tag: "analyse",
+				description: "Vérifier les prix ou comparer plusieurs offres reçues.",
 				iconName: "FileSearch",
 				colorScheme: "emerald",
 				nextStep: "DEVIS_START",
@@ -22,11 +48,21 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 				value: "SIMULATION",
 				label: "📊 Simuler un Budget",
 				description:
-					"Estimer le coût d'un projet de travaux ou d'une réparation.",
-				tag: "simulation",
+					"Estimer le coût d'une réparation ou de travaux sur photo.",
 				iconName: "Calculator",
 				colorScheme: "blue",
-				nextStep: "SIMULATION_START",
+			},
+		],
+		conditionalNextSteps: [
+			{
+				sourceStep: "START",
+				value: "building",
+				nextStep: "HABITAT_TYPE",
+			},
+			{
+				sourceStep: "START",
+				value: "auto",
+				nextStep: "AUTO_TYPE",
 			},
 		],
 	},
@@ -36,7 +72,7 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 		description:
 			"L'estimation est prête. Vous pouvez maintenant affiner le résultat, comparer vos devis ou trouver un professionnel.",
 		options: [
-			{
+			/*{
 				label: "Obtenir mon estimation IA",
 				value: "START_SIMULATION",
 				iconName: "Sparkles",
@@ -44,7 +80,7 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 					"Je vais chiffrer moi-même les réparations pour voir si elles correspondent à votre budget ou vos devis.",
 				nextStep: "SIMULATION_START",
 				//TODOCONDITION : HAS NO SIMULATION YET
-			},
+			},*/
 			{
 				label: "Comparer avec un ou plusieurs devis",
 				value: "COMPARE_QUOTE",
