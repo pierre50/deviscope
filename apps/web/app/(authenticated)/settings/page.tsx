@@ -78,7 +78,7 @@ export default function ProfileSettingsPage() {
 			<div className="flex justify-end pt-4">
 				<Button
 					disabled={isSaving}
-					className="bg-blue-600 hover:bg-blue-700 rounded-xl px-8"
+					className="bg-primary hover:bg-primary rounded-xl px-8"
 				>
 					{isSaving ? (
 						<Loader2 className="mr-2 h-4 w-4 animate-spin" />

@@ -65,10 +65,22 @@ export const SecureMedia = ({
 	if (status === "error") {
 		return (
 			<div
-				className={`${className} flex flex-col items-center justify-center bg-red-50 text-red-400 rounded-md border border-red-100`}
+				className={`${className} flex flex-col items-center justify-center bg-slate-50 text-slate-400 min-h-[inherit] w-full p-4 text-center`}
 			>
-				<AlertCircle className="w-5 h-5" />
-				<span className="text-[10px] mt-1">Erreur</span>
+				{/* On utilise aspect-square ou une div flexible pour l'icône */}
+				<div className="flex flex-col items-center gap-3">
+					<div className="p-4 bg-slate-100 rounded-full">
+						<AlertCircle className="w-8 h-8 opacity-20" />
+					</div>
+					<div className="space-y-1">
+						<p className="text-sm font-semibold text-slate-500">
+							Impossible de charger le média
+						</p>
+						<p className="text-xs text-slate-400 max-w-[180px] mx-auto">
+							Le fichier est inaccessible ou a été supprimé.
+						</p>
+					</div>
+				</div>
 			</div>
 		);
 	}

@@ -40,6 +40,7 @@ interface EnvConfig {
 	STRIPE_SECRET_KEY: string;
 	STRIPE_WEBHOOK_SECRET: string;
 	OPENAI_API_KEY: string;
+	INSEE_API_KEY: string;
 }
 
 declare module "fastify" {
@@ -65,6 +66,7 @@ const schema = {
 		"STRIPE_SECRET_KEY",
 		"STRIPE_WEBHOOK_SECRET",
 		"OPENAI_API_KEY",
+		"INSEE_API_KEY",
 	],
 	properties: {
 		BACKEND_URL: { type: "string", default: "http://localhost:3002" },
@@ -82,6 +84,7 @@ const schema = {
 		STRIPE_SECRET_KEY: { type: "string" },
 		STRIPE_WEBHOOK_SECRET: { type: "string" },
 		OPENAI_API_KEY: { type: "string" },
+		INSEE_API_KEY: { type: "string" },
 	},
 };
 

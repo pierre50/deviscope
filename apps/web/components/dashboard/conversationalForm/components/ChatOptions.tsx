@@ -60,7 +60,7 @@ export const ChatOptions = ({
 	const getColorClasses = (scheme = "gray", isSelected = false) => {
 		if (isSelected) {
 			const selectedColors = {
-				blue: "border-blue-500 bg-blue-50 text-blue-700",
+				blue: "border-blue-500 bg-blue-50 text-primary",
 				purple: "border-purple-500 bg-purple-50 text-purple-700",
 				emerald: "border-emerald-500 bg-emerald-50 text-emerald-700",
 				orange: "border-orange-500 bg-orange-50 text-orange-700",
@@ -70,7 +70,7 @@ export const ChatOptions = ({
 		}
 
 		const hoverColors = {
-			blue: "hover:border-blue-500 hover:bg-blue-50/50 text-blue-600",
+			blue: "hover:border-blue-500 hover:bg-blue-50/50 text-primary",
 			purple: "hover:border-purple-500 hover:bg-purple-50/50 text-purple-600",
 			emerald:
 				"hover:border-emerald-500 hover:bg-emerald-50/50 text-emerald-600",
@@ -143,7 +143,7 @@ export const ChatOptions = ({
 							className={cn(
 								"rounded-xl shadow-sm transition-all active:scale-95",
 								isSelected
-									? "bg-blue-600 hover:bg-blue-700"
+									? "bg-primary hover:bg-primary"
 									: "bg-white hover:bg-slate-50 border-slate-200",
 							)}
 							onClick={() => handleToggle(opt)}
@@ -166,7 +166,7 @@ export const ChatOptions = ({
 					<Button
 						disabled={selectedValues.length === 0}
 						onClick={handleConfirmMultiple}
-						className="rounded-full px-8 bg-blue-600 hover:bg-blue-700 text-white shadow-lg"
+						className="rounded-full px-8 bg-primary hover:bg-primary text-white shadow-lg"
 					>
 						Valider la sélection{" "}
 						{selectedValues.length > 0 && `(${selectedValues.length})`}

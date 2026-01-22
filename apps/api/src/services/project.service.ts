@@ -64,14 +64,6 @@ const FAKE_DATA = {
 	],
 };
 
-const FAKE_METADATA = {
-	domain: "Habitation & Travaux",
-	category: "SIMULATION",
-	location: "50320 (Manche)",
-	analyzedAt: "2026-01-18T23:28:30.970Z",
-	confidenceIndex: 0.9,
-};
-
 export class ProjectService {
 	private creditsService: CreditsService;
 	private aiService: AIService;
@@ -184,19 +176,14 @@ export class ProjectService {
 	}
 
 	async delete(id: string, userId: string) {
-		const { data: filesToDelete } = await this.fastify.supabase
-			.from("project_files")
-			.select("storage_path")
-			.eq("project_id", id)
-			.eq("user_id", userId);
+		const { data: filesToDelete, error: fetchError } =
+			await this.fastify.supabase
+				.from("project_files")
+				.select("storage_path")
+				.eq("project_id", id)
+				.eq("user_id", userId);
 
-		const { error: deleteError } = await this.fastify.supabase
-			.from("projects")
-			.delete()
-			.eq("id", id)
-			.eq("user_id", userId);
-
-		if (deleteError) throw deleteError;
+		if (fetchError) throw fetchError;
 
 		if (filesToDelete && filesToDelete.length > 0) {
 			const paths = filesToDelete.map((f) => f.storage_path);
@@ -208,10 +195,18 @@ export class ProjectService {
 			if (storageError) {
 				this.fastify.log.error(
 					storageError,
-					"Erreur lors de la suppression des fichiers storage",
+					"Erreur Storage lors du delete projet",
 				);
 			}
 		}
+
+		const { error: deleteError } = await this.fastify.supabase
+			.from("projects")
+			.delete()
+			.eq("id", id)
+			.eq("user_id", userId);
+
+		if (deleteError) throw deleteError;
 
 		return true;
 	}
@@ -261,7 +256,7 @@ export class ProjectService {
 		let aiResult;
 		switch (type) {
 			case "simulation": {
-				const { history, fileContents, pastAnalyses } =
+				const { history, fileContents, pastAnalyses, postalCode } =
 					await this.prepareSimulationContext(chatState, project.id, userId);
 
 				aiResult = await this.aiService.generateSimulation({
@@ -269,6 +264,7 @@ export class ProjectService {
 					history,
 					files: fileContents,
 					pastAnalyses,
+					postalCode,
 				});
 				break;
 			}
@@ -288,7 +284,7 @@ export class ProjectService {
 				throw new Error("Erreur lors de l'analyse le type et manquant");
 		}
 
-		if (!aiResult) {
+		if (!aiResult.data) {
 			throw new Error("Erreur lors de l'analyse problème avec l'IA");
 		}
 
@@ -297,8 +293,11 @@ export class ProjectService {
 			.insert({
 				project_id: id,
 				type,
+				group_id: chatState.activeGroupId,
 				user_id: userId,
-				data: aiResult,
+				data: aiResult.data,
+				metadata: aiResult.metadata,
+				raw_analysis: aiResult.rawAnalysis,
 			})
 			.select()
 			.single();
@@ -408,6 +407,40 @@ export class ProjectService {
 
 		if (dbError) throw dbError;
 		return mapToCamel<ProjectFile>(dbFile);
+	}
+
+	async deleteProjectFile(projectId: string, fileId: string, userId: string) {
+		const { data: file, error: fetchError } = await this.fastify.supabase
+			.from("project_files")
+			.select("id, storage_path")
+			.eq("id", fileId)
+			.eq("project_id", projectId)
+			.eq("user_id", userId)
+			.single();
+
+		if (fetchError || !file) {
+			const err = new Error("Fichier non trouvé ou accès refusé");
+			(err as any).statusCode = 404;
+			throw err;
+		}
+
+		const { error: storageError } = await this.fastify.supabase.storage
+			.from("project-files")
+			.remove([file.storage_path]);
+
+		if (storageError) {
+			this.fastify.log.error(`Erreur Storage: ${storageError.message}`);
+		}
+
+		const { error: dbError } = await this.fastify.supabase
+			.from("project_files")
+			.delete()
+			.eq("id", fileId)
+			.eq("project_id", projectId);
+
+		if (dbError) throw dbError;
+
+		return { success: true };
 	}
 
 	async getFileStream(projectId: string, fileId: string, userId: string) {
@@ -558,6 +591,10 @@ export class ProjectService {
 		projectId: string,
 		userId: string,
 	): Promise<SimulationContext> => {
+		const { activeGroupId, answers } = chatState;
+		const postalCode =
+			answers[activeGroupId]?.["LOCATION_UPDATE"]?.[0] ||
+			answers[activeGroupId]?.["LOCATION_CHECK"]?.[0];
 		const history = this.extractChatHistory(chatState);
 
 		const fileContents = await this.extractFileContent(
@@ -572,6 +609,7 @@ export class ProjectService {
 		});
 
 		return {
+			postalCode,
 			history,
 			fileContents,
 			pastAnalyses,

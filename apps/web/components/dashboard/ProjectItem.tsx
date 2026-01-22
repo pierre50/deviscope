@@ -19,7 +19,7 @@ export const ProjectItem = ({ project }: ProjectItemProps) => {
 		>
 			<div className="flex items-center gap-4">
 				<div className="p-2.5 bg-blue-50 rounded-xl group-hover:bg-blue-100 transition-colors shrink-0">
-					<FileText className="h-5 w-5 text-blue-600" />
+					<FileText className="h-5 w-5 text-primary" />
 				</div>
 				<div>
 					<h4 className="font-semibold text-sm text-gray-900 leading-none mb-1">

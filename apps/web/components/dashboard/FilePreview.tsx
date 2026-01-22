@@ -1,7 +1,18 @@
 "use client";
 
 import type { FileData } from "@deviscope/shared";
-import { Download, Eye } from "lucide-react";
+import { Download, Eye, Trash2 } from "lucide-react"; // Ajout de Trash2
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+	AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -16,12 +27,14 @@ interface FilePreviewProps {
 	fileData: FileData;
 	isBot?: boolean;
 	showLabel?: boolean;
+	onDelete?: () => void;
 }
 
 export const FilePreview = ({
 	fileData,
 	isBot = false,
 	showLabel = false,
+	onDelete,
 }: FilePreviewProps) => {
 	const handleDownload = (e: React.MouseEvent) => {
 		e.stopPropagation();
@@ -34,14 +47,48 @@ export const FilePreview = ({
 	};
 
 	return (
-		<div className="flex flex-col gap-2 w-full max-w-[240px]">
+		<div className="flex flex-col gap-2 w-full max-w-[240px] group">
+			{/* Ajout de 'group' ici */}
 			{showLabel && (
 				<p className="text-[10px] uppercase font-bold opacity-60 tracking-wider">
 					{isBot ? "Document IA" : "Votre document"}
 				</p>
 			)}
-
 			<div className="relative rounded-2xl border bg-white shadow-sm overflow-hidden border-slate-200 hover:border-blue-400 transition-colors">
+				{/* BOUTON SUPPRIMER (Affiche au survol de la card) */}
+				{onDelete && (
+					<AlertDialog>
+						<AlertDialogTrigger asChild>
+							<Button
+								variant="destructive"
+								size="icon"
+								className="absolute top-2 right-2 h-7 w-7 z-10 opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+								onClick={(e) => e.stopPropagation()}
+							>
+								<Trash2 className="h-3.5 w-3.5" />
+							</Button>
+						</AlertDialogTrigger>
+						<AlertDialogContent>
+							<AlertDialogHeader>
+								<AlertDialogTitle>Supprimer le document ?</AlertDialogTitle>
+								<AlertDialogDescription>
+									Cette action est irréversible. Le fichier{" "}
+									<strong>{fileData.name}</strong> sera définitivement supprimé.
+								</AlertDialogDescription>
+							</AlertDialogHeader>
+							<AlertDialogFooter>
+								<AlertDialogCancel>Annuler</AlertDialogCancel>
+								<AlertDialogAction
+									onClick={onDelete}
+									className="bg-red-600 hover:bg-red-700"
+								>
+									Supprimer
+								</AlertDialogAction>
+							</AlertDialogFooter>
+						</AlertDialogContent>
+					</AlertDialog>
+				)}
+
 				<Dialog>
 					<DialogTrigger asChild>
 						<div className="relative cursor-pointer w-full h-32 bg-slate-50 flex items-center justify-center overflow-hidden">
@@ -66,14 +113,17 @@ export const FilePreview = ({
 								<DialogTitle className="text-sm font-semibold truncate pr-8">
 									{fileData.name}
 								</DialogTitle>
-								<Button
-									size="sm"
-									variant="outline"
-									onClick={handleDownload}
-									className="gap-2 mr-8"
-								>
-									<Download className="h-4 w-4" /> Télécharger
-								</Button>
+								<div className="flex items-center gap-2 mr-8">
+									{/* On peut aussi mettre le delete ici dans le modal si on veut */}
+									<Button
+										size="sm"
+										variant="outline"
+										onClick={handleDownload}
+										className="gap-2"
+									>
+										<Download className="h-4 w-4" /> Télécharger
+									</Button>
+								</div>
 							</div>
 						</DialogHeader>
 

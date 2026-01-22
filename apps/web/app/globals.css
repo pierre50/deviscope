@@ -50,36 +50,61 @@
 /* Les valeurs réelles des couleurs */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Fond de page légèrement cassé pour le confort visuel */
+    --background: 210 40% 98.5%;
+    --foreground: 222.2 47% 11.2%;
+
+    /* Cartes blanches et épurées */
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 222.2 47% 11.2%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 222.2 47.4% 11.2%;
+    --popover-foreground: 222.2 47% 11.2%;
+
+    /* PRIMARY : L'Indigo (Sérieux et Moderne) - Remplace le blue-600 */
+    --primary: 243 75% 59%; 
     --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
+
+    /* SECONDARY : Le Slate Profond (Pour les bulles User et éléments forts) */
+    --secondary: 222.2 47.4% 11.2%;
+    --secondary-foreground: 210 40% 98%;
+
+    /* MUTED : Pour les textes secondaires et fonds subtils */
+    --muted: 214 32% 91%;
+    --muted-foreground: 215.4 16.3% 44%;
+
+    /* ACCENT : Pour les survols (Hover) */
+    --accent: 214 32% 91%;
     --accent-foreground: 222.2 47.4% 11.2%;
+
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
+
+    /* Bordures plus fines et discrètes */
+    --border: 214.3 32% 91%;
+    --input: 214.3 32% 91%;
+    
+    /* L'anneau de focus utilise maintenant la couleur primaire */
+    --ring: 243 75% 59%;
+
+    /* Rayon de bordure plus généreux pour un look "App" moderne */
+    --radius: 0.75rem;
+
+    /* Couleurs de graphiques cohérentes */
+    --chart-1: 243 75% 59%;  /* Indigo */
+    --chart-2: 173 58% 39%;  /* Teal pour le "Validé" */
+    --chart-3: 12 76% 61%;   /* Orange pour le "En attente" */
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
+    --background: 222.2 47% 4.9%;
     --foreground: 210 40% 98%;
+    --card: 222.2 47% 6%;
+    --primary: 243 75% 65%; /* Plus lumineux en dark mode */
+    --secondary: 217.2 32.6% 17.5%;
+    --border: 217.2 32.6% 17.5%;
+    --ring: 243 75% 65%;
   }
 }
 

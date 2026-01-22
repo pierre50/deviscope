@@ -88,6 +88,7 @@ FORMAT DE RÉPONSE OBLIGATOIRE (JSON strict) :
     "globalScore": 85,
     "materialQuality": "Haut de gamme" ou "Standard" ou "Entrée de gamme" ou "Non identifiable",
     "priceFeeling": "Très compétitif" ou "Correct" ou "Élevé" ou "Excessif",
+    "visualSummary": "En 2-3 phrases : résumé de ce que tu vois..."
     ${
 			simulation
 				? `

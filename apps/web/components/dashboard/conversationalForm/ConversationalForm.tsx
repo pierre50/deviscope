@@ -10,7 +10,7 @@ import type {
 	ProjectFile,
 	StepId,
 } from "@deviscope/shared";
-import { Loader2 } from "lucide-react";
+import { Loader2, Rocket } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { forwardRef, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -134,6 +134,7 @@ export const ConversationalForm = forwardRef(
 		});
 
 		const { handleFileUpload } = useFileHandling({
+			category,
 			loopIndexes,
 			path,
 			messages,
@@ -342,7 +343,7 @@ export const ConversationalForm = forwardRef(
 				<div className="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50/30">
 					{isCreating && (
 						<div className="absolute inset-0 z-50 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center">
-							<Loader2 className="h-10 w-10 animate-spin text-blue-600 mb-4" />
+							<Loader2 className="h-10 w-10 animate-spin text-primary mb-4" />
 							<p className="font-bold text-lg text-slate-800">
 								Préparation de votre espace...
 							</p>
@@ -396,27 +397,39 @@ export const ConversationalForm = forwardRef(
 										);*/
 									}
 								}}
-								className="bg-blue-600 rounded-xl"
+								className="bg-primary rounded-xl"
 							>
 								{stepData.actionLabel}
 							</Button>
 						</div>
 					)}
 
-					{isAnalyzing && (
-						<div className="flex items-center gap-2 text-muted-foreground text-xs animate-pulse">
-							<Loader2 className="h-3 w-3 animate-spin" /> Scan en cours...
-						</div>
-					)}
-
 					{stepData.actionStep === "START_ANALYSE" && (
-						<div className="flex justify-center pt-4">
+						<div className="flex flex-col items-center gap-4 pt-4">
 							<Button
-								className="bg-blue-600 hover:scale-105 transition-all text-white px-8 py-6 rounded-2xl shadow-lg"
+								className="bg-primary hover:scale-105 transition-all text-white px-8 py-6 rounded-2xl shadow-lg disabled:opacity-70 disabled:scale-100"
 								onClick={onFinalClick}
+								disabled={isAnalyzing} // Empêche le double clic
 							>
-								🚀 Lancer l'expertise IA
+								{isAnalyzing ? (
+									<>
+										<Loader2 className="h-5 w-5 animate-spin mr-3" />
+										Analyse technique en cours...
+									</>
+								) : (
+									<>
+										<Rocket className="h-5 w-5 mr-2" />
+										Lancer l'expertise IA
+									</>
+								)}
 							</Button>
+
+							{/* Optionnel : Un petit texte de réassurance sous le bouton */}
+							{isAnalyzing && (
+								<p className="text-[10px] text-slate-400 animate-pulse font-medium uppercase tracking-wider">
+									Nos modèles GPT-4o analysent vos documents et photos...
+								</p>
+							)}
 						</div>
 					)}
 				</div>

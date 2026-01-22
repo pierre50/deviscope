@@ -3,214 +3,375 @@
 import {
 	AlertCircle,
 	AlertTriangle,
+	Building2,
+	Calendar,
 	CheckCircle2,
+	Clock,
+	Euro,
+	FileText,
 	Info,
 	ListChecks,
+	MapPin,
+	ShieldAlert,
 	ShieldCheck,
+	TrendingDown,
+	TrendingUp,
 	XCircle,
 } from "lucide-react";
+import { CircularGauge } from "../ui/CircularGauge";
 import { MarkdownRenderer } from "../ui/MarkdownRenderer";
 
 interface QuoteAnalysisProps {
-	analysis: {
-		data: {
-			category: string;
-			devisInfo: {
-				entreprise: string;
-				siret: string;
-				totalHt: number;
-				totalTtc: number;
-				adresse: string;
-				dateDevis: string;
-				validite: string;
-				postes: {
-					label: string;
-					quantite: number;
-					prixUnitaireHt: number;
-					totalHt: number;
-					totalTtc: number;
+	analysis?: {
+		data?: {
+			category?: string;
+			devisInfo?: {
+				entreprise?: string;
+				siret?: string;
+				totalHt?: number;
+				totalTtc?: number;
+				adresse?: string;
+				dateDevis?: string;
+				validite?: string;
+				postes?: {
+					label?: string;
+					quantite?: number;
+					prixUnitaireHt?: number;
+					totalHt?: number;
+					totalTtc?: number;
 				}[];
 			};
-			legalAudit: {
-				conformite: string;
-				siretValid: boolean;
-				siretMessage: string;
-				insuranceMention: boolean;
-				missingLegalFields: string[];
+			legalAudit?: {
+				conformite?: string;
+				siretValid?: boolean;
+				siretMessage?: string;
+				insuranceMention?: boolean;
+				missingLegalFields?: string[];
+				companyName?: string;
+				address?: string;
+				activityCode?: string;
 			};
-			expertAnalysis: {
-				globalScore: number;
-				materialQuality: string;
-				priceFeeling: string;
-				missingItems: string[];
-				redFlags: string[];
-				strengths: string[];
+			expertAnalysis?: {
+				globalScore?: number;
+				materialQuality?: string;
+				priceFeeling?: string;
+				missingItems?: string[];
+				redFlags?: string[];
+				strengths?: string[];
 			};
-			expertVerdict: string;
-			reportMarkdown: string;
+			expertVerdict?: string;
+			reportMarkdown?: string;
 		};
 	};
 }
 
-function Badge({
-	label,
-	status,
-	detail,
-}: {
-	label: string;
-	status: boolean;
-	detail?: string;
-}) {
+const safe = <T,>(v: T | undefined | null, fallback: T): T =>
+	v === undefined || v === null ? fallback : v;
+
+function StatusBadge({ status, label }: { status?: boolean; label: string }) {
+	const isUnknown = status === undefined;
+
 	return (
 		<div
-			className={`flex flex-col gap-1 p-3 rounded-xl border ${
-				status
-					? "bg-emerald-50 border-emerald-100 text-emerald-700"
-					: "bg-amber-50 border-amber-100 text-amber-700"
+			className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold ${
+				isUnknown
+					? "bg-slate-100 text-slate-500"
+					: status
+						? "bg-emerald-100 text-emerald-700"
+						: "bg-red-100 text-red-700"
 			}`}
 		>
-			<div className="flex items-center justify-between">
-				<span className="text-[10px] uppercase font-bold opacity-70">
-					{label}
-				</span>
-				{status ? (
-					<CheckCircle2 className="h-4 w-4" />
-				) : (
-					<XCircle className="h-4 w-4" />
-				)}
-			</div>
-			<span className="text-xs font-semibold truncate">{detail}</span>
+			{isUnknown ? (
+				<Info className="h-3.5 w-3.5" />
+			) : status ? (
+				<CheckCircle2 className="h-3.5 w-3.5" />
+			) : (
+				<XCircle className="h-3.5 w-3.5" />
+			)}
+			{label}
 		</div>
 	);
 }
 
 export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
-	const { data } = analysis;
+	const data = analysis?.data;
+
+	if (!data) {
+		return (
+			<div className="max-w-4xl mx-auto p-12 text-center text-slate-500">
+				<AlertTriangle className="mx-auto mb-4 h-10 w-10 text-amber-500" />
+				<p className="font-semibold">Aucune donnée d’analyse disponible</p>
+				<p className="text-sm">Le devis n’a pas pu être interprété.</p>
+			</div>
+		);
+	}
+
+	const devisInfo = data.devisInfo ?? {};
+	const legalAudit = data.legalAudit ?? {};
+	const expertAnalysis = data.expertAnalysis ?? {};
+
+	const globalScore = safe(expertAnalysis.globalScore, 0);
+
+	const scoreColor =
+		globalScore >= 80 ? "emerald" : globalScore >= 60 ? "amber" : "red";
 
 	return (
-		<div className="space-y-6 py-4">
-			{/* VERDICT + SCORE */}
-			<div className="flex flex-col md:flex-row gap-4">
-				<div className="flex-1 rounded-2xl p-6 border bg-white shadow-sm border-slate-100">
-					<div className="flex items-center gap-3 mb-3">
-						<div className="p-2 rounded-lg bg-indigo-50 text-indigo-600">
-							<ShieldCheck size={20} />
+		<div className="max-w-6xl mx-auto space-y-6 p-6 bg-slate-50">
+			{/* HEADER */}
+			<div className="bg-gradient-to-br from-primary to-purple-700 rounded-3xl p-8 text-white shadow-xl">
+				<div className="flex flex-col md:flex-row items-center justify-between gap-6">
+					<div className="flex-1">
+						<div className="flex items-center gap-2 mb-2">
+							<ShieldCheck className="h-6 w-6" />
+							<h1 className="text-2xl font-black">Analyse de devis</h1>
 						</div>
-						<h3 className="font-bold text-lg text-slate-800">
-							Verdict de l’expert
-						</h3>
+						<p className="text-indigo-100 text-sm mb-4">
+							{devisInfo.entreprise || "Entreprise inconnue"} •{" "}
+							{data.category || "Catégorie non renseignée"}
+						</p>
+						<div className="flex flex-wrap gap-2">
+							<StatusBadge status={legalAudit.siretValid} label="SIRET" />
+							<StatusBadge
+								status={legalAudit.insuranceMention}
+								label="Assurance"
+							/>
+							<span className="px-3 py-1.5 bg-white/20 backdrop-blur-sm rounded-full text-xs font-semibold">
+								{expertAnalysis.priceFeeling || "Non évalué"}
+							</span>
+						</div>
 					</div>
-
-					<p className="text-sm text-slate-600 italic mb-4">
-						"{data.expertVerdict}"
-					</p>
-
-					<div className="flex flex-wrap gap-2">
-						<span className="badge">
-							Qualité : {data.expertAnalysis.materialQuality}
-						</span>
-						<span className="badge">
-							Prix : {data.expertAnalysis.priceFeeling}
-						</span>
-					</div>
-				</div>
-
-				<div className="bg-white border rounded-2xl p-6 flex flex-col items-center justify-center min-w-[160px] shadow-sm">
-					<span className="text-[10px] uppercase font-black text-slate-400">
-						Score global
-					</span>
-					<span
-						className={`text-4xl font-black ${
-							data.expertAnalysis.globalScore >= 80
-								? "text-emerald-500"
-								: data.expertAnalysis.globalScore >= 60
-									? "text-amber-500"
-									: "text-red-500"
-						}`}
-					>
-						{data.expertAnalysis.globalScore}
-					</span>
-					<span className="text-xs font-bold text-slate-400">/ 100</span>
+					<CircularGauge score={globalScore} size="lg" />
 				</div>
 			</div>
 
-			{/* INFOS LEGALES */}
-			<div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-				<Badge
-					label="SIRET"
-					status={data.legalAudit.siretValid}
-					detail={data.legalAudit.siretMessage}
-				/>
-				<Badge
-					label="Assurance"
-					status={data.legalAudit.insuranceMention}
-					detail={data.legalAudit.insuranceMention ? "Présente" : "Manquante"}
-				/>
-				<Badge
-					label="Conformité"
-					status={data.legalAudit.conformite.startsWith("✅")}
-					detail={data.legalAudit.conformite}
-				/>
+			{/* VERDICT */}
+			<div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+				<div className="flex items-start gap-4">
+					<div className={`p-3 rounded-xl bg-${scoreColor}-100`}>
+						<ShieldCheck className={`h-6 w-6 text-${scoreColor}-600`} />
+					</div>
+					<div className="flex-1">
+						<h2 className="font-bold text-lg mb-2 text-slate-800">
+							Verdict de l'expert
+						</h2>
+						<p className="text-slate-600 leading-relaxed italic">
+							"{data.expertVerdict || "Aucun verdict disponible."}"
+						</p>
+					</div>
+				</div>
 			</div>
 
-			{/* POINTS FORTS */}
-			{data.expertAnalysis.strengths.length > 0 && (
-				<div className="bg-emerald-50 border border-emerald-100 rounded-xl p-5">
-					<h4 className="text-sm font-bold flex items-center gap-2 text-emerald-800 mb-3">
-						<ListChecks className="h-4 w-4" /> Points forts
-					</h4>
-					<ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
-						{data.expertAnalysis.strengths.map((item, i) => (
-							<li
+			{/* ENTREPRISE */}
+			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+				<div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+					<h3 className="font-bold flex items-center gap-2 text-slate-800">
+						<Building2 className="h-5 w-5 text-primary" />
+						Informations entreprise
+					</h3>
+
+					<div className="space-y-3 text-sm">
+						<div className="flex items-start gap-3">
+							<Building2 className="h-4 w-4 text-slate-400 mt-0.5" />
+							<div>
+								<p className="text-xs text-slate-500 font-medium">Entreprise</p>
+								<p className="font-semibold text-slate-800">
+									{legalAudit.companyName ||
+										devisInfo.entreprise ||
+										"Non renseigné"}
+								</p>
+							</div>
+						</div>
+
+						<div className="flex items-start gap-3">
+							<FileText className="h-4 w-4 text-slate-400 mt-0.5" />
+							<div>
+								<p className="text-xs text-slate-500 font-medium">SIRET</p>
+								<p className="font-mono text-xs text-slate-700">
+									{devisInfo.siret || "Non renseigné"}
+								</p>
+								<p className="text-xs mt-1 text-slate-500">
+									{legalAudit.siretMessage || "Vérification impossible"}
+								</p>
+							</div>
+						</div>
+
+						<div className="flex items-start gap-3">
+							<MapPin className="h-4 w-4 text-slate-400 mt-0.5" />
+							<div>
+								<p className="text-xs text-slate-500 font-medium">Adresse</p>
+								<p className="text-slate-700">
+									{legalAudit.address || devisInfo.adresse || "Non renseignée"}
+								</p>
+							</div>
+						</div>
+
+						{legalAudit.activityCode && (
+							<div className="flex items-start gap-3">
+								<Info className="h-4 w-4 text-slate-400 mt-0.5" />
+								<div>
+									<p className="text-xs text-slate-500 font-medium">Code NAF</p>
+									<p className="font-mono text-xs text-slate-700">
+										{legalAudit.activityCode}
+									</p>
+								</div>
+							</div>
+						)}
+					</div>
+				</div>
+
+				{/* MONTANTS */}
+				<div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+					<h3 className="font-bold flex items-center gap-2 text-slate-800">
+						<Euro className="h-5 w-5 text-emerald-500" />
+						Montants
+					</h3>
+
+					<div className="space-y-3">
+						<div className="flex justify-between items-center p-4 bg-slate-50 rounded-xl">
+							<span className="text-sm text-slate-600">Total HT</span>
+							<span className="text-xl font-bold text-slate-800">
+								{safe(devisInfo.totalHt, 0).toLocaleString("fr-FR")} €
+							</span>
+						</div>
+
+						<div className="flex justify-between items-center p-4 bg-gradient-to-r from-primary to-purple-600 rounded-xl text-white">
+							<span className="text-sm font-medium">Total TTC</span>
+							<span className="text-2xl font-black">
+								{safe(devisInfo.totalTtc, 0).toLocaleString("fr-FR")} €
+							</span>
+						</div>
+
+						<div className="grid grid-cols-2 gap-3 text-xs">
+							<div className="flex items-center gap-2 text-slate-600">
+								<Calendar className="h-3.5 w-3.5" />
+								{devisInfo.dateDevis
+									? new Date(devisInfo.dateDevis).toLocaleDateString("fr-FR")
+									: "Non renseigné"}
+							</div>
+							<div className="flex items-center gap-2 text-slate-600">
+								<Clock className="h-3.5 w-3.5" />
+								Valide {devisInfo.validite || "Non précisée"}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			{/* BLOCS ANALYSE */}
+			{expertAnalysis.strengths?.length > 0 && (
+				<div className="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-6">
+					<h3 className="font-bold flex items-center gap-2 text-emerald-800 mb-4">
+						<ListChecks className="h-5 w-5" />
+						Points forts ({expertAnalysis.strengths.length})
+					</h3>
+					<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+						{expertAnalysis.strengths.map((item, i) => (
+							<div
 								key={i}
-								className="flex items-center gap-2 text-xs text-emerald-700"
+								className="flex items-start gap-3 bg-white/60 p-3 rounded-xl"
 							>
-								<CheckCircle2 className="h-3 w-3" /> {item}
-							</li>
+								<CheckCircle2 className="h-4 w-4 text-emerald-600 mt-0.5" />
+								<span className="text-sm text-emerald-900">{item}</span>
+							</div>
 						))}
-					</ul>
+					</div>
 				</div>
 			)}
 
-			{/* POINTS DE VIGILANCE */}
-			{data.expertAnalysis.missingItems.length > 0 && (
-				<div className="bg-amber-50 border border-amber-100 rounded-xl p-5">
-					<h4 className="text-sm font-bold flex items-center gap-2 text-amber-800 mb-3">
-						<AlertTriangle className="h-4 w-4" /> Points de vigilance
-					</h4>
-					<ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
-						{data.expertAnalysis.missingItems.map((item, i) => (
-							<li
+			{expertAnalysis.redFlags?.length > 0 && (
+				<div className="bg-red-50 border-2 border-red-200 rounded-2xl p-6">
+					<h3 className="font-bold flex items-center gap-2 text-red-800 mb-4">
+						<ShieldAlert className="h-5 w-5" />
+						Points d'alerte ({expertAnalysis.redFlags.length})
+					</h3>
+					<div className="space-y-2">
+						{expertAnalysis.redFlags.map((item, i) => (
+							<div
 								key={i}
-								className="flex items-center gap-2 text-xs text-amber-700"
+								className="flex items-start gap-3 bg-white/60 p-3 rounded-xl"
 							>
-								<AlertCircle className="h-3 w-3" /> {item}
-							</li>
+								<AlertCircle className="h-4 w-4 text-red-600 mt-0.5" />
+								<span className="text-sm text-red-900 font-medium">{item}</span>
+							</div>
 						))}
-					</ul>
+					</div>
 				</div>
 			)}
 
-			{/* LIGNES DU DEVIS */}
-			<div className="bg-white border rounded-2xl p-6 shadow-sm">
-				<h4 className="font-bold text-sm mb-3">Détail du devis</h4>
-				<div className="space-y-2 text-xs">
-					{data.devisInfo.postes.map((p, i) => (
-						<div key={i} className="flex justify-between border-b pb-1">
-							<span>{p.label}</span>
-							<span className="font-semibold">{p.totalTtc.toFixed(2)} €</span>
-						</div>
-					))}
+			{expertAnalysis.missingItems?.length > 0 && (
+				<div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-6">
+					<h3 className="font-bold flex items-center gap-2 text-amber-800 mb-4">
+						<AlertTriangle className="h-5 w-5" />À clarifier avec l'entreprise (
+						{expertAnalysis.missingItems.length})
+					</h3>
+					<div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+						{expertAnalysis.missingItems.map((item, i) => (
+							<div
+								key={i}
+								className="flex items-center gap-2 text-sm text-amber-900 bg-white/40 px-3 py-2 rounded-lg"
+							>
+								<div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+								{item}
+							</div>
+						))}
+					</div>
 				</div>
-			</div>
+			)}
 
-			{/* RAPPORT MARKDOWN */}
-			<div className="space-y-3">
-				<h4 className="text-sm font-bold flex items-center gap-2 text-slate-700">
-					<Info className="h-4 w-4 text-indigo-500" /> Rapport détaillé
-				</h4>
-				<div className="prose prose-sm max-w-none border rounded-2xl p-8 bg-white shadow-sm">
-					<MarkdownRenderer content={data.reportMarkdown} />
+			{/* POSTES */}
+			{devisInfo.postes?.length > 0 && (
+				<div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+					<h3 className="font-bold flex items-center gap-2 text-slate-800 mb-4">
+						<FileText className="h-5 w-5 text-primary" />
+						Détail des postes
+					</h3>
+					<div className="overflow-x-auto">
+						<table className="w-full text-sm">
+							<thead className="bg-slate-50 border-b-2 border-slate-200">
+								<tr>
+									<th className="text-left p-3">Désignation</th>
+									<th className="text-center p-3">Qté</th>
+									<th className="text-right p-3">P.U. HT</th>
+									<th className="text-right p-3">Total HT</th>
+									<th className="text-right p-3">Total TTC</th>
+								</tr>
+							</thead>
+							<tbody className="divide-y">
+								{devisInfo.postes.map((p, i) => (
+									<tr key={i}>
+										<td className="p-3">{p.label || "—"}</td>
+										<td className="p-3 text-center">{safe(p.quantite, 0)}</td>
+										<td className="p-3 text-right">
+											{safe(p.prixUnitaireHt, 0).toLocaleString("fr-FR")} €
+										</td>
+										<td className="p-3 text-right">
+											{safe(p.totalHt, 0).toLocaleString("fr-FR")} €
+										</td>
+										<td className="p-3 text-right font-bold text-primary">
+											{safe(p.totalTtc, 0).toLocaleString("fr-FR")} €
+										</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				</div>
+			)}
+
+			{/* RAPPORT */}
+			<div className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
+				<h3 className="font-bold flex items-center gap-2 text-slate-800 mb-6">
+					<FileText className="h-5 w-5 text-primary" />
+					Rapport détaillé de l'expert
+				</h3>
+				<div className="prose prose-slate prose-sm max-w-none">
+					{data.reportMarkdown ? (
+						<MarkdownRenderer content={data.reportMarkdown} />
+					) : (
+						<p className="italic text-slate-400">
+							Aucun rapport détaillé disponible.
+						</p>
+					)}
 				</div>
 			</div>
 		</div>

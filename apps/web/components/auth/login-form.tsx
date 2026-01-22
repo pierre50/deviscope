@@ -97,7 +97,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
 							type="button"
 							onClick={handleForgotPassword}
 							disabled={resetLoading}
-							className="text-xs font-medium text-blue-600 hover:underline"
+							className="text-xs font-medium text-primary hover:underline"
 						>
 							{resetLoading ? "Envoi..." : "Mot de passe oublié ?"}
 						</button>
@@ -113,7 +113,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
 
 				<Button
 					type="submit"
-					className="w-full py-7 bg-blue-600 hover:bg-blue-700 text-white font-bold text-lg rounded-2xl shadow-xl transition-all"
+					className="w-full py-7 bg-primary hover:bg-primary text-white font-bold text-lg rounded-2xl shadow-xl transition-all"
 					disabled={loading}
 				>
 					{loading ? (

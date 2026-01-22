@@ -49,18 +49,12 @@ export const ChatMessageItem = ({
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	const hasFiles = type === "file" || !!fileData;
+	const isPureFile = fileData && !content && !isEditing;
 
 	const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 		const file = e.target.files?.[0];
 		if (!file) return;
-
-		// Ici tu peux soit :
-		// 1. Uploader direct via pnpm/votre API et récupérer l'URL
-		// 2. Ou stocker le fichier localement pour l'envoyer au clic sur "Enregistrer"
 		console.log("Fichier sélectionné :", file.name);
-
-		// Si tu as besoin d'une preview immédiate :
-		// const previewUrl = URL.createObjectURL(file);
 	};
 
 	const handleSave = () => {
@@ -68,7 +62,6 @@ export const ChatMessageItem = ({
 		setIsEditing(false);
 	};
 
-	// Rendu pour les badges d'options (Immuables)
 	if (role === "user" && fromOptions) {
 		return (
 			<div className="flex justify-end my-1 mb-6 animate-in fade-in zoom-in-95 duration-200">
@@ -103,7 +96,6 @@ export const ChatMessageItem = ({
 						role === "user" ? "flex-row" : "flex-row-reverse",
 					)}
 				>
-					{/* 1. Actions au survol (User uniquement) */}
 					{role === "user" && !isEditing && (
 						<div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
 							<Button
@@ -125,29 +117,31 @@ export const ChatMessageItem = ({
 						</div>
 					)}
 
-					{/* 2. La Bulle */}
 					<div
 						className={cn(
-							"flex-1 rounded-2xl text-sm shadow-sm overflow-hidden",
-							role === "user"
-								? "bg-black text-white rounded-tr-none"
-								: "bg-white text-gray-800 border rounded-tl-none",
-							isEditing && "ring-2 ring-blue-500/20 shadow-lg",
+							"flex-1 rounded-2xl text-sm transition-all duration-300",
+							isEditing
+								? "bg-white text-slate-900 shadow-2xl ring-1 ring-slate-200 scale-[1.01] border-l-4 border-l-primary"
+								: isPureFile
+									? "bg-transparent border-none shadow-none"
+									: role === "user"
+										? "bg-slate-900 text-white rounded-tr-none shadow-sm"
+										: "bg-white text-gray-800 border border-slate-200 rounded-tl-none shadow-sm",
 						)}
 					>
 						{isEditing ? (
 							<div className="flex flex-col">
 								{hasFiles && (
-									<div className="p-4 bg-white/5 border-b border-white/10 space-y-3">
+									<div className="p-4 bg-slate-50/50 border-b border-slate-100 space-y-3">
 										<div className="flex flex-wrap gap-2">
 											{fileData && (
-												<FilePreview fileData={fileData} showLabel />
+												<FilePreview fileData={fileData} showLabel={false} />
 											)}
 										</div>
 										<Button
-											variant="ghost"
+											variant="outline"
 											size="sm"
-											className="text-xs text-gray-400 hover:text-white h-8"
+											className="text-xs text-slate-500 hover:text-primary h-8 border-slate-200 bg-white"
 											onClick={() => fileInputRef.current?.click()}
 										>
 											<RefreshCcw size={12} className="mr-2" />
@@ -157,12 +151,9 @@ export const ChatMessageItem = ({
 								)}
 
 								<div className="p-4 flex flex-col gap-3">
-									<label htmlFor={`edit-${id}`} className="sr-only">
-										Modifier votre message
-									</label>
 									<Textarea
 										id={`edit-${id}`}
-										className="w-full bg-transparent text-white border-none focus-visible:ring-0 p-0 text-sm resize-none shadow-none min-h-[60px]"
+										className="w-full bg-transparent text-slate-900 border-none focus-visible:ring-0 p-0 text-sm resize-none shadow-none min-h-[60px] placeholder:text-slate-400"
 										value={tempContent}
 										onChange={(e) => setTempContent(e.target.value)}
 										placeholder="Modifier votre message..."
@@ -175,22 +166,21 @@ export const ChatMessageItem = ({
 										className="hidden"
 										onChange={handleFileChange}
 										accept="image/*,application/pdf"
-										aria-label="Sélectionner un fichier"
 									/>
 
-									<div className="flex justify-end gap-2 pt-2 border-t border-white/10">
+									<div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
 										<Button
 											variant="ghost"
 											size="sm"
-											className="h-8 text-xs text-gray-400 hover:text-white"
+											className="h-8 text-xs text-slate-500 hover:bg-slate-100"
 											onClick={() => setIsEditing(false)}
 										>
 											Annuler
 										</Button>
 										<Button
-											variant="secondary"
+											variant="default"
 											size="sm"
-											className="h-8 text-xs font-bold bg-white text-black hover:bg-gray-200"
+											className="h-8 text-xs font-bold bg-primary text-white hover:bg-primary shadow-sm"
 											onClick={handleSave}
 										>
 											Enregistrer
@@ -199,10 +189,10 @@ export const ChatMessageItem = ({
 								</div>
 
 								{!fileData && (
-									<div className="p-4 bg-white/5 border-b border-white/10 space-y-3">
+									<div className="p-4 bg-slate-50/30 border-t border-slate-100">
 										<Button
 											variant="ghost"
-											className="text-xs text-gray-400 hover:text-white h-8"
+											className="text-xs text-slate-500 hover:text-primary h-8"
 											onClick={() => fileInputRef.current?.click()}
 										>
 											<PlusCircle size={12} className="mr-2" />
@@ -215,28 +205,32 @@ export const ChatMessageItem = ({
 							<>
 								{fileData && (
 									<div
-										className={cn(content ? "border-b border-white/10" : "")}
+										className={cn(
+											content ? "border-b border-slate-100/10" : "",
+										)}
 									>
-										<FilePreview fileData={fileData} showLabel />
+										<FilePreview fileData={fileData} showLabel={false} />
 									</div>
 								)}
 
-								<div className="p-4">
-									{role === "bot" ? (
-										<div className="prose prose-sm max-w-none wrap-break-words text-gray-800">
-											<MarkdownRenderer content={(content as string) || ""} />
-											{description && (
-												<p className="mt-2 text-xs text-gray-500 italic border-t pt-2 border-gray-100">
-													{description}
-												</p>
-											)}
-										</div>
-									) : (
-										<div className="prose prose-sm max-w-none wrap-break-words prose-invert text-white whitespace-pre-wrap">
-											{content as string}
-										</div>
-									)}
-								</div>
+								{content && (
+									<div className="p-4">
+										{role === "bot" ? (
+											<div className="prose prose-sm max-w-none wrap-break-words text-gray-800">
+												<MarkdownRenderer content={(content as string) || ""} />
+												{description && (
+													<p className="mt-2 text-xs text-gray-500 italic border-t pt-2 border-gray-100">
+														{description}
+													</p>
+												)}
+											</div>
+										) : (
+											<div className="prose prose-sm max-w-none wrap-break-words prose-invert text-white whitespace-pre-wrap">
+												{content as string}
+											</div>
+										)}
+									</div>
+								)}
 							</>
 						)}
 					</div>

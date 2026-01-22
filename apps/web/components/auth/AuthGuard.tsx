@@ -31,7 +31,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 	if (!mounted || loading) {
 		return (
 			<div className="flex h-screen w-full items-center justify-center bg-white">
-				{mounted && <Loader2 className="h-8 w-8 animate-spin text-blue-600" />}
+				{mounted && <Loader2 className="h-8 w-8 animate-spin text-primary" />}
 			</div>
 		);
 	}

@@ -32,7 +32,7 @@ export default function AuthenticatedLayout({
 	if (!profile && loading) {
 		return (
 			<div className="flex h-screen w-full flex-col items-center justify-center bg-slate-50">
-				<Loader2 className="h-10 w-10 animate-spin text-blue-600" />
+				<Loader2 className="h-10 w-10 animate-spin text-primary" />
 				<p className="mt-4 text-slate-600 font-medium">
 					Préparation de votre espace...
 				</p>

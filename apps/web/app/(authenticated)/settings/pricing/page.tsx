@@ -1,6 +1,8 @@
 "use client";
 
 import { CreditCard, Zap } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { BillingCard } from "@/components/settings/BillingCard";
 import { Button } from "@/components/ui/button";
@@ -15,8 +17,6 @@ import { Progress } from "@/components/ui/Progress";
 import { CREDIT_PACKS, SUBSCRIPTION_PLANS } from "@/constants/pricing";
 import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
-import { useSearchParams } from "next/navigation";
-import { useEffect, useRef } from "react";
 
 export default function PricingSettings() {
 	const hasShownToast = useRef(false);
@@ -64,22 +64,23 @@ export default function PricingSettings() {
 
 	useEffect(() => {
 		if (hasShownToast.current) return;
-        const success = searchParams.get("success");
-        const canceled = searchParams.get("canceled");
+		const success = searchParams.get("success");
+		const canceled = searchParams.get("canceled");
 
-        if (success) {
-            toast.success("Paiement réussi !", {
-                description: "Votre compte a été mis à jour. Merci de votre confiance."
-            });
-        }
+		if (success) {
+			toast.success("Paiement réussi !", {
+				description: "Votre compte a été mis à jour. Merci de votre confiance.",
+			});
+		}
 
-        if (canceled) {
-            toast.error("Paiement annulé", {
-                description: "La transaction n'a pas été finalisée. Vous n'avez pas été débité."
-            });
-        }
+		if (canceled) {
+			toast.error("Paiement annulé", {
+				description:
+					"La transaction n'a pas été finalisée. Vous n'avez pas été débité.",
+			});
+		}
 		hasShownToast.current = true;
-    }, [searchParams]);
+	}, [searchParams]);
 
 	return (
 		<div className="space-y-8">
@@ -98,7 +99,7 @@ export default function PricingSettings() {
 							</CardDescription>
 						</div>
 						{isPro && (
-							<div className="bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">
+							<div className="bg-primary text-white text-[10px] font-bold px-2 py-0.5 rounded">
 								PRO
 							</div>
 						)}

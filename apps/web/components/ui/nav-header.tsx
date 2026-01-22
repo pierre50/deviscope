@@ -78,7 +78,7 @@ export function NavHeader({
 							className={cn(
 								"flex items-center gap-2 px-4 py-2 text-sm font-medium border-b-2 transition-all -mb-[1px]",
 								tab.active
-									? "border-blue-600 text-blue-600"
+									? "border-primary text-primary"
 									: "border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300",
 							)}
 						>

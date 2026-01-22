@@ -105,7 +105,7 @@ export default function ResetPasswordPage() {
 					<p className="text-slate-600">{error}</p>
 					<Button
 						onClick={() => router.push("/login")}
-						className="w-full bg-blue-600 hover:bg-blue-700"
+						className="w-full bg-primary hover:bg-primary"
 					>
 						Retour à la connexion
 					</Button>
@@ -150,7 +150,7 @@ export default function ResetPasswordPage() {
 
 					<Button
 						type="submit"
-						className="w-full py-6 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl transition-all active:scale-[0.98]"
+						className="w-full py-6 bg-primary hover:bg-primary text-white font-bold rounded-2xl transition-all active:scale-[0.98]"
 						disabled={loading || password.length < 6 || !token}
 					>
 						{loading ? (

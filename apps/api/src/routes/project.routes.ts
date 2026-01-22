@@ -142,6 +142,32 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
+	fastify.delete("/:id/documents/:fileId", async (request, reply) => {
+		const { id: projectId, fileId } = request.params as {
+			id: string;
+			fileId: string;
+		};
+
+		try {
+			const userId = (request.user as any).id;
+
+			await projectService.deleteProjectFile(projectId, fileId, userId);
+
+			return {
+				data: {
+					success: true,
+					message: "Fichier supprimé avec succès",
+				},
+			};
+		} catch (error: any) {
+			request.log.error(error);
+			const statusCode = error.statusCode || 500;
+			return reply
+				.status(statusCode)
+				.send({ error: error.message || "Erreur lors de la suppression" });
+		}
+	});
+
 	fastify.get("/:projectId/files/:fileId/view", async (request, reply) => {
 		const { projectId, fileId } = request.params as {
 			projectId: string;

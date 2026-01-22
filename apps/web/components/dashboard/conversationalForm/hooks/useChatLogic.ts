@@ -255,12 +255,16 @@ export const useChatLogic = ({
 		value,
 		params = {},
 	) => {
+		let finalValue = value;
 		const cleanMessages = messages.filter((m) => m.type !== "options");
 
 		let newCategory = category;
 		if (currentStep === "START") {
-			newCategory = value as ProjectCategory;
+			newCategory = finalValue as ProjectCategory;
 			setCategory(newCategory);
+		}
+		if (currentStep === "LOCATION_CHECK") {
+			finalValue = profile?.zipCode;
 		}
 
 		let nextActiveGroupId = activeGroupId;
@@ -316,7 +320,9 @@ export const useChatLogic = ({
 		if (value !== undefined && value !== null) {
 			const existing = currentGroupAnswers[currentStep] || [];
 			const currentArray = Array.isArray(existing) ? existing : [existing];
-			const incomingValues = Array.isArray(value) ? value : [value];
+			const incomingValues = Array.isArray(finalValue)
+				? finalValue
+				: [finalValue];
 
 			currentGroupAnswers[currentStep] = Array.from(
 				new Set([...currentArray, ...incomingValues]),

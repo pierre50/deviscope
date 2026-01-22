@@ -6,11 +6,13 @@ import { FilePreview } from "./FilePreview";
 interface DocumentGridProps {
 	files: ProjectFile[];
 	columns?: string;
+	onDelete?: (fileId: string) => void;
 }
 
 export const DocumentGrid = ({
 	files,
 	columns = "grid-cols-2",
+	onDelete,
 }: DocumentGridProps) => {
 	return (
 		<div className={`grid ${columns} gap-3`}>
@@ -26,6 +28,7 @@ export const DocumentGrid = ({
 							type: file.type,
 							size: file.size,
 						}}
+						onDelete={onDelete ? () => onDelete(file.id) : undefined}
 					/>
 				</div>
 			))}

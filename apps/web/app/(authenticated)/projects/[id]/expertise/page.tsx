@@ -14,8 +14,8 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DocumentGrid } from "@/components/dashboard/DocumentGrid";
-import { ExpertiseDetail } from "@/components/dashboard/ExpertiseDetail";
 import { QuoteAnalysisDetail } from "@/components/dashboard/QuoteAnalysisDetail";
+import { SimulationDetail } from "@/components/dashboard/SimulationDetail";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -55,7 +55,7 @@ export default function ExpertisePage() {
 	if (projectLoading || loadingAnalysis) {
 		return (
 			<div className="flex h-screen items-center justify-center">
-				<Loader2 className="animate-spin h-8 w-8 text-blue-600" />
+				<Loader2 className="animate-spin h-8 w-8 text-primary" />
 			</div>
 		);
 	}
@@ -71,15 +71,29 @@ export default function ExpertisePage() {
 		<div className="max-w-6xl mx-auto space-y-8 pb-10 px-4">
 			{/* 1. SECTION SIMULATION (L'ESTIMATION IA) */}
 			{simulation ? (
-				<section className="bg-gradient-to-br from-indigo-600 to-blue-700 rounded-3xl p-6 text-white shadow-xl shadow-blue-100">
+				<section className="bg-gradient-to-br from-primary to-primary rounded-3xl p-6 text-white shadow-xl shadow-blue-100">
 					<div className="flex items-start justify-between mb-6">
 						<div>
 							<div className="flex items-center gap-2 mb-2">
 								<Badge className="bg-white/20 hover:bg-white/30 border-none text-white">
 									{simulation.metadata?.domain || "Analyse Technique"}
 								</Badge>
-								<span className="text-xs text-blue-100 opacity-80">
-									Indice de confiance :{" "}
+								{/* Badge de fiabilité dynamique */}
+								<span
+									className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+										(simulation.metadata?.confidenceIndex || 0) >= 0.8
+											? "bg-emerald-400/20 text-emerald-200"
+											: "bg-amber-400/20 text-amber-200"
+									}`}
+								>
+									<div
+										className={`h-1.5 w-1.5 rounded-full animate-pulse ${
+											(simulation.metadata?.confidenceIndex || 0) >= 0.8
+												? "bg-emerald-400"
+												: "bg-amber-400"
+										}`}
+									/>
+									Fiabilité :{" "}
 									{(simulation.metadata?.confidenceIndex * 100).toFixed(0)}%
 								</span>
 							</div>
@@ -90,38 +104,63 @@ export default function ExpertisePage() {
 						<Calculator className="h-10 w-10 text-white/20" />
 					</div>
 
-					<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+					<div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+						{/* BUDGET - Prend 1 colonne */}
 						<div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10">
 							<p className="text-[10px] font-bold text-blue-100 uppercase mb-1">
 								Budget Probable
 							</p>
 							<p className="text-2xl font-black">
-								{/* Correction des clés : chiffrage.totalTtcProbable */}
 								{(
 									simulation.data.chiffrage?.totalTtcProbable || 0
 								).toLocaleString()}
 								€
 							</p>
-							<p className="text-[10px] text-blue-200 mt-1">
-								Fourchette :{" "}
-								{(
-									simulation.data.chiffrage?.fourchetteEstimation?.min || 0
-								).toLocaleString()}
-								€ -{" "}
-								{(
-									simulation.data.chiffrage?.fourchetteEstimation?.max || 0
-								).toLocaleString()}
-								€
-							</p>
+							<p className="text-[10px] text-blue-200 mt-1">TTC estimé</p>
 						</div>
 
+						{/* NOUVEAU : MÉTRÉS RAPIDES - Prend 1 colonne */}
+						<div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 flex flex-col justify-center">
+							<p className="text-[10px] font-bold text-blue-100 uppercase mb-2 flex items-center gap-1">
+								<BarChart3 className="h-3 w-3" /> Métrés (IA)
+							</p>
+							<div className="flex gap-3">
+								{simulation.data.metreEstime?.lineaireMl && (
+									<div>
+										<p className="text-lg font-bold">
+											{simulation.data.metreEstime.lineaireMl}
+										</p>
+										<p className="text-[9px] text-blue-200 uppercase">
+											Linéaire
+										</p>
+									</div>
+								)}
+								{simulation.data.metreEstime?.surfaceM2 && (
+									<div>
+										<p className="text-lg font-bold">
+											{simulation.data.metreEstime.surfaceM2}
+										</p>
+										<p className="text-[9px] text-blue-200 uppercase">
+											Surface
+										</p>
+									</div>
+								)}
+								{!simulation.data.metreEstime && (
+									<p className="text-xs italic opacity-50">
+										Calcul en cours...
+									</p>
+								)}
+							</div>
+						</div>
+
+						{/* EXPERTISE - Prend 2 colonnes */}
 						<div className="md:col-span-2 bg-white text-slate-900 rounded-2xl p-4 flex items-center justify-between shadow-inner">
 							<div className="max-w-[70%]">
-								<p className="text-[10px] font-black uppercase mb-1 flex items-center gap-1 text-indigo-600">
+								<p className="text-[10px] font-black uppercase mb-1 flex items-center gap-1 text-primary">
 									<Info className="h-3 w-3" /> Expertise Visuelle
 								</p>
 								<p className="text-sm line-clamp-2 italic text-slate-600">
-									{/* Correction de la clé : expertiseVisuelle */}"
+									"
 									{simulation.data.expertiseVisuelle ||
 										"Analyse technique disponible dans le rapport."}
 									"
@@ -129,21 +168,22 @@ export default function ExpertisePage() {
 							</div>
 							<Sheet>
 								<SheetTrigger asChild>
-									<Button className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-md rounded-xl transition-all active:scale-95">
+									<Button className="bg-primary hover:bg-primary text-white shadow-md rounded-xl transition-all active:scale-95 px-6 py-6">
 										Détails
 									</Button>
 								</SheetTrigger>
-								<SheetContent className="sm:max-w-[750px] overflow-y-auto">
-									<SheetHeader className="border-b pb-4 mb-4">
+								<SheetContent className="sm:max-w-[850px] overflow-y-auto bg-slate-50 p-0 border-none">
+									<div className="sticky top-0 z-10 bg-white border-b px-6 py-4">
 										<SheetTitle className="text-2xl font-black flex items-center gap-2">
-											<BarChart3 className="text-indigo-600" /> Expertise
-											Détaillée
+											<BarChart3 className="text-primary" /> Expertise Détaillée
 										</SheetTitle>
 										<SheetDescription>
 											Analyse des points techniques et décomposition du budget.
 										</SheetDescription>
-									</SheetHeader>
-									<ExpertiseDetail analysis={simulation} />
+									</div>
+									<div className="p-2">
+										<SimulationDetail analysis={simulation} />
+									</div>
 								</SheetContent>
 							</Sheet>
 						</div>
@@ -199,65 +239,99 @@ export default function ExpertisePage() {
 
 					<div className="grid grid-cols-1 gap-4">
 						{quoteAnalyses.length > 0 ? (
-							quoteAnalyses.map((qa) => (
-								<Sheet key={qa.id}>
-									<SheetTrigger asChild>
-										<div className="group bg-white border border-slate-200 rounded-2xl p-5 hover:border-blue-300 hover:shadow-md transition-all flex items-center justify-between cursor-pointer">
-											<div className="flex items-center gap-4">
-												<div className="h-12 w-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-													<LayoutGrid className="h-6 w-6" />
-												</div>
-												<div>
-													<p className="font-bold text-slate-900">
-														{/* On affiche le nom de l'entreprise si l'IA l'a trouvé, sinon le nom du fichier */}
-														{qa.data?.devisInfo?.entreprise ||
-															qa.metadata?.fileName ||
-															"Analyse Devis"}
-													</p>
-													<div className="flex items-center gap-2 mt-1">
-														<div className="flex items-center gap-1">
-															<span className="text-[10px] font-bold text-slate-400 uppercase">
-																Score :
-															</span>
-															<span
-																className={`text-xs font-black ${
-																	(qa.data?.expertAnalysis?.globalScore || 0) >
-																	80
-																		? "text-emerald-600"
-																		: "text-amber-600"
-																}`}
-															>
-																{/* UPDATE : Utilisation de expertAnalysis.globalScore */}
-																{qa.data?.expertAnalysis?.globalScore || 0}/100
-															</span>
+							quoteAnalyses.map((qa) => {
+								const score = qa.data?.expertAnalysis?.globalScore || 0;
+								const total = qa.data?.chiffrage?.totalTtcProbable;
+								const range = qa.data?.chiffrage?.fourchetteEstimation;
+								const risques = qa.data?.scenariosDecouverte?.length || 0;
+
+								return (
+									<Sheet key={qa.id}>
+										<SheetTrigger asChild>
+											<div className="group bg-white border border-slate-200 rounded-2xl p-5 hover:border-blue-300 hover:shadow-md transition-all flex items-center justify-between cursor-pointer">
+												<div className="flex items-start gap-4">
+													<div className="h-12 w-12 bg-blue-50 rounded-xl flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors flex-shrink-0">
+														<LayoutGrid className="h-6 w-6" />
+													</div>
+
+													<div className="space-y-1">
+														<p className="font-bold text-slate-900 leading-tight">
+															{qa.data?.devisInfo?.entreprise ||
+																qa.metadata?.fileName ||
+																"Analyse Devis"}
+														</p>
+
+														{/* SCORE + FIABILITÉ */}
+														<div className="flex items-center gap-3 text-[11px]">
+															<div className="flex items-center gap-1">
+																<span className="font-bold text-slate-400 uppercase">
+																	Score
+																</span>
+																<span
+																	className={`font-black ${
+																		score >= 80
+																			? "text-emerald-600"
+																			: score >= 60
+																				? "text-amber-600"
+																				: "text-rose-600"
+																	}`}
+																>
+																	{score}/100
+																</span>
+															</div>
+
+															{qa.data?.devisInfo?.materielIdentifie && (
+																<>
+																	<span className="text-slate-300">•</span>
+																	<span className="text-slate-500 font-medium">
+																		{qa.data.devisInfo.materielIdentifie}
+																	</span>
+																</>
+															)}
 														</div>
-														{qa.data?.devisInfo?.materielIdentifie && (
-															<>
-																<span className="text-slate-300 text-[10px]">
-																	•
+
+														{/* PRIX + FOURCHETTE */}
+														{total && range && (
+															<div className="flex items-center gap-3 text-xs">
+																<span className="font-black text-slate-800">
+																	{total.toLocaleString("fr-FR")} €
 																</span>
-																<span className="text-[10px] text-slate-500 font-medium">
-																	{qa.data.devisInfo.materielIdentifie}
+																<span className="text-slate-400">•</span>
+																<span className="text-slate-500">
+																	{range.min.toLocaleString("fr-FR")} →{" "}
+																	{range.max.toLocaleString("fr-FR")} €
 																</span>
-															</>
+															</div>
+														)}
+
+														{/* RISQUES */}
+														{risques > 0 && (
+															<div className="flex items-center gap-1 text-[11px] font-semibold text-amber-600">
+																<AlertTriangle className="h-3 w-3" />
+																{risques} aléas détectés
+															</div>
 														)}
 													</div>
 												</div>
+
+												<ArrowRight className="h-5 w-5 text-slate-400 group-hover:text-primary group-hover:translate-x-1 transition-all flex-shrink-0" />
 											</div>
-											<ArrowRight className="h-5 w-5 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all" />
-										</div>
-									</SheetTrigger>
-									<SheetContent className="sm:max-w-[750px] overflow-y-auto">
-										<SheetHeader className="mb-4">
-											<SheetTitle className="flex items-center gap-2">
-												Audit :{" "}
-												{qa.data?.devisInfo?.entreprise || "Analyse détaillée"}
-											</SheetTitle>
-										</SheetHeader>
-										<QuoteAnalysisDetail analysis={qa} />
-									</SheetContent>
-								</Sheet>
-							))
+										</SheetTrigger>
+
+										<SheetContent className="sm:max-w-[750px] overflow-y-auto">
+											<SheetHeader className="mb-4">
+												<SheetTitle className="flex items-center gap-2">
+													Audit :{" "}
+													{qa.data?.devisInfo?.entreprise ||
+														"Analyse détaillée"}
+												</SheetTitle>
+											</SheetHeader>
+
+											<QuoteAnalysisDetail analysis={qa} />
+										</SheetContent>
+									</Sheet>
+								);
+							})
 						) : (
 							<div className="text-center py-10 bg-slate-50 rounded-2xl border border-dashed text-slate-400 text-sm italic">
 								Envoyez vos devis reçus dans le chat pour les auditer.

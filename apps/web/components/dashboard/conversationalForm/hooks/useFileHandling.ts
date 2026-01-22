@@ -4,16 +4,19 @@ import type {
 	LoopIndexes,
 	Message,
 	ProjectAnswers,
+	ProjectCategory,
 	ProjectFile,
 	StepId,
 	SyncChatStateFn,
 } from "@deviscope/shared";
 import { validateProjectFile } from "@deviscope/shared";
 import { PROJECT_TREE } from "@/config/steps";
+import { useProject } from "@/context/ProjectContext";
 import { apiClient } from "@/lib/api-client";
 import { quickScanFile } from "@/lib/scan";
 
 interface UseFileHandlingProps {
+	category: ProjectCategory;
 	activeGroupId: string;
 	loopIndexes: LoopIndexes;
 	path: StepId[];
@@ -32,6 +35,7 @@ interface UseFileHandlingProps {
 }
 
 export const useFileHandling = ({
+	category,
 	activeGroupId,
 	loopIndexes,
 	path,
@@ -47,6 +51,7 @@ export const useFileHandling = ({
 	syncChatState,
 	setIsAnalyzing,
 }: UseFileHandlingProps) => {
+	const { setProject } = useProject();
 	const stepData = PROJECT_TREE[currentStep] || {
 		inputMode: "mixed",
 		allowedFileTypes: "all",
@@ -101,6 +106,7 @@ export const useFileHandling = ({
 
 		if (projectId) {
 			await syncChatState({
+				category,
 				stepId: currentStep,
 				answers: updatedAnswers,
 				messages: finalMessages,
@@ -164,6 +170,17 @@ export const useFileHandling = ({
 				const finalFile = data.file;
 
 				setFiles((prev) => [...prev, finalFile]);
+				setProject((prev) => {
+					if (!prev) return prev;
+
+					const alreadyExists = prev.files.some((f) => f.id === finalFile.id);
+					if (alreadyExists) return prev;
+
+					return {
+						...prev,
+						files: [...(prev.files || []), finalFile],
+					};
+				});
 				await completeFileChatInteraction(finalFile);
 			} catch (error) {
 				console.error("Erreur upload:", error);

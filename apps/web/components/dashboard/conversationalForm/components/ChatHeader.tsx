@@ -76,7 +76,7 @@ export function ChatHeader({
 		<div className="flex-none w-full bg-white border-b relative">
 			<div className="absolute top-0 left-0 w-full h-[3px] bg-slate-100">
 				<div
-					className="h-full bg-blue-600 transition-all duration-700 ease-in-out"
+					className="h-full bg-primary transition-all duration-700 ease-in-out"
 					style={{ width: `${progressPercentage}%` }}
 				/>
 			</div>

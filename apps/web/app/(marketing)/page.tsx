@@ -31,7 +31,7 @@ export default function LandingPage() {
 			<div className="space-y-4">
 				<h1 className="text-5xl md:text-6xl font-extrabold tracking-tight">
 					Ne signez plus vos devis{" "}
-					<span className="text-blue-600">les yeux fermés.</span>
+					<span className="text-primary">les yeux fermés.</span>
 				</h1>
 				<p className="max-w-[600px] mx-auto text-lg text-muted-foreground">
 					Simulez le prix de vos travaux, analysez vos devis par IA et comparez

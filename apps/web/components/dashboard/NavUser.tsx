@@ -39,7 +39,7 @@ export function NavUser() {
 										src={profile?.avatarUrl}
 										alt={profile?.firstName}
 									/>
-									<AvatarFallback className="rounded-lg bg-blue-100 text-blue-700 font-bold">
+									<AvatarFallback className="rounded-lg bg-blue-100 text-primary font-bold">
 										{initial}
 									</AvatarFallback>
 								</Avatar>

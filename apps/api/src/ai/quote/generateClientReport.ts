@@ -1,18 +1,22 @@
+// generateClientReport.ts
+import type { AIMessage, SireneCompany } from "@deviscope/shared";
+import type OpenAI from "openai";
 import { buildClientReportPrompt } from "../prompts/buildClientReportPrompt";
 
 export async function generateClientReport(
 	extracted: any,
+	openai: OpenAI,
 	simulation?: any,
-	openai,
+	companyInfo?: SireneCompany | null, // ✅ Nouvelle param
 ) {
-	const messages = [
+	const messages: AIMessage[] = [
 		{
 			role: "system",
-			content: buildClientReportPrompt(extracted, simulation),
+			content: buildClientReportPrompt(extracted, simulation, companyInfo),
 		},
 		{
 			role: "user",
-			content: JSON.stringify({ extracted, simulation }, null, 2),
+			content: JSON.stringify({ extracted, simulation, companyInfo }, null, 2),
 		},
 	];
 
@@ -22,5 +26,8 @@ export async function generateClientReport(
 		temperature: 0.4,
 	});
 
-	return res.choices[0].message.content;
+	const content = res.choices[0]?.message?.content;
+	if (!content) throw new Error("OpenAI n'a renvoyé aucun contenu");
+
+	return content;
 }

@@ -60,7 +60,7 @@ export function AuthModal({
 				) : (
 					<div className="py-6 flex flex-col items-center text-center space-y-6">
 						<div className="bg-blue-50 p-4 rounded-full">
-							<MailCheck className="h-12 w-12 text-blue-600" />
+							<MailCheck className="h-12 w-12 text-primary" />
 						</div>
 
 						<div className="space-y-2">

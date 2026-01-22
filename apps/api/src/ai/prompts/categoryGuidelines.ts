@@ -41,7 +41,7 @@ export const categoryGuidelines = {
 
 export function getCategorySpecificGuidelines(category: ProjectCategory) {
 	return (
-		categoryGuidelines[category] ||
+		categoryGuidelines[category as keyof typeof categoryGuidelines] ||
 		`
 📦 ANALYSE GÉNÉRIQUE :
 - Vérifier conformité légale du devis

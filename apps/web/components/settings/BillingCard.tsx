@@ -53,7 +53,7 @@ export function BillingCard({
 				</div>
 				<div className="flex items-center gap-3">
 					<span className="font-bold">{price}€</span>
-					<div className="p-1 bg-slate-100 rounded-full group-hover:bg-blue-600 group-hover:text-white transition-colors">
+					<div className="p-1 bg-slate-100 rounded-full group-hover:bg-primary group-hover:text-white transition-colors">
 						<Plus size={14} />
 					</div>
 				</div>
@@ -66,7 +66,7 @@ export function BillingCard({
 			className={`relative overflow-hidden transition-all ${highlight ? "border-blue-200 shadow-md scale-[1.02]" : "border-slate-200 shadow-none"}`}
 		>
 			{highlight && (
-				<div className="absolute top-0 right-0 bg-blue-600 text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-wider z-10">
+				<div className="absolute top-0 right-0 bg-primary text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-wider z-10">
 					Conseillé
 				</div>
 			)}
@@ -85,7 +85,7 @@ export function BillingCard({
 					<ul className="space-y-3 text-sm">
 						{features.map((feature) => (
 							<li key={feature} className="flex items-center gap-2">
-								<Check size={16} className="text-blue-600 shrink-0" /> {feature}
+								<Check size={16} className="text-primary shrink-0" /> {feature}
 							</li>
 						))}
 					</ul>

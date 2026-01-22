@@ -154,7 +154,7 @@ export interface UpdateProjectBody {
 }
 
 export interface CreateProjectBody {
-	category?: string;
+	category?: ProjectCategory;
 	name?: string;
 	chatState: Partial<ChatState>;
 }
@@ -204,6 +204,7 @@ export type ExtractedImage = {
 export type ExtractedContent = ExtractedImage | ExtractedText;
 
 export interface SimulationContext {
+	postalCode?: string;
 	history: AIHistoryItem[];
 	fileContents: ExtractedContent[];
 	pastAnalyses: ProjectAnalysis[];
@@ -218,4 +219,33 @@ export interface QuoteAnalysisContext {
 export interface ComparisonContext {
 	simulation: ProjectAnalysis | null;
 	quotesToCompare: ProjectAnalysis[];
+}
+
+export interface AIContext {
+	postalCode?: string;
+	history: AIHistoryItem[];
+	simulation?: ProjectAnalysis | null;
+	files: ExtractedContent[];
+	category: ProjectCategory;
+	pastAnalyses?: ProjectAnalysis[];
+}
+
+export type AIMessage =
+	| { role: "system" | "assistant"; content: string }
+	| { role: "user"; content: AIContent };
+
+export type AIContent =
+	| string
+	| Array<
+			| { type: "text"; text: string }
+			| { type: "image_url"; image_url: { url: string; detail: "high" } }
+	  >;
+
+export interface SireneCompany {
+	siret: string;
+	name: string;
+	activityCode: string;
+	fullAddress: string;
+	isClosed: boolean;
+	creationDate: string;
 }

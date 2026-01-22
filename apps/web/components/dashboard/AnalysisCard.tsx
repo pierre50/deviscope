@@ -14,7 +14,7 @@ export function AnalysisCard({ file }: { file: any }) {
 				<div className="flex items-center justify-between">
 					<div className="flex items-center gap-2">
 						<div className="p-1.5 bg-white border rounded shadow-sm">
-							<FileText className="h-4 w-4 text-blue-600" />
+							<FileText className="h-4 w-4 text-primary" />
 						</div>
 						<CardTitle className="text-sm font-medium truncate max-w-[150px]">
 							{file.name}

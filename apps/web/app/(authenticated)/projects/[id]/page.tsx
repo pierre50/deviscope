@@ -1,12 +1,21 @@
 "use client";
 
 import type { ProjectFile } from "@deviscope/shared";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Building2, Files } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { ConversationalForm } from "@/components/dashboard/conversationalForm/ConversationalForm";
+import { DocumentGrid } from "@/components/dashboard/DocumentGrid";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+	Sheet,
+	SheetContent,
+	SheetDescription,
+	SheetHeader,
+	SheetTitle,
+	SheetTrigger,
+} from "@/components/ui/sheet";
 import { useProject } from "@/context/ProjectContext";
 
 export default function ProjectPage() {
@@ -45,7 +54,7 @@ export default function ProjectPage() {
 						<CardTitle className="text-lg">Expertise Live</CardTitle>
 					</CardHeader>
 					<CardContent>
-						<div className="text-3xl font-bold text-blue-600">
+						<div className="text-3xl font-bold text-primary">
 							{project.totalAmount || "0 €"} HT
 						</div>
 						<p className="text-sm text-muted-foreground mt-1">
@@ -54,18 +63,53 @@ export default function ProjectPage() {
 					</CardContent>
 				</Card>
 
-				<Card className="bg-slate-50 border-dashed">
+				<Card className="bg-slate-50 border-dashed border-slate-200">
 					<CardContent className="pt-6 flex flex-col items-center text-center">
-						<p className="text-sm text-slate-600 mb-3">
-							Besoin de gérer vos fichiers ?
+						<p className="text-sm text-slate-600 mb-3 font-medium">
+							Besoin de consulter vos fichiers ?
 						</p>
-						<Button
-							variant="outline"
-							size="sm"
-							onClick={() => router.push(`/projects/${project.id}/documents`)}
-						>
-							Voir tous les documents
-						</Button>
+
+						<Sheet>
+							<SheetTrigger asChild>
+								<Button
+									variant="outline"
+									size="sm"
+									className="bg-white hover:bg-white shadow-sm"
+								>
+									<Files className="h-4 w-4 mr-2 text-primary" />
+									Consulter la bibliothèque ({files.length})
+								</Button>
+							</SheetTrigger>
+
+							<SheetContent className="sm:max-w-md overflow-y-auto">
+								<SheetHeader className="mb-6">
+									<SheetTitle className="flex items-center gap-2">
+										<Building2 className="h-5 w-5 text-primary" />
+										Documents du projet
+									</SheetTitle>
+									<SheetDescription>
+										Visualisez les photos et devis sans quitter votre discussion
+										avec l'IA.
+									</SheetDescription>
+								</SheetHeader>
+
+								{/* Utilisation de ton composant Grid existant en 1 colonne pour le Sheet */}
+								<DocumentGrid files={files} columns="grid-cols-1" />
+
+								<div className="mt-6 pt-6 border-t text-center">
+									<Button
+										variant="ghost"
+										size="xs"
+										className="text-slate-400 text-[10px]"
+										onClick={() =>
+											router.push(`/projects/${project.id}/documents`)
+										}
+									>
+										Gérer les fichiers sur la page dédiée →
+									</Button>
+								</div>
+							</SheetContent>
+						</Sheet>
 					</CardContent>
 				</Card>
 
