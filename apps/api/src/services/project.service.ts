@@ -64,6 +64,13 @@ const FAKE_DATA = {
 	],
 };
 
+const PROJECT_DETAILS_SELECT = `
+    *,
+    files:project_files(
+        id, name, url, type, size, status, created_at, project_id
+    )
+`;
+
 export class ProjectService {
 	private creditsService: CreditsService;
 	private aiService: AIService;
@@ -100,19 +107,7 @@ export class ProjectService {
 	async getById(id: string, userId: string) {
 		const { data, error } = await this.fastify.supabase
 			.from("projects")
-			.select(`
-                *,
-               	files:project_files(
-					id,
-					name,
-					url,
-					type,
-					size,
-					status,
-					created_at,
-					project_id
-            	)
-            `)
+			.select(PROJECT_DETAILS_SELECT)
 			.eq("id", id)
 			.eq("user_id", userId)
 			.single();
@@ -135,7 +130,7 @@ export class ProjectService {
 				chat_state: payload.chatState,
 				user_id: payload.userId,
 			})
-			.select()
+			.select(PROJECT_DETAILS_SELECT)
 			.single();
 
 		if (error) throw error;
@@ -168,7 +163,7 @@ export class ProjectService {
 			.update(updateData)
 			.eq("id", id)
 			.eq("user_id", userId)
-			.select()
+			.select(PROJECT_DETAILS_SELECT)
 			.single();
 
 		if (error) throw error;

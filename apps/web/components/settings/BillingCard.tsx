@@ -45,7 +45,7 @@ export function BillingCard({
 				variant="outline"
 				onClick={onAction}
 				disabled={disabled}
-				className="w-full h-auto flex items-center justify-between p-4 border rounded-xl hover:border-blue-400 hover:bg-primary/10/30 transition-all group disabled:opacity-50"
+				className="w-full h-auto flex items-center justify-between p-4 border rounded-xl hover:border-primary hover:bg-primary/10/30 transition-all group disabled:opacity-50"
 			>
 				<div className="flex flex-col items-start">
 					<span className="text-sm font-bold">{title}</span>
@@ -63,7 +63,7 @@ export function BillingCard({
 
 	return (
 		<Card
-			className={`relative overflow-hidden transition-all ${highlight ? "border-blue-200 shadow-md scale-[1.02]" : "border-slate-200 shadow-none"}`}
+			className={`relative overflow-hidden transition-all ${highlight ? "border-primary shadow-md scale-[1.02]" : "border-slate-200 shadow-none"}`}
 		>
 			{highlight && (
 				<div className="absolute top-0 right-0 bg-primary text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-wider z-10">

@@ -73,7 +73,7 @@ export const ConversationalForm = forwardRef(
 		const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
 		const currentAction = useMemo<ProjectAnalysisType>(() => {
-			const SIMULATION_CATEGORIES = ["AUTO_TYPE", "HABITAT_TYPE"];
+			const SIMULATION_CATEGORIES = ["GLOBAL_COLLECT"];
 
 			const lastDevisIndex = path.lastIndexOf("DEVIS_START");
 

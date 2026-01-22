@@ -1,6 +1,19 @@
 import type { StepConfig } from "@deviscope/shared";
 
 export const commonSteps: Partial<Record<string, StepConfig>> = {
+	GLOBAL_COLLECT: {
+		question:
+			"Décrivez votre projet le plus précisément possible. N'hésitez pas à ajouter des photos, des plans ou des devis existants pour obtenir une analyse ultra-précise.",
+		description:
+			"Plus j'ai de détails (dimensions, matériaux, état actuel), plus mon estimation sera juste.",
+		inputMode: "mixed",
+		allowedFileTypes: "all",
+		uploadSuccessMessage:
+			"Document bien reçu ! Vous pouvez en ajouter d'autres ou me donner plus de détails par écrit.",
+		actionLabel: "J'ai terminé",
+		nextStep: "LOCATION_CHECK",
+	},
+
 	ADDITIONAL_INFO: {
 		question: "📝 Avez-vous d'autres précisions à ajouter ?",
 		description:
@@ -17,6 +30,7 @@ export const commonSteps: Partial<Record<string, StepConfig>> = {
 			},
 		],
 	},
+
 	LOCATION_CHECK: {
 		// TODO: condition hide it if already have the value
 		question:

@@ -99,7 +99,7 @@ export default function ProjectPage() {
 								<div className="mt-6 pt-6 border-t text-center">
 									<Button
 										variant="ghost"
-										size="xs"
+										size="sm"
 										className="text-slate-400 text-[10px]"
 										onClick={() =>
 											router.push(`/projects/${project.id}/documents`)

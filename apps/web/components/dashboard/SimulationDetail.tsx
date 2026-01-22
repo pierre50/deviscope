@@ -94,7 +94,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 				<div className="flex flex-col md:flex-row items-center justify-between gap-6">
 					<div className="flex-1">
 						<div className="flex items-center gap-2 mb-2">
-							<ShieldCheck className="h-6 w-6 text-blue-200" />
+							<ShieldCheck className="h-6 w-6 text-primary" />
 							<h1 className="text-2xl font-black">Simulation Budgétaire</h1>
 						</div>
 						<div className="flex flex-wrap gap-4 text-sm text-primary/10">
@@ -289,7 +289,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 				</div>
 
 				<div className="bg-slate-900 text-white rounded-2xl p-6">
-					<h3 className="font-bold flex items-center gap-2 text-blue-400 mb-4">
+					<h3 className="font-bold flex items-center gap-2 text-primary mb-4">
 						<BarChart3 className="h-5 w-5" />
 						Métrés estimatifs (IA)
 					</h3>

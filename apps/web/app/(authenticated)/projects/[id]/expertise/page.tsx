@@ -116,7 +116,7 @@ export default function ExpertisePage() {
 								).toLocaleString()}
 								€
 							</p>
-							<p className="text-[10px] text-blue-200 mt-1">TTC estimé</p>
+							<p className="text-[10px] text-primary mt-1">TTC estimé</p>
 						</div>
 
 						{/* NOUVEAU : MÉTRÉS RAPIDES - Prend 1 colonne */}
@@ -130,7 +130,7 @@ export default function ExpertisePage() {
 										<p className="text-lg font-bold">
 											{simulation.data.metreEstime.lineaireMl}
 										</p>
-										<p className="text-[9px] text-blue-200 uppercase">
+										<p className="text-[9px] text-primary uppercase">
 											Linéaire
 										</p>
 									</div>
@@ -140,9 +140,7 @@ export default function ExpertisePage() {
 										<p className="text-lg font-bold">
 											{simulation.data.metreEstime.surfaceM2}
 										</p>
-										<p className="text-[9px] text-blue-200 uppercase">
-											Surface
-										</p>
+										<p className="text-[9px] text-primary uppercase">Surface</p>
 									</div>
 								)}
 								{!simulation.data.metreEstime && (

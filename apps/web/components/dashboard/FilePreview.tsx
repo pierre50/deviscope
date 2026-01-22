@@ -54,7 +54,7 @@ export const FilePreview = ({
 					{isBot ? "Document IA" : "Votre document"}
 				</p>
 			)}
-			<div className="relative rounded-2xl border bg-white shadow-sm overflow-hidden border-slate-200 hover:border-blue-400 transition-colors">
+			<div className="relative rounded-2xl border bg-white shadow-sm overflow-hidden border-slate-200 hover:border-primary transition-colors">
 				{/* BOUTON SUPPRIMER (Affiche au survol de la card) */}
 				{onDelete && (
 					<AlertDialog>

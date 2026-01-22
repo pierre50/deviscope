@@ -173,7 +173,9 @@ export const useFileHandling = ({
 				setProject((prev) => {
 					if (!prev) return prev;
 
-					const alreadyExists = prev.files.some((f) => f.id === finalFile.id);
+					const alreadyExists = (prev.files || []).some(
+						(f) => f.id === finalFile.id,
+					);
 					if (alreadyExists) return prev;
 
 					return {

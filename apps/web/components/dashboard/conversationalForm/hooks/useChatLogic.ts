@@ -269,7 +269,7 @@ export const useChatLogic = ({
 
 		let nextActiveGroupId = activeGroupId;
 
-		const SIMULATION_CATEGORIES = ["AUTO_TYPE", "HABITAT_TYPE"];
+		const SIMULATION_CATEGORIES = ["GLOBAL_COLLECT"];
 
 		if (
 			nextStep &&

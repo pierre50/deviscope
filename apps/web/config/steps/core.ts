@@ -23,18 +23,21 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 			{
 				value: "health",
 				label: "🦷 Santé / Dentaire",
+				tag: "Santé",
 			},
 			{
 				value: "garden",
 				label: "🌳 Jardin / Paysagisme",
+				tag: "Jardin",
 			},
-			{ value: "it", label: "💻 Informatique" },
-			{ value: "other", label: "📦 Autre" },
+			{ value: "it", label: "💻 Informatique", tag: "Informatique" },
+			{ value: "other", label: "📦 Autre", tag: "Autre" },
 		],
 	},
 	ACTION_SELECTION: {
 		question: "Que souhaitez-vous faire ?",
 		description: "Choisissez le type d'analyse pour votre projet.",
+		addToTitle: true,
 		options: [
 			{
 				value: "HAS_DOCS",
@@ -42,6 +45,7 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 				description: "Vérifier les prix ou comparer plusieurs offres reçues.",
 				iconName: "FileSearch",
 				colorScheme: "emerald",
+				tag: "analyse",
 				nextStep: "DEVIS_START",
 			},
 			{
@@ -50,21 +54,53 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 				description:
 					"Estimer le coût d'une réparation ou de travaux sur photo.",
 				iconName: "Calculator",
+				tag: "simulation",
 				colorScheme: "blue",
 			},
 		],
-		conditionalNextSteps: [
+		nextStep: "GLOBAL_COLLECT",
+		/*conditionalNextSteps: [
 			{
 				sourceStep: "START",
 				value: "building",
-				nextStep: "HABITAT_TYPE",
+				nextStep: "GLOBAL_COLLECT",
 			},
 			{
 				sourceStep: "START",
 				value: "auto",
-				nextStep: "AUTO_TYPE",
+				nextStep: "GLOBAL_COLLECT",
 			},
-		],
+			{
+				sourceStep: "START",
+				value: "building",
+				nextStep: "GLOBAL_COLLECT",
+			},
+			{
+				sourceStep: "START",
+				value: "auto",
+				nextStep: "GLOBAL_COLLECT",
+			},
+			{
+				sourceStep: "START",
+				value: "building",
+				nextStep: "GLOBAL_COLLECT",
+			},
+			{
+				sourceStep: "START",
+				value: "auto",
+				nextStep: "GLOBAL_COLLECT",
+			},
+			{
+				sourceStep: "START",
+				value: "building",
+				nextStep: "GLOBAL_COLLECT",
+			},
+			{
+				sourceStep: "START",
+				value: "auto",
+				nextStep: "GLOBAL_COLLECT",
+			},
+		],*/
 	},
 
 	AFTER_ANALYSIS_HUB: {

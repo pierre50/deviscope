@@ -31,6 +31,7 @@ export function ProjectProvider({
 	const [project, setProject] = useState<Project | null>(null);
 	const [loading, setLoading] = useState(true);
 
+	console.log(project);
 	const fetchProject = async () => {
 		try {
 			const res = await apiClient.get(`/projects/${projectId}`);
