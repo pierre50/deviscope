@@ -49,7 +49,7 @@ export default function ProjectPage() {
 			</div>
 
 			<div className="lg:col-span-4 flex flex-col gap-4 overflow-y-auto pr-2">
-				<Card className="border-blue-100 shadow-sm bg-white">
+				<Card className="border-primary/10 shadow-sm bg-white">
 					<CardHeader className="pb-2">
 						<CardTitle className="text-lg">Expertise Live</CardTitle>
 					</CardHeader>

@@ -45,7 +45,7 @@ export function BillingCard({
 				variant="outline"
 				onClick={onAction}
 				disabled={disabled}
-				className="w-full h-auto flex items-center justify-between p-4 border rounded-xl hover:border-blue-400 hover:bg-blue-50/30 transition-all group disabled:opacity-50"
+				className="w-full h-auto flex items-center justify-between p-4 border rounded-xl hover:border-blue-400 hover:bg-primary/10/30 transition-all group disabled:opacity-50"
 			>
 				<div className="flex flex-col items-start">
 					<span className="text-sm font-bold">{title}</span>

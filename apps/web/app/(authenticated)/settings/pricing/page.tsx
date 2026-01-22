@@ -117,7 +117,7 @@ export default function PricingSettings() {
 						className={`h-2.5 ${currentCredits < 10 ? "[&>div]:bg-red-500" : ""}`}
 					/>
 					<p className="text-[11px] text-slate-500 flex items-center gap-1.5 font-medium italic">
-						<Zap size={12} className="text-blue-500" />
+						<Zap size={12} className="text-primary" />
 						{isPro
 							? "Réinitialisation automatique le 1er du mois."
 							: "Passez au plan Pro pour 500 crédits/mois."}

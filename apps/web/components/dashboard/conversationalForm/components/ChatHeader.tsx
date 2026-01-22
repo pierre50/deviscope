@@ -84,7 +84,7 @@ export function ChatHeader({
 			<div className="px-6 py-4 flex justify-between items-center">
 				<div className="flex items-center gap-2 flex-1">
 					<div
-						className={`h-2 w-2 rounded-full ${projectId ? "bg-green-500" : "bg-blue-500 animate-pulse"}`}
+						className={`h-2 w-2 rounded-full ${projectId ? "bg-green-500" : "bg-primary animate-pulse"}`}
 					/>
 					<span className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-400">
 						{projectId ? "Projet Actif" : "Simulation IA"}

@@ -60,7 +60,7 @@ export const ChatOptions = ({
 	const getColorClasses = (scheme = "gray", isSelected = false) => {
 		if (isSelected) {
 			const selectedColors = {
-				blue: "border-blue-500 bg-blue-50 text-primary",
+				blue: "border-primary bg-primary/10 text-primary",
 				purple: "border-purple-500 bg-purple-50 text-purple-700",
 				emerald: "border-emerald-500 bg-emerald-50 text-emerald-700",
 				orange: "border-orange-500 bg-orange-50 text-orange-700",
@@ -70,7 +70,7 @@ export const ChatOptions = ({
 		}
 
 		const hoverColors = {
-			blue: "hover:border-blue-500 hover:bg-blue-50/50 text-primary",
+			blue: "hover:border-primary hover:bg-primary/10/50 text-primary",
 			purple: "hover:border-purple-500 hover:bg-purple-50/50 text-purple-600",
 			emerald:
 				"hover:border-emerald-500 hover:bg-emerald-50/50 text-emerald-600",
@@ -110,7 +110,7 @@ export const ChatOptions = ({
 										</div>
 									)}
 									{isMultiple && isSelected && (
-										<div className="absolute -top-1 -right-1 bg-blue-500 rounded-full p-0.5 border-2 border-white">
+										<div className="absolute -top-1 -right-1 bg-primary rounded-full p-0.5 border-2 border-white">
 											<Check className="h-3 w-3 text-white" />
 										</div>
 									)}

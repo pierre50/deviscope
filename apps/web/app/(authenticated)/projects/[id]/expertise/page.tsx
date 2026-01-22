@@ -71,7 +71,7 @@ export default function ExpertisePage() {
 		<div className="max-w-6xl mx-auto space-y-8 pb-10 px-4">
 			{/* 1. SECTION SIMULATION (L'ESTIMATION IA) */}
 			{simulation ? (
-				<section className="bg-gradient-to-br from-primary to-primary rounded-3xl p-6 text-white shadow-xl shadow-blue-100">
+				<section className="bg-gradient-to-br from-primary to-primary rounded-3xl p-6 text-white shadow-xl shadow-primary/10">
 					<div className="flex items-start justify-between mb-6">
 						<div>
 							<div className="flex items-center gap-2 mb-2">
@@ -107,7 +107,7 @@ export default function ExpertisePage() {
 					<div className="grid grid-cols-1 md:grid-cols-4 gap-4">
 						{/* BUDGET - Prend 1 colonne */}
 						<div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10">
-							<p className="text-[10px] font-bold text-blue-100 uppercase mb-1">
+							<p className="text-[10px] font-bold text-primary/10 uppercase mb-1">
 								Budget Probable
 							</p>
 							<p className="text-2xl font-black">
@@ -121,7 +121,7 @@ export default function ExpertisePage() {
 
 						{/* NOUVEAU : MÉTRÉS RAPIDES - Prend 1 colonne */}
 						<div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 flex flex-col justify-center">
-							<p className="text-[10px] font-bold text-blue-100 uppercase mb-2 flex items-center gap-1">
+							<p className="text-[10px] font-bold text-primary/10 uppercase mb-2 flex items-center gap-1">
 								<BarChart3 className="h-3 w-3" /> Métrés (IA)
 							</p>
 							<div className="flex gap-3">
@@ -250,7 +250,7 @@ export default function ExpertisePage() {
 										<SheetTrigger asChild>
 											<div className="group bg-white border border-slate-200 rounded-2xl p-5 hover:border-blue-300 hover:shadow-md transition-all flex items-center justify-between cursor-pointer">
 												<div className="flex items-start gap-4">
-													<div className="h-12 w-12 bg-blue-50 rounded-xl flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors flex-shrink-0">
+													<div className="h-12 w-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors flex-shrink-0">
 														<LayoutGrid className="h-6 w-6" />
 													</div>
 

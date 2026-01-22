@@ -41,7 +41,7 @@ export default function ContactPage() {
 					<div className="space-y-4">
 						<Card className="border-none shadow-sm">
 							<CardContent className="p-6 flex items-start gap-4">
-								<div className="p-2 bg-blue-50 rounded-lg">
+								<div className="p-2 bg-primary/10 rounded-lg">
 									<Mail className="text-primary" size={20} />
 								</div>
 								<div>

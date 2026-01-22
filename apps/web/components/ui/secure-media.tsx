@@ -89,7 +89,7 @@ export const SecureMedia = ({
 		return (
 			<button
 				type="button"
-				className="group relative cursor-pointer w-full text-left focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-md"
+				className="group relative cursor-pointer w-full text-left focus:outline-none focus:ring-2 focus:ring-primary rounded-md"
 				onClick={() => window.open(blobUrl, "_blank")}
 			>
 				<PdfPreview url={url} />

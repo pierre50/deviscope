@@ -97,7 +97,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 							<ShieldCheck className="h-6 w-6 text-blue-200" />
 							<h1 className="text-2xl font-black">Simulation Budgétaire</h1>
 						</div>
-						<div className="flex flex-wrap gap-4 text-sm text-blue-100">
+						<div className="flex flex-wrap gap-4 text-sm text-primary/10">
 							<span className="flex items-center gap-1">
 								<Wrench className="h-4 w-4" />
 								{metadata?.domain || "Domaine non renseigné"}
