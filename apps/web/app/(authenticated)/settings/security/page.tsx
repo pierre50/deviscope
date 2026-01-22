@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { DangerZoneAction } from "@/components/dashboard/DangerZoneAction";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 
@@ -35,7 +36,7 @@ export default function SecuritySettingsPage() {
 				<Button variant="outline">Modifier le mot de passe</Button>
 			</section>
 
-			<div className="h-[1px] bg-slate-100" />
+			<Separator />
 
 			{userEmail && (
 				<DangerZoneAction

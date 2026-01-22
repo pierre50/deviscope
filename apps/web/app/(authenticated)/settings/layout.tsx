@@ -67,7 +67,6 @@ export default function SettingsLayout({
 						onClick={logout}
 						variant="outline"
 						size="sm"
-						className="text-red-600 hover:bg-red-50"
 					>
 						Déconnexion
 					</Button>

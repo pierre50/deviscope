@@ -61,7 +61,7 @@ export default function SettingsPage() {
 	}
 
 	return (
-		<div className="max-w-4xl mx-auto py-8 space-y-10">
+		<div className="max-w-7xl mx-auto space-y-8">
 			<section className="space-y-1">
 				<h2 className="text-2xl font-bold tracking-tight text-slate-900">
 					Réglages du projet
@@ -104,25 +104,18 @@ export default function SettingsPage() {
 				</div>
 			</section>
 
-			<Separator className="my-2" />
+			<Separator />
 
-			<section className="space-y-4">
-				<div className="flex items-center gap-2 text-red-600">
-					<AlertTriangle size={20} />
-					<h3 className="text-lg font-bold">Zone de danger</h3>
-				</div>
-
-				<DangerZoneAction
-					title="Supprimer ce projet"
-					description="Toutes les analyses, documents et données liés à ce projet seront définitivement effacés."
-					buttonText="Supprimer le projet"
-					dialogTitle="Confirmer la suppression"
-					dialogDescription={`Cette action est irréversible. Toutes les données liées au projet "${project?.name}" seront perdues.`}
-					confirmationValue={project?.name || "SUPPRIMER"}
-					onConfirm={handleDelete}
-					isLoading={isDeleting}
-				/>
-			</section>
+			<DangerZoneAction
+				title="Supprimer ce projet"
+				description="Toutes les analyses, documents et données liés à ce projet seront définitivement effacés."
+				buttonText="Supprimer le projet"
+				dialogTitle="Confirmer la suppression"
+				dialogDescription={`Cette action est irréversible. Toutes les données liées au projet "${project?.name}" seront perdues.`}
+				confirmationValue={project?.name || "SUPPRIMER"}
+				onConfirm={handleDelete}
+				isLoading={isDeleting}
+			/>
 		</div>
 	);
 }

@@ -68,7 +68,7 @@ export default function ExpertisePage() {
 		project?.files?.filter((f) => f.type.startsWith("image/")) || [];
 
 	return (
-		<div className="max-w-6xl mx-auto space-y-8 pb-10 px-4">
+		<div className="max-w-7xl mx-auto space-y-8">
 			{/* 1. SECTION SIMULATION (L'ESTIMATION IA) */}
 			{simulation ? (
 				<section className="bg-gradient-to-br from-primary to-primary rounded-3xl p-6 text-white shadow-xl shadow-primary/10">
