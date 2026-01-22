@@ -39,7 +39,7 @@ export default function LandingPage() {
 				</p>
 			</div>
 
-			<div className="w-full max-w-4xl aspect-[4/5] md:aspect-video max-h-[750px] bg-white rounded-3xl shadow-2xl shadow-primary/10 border border-slate-200 overflow-hidden relative">
+			<div className="w-full max-w-4xl aspect-[4/5] md:aspect-video max-h-[750px] bg-white rounded-md shadow-2xl shadow-primary/10 border border-slate-200 overflow-hidden relative">
 				<ConversationalForm
 					files={files}
 					initialData={initialData}

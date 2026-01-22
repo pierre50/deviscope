@@ -119,7 +119,7 @@ export const ChatMessageItem = ({
 
 					<div
 						className={cn(
-							"flex-1 rounded-2xl text-sm transition-all duration-300",
+							"flex-1 rounded-md text-sm transition-all duration-300",
 							isEditing
 								? "bg-white text-slate-900 shadow-2xl ring-1 ring-slate-200 scale-[1.01] border-l-4 border-l-primary"
 								: isPureFile

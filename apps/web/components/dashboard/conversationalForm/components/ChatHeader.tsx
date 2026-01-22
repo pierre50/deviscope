@@ -126,12 +126,12 @@ export function ChatHeader({
 									</AlertDialogDescription>
 								</AlertDialogHeader>
 								<AlertDialogFooter className="gap-2 sm:gap-0">
-									<AlertDialogCancel className="rounded-2xl border-slate-200 text-slate-600 hover:bg-slate-50">
+									<AlertDialogCancel className="rounded-md border-slate-200 text-slate-600 hover:bg-slate-50">
 										Continuer l'analyse
 									</AlertDialogCancel>
 									<AlertDialogAction
 										onClick={onReset}
-										className="rounded-2xl bg-red-500 hover:bg-red-600 text-white font-bold transition-colors"
+										className="rounded-md bg-red-500 hover:bg-red-600 text-white font-bold transition-colors"
 									>
 										Oui, réinitialiser
 									</AlertDialogAction>

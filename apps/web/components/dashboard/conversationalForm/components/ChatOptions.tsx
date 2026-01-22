@@ -94,7 +94,7 @@ export const ChatOptions = ({
 								type="button"
 								onClick={() => handleToggle(opt)}
 								className={cn(
-									"flex items-start gap-4 p-4 text-left border rounded-2xl bg-white transition-all duration-200 shadow-sm active:scale-[0.98]",
+									"flex items-start gap-4 p-4 text-left border rounded-md bg-white transition-all duration-200 shadow-sm active:scale-[0.98]",
 									getColorClasses(opt.colorScheme, isSelected),
 								)}
 							>

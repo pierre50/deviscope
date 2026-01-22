@@ -328,7 +328,7 @@ export const ConversationalForm = forwardRef(
 		}, [profile, projectId]);
 
 		return (
-			<div className="flex flex-col h-full w-full bg-white overflow-hidden border rounded-3xl shadow-xl">
+			<div className="flex flex-col h-full w-full bg-white overflow-hidden border rounded-md shadow-xl">
 				<ChatHeader
 					messagesCount={messages.length}
 					currentStep={currentStep}
@@ -407,7 +407,7 @@ export const ConversationalForm = forwardRef(
 					{stepData.actionStep === "START_ANALYSE" && (
 						<div className="flex flex-col items-center gap-4 pt-4">
 							<Button
-								className="bg-primary hover:scale-105 transition-all text-white px-8 py-6 rounded-2xl shadow-lg disabled:opacity-70 disabled:scale-100"
+								className="bg-primary hover:scale-105 transition-all text-white px-8 py-6 rounded-md shadow-lg disabled:opacity-70 disabled:scale-100"
 								onClick={onFinalClick}
 								disabled={isAnalyzing} // Empêche le double clic
 							>

@@ -76,7 +76,7 @@ export default function ResetPasswordPage() {
 	if (isCompleted) {
 		return (
 			<div className="flex items-center justify-center min-h-screen bg-[#f8f9fa] px-4">
-				<div className="w-full max-w-md p-8 bg-white rounded-2xl border border-slate-100 text-center space-y-4 shadow-sm animate-in fade-in zoom-in duration-300">
+				<div className="w-full max-w-md p-8 bg-white rounded-md border border-slate-100 text-center space-y-4 shadow-sm animate-in fade-in zoom-in duration-300">
 					<div className="mx-auto w-12 h-12 bg-green-50 rounded-full flex items-center justify-center">
 						<CheckCircle2 className="w-8 h-8 text-green-500" />
 					</div>
@@ -95,7 +95,7 @@ export default function ResetPasswordPage() {
 	if (error) {
 		return (
 			<div className="flex items-center justify-center min-h-screen bg-[#f8f9fa] px-4">
-				<div className="w-full max-w-md p-8 bg-white rounded-2xl border border-slate-100 text-center space-y-4 shadow-sm">
+				<div className="w-full max-w-md p-8 bg-white rounded-md border border-slate-100 text-center space-y-4 shadow-sm">
 					<div className="mx-auto w-12 h-12 bg-red-50 rounded-full flex items-center justify-center">
 						<div className="w-6 h-6 text-red-500">❌</div>
 					</div>
@@ -116,7 +116,7 @@ export default function ResetPasswordPage() {
 
 	return (
 		<div className="flex items-center justify-center min-h-screen bg-[#f8f9fa] px-4">
-			<div className="w-full max-w-md p-8 bg-white rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/50 space-y-6 animate-in slide-in-from-bottom-4 duration-500">
+			<div className="w-full max-w-md p-8 bg-white rounded-md border border-slate-100 shadow-xl shadow-slate-200/50 space-y-6 animate-in slide-in-from-bottom-4 duration-500">
 				<div className="text-center space-y-2">
 					<h1 className="text-3xl font-bold tracking-tight text-slate-900">
 						Nouveau mot de passe
@@ -150,7 +150,7 @@ export default function ResetPasswordPage() {
 
 					<Button
 						type="submit"
-						className="w-full py-6 bg-primary hover:bg-primary text-white font-bold rounded-2xl transition-all active:scale-[0.98]"
+						className="w-full py-6 bg-primary hover:bg-primary text-white font-bold rounded-md transition-all active:scale-[0.98]"
 						disabled={loading || password.length < 6 || !token}
 					>
 						{loading ? (

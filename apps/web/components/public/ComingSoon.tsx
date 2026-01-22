@@ -30,7 +30,7 @@ export default function ComingSoon() {
 			</p>
 
 			<div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-4xl mb-16">
-				<div className="p-6 rounded-2xl bg-slate-900/40 border border-slate-800 backdrop-blur-sm">
+				<div className="p-6 rounded-md bg-slate-900/40 border border-slate-800 backdrop-blur-sm">
 					<Search className="text-primary mb-4 mx-auto" size={28} />
 					<h3 className="text-white font-semibold mb-2 text-sm uppercase tracking-wider">
 						Comparer
@@ -40,7 +40,7 @@ export default function ComingSoon() {
 					</p>
 				</div>
 
-				<div className="p-6 rounded-2xl bg-slate-900/40 border border-slate-800 backdrop-blur-sm">
+				<div className="p-6 rounded-md bg-slate-900/40 border border-slate-800 backdrop-blur-sm">
 					<Microscope className="text-primary mb-4 mx-auto" size={28} />
 					<h3 className="text-white font-semibold mb-2 text-sm uppercase tracking-wider">
 						Analyser
@@ -50,7 +50,7 @@ export default function ComingSoon() {
 					</p>
 				</div>
 
-				<div className="p-6 rounded-2xl bg-slate-900/40 border border-slate-800 backdrop-blur-sm">
+				<div className="p-6 rounded-md bg-slate-900/40 border border-slate-800 backdrop-blur-sm">
 					<Calculator className="text-primary mb-4 mx-auto" size={28} />
 					<h3 className="text-white font-semibold mb-2 text-sm uppercase tracking-wider">
 						Simuler

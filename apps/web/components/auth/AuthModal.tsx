@@ -82,7 +82,7 @@ export function AuthModal({
 						</p>
 
 						<Button
-							className="w-full rounded-2xl py-6 font-bold"
+							className="w-full rounded-md py-6 font-bold"
 							onClick={() => onOpenChange(false)}
 						>
 							Fermer

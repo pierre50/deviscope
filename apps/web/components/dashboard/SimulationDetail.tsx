@@ -90,7 +90,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 	return (
 		<div className="max-w-6xl mx-auto space-y-6 p-6 bg-slate-50">
 			{/* HEADER */}
-			<div className="bg-gradient-to-br from-primary to-primary rounded-3xl p-8 text-white shadow-xl">
+			<div className="bg-gradient-to-br from-primary to-primary rounded-md p-8 text-white shadow-xl">
 				<div className="flex flex-col md:flex-row items-center justify-between gap-6">
 					<div className="flex-1">
 						<div className="flex items-center gap-2 mb-2">
@@ -108,7 +108,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 							</span>
 						</div>
 					</div>
-					<div className="flex flex-col items-center bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/20">
+					<div className="flex flex-col items-center bg-white/10 backdrop-blur-md p-4 rounded-md border border-white/20">
 						<span className="text-[10px] uppercase font-bold mb-2 opacity-80">
 							Fiabilité de l'estimation
 						</span>
@@ -119,7 +119,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 
 			{/* TOTALS GRID */}
 			<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-				<div className="bg-white rounded-2xl p-6 shadow-sm border-b-4 border-primary">
+				<div className="bg-white rounded-md p-6 shadow-sm border-b-4 border-primary">
 					<p className="text-xs font-bold text-slate-400 uppercase mb-1">
 						Estimation Probable
 					</p>
@@ -131,7 +131,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 					</p>
 				</div>
 
-				<div className="bg-white rounded-2xl p-6 shadow-sm border-b-4 border-emerald-400">
+				<div className="bg-white rounded-md p-6 shadow-sm border-b-4 border-emerald-400">
 					<div className="flex items-center gap-2 text-emerald-600 mb-1">
 						<TrendingDown className="h-4 w-4" />
 						<span className="text-xs font-bold uppercase">
@@ -145,7 +145,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 					</p>
 				</div>
 
-				<div className="bg-white rounded-2xl p-6 shadow-sm border-b-4 border-rose-400">
+				<div className="bg-white rounded-md p-6 shadow-sm border-b-4 border-rose-400">
 					<div className="flex items-center gap-2 text-rose-600 mb-1">
 						<TrendingUp className="h-4 w-4" />
 						<span className="text-xs font-bold uppercase">
@@ -161,7 +161,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 			</div>
 
 			{/* TABLEAU */}
-			<div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+			<div className="bg-white rounded-md shadow-sm border border-slate-200 overflow-hidden">
 				<div className="p-6 border-b border-slate-100 flex justify-between items-center">
 					<h3 className="font-bold flex items-center gap-2 text-slate-800">
 						<BarChart3 className="h-5 w-5 text-primary" />
@@ -231,7 +231,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 
 			{/* SCÉNARIOS */}
 			{scenariosDecouverte.length > 0 && (
-				<div className="bg-amber-50 border border-amber-200 rounded-2xl p-6">
+				<div className="bg-amber-50 border border-amber-200 rounded-md p-6">
 					<h3 className="font-bold flex items-center gap-2 text-amber-800 mb-4">
 						<AlertTriangle className="h-5 w-5" />
 						Aléas et Scénarios de découverte
@@ -264,7 +264,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 
 			{/* CONSEILS + MÉTRÉS */}
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-				<div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-6">
+				<div className="bg-emerald-50 border border-emerald-100 rounded-md p-6">
 					<h3 className="font-bold flex items-center gap-2 text-emerald-800 mb-4">
 						<Lightbulb className="h-5 w-5 text-emerald-500" />
 						Conseils de l'expert
@@ -288,7 +288,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 					)}
 				</div>
 
-				<div className="bg-slate-900 text-white rounded-2xl p-6">
+				<div className="bg-slate-900 text-white rounded-md p-6">
 					<h3 className="font-bold flex items-center gap-2 text-primary mb-4">
 						<BarChart3 className="h-5 w-5" />
 						Métrés estimatifs (IA)
@@ -330,7 +330,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 			</div>
 
 			{/* RAPPORT */}
-			<div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm">
+			<div className="bg-white rounded-md p-8 border border-slate-200 shadow-sm">
 				<h3 className="font-bold flex items-center gap-2 text-slate-800 mb-6">
 					<FileText className="h-5 w-5 text-primary" />
 					Rapport de simulation détaillé

@@ -92,7 +92,7 @@ export function SignUpForm({
 
 			<Button
 				type="submit"
-				className="w-full py-7 bg-primary hover:bg-primary text-white font-bold text-lg rounded-2xl shadow-xl shadow-primary/10 transition-all active:scale-[0.98]"
+				className="w-full py-7 bg-primary hover:bg-primary text-white font-bold text-lg rounded-md shadow-xl shadow-primary/10 transition-all active:scale-[0.98]"
 				disabled={loading}
 			>
 				{loading ? (

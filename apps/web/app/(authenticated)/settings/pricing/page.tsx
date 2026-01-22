@@ -174,7 +174,7 @@ export default function PricingSettings() {
 			</div>
 
 			{profile?.stripeCustomerId && (
-				<div className="flex flex-col sm:flex-row items-center justify-between p-5 border border-dashed border-slate-300 rounded-2xl bg-white gap-4">
+				<div className="flex flex-col sm:flex-row items-center justify-between p-5 border border-dashed border-slate-300 rounded-md bg-white gap-4">
 					<div className="flex items-center gap-4">
 						<div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
 							<CreditCard className="text-slate-600" size={24} />

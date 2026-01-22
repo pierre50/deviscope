@@ -113,7 +113,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
 
 				<Button
 					type="submit"
-					className="w-full py-7 bg-primary hover:bg-primary text-white font-bold text-lg rounded-2xl shadow-xl transition-all"
+					className="w-full py-7 bg-primary hover:bg-primary text-white font-bold text-lg rounded-md shadow-xl transition-all"
 					disabled={loading}
 				>
 					{loading ? (

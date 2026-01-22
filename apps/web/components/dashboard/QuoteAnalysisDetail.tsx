@@ -118,7 +118,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 	return (
 		<div className="max-w-6xl mx-auto space-y-6 p-6 bg-slate-50">
 			{/* HEADER */}
-			<div className="bg-gradient-to-br from-primary to-purple-700 rounded-3xl p-8 text-white shadow-xl">
+			<div className="bg-gradient-to-br from-primary to-purple-700 rounded-md p-8 text-white shadow-xl">
 				<div className="flex flex-col md:flex-row items-center justify-between gap-6">
 					<div className="flex-1">
 						<div className="flex items-center gap-2 mb-2">
@@ -145,7 +145,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 			</div>
 
 			{/* VERDICT */}
-			<div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+			<div className="bg-white rounded-md p-6 shadow-sm border border-slate-200">
 				<div className="flex items-start gap-4">
 					<div className={`p-3 rounded-xl bg-${scoreColor}-100`}>
 						<ShieldCheck className={`h-6 w-6 text-${scoreColor}-600`} />
@@ -163,7 +163,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 
 			{/* ENTREPRISE */}
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-				<div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+				<div className="bg-white rounded-md p-6 shadow-sm border border-slate-200 space-y-4">
 					<h3 className="font-bold flex items-center gap-2 text-slate-800">
 						<Building2 className="h-5 w-5 text-primary" />
 						Informations entreprise
@@ -220,7 +220,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 				</div>
 
 				{/* MONTANTS */}
-				<div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+				<div className="bg-white rounded-md p-6 shadow-sm border border-slate-200 space-y-4">
 					<h3 className="font-bold flex items-center gap-2 text-slate-800">
 						<Euro className="h-5 w-5 text-emerald-500" />
 						Montants
@@ -259,7 +259,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 
 			{/* BLOCS ANALYSE */}
 			{expertAnalysis.strengths?.length > 0 && (
-				<div className="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-6">
+				<div className="bg-emerald-50 border-2 border-emerald-200 rounded-md p-6">
 					<h3 className="font-bold flex items-center gap-2 text-emerald-800 mb-4">
 						<ListChecks className="h-5 w-5" />
 						Points forts ({expertAnalysis.strengths.length})
@@ -279,7 +279,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 			)}
 
 			{expertAnalysis.redFlags?.length > 0 && (
-				<div className="bg-red-50 border-2 border-red-200 rounded-2xl p-6">
+				<div className="bg-red-50 border-2 border-red-200 rounded-md p-6">
 					<h3 className="font-bold flex items-center gap-2 text-red-800 mb-4">
 						<ShieldAlert className="h-5 w-5" />
 						Points d'alerte ({expertAnalysis.redFlags.length})
@@ -299,7 +299,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 			)}
 
 			{expertAnalysis.missingItems?.length > 0 && (
-				<div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-6">
+				<div className="bg-amber-50 border-2 border-amber-200 rounded-md p-6">
 					<h3 className="font-bold flex items-center gap-2 text-amber-800 mb-4">
 						<AlertTriangle className="h-5 w-5" />À clarifier avec l'entreprise (
 						{expertAnalysis.missingItems.length})
@@ -320,7 +320,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 
 			{/* POSTES */}
 			{devisInfo.postes?.length > 0 && (
-				<div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+				<div className="bg-white rounded-md p-6 shadow-sm border border-slate-200">
 					<h3 className="font-bold flex items-center gap-2 text-slate-800 mb-4">
 						<FileText className="h-5 w-5 text-primary" />
 						Détail des postes
@@ -359,7 +359,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 			)}
 
 			{/* RAPPORT */}
-			<div className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
+			<div className="bg-white rounded-md p-8 shadow-sm border border-slate-200">
 				<h3 className="font-bold flex items-center gap-2 text-slate-800 mb-6">
 					<FileText className="h-5 w-5 text-primary" />
 					Rapport détaillé de l'expert

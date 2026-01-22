@@ -71,7 +71,7 @@ export default function ExpertisePage() {
 		<div className="max-w-7xl mx-auto space-y-8">
 			{/* 1. SECTION SIMULATION (L'ESTIMATION IA) */}
 			{simulation ? (
-				<section className="bg-gradient-to-br from-primary to-primary rounded-3xl p-6 text-white shadow-xl shadow-primary/10">
+				<section className="bg-gradient-to-br from-primary to-primary rounded-md p-6 text-white shadow-xl shadow-primary/10">
 					<div className="flex items-start justify-between mb-6">
 						<div>
 							<div className="flex items-center gap-2 mb-2">
@@ -106,7 +106,7 @@ export default function ExpertisePage() {
 
 					<div className="grid grid-cols-1 md:grid-cols-4 gap-4">
 						{/* BUDGET - Prend 1 colonne */}
-						<div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10">
+						<div className="bg-white/10 backdrop-blur-md rounded-md p-4 border border-white/10">
 							<p className="text-[10px] font-bold text-primary/10 uppercase mb-1">
 								Budget Probable
 							</p>
@@ -120,7 +120,7 @@ export default function ExpertisePage() {
 						</div>
 
 						{/* NOUVEAU : MÉTRÉS RAPIDES - Prend 1 colonne */}
-						<div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 flex flex-col justify-center">
+						<div className="bg-white/10 backdrop-blur-md rounded-md p-4 border border-white/10 flex flex-col justify-center">
 							<p className="text-[10px] font-bold text-primary/10 uppercase mb-2 flex items-center gap-1">
 								<BarChart3 className="h-3 w-3" /> Métrés (IA)
 							</p>
@@ -152,7 +152,7 @@ export default function ExpertisePage() {
 						</div>
 
 						{/* EXPERTISE - Prend 2 colonnes */}
-						<div className="md:col-span-2 bg-white text-slate-900 rounded-2xl p-4 flex items-center justify-between shadow-inner">
+						<div className="md:col-span-2 bg-white text-slate-900 rounded-md p-4 flex items-center justify-between shadow-inner">
 							<div className="max-w-[70%]">
 								<p className="text-[10px] font-black uppercase mb-1 flex items-center gap-1 text-primary">
 									<Info className="h-3 w-3" /> Expertise Visuelle
@@ -188,7 +188,7 @@ export default function ExpertisePage() {
 					</div>
 				</section>
 			) : (
-				<div className="rounded-3xl border-2 border-dashed p-10 text-center text-slate-400 bg-slate-50/50">
+				<div className="rounded-md border-2 border-dashed p-10 text-center text-slate-400 bg-slate-50/50">
 					<p className="text-sm font-medium">
 						Aucune simulation générée. Envoyez vos photos pour obtenir un
 						chiffrage.
@@ -198,7 +198,7 @@ export default function ExpertisePage() {
 
 			{/* 2. SECTION COMPARAISON (S'IL Y A PLUSIEURS DEVIS) */}
 			{comparison && (
-				<section className="bg-emerald-50 border border-emerald-100 rounded-3xl p-6">
+				<section className="bg-emerald-50 border border-emerald-100 rounded-md p-6">
 					<div className="flex items-center gap-4 mb-4">
 						<div className="p-3 bg-emerald-500 rounded-xl text-white">
 							<TrendingUp className="h-6 w-6" />
@@ -246,7 +246,7 @@ export default function ExpertisePage() {
 								return (
 									<Sheet key={qa.id}>
 										<SheetTrigger asChild>
-											<div className="group bg-white border border-slate-200 rounded-2xl p-5 hover:border-blue-300 hover:shadow-md transition-all flex items-center justify-between cursor-pointer">
+											<div className="group bg-white border border-slate-200 rounded-md p-5 hover:border-blue-300 hover:shadow-md transition-all flex items-center justify-between cursor-pointer">
 												<div className="flex items-start gap-4">
 													<div className="h-12 w-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors flex-shrink-0">
 														<LayoutGrid className="h-6 w-6" />
@@ -331,7 +331,7 @@ export default function ExpertisePage() {
 								);
 							})
 						) : (
-							<div className="text-center py-10 bg-slate-50 rounded-2xl border border-dashed text-slate-400 text-sm italic">
+							<div className="text-center py-10 bg-slate-50 rounded-md border border-dashed text-slate-400 text-sm italic">
 								Envoyez vos devis reçus dans le chat pour les auditer.
 							</div>
 						)}
@@ -346,7 +346,7 @@ export default function ExpertisePage() {
 							Galerie Projet ({photos.length})
 						</h3>
 					</div>
-					<div className="bg-white p-4 rounded-3xl border border-slate-100">
+					<div className="bg-white p-4 rounded-md border border-slate-100">
 						<DocumentGrid files={project?.files || []} />
 					</div>
 				</div>
