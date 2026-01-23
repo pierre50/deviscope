@@ -14,9 +14,6 @@ import {
 	MapPin,
 	ShieldAlert,
 	ShieldCheck,
-	TrendingDown,
-	TrendingUp,
-	XCircle,
 } from "lucide-react";
 import { CircularGauge } from "../ui/CircularGauge";
 import { MarkdownRenderer } from "../ui/MarkdownRenderer";
@@ -85,6 +82,11 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 	const devisInfo = data.devisInfo ?? {};
 	const legalAudit = data.legalAudit ?? {};
 	const expertAnalysis = data.expertAnalysis ?? {};
+
+	const strengths = expertAnalysis.strengths ?? [];
+	const redFlags = expertAnalysis.redFlags ?? [];
+	const missingItems = expertAnalysis.missingItems ?? [];
+	const postes = devisInfo.postes ?? [];
 
 	const globalScore = safe(expertAnalysis.globalScore, 0);
 
@@ -234,14 +236,14 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 			</div>
 
 			{/* BLOCS ANALYSE */}
-			{expertAnalysis.strengths?.length > 0 && (
+			{strengths.length > 0 && (
 				<div className="bg-emerald-50 border-2 border-emerald-200 rounded-md p-6">
 					<h3 className="font-bold flex items-center gap-2 text-emerald-800 mb-4">
 						<ListChecks className="h-5 w-5" />
-						Points forts ({expertAnalysis.strengths.length})
+						Points forts ({strengths.length})
 					</h3>
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-						{expertAnalysis.strengths.map((item, i) => (
+						{strengths.map((item, i) => (
 							<div
 								key={i}
 								className="flex items-start gap-3 bg-white/60 p-3 rounded-xl"
@@ -254,14 +256,14 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 				</div>
 			)}
 
-			{expertAnalysis.redFlags?.length > 0 && (
+			{redFlags.length > 0 && (
 				<div className="bg-red-50 border-2 border-red-200 rounded-md p-6">
 					<h3 className="font-bold flex items-center gap-2 text-red-800 mb-4">
 						<ShieldAlert className="h-5 w-5" />
-						Points d'alerte ({expertAnalysis.redFlags.length})
+						Points d'alerte ({redFlags.length})
 					</h3>
 					<div className="space-y-2">
-						{expertAnalysis.redFlags.map((item, i) => (
+						{redFlags.map((item, i) => (
 							<div
 								key={i}
 								className="flex items-start gap-3 bg-white/60 p-3 rounded-xl"
@@ -274,14 +276,14 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 				</div>
 			)}
 
-			{expertAnalysis.missingItems?.length > 0 && (
+			{missingItems.length > 0 && (
 				<div className="bg-amber-50 border-2 border-amber-200 rounded-md p-6">
 					<h3 className="font-bold flex items-center gap-2 text-amber-800 mb-4">
 						<AlertTriangle className="h-5 w-5" />À clarifier avec l'entreprise (
-						{expertAnalysis.missingItems.length})
+						{missingItems.length})
 					</h3>
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-						{expertAnalysis.missingItems.map((item, i) => (
+						{missingItems.map((item, i) => (
 							<div
 								key={i}
 								className="flex items-center gap-2 text-sm text-amber-900 bg-white/40 px-3 py-2 rounded-lg"
@@ -295,7 +297,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 			)}
 
 			{/* POSTES */}
-			{devisInfo.postes?.length > 0 && (
+			{postes.length > 0 && (
 				<div className="bg-white rounded-md p-6 shadow-sm border border-slate-200">
 					<h3 className="font-bold flex items-center gap-2 text-slate-800 mb-4">
 						<FileText className="h-5 w-5 text-primary" />
@@ -313,7 +315,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 								</tr>
 							</thead>
 							<tbody className="divide-y">
-								{devisInfo.postes.map((p, i) => (
+								{postes.map((p, i) => (
 									<tr key={i}>
 										<td className="p-3">{p.label || "—"}</td>
 										<td className="p-3 text-center">{safe(p.quantite, 0)}</td>
