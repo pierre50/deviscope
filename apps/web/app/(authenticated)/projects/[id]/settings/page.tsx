@@ -62,16 +62,6 @@ export default function SettingsPage() {
 
 	return (
 		<div className="max-w-7xl mx-auto space-y-8">
-			<section className="space-y-1">
-				<h2 className="text-2xl font-bold tracking-tight text-slate-900">
-					Réglages du projet
-				</h2>
-				<p className="text-muted-foreground">
-					Modifiez les détails de votre analyse ou gérez la visibilité du
-					projet.
-				</p>
-			</section>
-
 			<section className="grid gap-6 p-6 border rounded-xl bg-white shadow-sm">
 				<div className="space-y-4">
 					<label

@@ -67,47 +67,47 @@ export default function ExpertisePage() {
 	const photos =
 		project?.files?.filter((f) => f.type.startsWith("image/")) || [];
 
+	const confidence = simulation?.metadata?.confidenceIndex || 0;
+	const statusConfig =
+		confidence >= 0.8
+			? { border: "border-l-emerald-500", icon: "text-emerald-400" }
+			: confidence >= 0.5
+				? { border: "border-l-amber-500", icon: "text-amber-400" }
+				: { border: "border-l-destructive", icon: "text-destructive" };
+
 	return (
 		<div className="max-w-7xl mx-auto space-y-8">
 			{/* 1. SECTION SIMULATION (L'ESTIMATION IA) */}
 			{simulation ? (
-				<section className="bg-gradient-to-br from-primary to-primary rounded-md p-6 text-white shadow-xl shadow-primary/10">
+				<section
+					className={`relative overflow-hidden bg-primary rounded-lg p-6 text-primary-foreground shadow-xl shadow-primary/20`}
+				>
+					{/* Header de la section */}
 					<div className="flex items-start justify-between mb-6">
 						<div>
 							<div className="flex items-center gap-2 mb-2">
-								<Badge className="bg-white/20 hover:bg-white/30 border-none text-white">
+								<Badge className="bg-white/10 hover:bg-white/20 border-white/20 text-white font-medium">
 									{simulation.metadata?.domain || "Analyse Technique"}
 								</Badge>
-								{/* Badge de fiabilité dynamique */}
-								<span
-									className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${
-										(simulation.metadata?.confidenceIndex || 0) >= 0.8
-											? "bg-emerald-400/20 text-emerald-200"
-											: "bg-amber-400/20 text-amber-200"
-									}`}
-								>
+
+								<span className="flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] font-bold bg-black/20 text-white">
 									<div
-										className={`h-1.5 w-1.5 rounded-full animate-pulse ${
-											(simulation.metadata?.confidenceIndex || 0) >= 0.8
-												? "bg-emerald-400"
-												: "bg-amber-400"
-										}`}
+										className={`h-1.5 w-1.5 rounded-full animate-pulse ${statusConfig.icon.replace("text-", "bg-")}`}
 									/>
-									Fiabilité :{" "}
-									{(simulation.metadata?.confidenceIndex * 100).toFixed(0)}%
+									Fiabilité : {(confidence * 100).toFixed(0)}%
 								</span>
 							</div>
-							<h2 className="text-xl font-bold">
-								Estimation de référence (Simulation)
+							<h2 className="text-xl font-bold tracking-tight">
+								Estimation de référence
 							</h2>
 						</div>
-						<Calculator className="h-10 w-10 text-white/20" />
+						<Calculator className={`h-8 w-8 text-white opacity-40`} />
 					</div>
 
 					<div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-						{/* BUDGET - Prend 1 colonne */}
-						<div className="bg-white/10 backdrop-blur-md rounded-md p-4 border border-white/10">
-							<p className="text-[10px] font-bold text-primary/10 uppercase mb-1">
+						{/* BUDGET - Verre dépoli (Glassmorphism) */}
+						<div className="bg-white/10 backdrop-blur-md rounded-md p-4 border border-white/10 flex flex-col justify-center">
+							<p className="text-[10px] font-bold text-white/60 uppercase mb-1 tracking-wider">
 								Budget Probable
 							</p>
 							<p className="text-2xl font-black">
@@ -116,21 +116,23 @@ export default function ExpertisePage() {
 								).toLocaleString()}
 								€
 							</p>
-							<p className="text-[10px] text-primary mt-1">TTC estimé</p>
+							<p className="text-[10px] text-white/40 mt-1 italic">
+								TTC estimé
+							</p>
 						</div>
 
-						{/* NOUVEAU : MÉTRÉS RAPIDES - Prend 1 colonne */}
+						{/* MÉTRÉS - Cohérence visuelle avec le budget */}
 						<div className="bg-white/10 backdrop-blur-md rounded-md p-4 border border-white/10 flex flex-col justify-center">
-							<p className="text-[10px] font-bold text-primary/10 uppercase mb-2 flex items-center gap-1">
+							<p className="text-[10px] font-bold text-white/60 uppercase mb-2 flex items-center gap-1 tracking-wider">
 								<BarChart3 className="h-3 w-3" /> Métrés (IA)
 							</p>
-							<div className="flex gap-3">
+							<div className="flex gap-4">
 								{simulation.data.metreEstime?.lineaireMl && (
 									<div>
 										<p className="text-lg font-bold">
 											{simulation.data.metreEstime.lineaireMl}
 										</p>
-										<p className="text-[9px] text-primary uppercase">
+										<p className="text-[9px] text-white/50 uppercase font-semibold">
 											Linéaire
 										</p>
 									</div>
@@ -140,33 +142,36 @@ export default function ExpertisePage() {
 										<p className="text-lg font-bold">
 											{simulation.data.metreEstime.surfaceM2}
 										</p>
-										<p className="text-[9px] text-primary uppercase">Surface</p>
+										<p className="text-[9px] text-white/50 uppercase font-semibold">
+											Surface
+										</p>
 									</div>
 								)}
 								{!simulation.data.metreEstime && (
-									<p className="text-xs italic opacity-50">
-										Calcul en cours...
+									<p className="text-xs italic text-white/40">
+										Analyse en cours...
 									</p>
 								)}
 							</div>
 						</div>
 
-						{/* EXPERTISE - Prend 2 colonnes */}
-						<div className="md:col-span-2 bg-white text-slate-900 rounded-md p-4 flex items-center justify-between shadow-inner">
-							<div className="max-w-[70%]">
-								<p className="text-[10px] font-black uppercase mb-1 flex items-center gap-1 text-primary">
+						{/* EXPERTISE - Bloc contrasté pour la lecture */}
+						<div className="md:col-span-2 bg-slate-50 text-slate-900 rounded-md p-4 flex items-center justify-between shadow-inner border border-white/20">
+							<div className="max-w-[65%]">
+								<p className="text-[10px] font-black uppercase mb-1 flex items-center gap-1 text-primary tracking-tighter">
 									<Info className="h-3 w-3" /> Expertise Visuelle
 								</p>
-								<p className="text-sm line-clamp-2 italic text-slate-600">
+								<p className="text-xs leading-relaxed italic text-slate-600 line-clamp-2">
 									"
 									{simulation.data.expertiseVisuelle ||
 										"Analyse technique disponible dans le rapport."}
 									"
 								</p>
 							</div>
+
 							<Sheet>
 								<SheetTrigger asChild>
-									<Button className="bg-primary hover:bg-primary text-white shadow-md rounded-xl transition-all active:scale-95 px-6 py-6">
+									<Button className="bg-primary hover:bg-primary/90 text-white shadow-lg rounded-md h-12 px-6 transition-transform active:scale-95">
 										Détails
 									</Button>
 								</SheetTrigger>
