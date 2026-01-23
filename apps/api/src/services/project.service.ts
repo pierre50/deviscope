@@ -222,6 +222,7 @@ export class ProjectService {
 		if (!category) {
 			throw new Error("Erreur lors de l'analyse la categorie et manquante");
 		}
+
 		try {
 			await this.creditsService.useCredits(
 				userId,
@@ -242,13 +243,7 @@ export class ProjectService {
 			"🚀 Crédit débité, début de l'analyse",
 		);
 
-		/*
-		return {
-			data: FAKE_DATA,
-			metadata: FAKE_METADATA,
-		};*/
-
-		let aiResult;
+		let aiResult: any;
 		switch (type) {
 			case "simulation": {
 				const { history, fileContents, pastAnalyses, postalCode } =
@@ -291,8 +286,8 @@ export class ProjectService {
 				group_id: chatState.activeGroupId,
 				user_id: userId,
 				data: aiResult.data,
-				metadata: aiResult.data.metadata,
-				raw_analysis: aiResult.data.rawAnalysis,
+				metadata: aiResult.metadata,
+				raw_analysis: aiResult.rawAnalysis,
 			})
 			.select()
 			.single();
@@ -305,12 +300,67 @@ export class ProjectService {
 			throw new Error("Erreur lors de l'enregistrement de l'analyse");
 		}
 
-		const { simulation, quotesToCompare } = await this.prepareComparisonContext(
+		// 🔥 COMPARAISON AUTOMATIQUE
+		const comparisonContext = await this.prepareComparisonContext(
 			project.id,
 			userId,
 		);
 
-		return mapToCamel<ProjectAnalysis>(analysis);
+		let analysisComparison: ProjectAnalysis | null = null;
+
+		if (
+			comparisonContext &&
+			this.shouldTriggerAutoComparison(comparisonContext)
+		) {
+			this.fastify.log.info(
+				{ projectId: id },
+				"✨ Déclenchement comparaison automatique",
+			);
+
+			try {
+				const autoComparison = await this.aiService.generateComparison({
+					category,
+					...comparisonContext,
+				});
+
+				const { data: newAnalysisComparison, error: analysisError } =
+					await this.fastify.supabase
+						.from("project_analyses")
+						.insert({
+							project_id: id,
+							type: "comparison",
+							group_id: chatState.activeGroupId,
+							user_id: userId,
+							data: autoComparison.data,
+							metadata: autoComparison.metadata,
+							raw_analysis: autoComparison.rawAnalysis,
+						})
+						.select()
+						.single();
+
+				analysisComparison = newAnalysisComparison;
+
+				if (analysisError) {
+					this.fastify.log.error(
+						{ err: analysisError },
+						"Erreur sauvegarde analyse",
+					);
+					throw new Error("Erreur lors de l'enregistrement de l'analyse");
+				}
+			} catch (error) {
+				this.fastify.log.error(
+					{ err: error },
+					"❌ Erreur comparaison automatique (non bloquante)",
+				);
+			}
+		}
+
+		return {
+			analysis: mapToCamel<ProjectAnalysis>(analysis),
+			autoComparison: analysisComparison
+				? mapToCamel<ProjectAnalysis>(analysisComparison)
+				: null,
+		};
 	}
 
 	async getProjectAnalyses(
@@ -641,7 +691,6 @@ export class ProjectService {
 			quoteFiles,
 		};
 	};
-
 	private prepareComparisonContext = async (
 		projectId: string,
 		userId: string,
@@ -655,11 +704,28 @@ export class ProjectService {
 			type: "quote_analysis",
 		});
 
-		if (quotes.length < 2) return null;
+		// Retourner null si pas assez de données pour comparer
+		if (quotes.length === 0) return null;
 
 		return {
 			simulation: simulations?.[0] || null,
 			quotesToCompare: quotes,
 		};
 	};
+
+	private shouldTriggerAutoComparison(context: ComparisonContext): boolean {
+		const { simulation, quotesToCompare } = context;
+
+		// Cas 1 : 1 simulation + au moins 1 devis
+		if (simulation && quotesToCompare.length >= 1) {
+			return true;
+		}
+
+		// Cas 2 : Au moins 2 devis (même sans simulation)
+		if (quotesToCompare.length >= 2) {
+			return true;
+		}
+
+		return false;
+	}
 }

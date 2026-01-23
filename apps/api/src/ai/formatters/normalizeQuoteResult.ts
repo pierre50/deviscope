@@ -95,12 +95,10 @@ export function normalizeQuoteResult(
 	};
 
 	return {
-		// Format front
 		data,
 		metadata,
-		// Format DB
 		category,
-		...rawAnalysis,
+		rawAnalysis,
 	};
 }
 

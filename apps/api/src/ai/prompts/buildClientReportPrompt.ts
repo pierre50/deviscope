@@ -1,4 +1,3 @@
-// buildClientReportPrompt.ts
 import type { SireneCompany } from "@deviscope/shared";
 
 export function buildClientReportPrompt(

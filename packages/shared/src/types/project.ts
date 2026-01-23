@@ -223,11 +223,12 @@ export interface ComparisonContext {
 
 export interface AIContext {
 	postalCode?: string;
-	history: AIHistoryItem[];
+	history?: AIHistoryItem[];
 	simulation?: ProjectAnalysis | null;
-	files: ExtractedContent[];
-	category: ProjectCategory;
+	files?: ExtractedContent[];
+	category?: ProjectCategory;
 	pastAnalyses?: ProjectAnalysis[];
+	quotes?: ProjectAnalysis[];
 }
 
 export type AIImageContent = {

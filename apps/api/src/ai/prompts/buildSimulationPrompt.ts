@@ -1,4 +1,3 @@
-// prompts/buildSimulationPrompt.ts
 import type { ProjectCategory } from "@deviscope/shared";
 
 export function buildSimulationPrompt(
