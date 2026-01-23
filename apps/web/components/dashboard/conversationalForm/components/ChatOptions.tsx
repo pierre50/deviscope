@@ -1,7 +1,22 @@
 "use client";
 
 import type { OptionsMode, StepConfigOption, StepId } from "@deviscope/shared";
-import { Building2, Check, Home, Key, TrendingUp } from "lucide-react";
+import {
+	Archive,
+	ArrowRight,
+	Building2,
+	Calculator,
+	Check,
+	FileSearch,
+	Home,
+	Key,
+	Layers,
+	MapPin,
+	PenTool,
+	PlusCircle,
+	Sparkles,
+	TrendingUp,
+} from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -23,6 +38,16 @@ const iconMap = {
 	Key,
 	TrendingUp,
 	Building2,
+	Calculator,
+	FileSearch,
+	Layers,
+	PenTool,
+	Sparkles,
+	PlusCircle,
+	MapPin,
+	Archive,
+	ArrowRight,
+	Check,
 } as const;
 
 export const ChatOptions = ({

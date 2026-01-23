@@ -2,10 +2,23 @@ export type StepScope = "profile" | "project";
 
 export type StepId =
 	// === Profile Setup ===
-	| "ASK_FIRSTNAME"
-	| "ASK_LASTNAME"
-	| "ASK_LOCATION"
+	| "GLOBAL_COLLECT"
+	| "CATEGORY_SELECTION"
+	| "SIGN_START"
+	| "LOCATION_UPDATE"
+	| "ADD_MORE_DETAILS"
+	| "PRO_SEARCH_RADIUS"
+	| "AFTER_ANALYSIS_HUB"
+	| "ADDITIONAL_INFO"
+	| "AUTO_TYPE"
+	| "AUTO_CARBURANT"
+	| "AUTO_BOITE"
+	| "AUTO_ANNEE"
+	| "AUTO_KM"
+	| "DEVIS_ASSOCIATION_FILES"
+	| "DEVIS_USER_REMARKS"
 	// === Main Navigation ===
+	| "LOCATION_CHECK"
 	| "START"
 	| "DEVIS_START"
 	| "SIMULATION_START"
@@ -132,7 +145,13 @@ export type IconName =
 	| "Calculator"
 	| "FileSearch"
 	| "Layers"
-	| "IMMO_TYPE";
+	| "PenTool"
+	| "Sparkles"
+	| "PlusCircle"
+	| "MapPin"
+	| "Archive"
+	| "ArrowRight"
+	| "Check";
 
 export interface LoopConfig {
 	counterValueKey?: string;
@@ -159,7 +178,8 @@ export interface ConditionalStep {
 }
 
 export interface StepConfig {
-	addToTitle: boolean;
+	addToTitle?: boolean;
+	placeholder?: string;
 	question: string;
 	description?: string;
 	inputMode?: StepInputMode;

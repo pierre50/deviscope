@@ -25,7 +25,6 @@ export const commonSteps: Partial<Record<string, StepConfig>> = {
 			{
 				label: "Non, c'est tout pour moi",
 				value: "NO_ADDITIONAL_INFO",
-				iconName: "ArrowRight",
 				nextStep: "LOCATION_CHECK",
 			},
 		],

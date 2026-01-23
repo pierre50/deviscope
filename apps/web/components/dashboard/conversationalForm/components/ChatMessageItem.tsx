@@ -24,7 +24,7 @@ interface ChatMessageItemProps extends Message {
 		label: string,
 		value: any,
 	) => void;
-	fromOptions: boolean;
+	fromOptions?: boolean;
 	onSaveEdit?: (messageId: string, newContent: any, stepId: StepId) => void;
 	onDeleteMessage?: () => void;
 }
