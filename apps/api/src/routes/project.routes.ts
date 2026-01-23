@@ -5,9 +5,11 @@ import type {
 } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import { ProjectService } from "@/services/project.service";
+import { ScraperService } from "@/services/scraper.service";
 
 export async function projectRoutes(fastify: FastifyInstance) {
 	const projectService = new ProjectService(fastify);
+	const scraperService = new ScraperService(fastify);
 
 	fastify.get("/", async (request, reply) => {
 		try {
@@ -210,4 +212,46 @@ export async function projectRoutes(fastify: FastifyInstance) {
 			}
 		},
 	);
+
+	/*fastify.post<{
+		Params: { id: string };
+		Body: { url: string; groupId: string };
+	}>("/:id/scrape", async (request, reply) => {
+		const { id: projectId } = request.params;
+		const { url, groupId } = request.body;
+		const userId = (request.user as any).id;
+
+		// Validation de base
+		if (!url || !url.startsWith("http")) {
+			return reply.status(400).send({ error: "Une URL valide est requise" });
+		}
+
+		if (!groupId) {
+			return reply
+				.status(400)
+				.send({ error: "Le groupId est requis pour lier l'annonce" });
+		}
+
+		try {
+			const result = await scraperService.scrapeAndAnalyzeProperty(
+				projectId,
+				groupId,
+				userId,
+				url,
+				fastify.config.BACKEND_URL,
+			);
+
+			// 3. On renvoie tout au front (le titre servira pour le message du bot)
+			return {
+				success: true,
+				data: result,
+			};
+		} catch (error: any) {
+			request.log.error(`[Route Scrape] ${error.message}`);
+			return reply.status(500).send({
+				error:
+					"Nous n'avons pas pu récupérer les informations de cette annonce.",
+			});
+		}
+	});*/
 }

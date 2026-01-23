@@ -152,7 +152,7 @@ export const FilePreview = ({
 						variant="outline"
 						size="icon"
 						onClick={handleDownload}
-						className="h-7 w-7 bg-white hover:bg-slate-50 border-slate-200 shadow-sm"
+						className="h-7 w-7 min-w-7 shrink-0 aspect-square bg-white hover:bg-slate-50 border-slate-200 shadow-sm flex items-center justify-center p-0"
 					>
 						<Download className="h-3.5 w-3.5 text-slate-600" />
 					</Button>

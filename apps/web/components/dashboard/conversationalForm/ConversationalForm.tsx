@@ -56,6 +56,7 @@ export const ConversationalForm = forwardRef(
 		);
 
 		const [isAnalyzing, setIsAnalyzing] = useState(false);
+		const [isScraping, setIsScraping] = useState(false);
 		const [answers, setAnswers] = useState<ProjectAnswers>(
 			initialData?.chatState.answers || {},
 		);
@@ -72,6 +73,7 @@ export const ConversationalForm = forwardRef(
 
 		const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
+		const loading = isAnalyzing || isScraping;
 		const currentAction = useMemo<ProjectAnalysisType>(() => {
 			const SIMULATION_CATEGORIES = ["GLOBAL_COLLECT"];
 
@@ -113,6 +115,7 @@ export const ConversationalForm = forwardRef(
 			inputMode,
 			allowedFile,
 		} = useChatLogic({
+			setIsScraping,
 			setCategory,
 			category,
 			setActiveGroupId,
@@ -378,7 +381,7 @@ export const ConversationalForm = forwardRef(
 					{stepData.actionLabel && (
 						<div className="px-6 py-2 border-t bg-white flex justify-end">
 							<Button
-								disabled={!isStepValid() || isAnalyzing}
+								disabled={!isStepValid() || loading}
 								onClick={async () => {
 									if (stepData.nextStep) {
 										handleNext(
@@ -438,7 +441,7 @@ export const ConversationalForm = forwardRef(
 					onFileSelect={handleFileUpload}
 					allowedFileTypes={allowedFile}
 					onSendMessage={sendMessage}
-					mode={inputMode}
+					mode={loading ? "none" : inputMode}
 					placeholder={getPlaceholder()}
 				/>
 

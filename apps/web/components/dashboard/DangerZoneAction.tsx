@@ -64,23 +64,25 @@ export function DangerZoneAction({
 						<AlertDialogTitle className="text-red-900">
 							{dialogTitle}
 						</AlertDialogTitle>
-						<AlertDialogDescription className="space-y-4">
-							<p className="text-slate-600">{dialogDescription}</p>
+						<AlertDialogDescription asChild className="space-y-4">
+							<div>
+								<p className="text-slate-600">{dialogDescription}</p>
 
-							<div className="bg-amber-100 border border-amber-200 p-3 rounded-lg text-amber-800 text-sm">
-								Veuillez saisir <strong>{confirmationValue}</strong> pour
-								confirmer.
-							</div>
+								<div className="bg-amber-100 border border-amber-200 p-3 rounded-lg text-amber-800 text-sm">
+									Veuillez saisir <strong>{confirmationValue}</strong> pour
+									confirmer.
+								</div>
 
-							<div className="space-y-2">
-								<Label htmlFor="confirm-value">Confirmation</Label>
-								<Input
-									id="confirm-value"
-									value={inputValue}
-									onChange={(e) => setInputValue(e.target.value)}
-									placeholder={confirmationValue}
-									className="bg-white"
-								/>
+								<div className="space-y-2">
+									<Label htmlFor="confirm-value">Confirmation</Label>
+									<Input
+										id="confirm-value"
+										value={inputValue}
+										onChange={(e) => setInputValue(e.target.value)}
+										placeholder={confirmationValue}
+										className="bg-white"
+									/>
+								</div>
 							</div>
 						</AlertDialogDescription>
 					</AlertDialogHeader>

@@ -1,9 +1,9 @@
 "use client";
 
+import type { FileType, StepInputMode } from "@deviscope/shared";
 import { Paperclip, Send } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { FileType, StepInputMode } from "@/config/steps";
 import { cn } from "@/lib/utils";
 
 interface ChatInputProps {

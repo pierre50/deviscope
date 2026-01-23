@@ -14,8 +14,10 @@ import type {
 import { toast } from "sonner";
 import { PROJECT_TREE } from "@/config/steps";
 import { useUser } from "@/context/UserContext";
+import { apiClient } from "@/lib/api-client";
 
 interface UseChatLogicProps {
+	setIsScraping: React.Dispatch<React.SetStateAction<boolean>>;
 	category: ProjectCategory;
 	setCategory: React.Dispatch<React.SetStateAction<ProjectCategory>>;
 	activeGroupId: string;
@@ -37,6 +39,7 @@ interface UseChatLogicProps {
 }
 
 export const useChatLogic = ({
+	setIsScraping,
 	category,
 	setCategory,
 	setActiveGroupId,
@@ -227,26 +230,83 @@ export const useChatLogic = ({
 		]);
 	};
 
-	const sendMessage = (text: string) => {
-		if (!stepData.actionLabel && stepData.nextStep) {
-			handleNext(stepData.nextStep, text, text);
-		} else {
-			addMessage("user", { content: text });
+	const sendMessage = async (text: string) => {
+		// 1. On affiche toujours le message utilisateur immédiatement
+		addMessage("user", { content: text });
 
-			setAnswers((prev) => {
-				const currentGroupAnswers = prev[activeGroupId] || {};
-				const existing = currentGroupAnswers[currentStep] || [];
-				const currentArray = Array.isArray(existing) ? existing : [existing];
+		/*
+		 MUST BE IMPROVED NOT REALLY SATISFIYNG
+		 const urlRegex = /(https?:\/\/[^\s]+)/g;
+		const foundUrl = text.match(urlRegex)?.[0];
+		if (foundUrl) {
+			setIsScraping(true);
+			try {
+				// APPEL BACKEND : On oublie pas le groupId
+				const { data: response } = await apiClient.post(
+					`/projects/${projectId}/scrape`,
+					{
+						url: foundUrl,
+						groupId: activeGroupId, // Crucial pour ta table project_scrapings
+					},
+				);
 
-				return {
+				// On récupère la data renvoyée par ton nouveau service (qui est en snake_case en DB mais peut être transformée)
+				const scrap = response.data;
+
+				addMessage("bot", {
+					content: `J'ai bien récupéré les infos pour : **${scrap.title}**. J'ai analysé les ${scrap.images?.length || 0} photos pour l'expertise.`,
+				});
+
+				// Stockage dans les answers (on garde la structure metadata)
+				setAnswers((prev) => ({
 					...prev,
 					[activeGroupId]: {
-						...currentGroupAnswers,
-						[currentStep]: [...currentArray, text],
+						...prev[activeGroupId],
+						[`${currentStep}_metadata`]: scrap,
+						[currentStep]: text,
 					},
-				};
-			});
+				}));
+			} catch (error) {
+				console.error("Erreur scraping:", error);
+				addMessage("bot", {
+					content:
+						"Je n'ai pas pu extraire les données du lien automatiquement, mais pas de souci, on continue !",
+				});
+
+				// On enregistre quand même le texte brut pour ne pas perdre l'URL
+				updateAnswers(text);
+			} finally {
+				setIsScraping(false);
+				// On passe à la suite après le scrap (succès ou échec)
+				if (!stepData.actionLabel && stepData.nextStep) {
+					handleNext(stepData.nextStep, undefined, text);
+				}
+			}
+			return; // On sort pour éviter de relancer la logique hors-URL
+		}*/
+
+		// LOGIQUE HORS-URL (Message classique)
+		updateAnswers(text);
+		if (!stepData.actionLabel && stepData.nextStep) {
+			handleNext(stepData.nextStep, undefined, text);
 		}
+	};
+
+	// Petite fonction helper pour éviter la répétition du setAnswers complexe
+	const updateAnswers = (text: string) => {
+		setAnswers((prev) => {
+			const currentGroupAnswers = prev[activeGroupId] || {};
+			const existing = currentGroupAnswers[currentStep] || [];
+			const currentArray = Array.isArray(existing) ? existing : [existing];
+
+			return {
+				...prev,
+				[activeGroupId]: {
+					...currentGroupAnswers,
+					[currentStep]: [...currentArray, text],
+				},
+			};
+		});
 	};
 
 	const handleNext: HandleNextFn = async (
