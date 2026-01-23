@@ -16,6 +16,7 @@ import { FilePreview } from "../../FilePreview";
 import { ChatOptions } from "./ChatOptions";
 
 interface ChatMessageItemProps extends Message {
+	activeGroupId: string;
 	optionsMode?: OptionsMode;
 	onSelect?: (option: StepConfigOption) => void;
 	onMultipleSelect?: (
@@ -39,6 +40,8 @@ export const ChatMessageItem = ({
 	options,
 	fileData,
 	fromOptions,
+	activeGroupId,
+	groupId,
 	onSelect,
 	onMultipleSelect,
 	onSaveEdit,
@@ -50,6 +53,9 @@ export const ChatMessageItem = ({
 
 	const hasFiles = type === "file" || !!fileData;
 	const isPureFile = fileData && !content && !isEditing;
+
+	const isCurrentGroup = groupId === activeGroupId;
+	const canEdit = role === "user" && isCurrentGroup && !fromOptions;
 
 	const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 		const file = e.target.files?.[0];
@@ -96,7 +102,7 @@ export const ChatMessageItem = ({
 						role === "user" ? "flex-row" : "flex-row-reverse",
 					)}
 				>
-					{role === "user" && !isEditing && (
+					{canEdit && !isEditing && (
 						<div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
 							<Button
 								variant="ghost"

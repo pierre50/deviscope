@@ -353,6 +353,7 @@ export const ConversationalForm = forwardRef(
 						</div>
 					)}
 					<ChatMessages
+						activeGroupId={activeGroupId}
 						messages={messages}
 						optionsMode={stepData.optionsMode}
 						onSaveEdit={onSaveEdit}

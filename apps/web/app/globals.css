@@ -194,3 +194,30 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer utilities {
+  @media print {
+    /* Empêche de couper un bloc au milieu (ex: une ligne de tableau) */
+    .no-break {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    
+    /* Force un saut de page avant ce bloc */
+    .break-before {
+      break-before: page;
+    }
+
+    /* Cache les éléments inutiles sur le PDF */
+    .no-print {
+      display: none !important;
+    }
+
+    /* Optionnel : Force le fond blanc et le texte noir pour l'économie d'encre */
+    .print-clean {
+      background: white !important;
+      color: black !important;
+      box-shadow: none !important;
+    }
+  }
+}

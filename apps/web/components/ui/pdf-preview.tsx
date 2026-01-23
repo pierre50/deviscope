@@ -22,7 +22,7 @@ export const PdfPreview = ({
 		const render = async () => {
 			try {
 				setLoading(true);
-				const blob = await apiClient.get(url, { responseType: "blob" });
+				const blob = await apiClient.get(url);
 				const arrayBuffer = await (blob as Blob).arrayBuffer();
 
 				const loadingTask = pdfjs.getDocument({ data: arrayBuffer });

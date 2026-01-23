@@ -10,6 +10,7 @@ import { useEffect, useRef } from "react";
 import { ChatMessageItem } from "./ChatMessageItem";
 
 interface ChatMessagesProps {
+	activeGroupId: string;
 	messages: Message[];
 	optionsMode?: OptionsMode;
 	onSaveEdit: (messageId: string, newContent: any, stepId: StepId) => void;
@@ -24,8 +25,8 @@ interface ChatMessagesProps {
 export const ChatMessages = ({
 	messages,
 	optionsMode,
+	activeGroupId,
 	onSelect,
-
 	onSaveEdit,
 	onMultipleSelect,
 }: ChatMessagesProps) => {
@@ -54,6 +55,7 @@ export const ChatMessages = ({
 					<ChatMessageItem
 						key={message.id}
 						optionsMode={optionsMode}
+						activeGroupId={activeGroupId}
 						{...message}
 						onSaveEdit={onSaveEdit}
 						onSelect={onSelect}
