@@ -700,29 +700,29 @@ export class ProjectService {
 			limit: 1,
 		});
 
-		const quotes = await this.getProjectAnalyses(projectId, userId, {
+		const quotesToCompare = await this.getProjectAnalyses(projectId, userId, {
 			type: "quote_analysis",
 		});
 
 		// Retourner null si pas assez de données pour comparer
-		if (quotes.length === 0) return null;
+		if (quotesToCompare.length === 0) return null;
 
 		return {
 			simulation: simulations?.[0] || null,
-			quotesToCompare: quotes,
+			quotes: quotesToCompare,
 		};
 	};
 
 	private shouldTriggerAutoComparison(context: ComparisonContext): boolean {
-		const { simulation, quotesToCompare } = context;
+		const { simulation, quotes } = context;
 
 		// Cas 1 : 1 simulation + au moins 1 devis
-		if (simulation && quotesToCompare.length >= 1) {
+		if (simulation && quotes.length >= 1) {
 			return true;
 		}
 
 		// Cas 2 : Au moins 2 devis (même sans simulation)
-		if (quotesToCompare.length >= 2) {
+		if (quotes.length >= 2) {
 			return true;
 		}
 

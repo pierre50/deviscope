@@ -218,7 +218,7 @@ export interface QuoteAnalysisContext {
 
 export interface ComparisonContext {
 	simulation: ProjectAnalysis | null;
-	quotesToCompare: ProjectAnalysis[];
+	quotes: ProjectAnalysis[];
 }
 
 export interface AIContext {
@@ -226,7 +226,7 @@ export interface AIContext {
 	history?: AIHistoryItem[];
 	simulation?: ProjectAnalysis | null;
 	files?: ExtractedContent[];
-	category?: ProjectCategory;
+	category: ProjectCategory;
 	pastAnalyses?: ProjectAnalysis[];
 	quotes?: ProjectAnalysis[];
 }

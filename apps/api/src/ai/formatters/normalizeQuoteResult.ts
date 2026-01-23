@@ -22,29 +22,6 @@ export function normalizeQuoteResult(
 	// 📊 Calculer l'indice de confiance
 	const confidenceIndex = calculateConfidence(extracted, companyInfo);
 
-	// 📦 Structure pour le front (ExpertiseDetail)
-	const data = {
-		expertiseVisuelle:
-			extracted.expertAnalysis?.visualSummary || "Analyse visuelle en cours...",
-		devisMarkdown: reportMarkdown || "Rapport non généré",
-		conseilsTechniques: extracted.expertAnalysis?.advices || [],
-		chiffrage: {
-			totalTtcProbable: extracted.extraction?.total_ttc || 0,
-			fourchetteEstimation: extracted.expertAnalysis?.priceRange || {
-				min: extracted.extraction?.total_ttc || 0,
-				max: extracted.extraction?.total_ttc || 0,
-			},
-			detailsGeneraux,
-		},
-	};
-
-	const metadata = {
-		domain: category,
-		location: extracted.extraction?.postalCode || "Non renseigné",
-		analyzedAt: new Date().toISOString(),
-		confidenceIndex,
-	};
-
 	// 🗄️ Données brutes pour la DB (optionnel mais utile)
 	const rawAnalysis = {
 		devisInfo: {
@@ -71,7 +48,6 @@ export function normalizeQuoteResult(
 			insuranceMention: extracted.legalAudit?.insuranceMention || false,
 			missingLegalFields: extracted.legalAudit?.missingLegalFields || [],
 			conformite: extracted.legalAudit?.conformite || "Non évalué",
-			// ✅ Données INSEE si disponibles
 			companyName: extracted.legalAudit?.companyName || null,
 			address: extracted.legalAudit?.address || null,
 			activityCode: extracted.legalAudit?.activityCode || null,
@@ -94,6 +70,34 @@ export function normalizeQuoteResult(
 		expertVerdict: extracted.expertVerdict || "Analyse non disponible",
 	};
 
+	// 📦 Structure pour le front (ExpertiseDetail)
+	const data = {
+		category,
+		devisInfo: rawAnalysis.devisInfo,
+		legalAudit: rawAnalysis.legalAudit,
+		expertAnalysis: rawAnalysis.expertAnalysis,
+		expertVerdict: rawAnalysis.expertVerdict,
+		reportMarkdown: reportMarkdown || "Rapport non généré",
+
+		expertiseVisuelle: extracted.expertAnalysis?.visualSummary || "",
+		devisMarkdown: reportMarkdown || "Rapport non généré",
+		conseilsTechniques: extracted.expertAnalysis?.advices || [],
+		chiffrage: {
+			totalTtcProbable: extracted.extraction?.total_ttc || 0,
+			fourchetteEstimation: extracted.expertAnalysis?.priceRange || {
+				min: extracted.extraction?.total_ttc || 0,
+				max: extracted.extraction?.total_ttc || 0,
+			},
+			detailsGeneraux,
+		},
+	};
+
+	const metadata = {
+		domain: category,
+		location: extracted.extraction?.postalCode || "Non renseigné",
+		analyzedAt: new Date().toISOString(),
+		confidenceIndex,
+	};
 	return {
 		data,
 		metadata,

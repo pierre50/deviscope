@@ -14,6 +14,7 @@ import {
 	TrendingUp,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { ComparisonDetail } from "@/components/dashboard/ComparisonDetail";
 import { DocumentGrid } from "@/components/dashboard/DocumentGrid";
 import { QuoteAnalysisDetail } from "@/components/dashboard/QuoteAnalysisDetail";
 import { SimulationDetail } from "@/components/dashboard/SimulationDetail";
@@ -204,28 +205,45 @@ export default function ExpertisePage() {
 
 			{/* 2. SECTION COMPARAISON (S'IL Y A PLUSIEURS DEVIS) */}
 			{comparison && (
-				<section className="bg-emerald-50 border border-emerald-100 rounded-md p-6">
-					<div className="flex items-center gap-4 mb-4">
-						<div className="p-3 bg-emerald-500 rounded-xl text-white">
-							<TrendingUp className="h-6 w-6" />
-						</div>
-						<div>
-							<h3 className="font-bold text-emerald-900">
-								Comparatif de Marché
-							</h3>
-							<p className="text-sm text-emerald-700">
-								L'IA a comparé vos {quoteAnalyses.length} devis avec la
-								simulation.
-							</p>
-						</div>
-					</div>
-					<Button
-						variant="outline"
-						className="border-emerald-200 text-emerald-700 hover:bg-emerald-100 w-full md:w-auto"
-					>
-						Ouvrir le tableau comparatif
-					</Button>
-				</section>
+				<Sheet>
+					<SheetTrigger asChild>
+						<section className="group bg-emerald-50 border border-emerald-100 rounded-md p-6 cursor-pointer hover:border-emerald-300 hover:shadow-md transition-all">
+							<div className="flex items-center justify-between">
+								<div className="flex items-center gap-4">
+									<div className="p-3 bg-emerald-500 rounded-xl text-white group-hover:scale-105 transition-transform">
+										<TrendingUp className="h-6 w-6" />
+									</div>
+
+									<div>
+										<h3 className="font-bold text-emerald-900">
+											Comparatif de Marché
+										</h3>
+										<p className="text-sm text-emerald-700">
+											L'IA a comparé vos {quoteAnalyses.length} devis avec la
+											simulation.
+										</p>
+									</div>
+								</div>
+
+								<div className="flex items-center gap-2 text-emerald-700 font-semibold text-sm">
+									Voir le comparatif
+									<ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+								</div>
+							</div>
+						</section>
+					</SheetTrigger>
+
+					<SheetContent className="sm:max-w-[900px] overflow-y-auto">
+						<SheetHeader className="mb-6">
+							<SheetTitle className="flex items-center gap-2">
+								<TrendingUp className="h-5 w-5 text-emerald-600" />
+								Tableau comparatif global
+							</SheetTitle>
+						</SheetHeader>
+
+						<ComparisonDetail analysis={comparison} />
+					</SheetContent>
+				</Sheet>
 			)}
 
 			{/* 3. GRILLE : ANALYSES DE DEVIS VS PHOTOS */}
