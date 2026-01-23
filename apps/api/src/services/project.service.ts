@@ -291,8 +291,8 @@ export class ProjectService {
 				group_id: chatState.activeGroupId,
 				user_id: userId,
 				data: aiResult.data,
-				metadata: aiResult.metadata,
-				raw_analysis: aiResult.rawAnalysis,
+				metadata: aiResult.data.metadata,
+				raw_analysis: aiResult.data.rawAnalysis,
 			})
 			.select()
 			.single();

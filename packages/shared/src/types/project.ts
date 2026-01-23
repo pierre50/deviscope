@@ -230,16 +230,21 @@ export interface AIContext {
 	pastAnalyses?: ProjectAnalysis[];
 }
 
+export type AIImageContent = {
+	type: "image_url";
+	image_url: {
+		url: string;
+		detail?: "high" | "low" | "auto";
+	};
+};
+
 export type AIMessage =
 	| { role: "system" | "assistant"; content: string }
 	| { role: "user"; content: AIContent };
 
 export type AIContent =
 	| string
-	| Array<
-			| { type: "text"; text: string }
-			| { type: "image_url"; image_url: { url: string; detail: "high" } }
-	  >;
+	| Array<{ type: "text"; text: string } | AIImageContent>;
 
 export interface SireneCompany {
 	siret: string;

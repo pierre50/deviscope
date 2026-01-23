@@ -1,5 +1,8 @@
-// services/ai/simulation/analyzeVisualContext.ts
-import type { AIMessage, ProjectCategory } from "@deviscope/shared";
+import type {
+	AIImageContent,
+	AIMessage,
+	ProjectCategory,
+} from "@deviscope/shared";
 import type OpenAI from "openai";
 
 interface VisualAnalysisResult {
@@ -20,15 +23,16 @@ interface VisualAnalysisResult {
 		weather_exposure: string;
 		accessibility: string;
 	};
+	not_visible_but_critical?: string[];
 	confidence_visual: number;
 }
 
 export async function analyzeVisualContext(
-	images: Array<{ type: "image_url"; image_url: { url: string } }>,
+	images: AIImageContent[],
 	category: ProjectCategory,
 	openai: OpenAI,
 ): Promise<VisualAnalysisResult> {
-	const categoryGuidelines = {
+	const categoryGuidelines: Record<ProjectCategory, string> = {
 		building: `
 🏗️ ANALYSE VISUELLE BÂTIMENT :
 - Type de construction (neuf/rénovation/extension)
@@ -68,16 +72,27 @@ export async function analyzeVisualContext(
 - Nombre d'équipements
 - Configuration visible
 `,
+		other: `
+🔧 ANALYSE VISUELLE GÉNÉRALE :
+- Type d'objet/situation visible
+- État général (neuf/usagé/endommagé/défectueux)
+- Matériaux ou composants identifiables
+- Dimensions approximatives si mesurables
+- Signes d'usure, de défaillance ou de dysfonctionnement
+- Environnement d'utilisation (intérieur/extérieur, domestique/professionnel)
+- Contraintes d'accès ou de manipulation
+- Éléments de marque, modèle ou référence visibles
+- Complexité apparente de l'intervention requise
+`,
 	};
 
-	const messages: AIMessage[] = [
-		{
-			role: "system",
-			content: `Tu es un expert en analyse visuelle technique pour le secteur ${category}.
+	const systemMessage: AIMessage = {
+		role: "system",
+		content: `Tu es un expert en analyse visuelle technique pour le secteur ${category}.
 
 MISSION : Analyser les photos pour extraire UNIQUEMENT des données techniques observables.
 
-${categoryGuidelines[category] || categoryGuidelines.building}
+${categoryGuidelines[category] || categoryGuidelines.other}
 
 INTERDICTIONS :
 - Ne chiffre RIEN (pas de prix)
@@ -122,22 +137,24 @@ FORMAT JSON STRICT :
   "confidence_visual": 0.75
 }
 `,
-		},
-		{
-			role: "user",
-			content: [
-				{
-					type: "text",
-					text: `Analyse ces photos et extrais toutes les informations techniques observables pour un projet de type "${category}".`,
-				},
-				...images,
-			],
-		},
-	];
+	};
+
+	const userMessage: AIMessage = {
+		role: "user",
+		content: [
+			{
+				type: "text",
+				text: `Analyse ces photos et extrais toutes les informations techniques observables pour un projet de type "${category}".`,
+			},
+			...images,
+		],
+	};
+
+	const messages: AIMessage[] = [systemMessage, userMessage];
 
 	const response = await openai.chat.completions.create({
 		model: "gpt-4o",
-		messages,
+		messages: messages as any, // Casting nécessaire car OpenAI types peuvent différer légèrement
 		response_format: { type: "json_object" },
 		temperature: 0.1,
 	});

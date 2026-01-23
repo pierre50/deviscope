@@ -2,6 +2,7 @@
 
 import type { ProjectAnalysis } from "@deviscope/shared"; // Importe ton type ici
 import {
+	AlertTriangle,
 	ArrowRight,
 	BarChart3,
 	Calculator,

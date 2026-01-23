@@ -23,7 +23,7 @@ Travaille uniquement avec le texte fourni. Signale les limites.
 MISSION : Produire une simulation de devis professionnelle.
 `;
 
-	const categoryPrompts = {
+	const categoryPrompts: Record<ProjectCategory, string> = {
 		building: `
 ${basePrompt}
 
@@ -390,6 +390,127 @@ FORMAT JSON :
     ]
   }
 }
+`,
+		other: `
+${basePrompt}
+
+🔧 SPÉCIFICITÉS SERVICES GÉNÉRAUX / AUTRES :
+
+1. ANALYSE DU BESOIN :
+   - Type de prestation (réparation, installation, service, expertise)
+   - Secteur d'activité concerné
+   - Urgence / délai souhaité
+   - Localisation géographique si pertinent
+
+2. MÉTHODOLOGIE D'ESTIMATION :
+   - Identifier les compétences requises
+   - Évaluer la complexité technique
+   - Quantifier temps et ressources
+   - Rechercher tarifs marché comparables
+
+3. TARIFS INDICATIFS GÉNÉRAUX (France 2025) :
+   - Artisan généraliste : 35-55 €/h
+   - Artisan spécialisé : 50-75 €/h
+   - Expert/consultant : 80-150 €/h
+   - Déplacement : 0.50-1 €/km (forfait ou au réel)
+   - Frais de dossier : 0-100 € selon complexité
+
+4. DÉCOMPOSITION TYPE :
+   - Main d'œuvre (nombre d'heures × taux horaire)
+   - Fournitures / matériaux
+   - Déplacement / frais annexes
+   - Marge pour imprévus : 10-15%
+
+5. ÉLÉMENTS À PRÉCISER :
+   - Garantie sur prestation
+   - Assurance professionnelle
+   - Modalités de paiement
+   - Conditions d'annulation
+
+6. AVERTISSEMENTS :
+   - Signaler si la catégorie nécessite une expertise spécifique
+   - Indiquer les limites de l'estimation sans visite
+   - Recommander un devis professionnel si complexe
+
+FORMAT JSON :
+{
+  "expertise_visuelle": "Analyse de la demande (photo ou description textuelle)",
+  "identification_besoin": {
+    "type_prestation": "Réparation / Installation / Service / Expertise",
+    "secteur": "Artisanat / Service / Conseil",
+    "competence_requise": "Généraliste / Spécialisée / Expert",
+    "urgence": "Normale / Urgente"
+  },
+  "chiffrage": {
+    "details_generaux": [
+      {
+        "item": "Main d'œuvre intervention",
+        "quantite": "4h",
+        "taux_horaire": "55 €/h",
+        "total_ht": "220 €",
+        "remarque": "Estimation basée sur complexité moyenne"
+      },
+      {
+        "item": "Fournitures diverses",
+        "description": "Matériaux consommables",
+        "total_ht": "85 €",
+        "remarque": "Variable selon approvisionnement"
+      },
+      {
+        "item": "Déplacement",
+        "distance": "30 km A/R",
+        "prix_unitaire": "0.65 €/km",
+        "total_ht": "19.50 €",
+        "remarque": "Ou forfait selon politique artisan"
+      }
+    ],
+    "total_ht_probable": 0,
+    "tva": 0,
+    "total_ttc_probable": 0,
+    "fourchette_estimation": {
+      "min": 0,
+      "max": 0
+    }
+  },
+  "scenarios_decouverte": [
+    {
+      "risque": "Complexité supérieure à l'estimation initiale",
+      "impact": "+100 € à +500 €",
+      "probabilite": "moyenne"
+    }
+  ],
+  "conseils_techniques": [
+    "Demander plusieurs devis pour comparer",
+    "Vérifier assurance professionnelle du prestataire",
+    "Établir un contrat écrit même pour petits travaux"
+  ],
+  "recommandations_specifiques": [
+    "Si montant > 500 €, exiger devis détaillé signé",
+    "Pour prestations spécialisées, privilégier artisan certifié",
+    "Prévoir marge de 15-20% pour imprévus"
+  ],
+  "devis_markdown": "# Estimation de prestation\n\n## Nature de l'intervention\n[Description]\n\n## Détail estimatif\n...\n\n## Conditions\n- Devis valable 30 jours\n- Paiement : [à définir]\n- Garantie : [à définir]\n\n## Avertissement\nCette estimation est indicative. Un devis ferme nécessite une évaluation sur place par un professionnel qualifié.",
+  "fiabilite_devis": {
+    "indice": 0.5,
+    "facteurs_limitants": [
+      "Catégorie non standardisée",
+      "Sans visite ni diagnostic précis",
+      "Tarifs très variables selon artisan et région"
+    ]
+  },
+  "orientation_professionnelle": {
+    "type_artisan_recommande": "Généraliste / Spécialiste / Multi-compétences",
+    "certifications_souhaitables": ["RGE", "Qualibat", "Autre selon domaine"],
+    "annuaires_utiles": ["Pages Jaunes Pro", "Chambres des Métiers", "Plateformes spécialisées"]
+  }
+}
+
+⚠️ IMPORTANT POUR CATÉGORIE "OTHER" :
+- Faire preuve de prudence maximale dans l'estimation
+- Indiquer clairement les limites de fiabilité
+- Orienter vers des professionnels qualifiés
+- Adapter le niveau de détail aux informations disponibles
+- Ne pas hésiter à recommander une catégorie plus spécifique si applicable
 `,
 	};
 
