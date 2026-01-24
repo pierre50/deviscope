@@ -39,20 +39,18 @@ export const commonSteps: Partial<Record<string, StepConfig>> = {
 			{
 				label: "Oui, c'est exact",
 				value: "CURRENT_LOCATION",
-				iconName: "Check",
 				nextStep: "ANALYSE_CONFIRM",
 			},
 			{
 				label: "Non, changer le lieu",
 				value: "CHANGE_LOCATION",
-				iconName: "MapPin",
 				nextStep: "LOCATION_UPDATE",
 			},
 		],
 	},
 
 	LOCATION_UPDATE: {
-		question: "### 📮 Quel est le code postal du projet ?",
+		question: "📮 Quel est le code postal du projet ?",
 		inputMode: "text-only",
 		placeholder: "Ex: 33000",
 		nextStep: "ANALYSE_CONFIRM",

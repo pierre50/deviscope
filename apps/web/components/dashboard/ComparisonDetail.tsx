@@ -141,7 +141,133 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 				</div>
 			)}
 
-			{/* ALERTES CRITIQUES */}
+			{/* COMPARAISON VS SIMULATION */}
+			{data.ecartVsSimulation && (
+				<div className="bg-gradient-to-br from-blue-50 to-cyan-50 border-2 border-blue-300 rounded-2xl p-6">
+					<h3 className="font-bold flex items-center gap-2 text-blue-800 mb-4">
+						<TrendingUp className="h-5 w-5" />
+						Comparaison avec la simulation estimée
+					</h3>
+
+					<div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+						<div className="bg-white rounded-xl p-4 text-center">
+							<p className="text-xs text-blue-600 font-bold mb-1">
+								Estimation IA
+							</p>
+							<p className="text-2xl font-black text-blue-900">
+								{parseFloat(
+									data.ecartVsSimulation.simulationEstimee,
+								).toLocaleString("fr-FR")}{" "}
+								€
+							</p>
+							<p className="text-[10px] text-slate-500 mt-1">
+								Fourchette: {data.ecartVsSimulation.fourchetteSimulation}
+							</p>
+						</div>
+
+						<div className="bg-white rounded-xl p-4 text-center">
+							<p className="text-xs text-emerald-600 font-bold mb-1">
+								Devis le plus proche
+							</p>
+							<p className="text-lg font-black text-emerald-900">
+								{data.ecartVsSimulation.devisLePlusProche}
+							</p>
+							<p className="text-[10px] text-slate-500 mt-1">
+								Variance: {data.ecartVsSimulation.ecartMoyen}%
+							</p>
+						</div>
+
+						<div className="bg-white rounded-xl p-4">
+							<p className="text-xs text-slate-600 font-bold mb-2">
+								Conformité des devis
+							</p>
+							<div className="space-y-1 text-xs">
+								{data.ecartVsSimulation.devisConformes?.length > 0 && (
+									<p className="text-emerald-700">
+										✓ {data.ecartVsSimulation.devisConformes.length} conforme(s)
+										(±20%)
+									</p>
+								)}
+								{data.ecartVsSimulation.devisDivergents?.length > 0 && (
+									<p className="text-amber-700">
+										⚠️ {data.ecartVsSimulation.devisDivergents.length}{" "}
+										divergent(s)
+									</p>
+								)}
+							</div>
+						</div>
+					</div>
+
+					{/* Devis conformes */}
+					{data.ecartVsSimulation.devisConformes?.length > 0 && (
+						<div className="mb-4">
+							<p className="text-sm font-bold text-emerald-800 mb-2">
+								✓ Devis conformes à l'estimation
+							</p>
+							<div className="space-y-2">
+								{data.ecartVsSimulation.devisConformes.map(
+									(devis: any, i: number) => (
+										<div key={i} className="bg-white/60 p-3 rounded-lg text-sm">
+											<div className="flex justify-between items-center">
+												<span className="font-semibold text-slate-800">
+													{devis.entreprise}
+												</span>
+												<span className="text-emerald-600 font-bold">
+													{devis.ecart > 0 ? "+" : ""}
+													{devis.ecart}%
+												</span>
+											</div>
+											<p className="text-xs text-slate-600 mt-1">
+												{devis.justification}
+											</p>
+										</div>
+									),
+								)}
+							</div>
+						</div>
+					)}
+
+					{/* Devis divergents */}
+					{data.ecartVsSimulation.devisDivergents?.length > 0 && (
+						<div>
+							<p className="text-sm font-bold text-amber-800 mb-2">
+								⚠️ Devis divergents
+							</p>
+							<div className="space-y-2">
+								{data.ecartVsSimulation.devisDivergents.map(
+									(devis: any, i: number) => (
+										<div
+											key={i}
+											className={`p-3 rounded-lg text-sm ${
+												devis.alerte
+													? "bg-red-100 border border-red-300"
+													: "bg-white/60"
+											}`}
+										>
+											<div className="flex justify-between items-center">
+												<span className="font-semibold text-slate-800">
+													{devis.entreprise}
+												</span>
+												<span
+													className={`font-bold ${
+														devis.ecart > 0 ? "text-rose-600" : "text-blue-600"
+													}`}
+												>
+													{devis.ecart > 0 ? "+" : ""}
+													{devis.ecart}%
+												</span>
+											</div>
+											<p className="text-xs text-slate-600 mt-1">
+												{devis.raison}
+											</p>
+										</div>
+									),
+								)}
+							</div>
+						</div>
+					)}
+				</div>
+			)}
 			{alertesCritiques.length > 0 && (
 				<div className="bg-red-50 border-2 border-red-200 rounded-2xl p-6">
 					<h3 className="font-bold flex items-center gap-2 text-red-800 mb-4">

@@ -125,13 +125,17 @@ export function buildComparisonTable(
 /**
  * Pré-génère les données comparatives avant d'envoyer à l'IA
  */
-export function preGenerateComparisonData(quotes: ProjectAnalysis[]) {
+export function preGenerateComparisonData(
+	quotes: ProjectAnalysis[],
+	simulation?: ProjectAnalysis | null,
+) {
 	if (quotes.length === 0) {
 		return {
 			classementFinal: [],
 			analyseParDevis: [],
 			alertesCritiques: [],
 			syntheseExecutive: "",
+			ecartVsSimulation: null,
 		};
 	}
 
@@ -214,7 +218,7 @@ export function preGenerateComparisonData(quotes: ProjectAnalysis[]) {
 	});
 
 	// 3. ALERTES CRITIQUES
-	const alertesCritiques = [];
+	const alertesCritiques: any[] = [];
 
 	// Alerte prix
 	if (ecartTotal > 30) {
@@ -279,13 +283,103 @@ export function preGenerateComparisonData(quotes: ProjectAnalysis[]) {
 		}
 	});
 
-	// 4. SYNTHÈSE EXÉCUTIVE
-	const syntheseExecutive = `${quotes.length} devis analysés pour ${minPrice.toFixed(2)} € à ${maxPrice.toFixed(2)} € (écart ${ecartTotal.toFixed(0)}%). ${sortedByPrice[0]!.data.devisInfo?.entreprise} propose le meilleur prix. Tous les devis présentent une bonne qualité mais avec des différences d'exhaustivité.`;
+	// 4. COMPARAISON AVEC SIMULATION (si disponible)
+	let ecartVsSimulation: any = null;
+	if (simulation) {
+		const simulationPrice = simulation.data?.chiffrage?.totalTtcProbable || 0;
+		const simulationMin =
+			simulation.data?.chiffrage?.fourchetteEstimation?.min || 0;
+		const simulationMax =
+			simulation.data?.chiffrage?.fourchetteEstimation?.max || 0;
+
+		const devisConformes: any[] = [];
+		const devisDivergents: any[] = [];
+
+		sortedByPrice.forEach((q) => {
+			const devisPrice = q.data.devisInfo?.totalTtc || 0;
+			const ecart = ((devisPrice - simulationPrice) / simulationPrice) * 100;
+
+			if (Math.abs(ecart) <= 20) {
+				devisConformes.push({
+					entreprise: q.data.devisInfo?.entreprise || "",
+					ecart: ecart.toFixed(0),
+					justification:
+						ecart >= 0
+							? `Prix ${ecart.toFixed(0)}% au-dessus de la simulation (acceptable)`
+							: `Prix ${Math.abs(parseFloat(ecart)).toFixed(0)}% en dessous (bon marché)`,
+				});
+			} else {
+				devisDivergents.push({
+					entreprise: q.data.devisInfo?.entreprise || "",
+					ecart: ecart.toFixed(0),
+					raison:
+						ecart > 0
+							? `Surcoût de ${ecart.toFixed(0)}% - Probable: prestations supplémentaires`
+							: `Prix anormalement bas - À clarifier`,
+					alerte: ecart > 50,
+				});
+			}
+		});
+
+		// Détecter le devis le plus proche
+		const devisLesPlusProches = sortedByPrice.map((q) => ({
+			entreprise: q.data.devisInfo?.entreprise || "",
+			ecart: Math.abs(
+				((q.data.devisInfo?.totalTtc || 0) - simulationPrice) / simulationPrice,
+			),
+		}));
+		const devisLePlusProche = devisLesPlusProches.sort(
+			(a, b) => a.ecart - b.ecart,
+		)[0];
+
+		ecartVsSimulation = {
+			devisLePlusProche: devisLePlusProche?.entreprise || "",
+			simulationEstimee: simulationPrice.toFixed(2),
+			fourchetteSimulation: `${simulationMin.toFixed(2)} € - ${simulationMax.toFixed(2)} €`,
+			ecartMoyen: (
+				(sortedByPrice.reduce(
+					(acc, q) =>
+						acc +
+						Math.abs(
+							((q.data.devisInfo?.totalTtc || 0) - simulationPrice) /
+								simulationPrice,
+						),
+					0,
+				) /
+					sortedByPrice.length) *
+				100
+			).toFixed(0),
+			devisConformes,
+			devisDivergents,
+		};
+
+		// Ajouter alertes si écarts importants vs simulation
+		devisDivergents.forEach((d: any) => {
+			if (d.alerte) {
+				alertesCritiques.push({
+					type: "prix_anormal",
+					gravite: "haute" as const,
+					devisConcerne: d.entreprise,
+					description: `${d.raison} - Écart de ${d.ecart}% vs simulation estimée`,
+					montantImpacte: "",
+					recommandation: "Demander justification avant de procéder",
+				});
+			}
+		});
+	}
+
+	// 5. SYNTHÈSE EXÉCUTIVE
+	let syntheseExecutive = `${quotes.length} devis analysés pour ${minPrice.toFixed(2)} € à ${maxPrice.toFixed(2)} € (écart ${ecartTotal.toFixed(0)}%). ${sortedByPrice[0]!.data.devisInfo?.entreprise} propose le meilleur prix. Tous les devis présentent une bonne qualité mais avec des différences d'exhaustivité.`;
+
+	if (simulation && ecartVsSimulation) {
+		syntheseExecutive += ` La simulation estimait ${ecartVsSimulation.simulationEstimee} €. Le devis le plus proche est ${ecartVsSimulation.devisLePlusProche}.`;
+	}
 
 	return {
 		classementFinal,
 		analyseParDevis,
 		alertesCritiques,
 		syntheseExecutive,
+		ecartVsSimulation,
 	};
 }

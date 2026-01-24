@@ -4,6 +4,12 @@ export function buildSimulationPrompt(
 	category: ProjectCategory,
 	visualAnalysis?: any,
 ): string {
+	const genericStructure = `
+  "entete": {
+    "titre_metier": "Génère un titre professionnel adapté (ex: 'Expert Menuisier' pour une fenêtre, 'Spécialiste Carrosserie' pour une auto)",
+    "localisation_stylisee": "Transforme le code postal fourni en 'Ville (CP), Région'",
+    "synthese_projet": "Une phrase courte et pro qui résume l'intervention"
+  },`;
 	const basePrompt = `Tu es Expert Consultant Senior pour le secteur "${category}".
 
 ${
@@ -41,8 +47,13 @@ ${basePrompt}
 
 3. TARIFS MAIN D'ŒUVRE (France 2025) :
 - Manœuvre : 35-45 €/h
-- Ouvrier qualifié : 50-65 €/h
+- Ouvrier qualifié menuiserie : 50-70 €/h (région Normandie +5%)
 - Chef d'équipe : 65-85 €/h
+
+ET IMPORTANT :
+- TVA Travaux rénovation logement existant = 5.5% (OBLIGATOIRE)
+- TVA Fournitures seules = 20%
+- À adapter selon si c'est neuf ou rénovation
 
 4. AVENANTS POTENTIELS :
 Lister systématiquement les risques de découverte :
@@ -57,6 +68,7 @@ Lister systématiquement les risques de découverte :
 
 FORMAT JSON :
 {
+  ${genericStructure}
   "expertise_visuelle": "Synthèse technique",
   "metre_estime": {
     "surface_m2": "X ± Y",
@@ -118,6 +130,7 @@ ${basePrompt}
 
 FORMAT JSON :
 {
+  ${genericStructure}
   "expertise_visuelle": "Dégâts identifiés",
   "chiffrage": {
     "details_generaux": [
@@ -173,6 +186,7 @@ ${basePrompt}
 
 FORMAT JSON :
 {
+  ${genericStructure}
   "expertise_visuelle": "État dentaire observé ou décrit",
   "chiffrage": {
     "details_generaux": [
@@ -242,6 +256,7 @@ ${basePrompt}
 
 FORMAT JSON :
 {
+  ${genericStructure}
   "expertise_visuelle": "Description terrain et végétation existante",
   "metre_estime": {
     "surface_m2": "150 ± 10",
@@ -336,6 +351,7 @@ Préciser : perpétuelle vs abonnement, nombre d'utilisateurs
 
 FORMAT JSON :
 {
+  ${genericStructure}
   "expertise_visuelle": "Configuration matérielle identifiée ou décrite",
   "chiffrage": {
     "details_generaux": [
@@ -433,6 +449,7 @@ ${basePrompt}
 
 FORMAT JSON :
 {
+  ${genericStructure}
   "expertise_visuelle": "Analyse de la demande (photo ou description textuelle)",
   "identification_besoin": {
     "type_prestation": "Réparation / Installation / Service / Expertise",

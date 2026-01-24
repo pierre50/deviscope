@@ -30,6 +30,7 @@ export function normalizeSimulationResult(
 	return {
 		data: {
 			// Priorité à l'expertise textuelle de la simulation, fallback sur l'analyse visuelle
+			entete: result.entete,
 			expertiseVisuelle:
 				result.expertise_visuelle ||
 				visualAnalysis?.technical_observations?.currentState ||

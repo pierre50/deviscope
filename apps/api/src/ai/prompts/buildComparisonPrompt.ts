@@ -27,8 +27,6 @@ export function buildComparisonPrompt(
 ): string {
 	const categoryContext = getCategoryComparisonContext(category);
 
-	const nomEntreprises = preparedQuotes.map((q) => q.entreprise).join(", ");
-
 	return `Tu es Expert Consultant en comparaison de devis pour le secteur "${category}".
 
 ${categoryContext}

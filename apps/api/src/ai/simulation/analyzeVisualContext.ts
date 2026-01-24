@@ -31,6 +31,7 @@ export async function analyzeVisualContext(
 	images: AIImageContent[],
 	category: ProjectCategory,
 	openai: OpenAI,
+	userDescription?: string,
 ): Promise<VisualAnalysisResult> {
 	const categoryGuidelines: Record<ProjectCategory, string> = {
 		building: `
@@ -91,8 +92,15 @@ export async function analyzeVisualContext(
 		content: `Tu es un expert en analyse visuelle technique pour le secteur ${category}.
 
 MISSION : Analyser les photos pour extraire UNIQUEMENT des données techniques observables.
+CONTEXTE UTILISATEUR : "${userDescription || "Non fourni"}"
 
 ${categoryGuidelines[category] || categoryGuidelines.other}
+
+INSTRUCTIONS CRITIQUES :
+- Utilise la description utilisateur pour CONTEXTUALISER l'analyse (ex: "garage" vs "sous-sol")
+- Si la description contient des dimensions ou spécifications, compare avec ce que tu vois
+- Priorise les observations qui CORRESPONDENT à la description de l'utilisateur
+- Signale les CONTRADICTIONS entre description et image
 
 INTERDICTIONS :
 - Ne chiffre RIEN (pas de prix)
@@ -104,6 +112,7 @@ OBLIGATIONS :
 - Classer chaque observation : CERTAIN / PROBABLE / SUPPOSÉ
 - Signaler ce qui n'est PAS visible mais important
 - Estimer les dimensions avec marge d'erreur
+- Tirer profit du contexte utilisateur pour une meilleure analyse
 
 FORMAT JSON STRICT :
 {
@@ -112,6 +121,7 @@ FORMAT JSON STRICT :
     "dimensions_estimated": {
       "length": "3.5m ± 0.3m",
       "width": "2.2m ± 0.2m",
+      "height": "2.5m ± 0.2m",
       "surface": "~7.7 m²"
     },
     "current_state": "État général moyen, fissures visibles angle nord-est",
@@ -125,16 +135,16 @@ FORMAT JSON STRICT :
     ]
   },
   "environmental_context": {
-    "location_type": "Extérieur, façade nord, 1er étage",
-    "weather_exposure": "Exposé pluie + vent",
-    "accessibility": "Difficile - échafaudage requis"
+    "location_type": "Intérieur - Garage - Zone d'ouverture large",
+    "weather_exposure": "Non exposé (intérieur)",
+    "accessibility": "Facile - accès direct au sol"
   },
   "not_visible_but_critical": [
-    "Isolation intérieure",
-    "État de la structure porteuse",
-    "Réseaux électriques derrière le mur"
+    "Isolation derrière le mur",
+    "Câblage électrique existant",
+    "Support structural de l'ouverture"
   ],
-  "confidence_visual": 0.75
+  "confidence_visual": 0.85
 }
 `,
 	};
@@ -144,7 +154,10 @@ FORMAT JSON STRICT :
 		content: [
 			{
 				type: "text",
-				text: `Analyse ces photos et extrais toutes les informations techniques observables pour un projet de type "${category}".`,
+				text: `Analyse ces photos pour un projet de type "${category}".
+${userDescription ? `\n📝 DESCRIPTION UTILISATEUR:\n${userDescription}\n\nUtilise cette description pour contextualiser ton analyse. Vérifie si ce que tu vois correspond à la description.` : ""}
+
+Extrais toutes les informations techniques observables.`,
 			},
 			...images,
 		],
@@ -154,7 +167,7 @@ FORMAT JSON STRICT :
 
 	const response = await openai.chat.completions.create({
 		model: "gpt-4o",
-		messages: messages as any, // Casting nécessaire car OpenAI types peuvent différer légèrement
+		messages: messages as any,
 		response_format: { type: "json_object" },
 		temperature: 0.1,
 	});

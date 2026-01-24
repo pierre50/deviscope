@@ -11,13 +11,20 @@ export async function generateSimulation(
 ) {
 	const { openai } = apis;
 	// 1️⃣ Analyse visuelle si images présentes
-	const images = context.files
+
+	const description =
+		context.history
+			?.map((h) => `${h.question}\nRéponse: ${h.answer}`)
+			.join("\n\n") || "";
+
+	const images = (context.files || [])
 		.filter((f) => f.type === "image_url")
 		.map((f) => ({
 			type: "image_url" as const,
 			image_url: { url: `data:${f.mimeType};base64,${f.value}` },
 		}));
 
+	// 1️⃣ Analyse visuelle si images présentes + AVEC la description
 	let visualAnalysis = null;
 	if (images.length > 0) {
 		try {
@@ -25,19 +32,14 @@ export async function generateSimulation(
 				images,
 				context.category,
 				openai,
+				description,
 			);
 		} catch (error) {
 			console.warn("Analyse visuelle échouée, continue sans:", error);
 		}
 	}
 
-	// 2️⃣ Préparer le contexte textuel
-	const description =
-		context.history
-			?.map((h) => `${h.question}\nRéponse: ${h.answer}`)
-			.join("\n\n") || "";
-
-	const textFromFiles = context.files
+	const textFromFiles = (context.files || [])
 		.filter((f) => f.type === "text")
 		.map((f) => f.value)
 		.join("\n\n");

@@ -319,7 +319,7 @@ export const useChatLogic = ({
 		const cleanMessages = messages.filter((m) => m.type !== "options");
 
 		let newCategory = category;
-		if (currentStep === "START") {
+		if (currentStep === "CATEGORY_SELECTION") {
 			newCategory = finalValue as ProjectCategory;
 			setCategory(newCategory);
 		}

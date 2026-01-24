@@ -11,6 +11,7 @@ import {
 	Info,
 	LayoutGrid,
 	Loader2,
+	MapPin,
 	TrendingUp,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -70,13 +71,7 @@ export default function ExpertisePage() {
 		project?.files?.filter((f) => f.type.startsWith("image/")) || [];
 
 	const confidence = simulation?.metadata?.confidenceIndex || 0;
-	const statusConfig =
-		confidence >= 0.8
-			? { border: "border-l-emerald-500", icon: "text-emerald-400" }
-			: confidence >= 0.5
-				? { border: "border-l-amber-500", icon: "text-amber-400" }
-				: { border: "border-l-destructive", icon: "text-destructive" };
-
+	
 	return (
 		<div className="max-w-7xl mx-auto space-y-8">
 			{/* 1. SECTION SIMULATION (L'ESTIMATION IA) */}
@@ -84,52 +79,79 @@ export default function ExpertisePage() {
 				<section
 					className={`relative overflow-hidden bg-primary rounded-lg p-6 text-primary-foreground shadow-xl shadow-primary/20`}
 				>
-					{/* Header de la section */}
+					{/* Header de la section - Plus "Audit" */}
 					<div className="flex items-start justify-between mb-6">
 						<div>
 							<div className="flex items-center gap-2 mb-2">
 								<Badge className="bg-white/10 hover:bg-white/20 border-white/20 text-white font-medium">
-									{simulation.metadata?.domain || "Analyse Technique"}
+									{/* On utilise le domaine ou le métier stylisé */}
+									{simulation.data?.entete?.titreMetier ||
+										simulation.metadata?.domain ||
+										"Analyse Technique"}
 								</Badge>
 
-								<span className="flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] font-bold bg-black/20 text-white">
+								<span className="flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] font-bold bg-black/20 text-white border border-white/5">
 									<div
-										className={`h-1.5 w-1.5 rounded-full animate-pulse ${statusConfig.icon.replace("text-", "bg-")}`}
+										className={`h-1.5 w-1.5 rounded-full animate-pulse ${
+											confidence >= 0.7 ? "bg-emerald-400" : "bg-amber-400"
+										}`}
 									/>
-									Fiabilité : {(confidence * 100).toFixed(0)}%
+									{/* On affiche le label qu'on a défini ensemble */}
+									{confidence >= 0.8
+										? "Haute Précision"
+										: confidence >= 0.5
+											? "Indicatif"
+											: "Exploratoire"}{" "}
+									({(confidence * 100).toFixed(0)}%)
 								</span>
 							</div>
+							{/* Titre dynamique basé sur la synthèse de l'IA */}
 							<h2 className="text-xl font-bold tracking-tight">
-								Estimation de référence
+								{simulation.data?.entete?.syntheseProjet ||
+									"Estimation de référence"}
 							</h2>
+							<p className="text-[10px] text-white/60 flex items-center gap-1 mt-1">
+								<MapPin className="h-3 w-3" />{" "}
+								{simulation.data?.entete?.localisationStylisee ||
+									simulation.metadata?.location ||
+									"Localisation non précisée"}
+							</p>
 						</div>
 						<Calculator className={`h-8 w-8 text-white opacity-40`} />
 					</div>
 
 					<div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-						{/* BUDGET - Verre dépoli (Glassmorphism) */}
+						{/* BUDGET - Glassmorphism */}
 						<div className="bg-white/10 backdrop-blur-md rounded-md p-4 border border-white/10 flex flex-col justify-center">
 							<p className="text-[10px] font-bold text-white/60 uppercase mb-1 tracking-wider">
 								Budget Probable
 							</p>
 							<p className="text-2xl font-black">
-								{(
-									simulation.data.chiffrage?.totalTtcProbable || 0
-								).toLocaleString()}
+								{Math.round(
+									simulation.data?.chiffrage?.totalTtcProbable || 0,
+								).toLocaleString("fr-FR")}{" "}
 								€
 							</p>
-							<p className="text-[10px] text-white/40 mt-1 italic">
-								TTC estimé
-							</p>
+							<div className="flex justify-between items-center mt-1">
+								<p className="text-[10px] text-white/40 italic">TTC estimé</p>
+								<span className="text-[10px] font-bold text-white/40">
+									TVA{" "}
+									{simulation.data?.chiffrage?.tva
+										? Math.round(simulation.data.chiffrage.tva)
+										: 0}
+									€
+								</span>
+							</div>
 						</div>
 
-						{/* MÉTRÉS - Cohérence visuelle avec le budget */}
+						{/* MÉTRÉS */}
 						<div className="bg-white/10 backdrop-blur-md rounded-md p-4 border border-white/10 flex flex-col justify-center">
 							<p className="text-[10px] font-bold text-white/60 uppercase mb-2 flex items-center gap-1 tracking-wider">
 								<BarChart3 className="h-3 w-3" /> Métrés (IA)
 							</p>
 							<div className="flex gap-4">
-								{simulation.data.metreEstime?.lineaireMl && (
+								{simulation.data?.metreEstime?.lineaireMl &&
+								simulation.data?.metreEstime?.lineaireMl !== "0" ? (
 									<div>
 										<p className="text-lg font-bold">
 											{simulation.data.metreEstime.lineaireMl}
@@ -138,8 +160,8 @@ export default function ExpertisePage() {
 											Linéaire
 										</p>
 									</div>
-								)}
-								{simulation.data.metreEstime?.surfaceM2 && (
+								) : null}
+								{simulation.data?.metreEstime?.surfaceM2 && (
 									<div>
 										<p className="text-lg font-bold">
 											{simulation.data.metreEstime.surfaceM2}
@@ -149,32 +171,36 @@ export default function ExpertisePage() {
 										</p>
 									</div>
 								)}
-								{!simulation.data.metreEstime && (
-									<p className="text-xs italic text-white/40">
-										Analyse en cours...
-									</p>
-								)}
+								{!simulation.data?.metreEstime?.surfaceM2 &&
+									!simulation.data?.metreEstime?.lineaireMl && (
+										<p className="text-xs italic text-white/40">
+											Analyse en cours...
+										</p>
+									)}
 							</div>
 						</div>
 
-						{/* EXPERTISE - Bloc contrasté pour la lecture */}
+						{/* EXPERTISE - Bloc contrasté */}
 						<div className="md:col-span-2 bg-slate-50 text-slate-900 rounded-md p-4 flex items-center justify-between shadow-inner border border-white/20">
 							<div className="max-w-[65%]">
 								<p className="text-[10px] font-black uppercase mb-1 flex items-center gap-1 text-primary tracking-tighter">
-									<Info className="h-3 w-3" /> Expertise Visuelle
+									<Info className="h-3 w-3" /> Synthèse Expertise
 								</p>
 								<p className="text-xs leading-relaxed italic text-slate-600 line-clamp-2">
 									"
-									{simulation.data.expertiseVisuelle ||
-										"Analyse technique disponible dans le rapport."}
+									{simulation.data?.expertiseVisuelle ||
+										"Analyse technique disponible dans le rapport détaillé."}
 									"
 								</p>
 							</div>
 
 							<Sheet>
 								<SheetTrigger asChild>
-									<Button className="bg-primary hover:bg-primary/90 text-white shadow-lg rounded-md h-12 px-6 transition-transform active:scale-95">
-										Détails
+									<Button className="bg-primary hover:bg-primary/90 text-white shadow-lg rounded-md h-12 px-6 transition-transform active:scale-95 flex flex-col items-center justify-center">
+										<span className="text-sm font-bold">Détails</span>
+										<span className="text-[9px] opacity-70 font-normal">
+											Rapport complet
+										</span>
 									</Button>
 								</SheetTrigger>
 								<SheetContent className="sm:max-w-[850px] overflow-y-auto bg-slate-50 p-0 border-none">
@@ -183,7 +209,9 @@ export default function ExpertisePage() {
 											<BarChart3 className="text-primary" /> Expertise Détaillée
 										</SheetTitle>
 										<SheetDescription>
-											Analyse des points techniques et décomposition du budget.
+											Analyse pour :{" "}
+											{simulation.data?.entete?.syntheseProjet ||
+												"Projet technique"}
 										</SheetDescription>
 									</div>
 									<div className="p-2">

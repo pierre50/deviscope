@@ -24,7 +24,7 @@ export async function generateComparison(
 	}
 
 	// 1. Pré-génère TOUT (classement, analyse, alertes, synthèse)
-	const preGeneratedData = preGenerateComparisonData(quotes);
+	const preGeneratedData = preGenerateComparisonData(quotes, simulation);
 
 	// 2. Prépare les quotes pour le tableau
 	const preparedQuotes = prepareQuotesForComparison(quotes);
