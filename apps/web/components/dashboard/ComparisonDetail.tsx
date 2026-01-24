@@ -28,6 +28,8 @@ interface ComparisonDetailProps {
 				gravite: string;
 				description: string;
 				devisConcerne: string;
+				montantImpacte?: string;
+				recommandation?: string;
 			}>;
 			analyseParDevis?: Array<{
 				devisId: string;
@@ -46,10 +48,7 @@ interface ComparisonDetailProps {
 			}>;
 			tableauComparatif?: Array<{
 				poste: string;
-				devis1?: string;
-				devis2?: string;
-				devis3?: string;
-				devis4?: string;
+				[key: string]: any;
 				ecartMax?: string;
 				alerte?: string;
 			}>;
@@ -71,6 +70,14 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 	const tableauComparatif = data.tableauComparatif ?? [];
 	const recommandationFinale = data.recommandationFinale;
 	const topDevis = classementFinal[0];
+
+	// Extraire les noms de colonnes dynamiques du tableau
+	const colonnesDevis =
+		tableauComparatif.length > 0
+			? Object.keys(tableauComparatif[0]).filter(
+					(k) => !["poste", "ecartMax", "alerte"].includes(k),
+				)
+			: [];
 
 	if (!analysis?.data) {
 		return (
@@ -156,9 +163,9 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 										</p>
 										<span
 											className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${
-												alerte.gravite === "critique"
+												alerte.gravite === "haute"
 													? "bg-red-200 text-red-800"
-													: alerte.gravite === "importante"
+													: alerte.gravite === "moyenne"
 														? "bg-orange-200 text-orange-800"
 														: "bg-yellow-200 text-yellow-800"
 											}`}
@@ -166,7 +173,19 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 											{alerte.gravite}
 										</span>
 									</div>
-									<p className="text-xs text-red-800">{alerte.description}</p>
+									<p className="text-xs text-red-800 mb-2">
+										{alerte.description}
+									</p>
+									{alerte.montantImpacte && (
+										<p className="text-xs text-red-700 font-semibold mb-1">
+											💰 Montant impacté: {alerte.montantImpacte}
+										</p>
+									)}
+									{alerte.recommandation && (
+										<p className="text-xs text-red-700 italic">
+											→ {alerte.recommandation}
+										</p>
+									)}
 								</div>
 							</div>
 						))}
@@ -351,7 +370,7 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 				</div>
 			)}
 
-			{/* TABLEAU COMPARATIF */}
+			{/* TABLEAU COMPARATIF - DYNAMIQUE */}
 			{tableauComparatif.length > 0 && (
 				<div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
 					<h3 className="font-bold flex items-center gap-2 text-slate-800 mb-4">
@@ -366,18 +385,14 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 									<th className="text-left p-3 font-semibold text-slate-600">
 										Poste
 									</th>
-									<th className="text-center p-3 font-semibold text-slate-600">
-										Devis 1
-									</th>
-									<th className="text-center p-3 font-semibold text-slate-600">
-										Devis 2
-									</th>
-									<th className="text-center p-3 font-semibold text-slate-600">
-										Devis 3
-									</th>
-									<th className="text-center p-3 font-semibold text-slate-600">
-										Devis 4
-									</th>
+									{colonnesDevis.map((col) => (
+										<th
+											key={col}
+											className="text-center p-3 font-semibold text-slate-600"
+										>
+											{col}
+										</th>
+									))}
 									<th className="text-right p-3 font-semibold text-slate-600">
 										Écart max
 									</th>
@@ -389,18 +404,11 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 										<td className="p-3 font-medium text-slate-800">
 											{row.poste}
 										</td>
-										<td className="p-3 text-center text-slate-600">
-											{row.devis1 || "—"}
-										</td>
-										<td className="p-3 text-center text-slate-600">
-											{row.devis2 || "—"}
-										</td>
-										<td className="p-3 text-center text-slate-600">
-											{row.devis3 || "—"}
-										</td>
-										<td className="p-3 text-center text-slate-600">
-											{row.devis4 || "—"}
-										</td>
+										{colonnesDevis.map((col) => (
+											<td key={col} className="p-3 text-center text-slate-600">
+												{row[col] || "—"}
+											</td>
+										))}
 										<td className="p-3 text-right">
 											<span
 												className={`font-semibold ${
@@ -409,6 +417,11 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 											>
 												{row.ecartMax || "—"}
 											</span>
+											{row.alerte && (
+												<p className="text-[10px] text-red-500 mt-1">
+													{row.alerte}
+												</p>
+											)}
 										</td>
 									</tr>
 								))}
@@ -426,7 +439,7 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 						Notre recommandation : {recommandationFinale.devisRecommande}
 					</h3>
 
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+					<div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm mb-4">
 						{recommandationFinale.raisons &&
 							recommandationFinale.raisons.length > 0 && (
 								<div>
@@ -469,7 +482,7 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 					</div>
 
 					{recommandationFinale.alternatives && (
-						<div className="mt-4 p-4 bg-white/60 rounded-xl">
+						<div className="p-4 bg-white/60 rounded-xl">
 							<p className="text-sm font-semibold text-slate-700 mb-1">
 								Plan B
 							</p>

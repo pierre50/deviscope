@@ -1,12 +1,33 @@
-import type { ProjectAnalysis, ProjectCategory } from "@deviscope/shared";
+import type { ProjectCategory } from "@deviscope/shared";
 import { getCategoryComparisonContext } from "./getCategoryComparisonContext";
+
+export interface PreparedQuoteData {
+	entreprise: string;
+	totalHt: number;
+	totalTtc: number;
+	postes: Array<{
+		label: string;
+		totalHt: number;
+		totalTtc: number;
+	}>;
+}
+
+export interface ComparisonTableRow {
+	poste: string;
+	[key: string]: string | number;
+	ecartMax: string;
+	alerte?: string;
+}
 
 export function buildComparisonPrompt(
 	category: ProjectCategory,
-	simulation: ProjectAnalysis | null,
-	quotes: ProjectAnalysis[],
+	simulation: any | null,
+	preparedQuotes: PreparedQuoteData[],
+	tableauComparatif: ComparisonTableRow[],
 ): string {
 	const categoryContext = getCategoryComparisonContext(category);
+
+	const nomEntreprises = preparedQuotes.map((q) => q.entreprise).join(", ");
 
 	return `Tu es Expert Consultant en comparaison de devis pour le secteur "${category}".
 
@@ -14,116 +35,139 @@ ${categoryContext}
 
 📊 DONNÉES FOURNIES :
 
+🏢 ENTREPRISES À COMPARER :
+${preparedQuotes
+	.map(
+		(q, i) => `
+${i + 1}. **${q.entreprise}**
+   - Total HT: ${q.totalHt.toFixed(2)} €
+   - Total TTC: ${q.totalTtc.toFixed(2)} €
+   - Nombre de postes: ${q.postes.length}
+`,
+	)
+	.join("\n")}
+
 ${
 	simulation
 		? `
 🔮 SIMULATION DE RÉFÉRENCE :
-${JSON.stringify(simulation.data, null, 2)}
+   - Total estimé: ${simulation.data?.chiffrage?.totalTtcProbable || "N/A"} €
+   - Fourchette: ${simulation.data?.chiffrage?.fourchetteEstimation?.min || "N/A"} € - ${simulation.data?.chiffrage?.fourchetteEstimation?.max || "N/A"} €
 `
 		: `
-⚠️ PAS DE SIMULATION DISPONIBLE
+⚠️ PAS DE SIMULATION DE RÉFÉRENCE
 Tu compareras uniquement les devis entre eux.
 `
 }
 
-📄 DEVIS À COMPARER (${quotes.length}) :
-${quotes
+📋 TABLEAU COMPARATIF SYNTHÉTIQUE :
+${JSON.stringify(tableauComparatif, null, 2)}
+
+📄 DÉTAILS COMPLETS DES POSTES PAR ENTREPRISE :
+${preparedQuotes
 	.map(
 		(q, i) => `
---- DEVIS ${i + 1} ---
-${JSON.stringify(q.data, null, 2)}
+--- ENTREPRISE ${i + 1}: ${q.entreprise} ---
+${q.postes
+	.map(
+		(p) =>
+			`  • ${p.label}: ${p.totalHt.toFixed(2)} € HT / ${p.totalTtc.toFixed(2)} € TTC`,
+	)
+	.join("\n")}
+Total: ${q.totalHt.toFixed(2)} € HT / ${q.totalTtc.toFixed(2)} € TTC
 `,
 	)
 	.join("\n")}
 
 🎯 MISSION :
 
-1. **ANALYSE COMPARATIVE** :
+1. **ANALYSE COMPARATIVE CHIFFRÉE** :
    - Comparer les prix totaux et détails des postes
    - Identifier les écarts significatifs (> 15%)
-   - Détecter les postes manquants ou en surplus
-   - Évaluer la cohérence des quantités/métrés
+   - Quantifier les différences en € et %
+   - Évaluer la cohérence des postes
 
-2. **CONFORMITÉ** :
+2. **DÉTECTION DES ANOMALIES** :
+   - Signaler les prix anormalement bas/hauts (potentiel risque qualité)
+   - Identifier les postes manquants critiques
+   - Détecter les postes suspects ou ambigus
+   - Analyser la complétude des devis
+
+3. **CONFORMITÉ & LÉGALITÉ** :
    - Vérifier les mentions légales obligatoires
    - Contrôler les garanties et assurances
    - Valider les délais et conditions de paiement
+   - Signaler les manques
 
-3. **POINTS DE VIGILANCE** :
-   - Signaler les red flags (prix anormalement bas/hauts)
-   - Identifier les ambiguïtés ou imprécisions
-   - Détecter les éventuels oublis critiques
-
-4. **RECOMMANDATION** :
+4. **SCORING & RECOMMANDATION** :
    ${
 			simulation
-				? "- Comparer avec la simulation de référence"
+				? "- Comparer chaque devis avec la simulation de référence"
 				: "- Identifier le meilleur rapport qualité/prix"
 		}
-   - Classer les devis (meilleur → moins bon)
-   - Justifier le classement de manière objective
+   - Noter chaque devis (0-10)
+   - Classer objectivement
+   - Justifier chaque note
 
-FORMAT JSON STRICT :
+FORMAT JSON STRICT (respecte exactement cette structure) :
 
 {
-  "synthese_executive": "Résumé en 2-3 phrases de la comparaison",
-  
-  "tableau_comparatif": [
-    {
-      "poste": "Main d'œuvre",
-      ${quotes.map((_, i) => `"devis_${i + 1}": "450 €"`).join(",\n      ")},
-      ${simulation ? '"simulation": "400-500 €",' : ""}
-      "ecart_max": "15%",
-      "alerte": "Devis 2 anormalement bas"
-    }
-  ],
+  "synthese_executive": "Résumé en 2-3 phrases comparant les devis, les écarts de prix et les différences clés",
   
   "analyse_par_devis": [
     {
-      "devis_id": "Position 1 ou 2 ou 3...",
-      "entreprise": "Nom si disponible",
-      "total_ht": 0,
-      "total_ttc": 0,
-      "points_forts": [
-        "Garantie décennale valide",
-        "Détails précis des postes"
-      ],
-      "points_faibles": [
-        "Pas de mention des délais",
-        "Prix élevé sur poste X"
-      ],
+      "rang": 1,
+      "entreprise": "Nom exact de l'entreprise",
+      "totalHt": 0,
+      "totalTtc": 0,
+      "noteGlobale": 8.5,
       "conformite": {
-        "mentions_legales": true,
+        "mentionsLegales": true,
         "assurances": true,
         "garanties": true,
-        "delais": false
+        "delais": true
       },
-      "note_globale": 7.5
+      "pointsForts": [
+        "Point fort 1",
+        "Point fort 2"
+      ],
+      "pointsFaibles": [
+        "Point faible 1"
+      ],
+      "justificationNote": "Explication détaillée de la note"
     }
   ],
   
   "alertes_critiques": [
     {
-      "type": "prix_anormal" | "mention_manquante" | "incoherence" | "autre",
-      "devis_concerne": "Devis 2",
-      "description": "Prix 40% inférieur à la moyenne - risque qualité",
-      "gravite": "haute" | "moyenne" | "faible"
+      "type": "prix_anormal" | "conformite" | "incoherence" | "manque_critique",
+      "entreprise": "Nom entreprise",
+      "description": "Description détaillée du problème",
+      "gravite": "haute" | "moyenne" | "faible",
+      "montantImpacte": "3000 €",
+      "recommandation": "Action à prendre"
     }
   ],
   
   ${
 		simulation
 			? `
-  "ecart_simulation": {
-    "devis_le_plus_proche": "Devis 1",
-    "ecart_moyen": "+12%",
-    "postes_conformes": ["Matériaux", "Main d'œuvre"],
-    "postes_divergents": [
+  "ecart_vs_simulation": {
+    "devisLePlusProche": "Nom entreprise",
+    "ecartMoyen": "+12%",
+    "devisConformes": [
       {
-        "poste": "Dépose",
-        "simulation": "150-200 €",
-        "devis": "350 €",
-        "justification": "Surface supérieure à l'estimation initiale"
+        "entreprise": "Nom",
+        "ecart": "+8%",
+        "justification": "Écart justifié par..."
+      }
+    ],
+    "devisDivergents": [
+      {
+        "entreprise": "Nom",
+        "ecart": "+45%",
+        "raison": "Probable: surcoût sur main d'œuvre",
+        "alerte": true
       }
     ]
   },
@@ -134,51 +178,49 @@ FORMAT JSON STRICT :
   "classement_final": [
     {
       "rang": 1,
-      "devis": "Devis 1",
-      "note": 8.5,
-      "justification": "Meilleur rapport qualité/prix, complet, conforme"
+      "entreprise": "Nom entreprise",
+      "noteGlobale": 8.5,
+      "totalTtc": 5802.76,
+      "justification": "Raisons du classement en 1-2 phrases"
     },
     {
       "rang": 2,
-      "devis": "Devis 3",
-      "note": 7.0,
-      "justification": "Prix correct mais manque détails sur garanties"
-    },
-    {
-      "rang": 3,
-      "devis": "Devis 2",
-      "note": 5.5,
-      "justification": "Prix très bas, absence d'assurance décennale"
+      "entreprise": "Nom entreprise",
+      "noteGlobale": 7.0,
+      "totalTtc": 6500,
+      "justification": "Raisons du classement"
     }
   ],
   
   "recommandation_finale": {
-    "devis_recommande": "Devis 1",
+    "devisRecommande": "Nom entreprise",
     "raisons": [
-      "Conformité totale aux normes",
-      "Détails exhaustifs",
-      "Entreprise certifiée Qualibat",
-      "Prix cohérent avec le marché"
+      "Raison 1",
+      "Raison 2",
+      "Raison 3"
     ],
     "conditions": [
-      "Vérifier la date de validité du devis",
-      "Demander un échéancier de paiement"
+      "Condition 1 à vérifier",
+      "Condition 2"
     ],
-    "alternatives": "Si budget serré, négocier avec Devis 3 sur les délais"
+    "alternatives": "Si budget limité, considérez [Entreprise 2] en négociant sur [détail]",
+    "scoreGlobal": 8.5
   },
   
-  "next_steps": [
+  "prochaines_etapes": [
     "Contacter l'entreprise recommandée sous 48h",
-    "Vérifier les assurances via les organismes officiels",
-    "Prévoir une visite technique avant signature"
+    "Vérifier les assurances via INSEE/organismes officiels",
+    "Prévoir visite technique avant signature"
   ]
 }
 
 ⚠️ RÈGLES STRICTES :
-- Reste OBJECTIF et FACTUEL (pas de jugement personnel)
-- Base-toi sur des CRITÈRES MESURABLES (prix, conformité, détails)
+- Reste OBJECTIF et FACTUEL (critères mesurables uniquement)
+- Base-toi sur les DONNÉES FOURNIES (prix, postes, conformité)
 - Signale SYSTÉMATIQUEMENT les mentions légales manquantes
-- Ne recommande JAMAIS un devis non conforme (assurances, garanties)
+- Ne recommande JAMAIS un devis non conforme (sauf si justifié en alerte)
+- Quantifie tous les écarts en € et %
 - Si tous les devis ont des problèmes, dis-le clairement
-`;
+- Utilise les noms d'entreprises EXACTS fournis
+- N'ajoute JAMAIS d'hypothèses non sourcées`;
 }
