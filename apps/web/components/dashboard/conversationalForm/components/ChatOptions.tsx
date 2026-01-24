@@ -85,7 +85,7 @@ export const ChatOptions = ({
 	const getColorClasses = (scheme = "gray", isSelected = false) => {
 		if (isSelected) {
 			const selectedColors = {
-				blue: "border-primary bg-primary/10 text-primary",
+				blue: "border-blue-500 bg-blue-50 text-blue-700",
 				purple: "border-purple-500 bg-purple-50 text-purple-700",
 				emerald: "border-emerald-500 bg-emerald-50 text-emerald-700",
 				orange: "border-orange-500 bg-orange-50 text-orange-700",
@@ -95,7 +95,7 @@ export const ChatOptions = ({
 		}
 
 		const hoverColors = {
-			blue: "hover:border-primary hover:bg-primary/10/50 text-primary",
+			blue: "hover:border-blue-500 hover:bg-blue-50/50 text-blue-600",
 			purple: "hover:border-purple-500 hover:bg-purple-50/50 text-purple-600",
 			emerald:
 				"hover:border-emerald-500 hover:bg-emerald-50/50 text-emerald-600",

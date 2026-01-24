@@ -78,9 +78,11 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 			"L'estimation est prête. Vous pouvez maintenant affiner le résultat, comparer vos devis ou trouver un professionnel.",
 		options: [
 			{
+				// TODO si simulation existe déjà change le text en refaireSimulation
 				label: "Obtenir mon estimation IA",
 				value: "CATEGORY_SELECTION",
 				iconName: "Sparkles",
+				colorScheme: "blue",
 				description:
 					"Je vais chiffrer moi-même les réparations pour voir si elles correspondent à votre budget ou vos devis.",
 				nextStep: "CATEGORY_SELECTION",
@@ -88,30 +90,35 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 			{
 				label: "Comparer avec un ou plusieurs devis",
 				value: "DEVIS_START",
+				colorScheme: "emerald",
 				iconName: "FileSearch",
 				description:
 					"Vérifiez la cohérence des tarifs et prestations de vos documents par rapport à mon expertise.",
 				nextStep: "DEVIS_START",
 			},
 			{
-				label: "Affiner ou modifier l'expertise",
-				value: "REFINE_ANALYSIS",
-				iconName: "PlusCircle",
-				description:
-					"Ajoutez des photos, des détails oubliés ou modifiez vos informations pour plus de précision.",
-				nextStep: "ADD_MORE_DETAILS",
-			},
-			{
 				label: "Trouver un pro autour de moi",
 				value: "FIND_LOCAL_PRO",
 				iconName: "MapPin",
+				colorScheme: "purple",
 				description: "Voir les entreprises recommandées dans votre secteur.",
 				nextStep: "PRO_SEARCH_RADIUS",
+			},
+			{
+				value: "SIGNATURE",
+				label: "Signer un Devis",
+				description:
+					"Ajouter votre signature, la date et la mention 'Bon pour accord' sur un PDF.",
+				iconName: "PenTool",
+				tag: "signature",
+				colorScheme: "orange",
+				nextStep: "SIGN_START",
 			},
 			{
 				label: "Terminer et archiver le projet",
 				value: "FINISH_AND_ARCHIVE",
 				iconName: "Archive",
+				colorScheme: "gray",
 				description:
 					"Le projet sera classé dans vos archives et vous serez redirigé vers votre tableau de bord.",
 				actionStep: "ARCHIVE_AND_REDIRECT",

@@ -12,6 +12,7 @@ import type {
 	SyncChatStateFn,
 } from "@deviscope/shared";
 import { toast } from "sonner";
+import { useProject } from "@/context/ProjectContext";
 import { apiClient } from "@/lib/api-client";
 
 interface UseExpertiseProps {
@@ -46,6 +47,7 @@ export const useExpertise = ({
 	projectId,
 	setIsAnalyzing,
 }: UseExpertiseProps) => {
+	const { setAnalyses } = useProject();
 	const handleStartExpertise = async () => {
 		if (!projectId) {
 			toast.error("Erreur de session", {
@@ -76,6 +78,8 @@ export const useExpertise = ({
 				projectPayload,
 			);
 			const aiData = response.data;
+
+			setAnalyses((prev) => [aiData, ...prev]);
 
 			setFiles((prev) => prev.map((f) => ({ ...f, status: "success" })));
 

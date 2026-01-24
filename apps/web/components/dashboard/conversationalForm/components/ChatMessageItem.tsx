@@ -131,7 +131,7 @@ export const ChatMessageItem = ({
 								: isPureFile
 									? "bg-transparent border-none shadow-none"
 									: role === "user"
-										? "bg-slate-900 text-white rounded-tr-none shadow-sm"
+										? "bg-slate-700 text-white rounded-tr-none shadow-sm"
 										: "bg-white text-gray-800 border border-slate-200 rounded-tl-none shadow-sm",
 						)}
 					>

@@ -14,7 +14,6 @@ import {
 	MapPin,
 	TrendingUp,
 } from "lucide-react";
-import { useEffect, useState } from "react";
 import { ComparisonDetail } from "@/components/dashboard/ComparisonDetail";
 import { DocumentGrid } from "@/components/dashboard/DocumentGrid";
 import { QuoteAnalysisDetail } from "@/components/dashboard/QuoteAnalysisDetail";
@@ -30,32 +29,11 @@ import {
 	SheetTrigger,
 } from "@/components/ui/sheet";
 import { useProject } from "@/context/ProjectContext";
-import { apiClient } from "@/lib/api-client";
 
 export default function ExpertisePage() {
-	const { project, loading: projectLoading } = useProject();
-	const [analyses, setAnalyses] = useState<ProjectAnalysis[]>([]);
-	const [loadingAnalysis, setLoadingAnalysis] = useState(true);
+	const { project, loading, analyses } = useProject();
 
-	useEffect(() => {
-		async function fetchAnalyses() {
-			if (!project?.id) return;
-			try {
-				const response = await apiClient.get(
-					`/projects/${project.id}/analysis`,
-				);
-				// Le backend renvoie maintenant un tableau d'analyses
-				setAnalyses(Array.isArray(response.data) ? response.data : []);
-			} catch (err) {
-				console.error("Erreur lors de la récupération des analyses");
-			} finally {
-				setLoadingAnalysis(false);
-			}
-		}
-		fetchAnalyses();
-	}, [project?.id]);
-
-	if (projectLoading || loadingAnalysis) {
+	if (loading) {
 		return (
 			<div className="flex h-screen items-center justify-center">
 				<Loader2 className="animate-spin h-8 w-8 text-primary" />
@@ -71,7 +49,7 @@ export default function ExpertisePage() {
 		project?.files?.filter((f) => f.type.startsWith("image/")) || [];
 
 	const confidence = simulation?.metadata?.confidenceIndex || 0;
-	
+
 	return (
 		<div className="max-w-7xl mx-auto space-y-8">
 			{/* 1. SECTION SIMULATION (L'ESTIMATION IA) */}
