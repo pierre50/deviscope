@@ -5,11 +5,11 @@ import type {
 } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import { ProjectService } from "@/services/project.service";
-import { ScraperService } from "@/services/scraper.service";
+//import { ScraperService } from "@/services/scraper.service";
 
 export async function projectRoutes(fastify: FastifyInstance) {
 	const projectService = new ProjectService(fastify);
-	const scraperService = new ScraperService(fastify);
+	//const scraperService = new ScraperService(fastify);
 
 	fastify.get("/", async (request, reply) => {
 		try {

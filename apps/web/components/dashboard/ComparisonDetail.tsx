@@ -12,58 +12,60 @@ import {
 import { CircularGauge } from "../ui/CircularGauge";
 import { StatusBadge } from "../ui/StatusBadge";
 
+type AnalysisComparisonData = {
+	syntheseExecutive?: string;
+	nextSteps?: string[];
+	classementFinal?: Array<{
+		rang: number;
+		note: number;
+		devis: string;
+		justification: string;
+	}>;
+	alertesCritiques?: Array<{
+		type: string;
+		gravite: string;
+		description: string;
+		devisConcerne: string;
+		montantImpacte?: string;
+		recommandation?: string;
+	}>;
+	ecartVsSimulation: any;
+	analyseParDevis?: Array<{
+		devisId: string;
+		entreprise?: string;
+		totalHt: number;
+		totalTtc: number;
+		noteGlobale: number;
+		conformite?: {
+			delais?: boolean;
+			garanties?: boolean;
+			assurances?: boolean;
+			mentionsLegales?: boolean;
+		};
+		pointsForts?: string[];
+		pointsFaibles?: string[];
+	}>;
+	tableauComparatif?: Array<{
+		poste: string;
+		[key: string]: any;
+		ecartMax?: string;
+		alerte?: string;
+	}>;
+	recommandationFinale?: {
+		devisRecommande?: string;
+		raisons?: string[];
+		conditions?: string[];
+		alternatives?: string;
+	};
+};
 interface ComparisonDetailProps {
 	analysis?: {
-		data?: {
-			syntheseExecutive?: string;
-			nextSteps?: string[];
-			classementFinal?: Array<{
-				rang: number;
-				note: number;
-				devis: string;
-				justification: string;
-			}>;
-			alertesCritiques?: Array<{
-				type: string;
-				gravite: string;
-				description: string;
-				devisConcerne: string;
-				montantImpacte?: string;
-				recommandation?: string;
-			}>;
-			analyseParDevis?: Array<{
-				devisId: string;
-				entreprise?: string;
-				totalHt: number;
-				totalTtc: number;
-				noteGlobale: number;
-				conformite?: {
-					delais?: boolean;
-					garanties?: boolean;
-					assurances?: boolean;
-					mentionsLegales?: boolean;
-				};
-				pointsForts?: string[];
-				pointsFaibles?: string[];
-			}>;
-			tableauComparatif?: Array<{
-				poste: string;
-				[key: string]: any;
-				ecartMax?: string;
-				alerte?: string;
-			}>;
-			recommandationFinale?: {
-				devisRecommande?: string;
-				raisons?: string[];
-				conditions?: string[];
-				alternatives?: string;
-			};
-		};
+		data?: AnalysisComparisonData;
 	};
 }
 
 export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
-	const data = analysis?.data ?? {};
+	const data = (analysis?.data ?? {}) as AnalysisComparisonData;
 	const classementFinal = data.classementFinal ?? [];
 	const alertesCritiques = data.alertesCritiques ?? [];
 	const analyseParDevis = data.analyseParDevis ?? [];
@@ -71,13 +73,11 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 	const recommandationFinale = data.recommandationFinale;
 	const topDevis = classementFinal[0];
 
-	// Extraire les noms de colonnes dynamiques du tableau
-	const colonnesDevis =
-		tableauComparatif.length > 0
-			? Object.keys(tableauComparatif[0]).filter(
-					(k) => !["poste", "ecartMax", "alerte"].includes(k),
-				)
-			: [];
+	const colonnesDevis = tableauComparatif?.[0]
+		? Object.keys(tableauComparatif[0]).filter(
+				(k) => !["poste", "ecartMax", "alerte"].includes(k),
+			)
+		: [];
 
 	if (!analysis?.data) {
 		return (
