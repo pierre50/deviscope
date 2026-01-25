@@ -10,6 +10,8 @@ import Fastify, {
 } from "fastify";
 import supabasePlugin from "@/plugins/supabase";
 import { apiRoutes } from "@/routes/api";
+import { cleanupOldJobs, initializeQueue } from "@/services/jobs/jobQueue";
+import { setupAnalyzeWorker } from "./services/jobs/analyzeWorker";
 import { stripeWebhook } from "./webhooks/stripe.webhook";
 
 declare module "fastify" {
@@ -34,13 +36,13 @@ interface EnvConfig {
 	SUPABASE_URL: string;
 	SUPABASE_ANON_KEY: string;
 	SUPABASE_SERVICE_ROLE_KEY: string;
-	REPLICATE_API_TOKEN: string;
 	NODE_ENV: string;
 	PORT: string;
 	STRIPE_SECRET_KEY: string;
 	STRIPE_WEBHOOK_SECRET: string;
 	OPENAI_API_KEY: string;
 	INSEE_API_KEY: string;
+	REDIS_URL: string;
 }
 
 declare module "fastify" {
@@ -60,13 +62,13 @@ const schema = {
 		"SUPABASE_URL",
 		"SUPABASE_ANON_KEY",
 		"SUPABASE_SERVICE_ROLE_KEY",
-		"REPLICATE_API_TOKEN",
 		"BACKEND_URL",
 		"FRONTEND_URL",
 		"STRIPE_SECRET_KEY",
 		"STRIPE_WEBHOOK_SECRET",
 		"OPENAI_API_KEY",
 		"INSEE_API_KEY",
+		"REDIS_URL",
 	],
 	properties: {
 		BACKEND_URL: { type: "string", default: "http://localhost:3002" },
@@ -74,7 +76,6 @@ const schema = {
 		SUPABASE_URL: { type: "string" },
 		SUPABASE_ANON_KEY: { type: "string" },
 		SUPABASE_SERVICE_ROLE_KEY: { type: "string" },
-		REPLICATE_API_TOKEN: { type: "string" },
 		NODE_ENV: {
 			type: "string",
 			enum: ["development", "production", "test"],
@@ -85,6 +86,7 @@ const schema = {
 		STRIPE_WEBHOOK_SECRET: { type: "string" },
 		OPENAI_API_KEY: { type: "string" },
 		INSEE_API_KEY: { type: "string" },
+		REDIS_URL: { type: "string" },
 	},
 };
 
@@ -153,7 +155,28 @@ const start = async (): Promise<void> => {
 
 		await fastify.register(stripeWebhook, { prefix: "/api/webhooks" });
 
+		initializeQueue(fastify);
+
 		await fastify.register(apiRoutes, { prefix: "/api" });
+
+		try {
+			await setupAnalyzeWorker(fastify);
+			console.log("✅ Job worker started");
+		} catch (err) {
+			fastify.log.warn(
+				{ err },
+				"⚠️ Job worker failed to start (Redis unavailable?)",
+			);
+		}
+
+		setInterval(
+			() => {
+				cleanupOldJobs(7).catch((err) =>
+					fastify.log.warn("Cleanup jobs failed:", err),
+				);
+			},
+			60 * 60 * 1000,
+		);
 
 		const port = Number(fastify.config.PORT) || 3002;
 		await fastify.listen({ port, host: "0.0.0.0" });

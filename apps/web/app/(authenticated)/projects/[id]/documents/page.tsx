@@ -10,7 +10,7 @@ import { useProject } from "@/context/ProjectContext";
 import { apiClient } from "@/lib/api-client";
 
 export default function ProjectDocumentsPage() {
-	const { project, setProject } = useProject();
+	const { project, files, setFiles, refreshFiles } = useProject();
 
 	const [searchTerm, setSearchTerm] = useState("");
 
@@ -18,23 +18,16 @@ export default function ProjectDocumentsPage() {
 		try {
 			await apiClient.delete(`/projects/${project?.id}/documents/${fileId}`);
 
-			if (setProject) {
-				setProject((prev) => {
-					if (!prev) return prev;
-					return {
-						...prev,
-						files: prev.files.filter((f) => f.id !== fileId),
-					};
-				});
-			}
+			setFiles((prev) => prev.filter((f) => f.id !== fileId));
 
 			toast.success("Document supprimé");
 		} catch (error) {
 			toast.error("Erreur lors de la suppression");
+			await refreshFiles();
 		}
 	};
 
-	const filteredFiles = (project?.files || []).filter((f) =>
+	const filteredFiles = files.filter((f) =>
 		f.name.toLowerCase().includes(searchTerm.toLowerCase()),
 	);
 

@@ -4,6 +4,7 @@ import type {
 	UpdateProjectBody,
 } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
+import { getJobStatus } from "@/services/jobs/jobQueue";
 import { ProjectService } from "@/services/project.service";
 //import { ScraperService } from "@/services/scraper.service";
 
@@ -95,7 +96,7 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		}
 	});
 
-	fastify.post<{ Body: AnalyseProjectBody }>(
+	/*fastify.post<{ Body: AnalyseProjectBody }>(
 		"/:id/analyze",
 		async (request, reply) => {
 			const { id } = request.params as { id: string };
@@ -111,7 +112,92 @@ export async function projectRoutes(fastify: FastifyInstance) {
 				return reply.status(500).send({ error: error.message });
 			}
 		},
+	);*/
+	fastify.post<{ Body: AnalyseProjectBody }>(
+		"/:id/analyze",
+		async (request, reply) => {
+			const { id } = request.params as { id: string };
+			const { chatState, category, type } = request.body;
+
+			try {
+				const job = await projectService.analyzeViaQueue(
+					id,
+					(request.user as any).id,
+					{ chatState, category, type },
+				);
+
+				return reply.status(202).send({ data: job });
+			} catch (error: any) {
+				return reply.status(500).send({ error: error.message });
+			}
+		},
 	);
+
+	fastify.get<{ Params: { id: string; jobId: string } }>(
+		"/:id/analyze/:jobId",
+		async (request, reply) => {
+			const { jobId } = request.params;
+
+			try {
+				const status = await getJobStatus(jobId);
+
+				const base = {
+					jobId: status.jobId,
+					progress: status.progress,
+				};
+				// Si complété, retourner les données
+				if (status.status === "completed") {
+					return reply.status(200).send({
+						data: {
+							...base,
+							status: "completed",
+							completedAt: status.completedAt,
+							result: status.data,
+						},
+					});
+				}
+
+				// Si échoué
+				if (status.status === "failed") {
+					return reply.status(400).send({
+						data: {
+							...base,
+							status: "failed",
+						},
+					});
+				}
+
+				return reply.status(200).send({
+					data: base,
+				});
+			} catch (error: any) {
+				return reply.status(404).send({ error: error.message });
+			}
+		},
+	);
+
+	fastify.patch<{
+		Params: { id: string; jobId: string };
+		Body: { processedAt: string };
+	}>("/:id/jobs/:jobId", async (request, reply) => {
+		const { id: projectId, jobId } = request.params;
+
+		try {
+			const userId = (request.user as any).id;
+
+			const data = await projectService.markJobAsProcessed(
+				jobId,
+				projectId,
+				userId,
+			);
+			return reply.status(200).send({ data });
+		} catch (err: any) {
+			fastify.log.error(`Error updating job ${jobId}:`, err);
+			return reply.status(500).send({
+				error: "Failed to update job",
+			});
+		}
+	});
 
 	fastify.post("/:id/upload", async (request, reply) => {
 		const { id } = request.params as { id: string };
@@ -169,6 +255,50 @@ export async function projectRoutes(fastify: FastifyInstance) {
 				.send({ error: error.message || "Erreur lors de la suppression" });
 		}
 	});
+
+	fastify.get<{ Params: { id: string } }>(
+		"/:id/jobs",
+		async (request, reply) => {
+			const { id: projectId } = request.params;
+			const userId = request.user?.id;
+
+			if (!userId) {
+				return reply.status(401).send({ error: "Unauthorized" });
+			}
+
+			try {
+				const jobs = await projectService.getActiveJobs(projectId, userId);
+
+				return reply.status(200).send({ data: jobs });
+			} catch (err: any) {
+				return reply.status(403).send({ error: err.message });
+			}
+		},
+	);
+
+	fastify.get<{ Params: { id: string } }>(
+		"/:id/files",
+		async (request, reply) => {
+			const { id: projectId } = request.params;
+			const userId = request.user?.id;
+
+			if (!userId) {
+				return reply.status(401).send({ error: "Unauthorized" });
+			}
+
+			try {
+				const files = await projectService.getProjectFiles(projectId, userId);
+
+				return reply.status(200).send({ data: files });
+			} catch (err: any) {
+				fastify.log.error(
+					`Error fetching files for project ${projectId}:`,
+					err,
+				);
+				return reply.status(403).send({ error: err.message });
+			}
+		},
+	);
 
 	fastify.get("/:projectId/files/:fileId/view", async (request, reply) => {
 		const { projectId, fileId } = request.params as {

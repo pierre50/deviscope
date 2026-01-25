@@ -18,6 +18,7 @@ import { AuthModal } from "@/components/auth/AuthModal";
 import { Button } from "@/components/ui/button";
 import { PROJECT_TREE } from "@/config/steps";
 import { useUser } from "@/context/UserContext";
+import { apiClient } from "@/lib/api-client";
 import { useCreateProject } from "../hooks/useCreateProject";
 import { useUpdateProject } from "../hooks/useUpdateProject";
 import { ChatHeader } from "./components/ChatHeader";
@@ -27,22 +28,19 @@ import { useChatLogic } from "./hooks/useChatLogic";
 import { useChatSync } from "./hooks/useChatSync";
 import { useExpertise } from "./hooks/useExpertise";
 import { useFileHandling } from "./hooks/useFileHandling";
+import { useJobsProgress } from "./hooks/useJobsProgress";
 
 interface ConversationalFormProps {
 	projectId?: string;
 	initialData?: Partial<Project> & { chatState: any };
-	files: ProjectFile[];
-	setFiles: React.Dispatch<React.SetStateAction<ProjectFile[]>>;
 }
 
 export const ConversationalForm = forwardRef(
-	(
-		{ projectId, initialData, files, setFiles }: ConversationalFormProps,
-		ref,
-	) => {
+	({ projectId, initialData }: ConversationalFormProps, ref) => {
 		const router = useRouter();
 		const { updateProject } = useUpdateProject(projectId);
 		const isFirstRender = useRef(true);
+		const hasHandledCompletion = useRef(false);
 
 		const { createProject, isCreating } = useCreateProject();
 		const { profile } = useUser();
@@ -55,8 +53,7 @@ export const ConversationalForm = forwardRef(
 			initialData?.chatState.currentStep || "START",
 		);
 
-		const [isAnalyzing, setIsAnalyzing] = useState(false);
-		const [isScraping, setIsScraping] = useState(false);
+		//const [isScraping, setIsScraping] = useState(false);
 		const [answers, setAnswers] = useState<ProjectAnswers>(
 			initialData?.chatState.answers || {},
 		);
@@ -73,7 +70,6 @@ export const ConversationalForm = forwardRef(
 
 		const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
-		const loading = isAnalyzing || isScraping;
 		const currentAction = useMemo<ProjectAnalysisType>(() => {
 			const SIMULATION_CATEGORIES = ["GLOBAL_COLLECT"];
 
@@ -102,6 +98,8 @@ export const ConversationalForm = forwardRef(
 			initialData?.category || "other",
 		);
 
+		const activeJobs = useJobsProgress(projectId);
+
 		const { syncChatState } = useChatSync({ projectId });
 
 		const {
@@ -115,7 +113,7 @@ export const ConversationalForm = forwardRef(
 			inputMode,
 			allowedFile,
 		} = useChatLogic({
-			setIsScraping,
+			//setIsScraping,
 			setCategory,
 			category,
 			setActiveGroupId,
@@ -142,15 +140,12 @@ export const ConversationalForm = forwardRef(
 			path,
 			messages,
 			setMessages,
-			files,
-			setFiles,
 			setAnswers,
 			currentStep,
 			answers,
 			projectId,
 			addMessage,
 			syncChatState,
-			setIsAnalyzing,
 			handleNext,
 			activeGroupId,
 		});
@@ -165,23 +160,20 @@ export const ConversationalForm = forwardRef(
 			currentStep,
 			setCurrentStep,
 			answers,
-			files,
-			setFiles,
 			projectId,
 			addMessage,
 			askStep,
 			syncChatState,
-			setIsAnalyzing,
 		});
+
+		const analyzeJob = activeJobs?.[0];
+		const isAnalyzing = !!analyzeJob;
 
 		const onFinalClick = async () => {
 			if (!profile) {
 				setIsAuthModalOpen(true);
 			} else {
 				await handleStartExpertise();
-				if (stepData.nextStep) {
-					handleNext(stepData.nextStep);
-				}
 			}
 		};
 
@@ -242,6 +234,32 @@ export const ConversationalForm = forwardRef(
 
 			// TODO: SYNC/SAVE avec le targetGroupId pour marquer le groupe comme "OUTDATED"
 		};
+
+		const handleAnalysisComplete = async (analyzeJob: any) => {
+			try {
+				await apiClient.patch(`/projects/${projectId}/jobs/${analyzeJob.id}`, {
+					processedAt: new Date().toISOString(),
+				});
+
+				hasHandledCompletion.current = true;
+				// Can you analyzeJob.result to display message
+				console.log(analyzeJob.result);
+				//setAnalyses();
+
+				handleNext(stepData.nextStep);
+			} catch (err) {
+				toast.error("Erreur lors de la finalisation de l'analyse");
+			}
+		};
+
+		// biome-ignore lint/correctness/useExhaustiveDependencies: onmounted init step
+		useEffect(() => {
+			if (analyzeJob?.status === "completed" && !hasHandledCompletion.current) {
+				hasHandledCompletion.current = true;
+
+				handleAnalysisComplete(analyzeJob);
+			}
+		}, [analyzeJob?.status]);
 
 		// biome-ignore lint/correctness/useExhaustiveDependencies: onmounted init step
 		useEffect(() => {
@@ -341,7 +359,6 @@ export const ConversationalForm = forwardRef(
 					setPath={setPath}
 					setLoopIndexes={setLoopIndexes}
 					setCurrentStep={setCurrentStep}
-					setFiles={setFiles}
 				/>
 				<div className="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50/30">
 					{isCreating && (
@@ -381,7 +398,7 @@ export const ConversationalForm = forwardRef(
 					{stepData.actionLabel && (
 						<div className="px-6 py-2 border-t bg-white flex justify-end">
 							<Button
-								disabled={!isStepValid() || loading}
+								disabled={!isStepValid() || !!analyzeJob}
 								onClick={async () => {
 									if (stepData.nextStep) {
 										handleNext(
@@ -411,27 +428,42 @@ export const ConversationalForm = forwardRef(
 					{stepData.actionStep === "START_ANALYSE" && (
 						<div className="flex flex-col items-center gap-4 pt-4">
 							<Button
-								className="bg-primary hover:scale-105 transition-all text-white px-8 py-6 rounded-md shadow-lg disabled:opacity-70 disabled:scale-100"
+								className="relative bg-primary hover:scale-105 transition-all text-white px-8 py-6 rounded-md shadow-lg disabled:opacity-100 overflow-hidden"
 								onClick={onFinalClick}
-								disabled={isAnalyzing} // Empêche le double clic
+								disabled={isAnalyzing}
 							>
-								{isAnalyzing ? (
-									<>
-										<Loader2 className="h-5 w-5 animate-spin mr-3" />
-										Analyse technique en cours...
-									</>
-								) : (
-									<>
-										<Rocket className="h-5 w-5 mr-2" />
-										Lancer l'expertise IA
-									</>
+								{/* Arrière-plan de progression (Layer inférieur) */}
+								{isAnalyzing && analyzeJob && analyzeJob.progress > 0 && (
+									<div
+										className="absolute inset-0 bg-white/20 transition-all duration-300 ease-out text-left"
+										style={{ width: `${analyzeJob.progress}%` }}
+									/>
 								)}
+
+								{/* Contenu du bouton (Layer supérieur) */}
+								<div className="relative z-10 flex items-center justify-center">
+									{isAnalyzing ? (
+										<>
+											<Loader2 className="h-5 w-5 animate-spin mr-3" />
+											<span>
+												{analyzeJob && analyzeJob.progress > 0
+													? `Analyse ${analyzeJob.progress}%`
+													: "Analyse technique..."}
+											</span>
+										</>
+									) : (
+										<>
+											<Rocket className="h-5 w-5 mr-2" />
+											Lancer l'expertise IA
+										</>
+									)}
+								</div>
 							</Button>
 
-							{/* Optionnel : Un petit texte de réassurance sous le bouton */}
+							{/* Message d'état optionnel sous le bouton */}
 							{isAnalyzing && (
-								<p className="text-[10px] text-slate-400 animate-pulse font-medium uppercase tracking-wider">
-									Nos modèles GPT-4o analysent vos documents et photos...
+								<p className="text-[10px] text-slate-400 animate-pulse uppercase font-bold tracking-widest">
+									Traitement des données en cours
 								</p>
 							)}
 						</div>
@@ -441,7 +473,7 @@ export const ConversationalForm = forwardRef(
 					onFileSelect={handleFileUpload}
 					allowedFileTypes={allowedFile}
 					onSendMessage={sendMessage}
-					mode={loading ? "none" : inputMode}
+					mode={isAnalyzing ? "none" : inputMode}
 					placeholder={getPlaceholder()}
 				/>
 

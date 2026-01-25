@@ -14,10 +14,9 @@ import type {
 import { toast } from "sonner";
 import { PROJECT_TREE } from "@/config/steps";
 import { useUser } from "@/context/UserContext";
-import { apiClient } from "@/lib/api-client";
 
 interface UseChatLogicProps {
-	setIsScraping: React.Dispatch<React.SetStateAction<boolean>>;
+	//setIsScraping: React.Dispatch<React.SetStateAction<boolean>>;
 	category: ProjectCategory;
 	setCategory: React.Dispatch<React.SetStateAction<ProjectCategory>>;
 	activeGroupId: string;
@@ -39,7 +38,7 @@ interface UseChatLogicProps {
 }
 
 export const useChatLogic = ({
-	setIsScraping,
+	//setIsScraping,
 	category,
 	setCategory,
 	setActiveGroupId,

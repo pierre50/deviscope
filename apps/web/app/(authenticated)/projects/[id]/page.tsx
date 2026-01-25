@@ -1,6 +1,5 @@
 "use client";
 
-import type { ProjectFile } from "@deviscope/shared";
 import {
 	AlertCircle,
 	AlertTriangle,
@@ -12,7 +11,7 @@ import {
 	Scale,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
 import { ConversationalForm } from "@/components/dashboard/conversationalForm/ConversationalForm";
 import { DocumentGrid } from "@/components/dashboard/DocumentGrid";
 import { Badge } from "@/components/ui/badge";
@@ -31,8 +30,7 @@ import { useProject } from "@/context/ProjectContext";
 export default function ProjectPage() {
 	const formRef = useRef<any>(null);
 	const router = useRouter();
-	const { project, analyses } = useProject();
-	const [files, setFiles] = useState<ProjectFile[]>(project?.files || []);
+	const { project, files, analyses } = useProject();
 
 	const lastSimulation = useMemo(
 		() => analyses?.find((a) => a.type === "simulation")?.data,
@@ -67,8 +65,6 @@ export default function ProjectPage() {
 				<ConversationalForm
 					ref={formRef}
 					projectId={project.id}
-					files={files}
-					setFiles={setFiles}
 					initialData={project}
 				/>
 			</div>

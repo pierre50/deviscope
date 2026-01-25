@@ -8,6 +8,7 @@ import type {
 	ProjectAnswers,
 	ProjectCategory,
 	ProjectFile,
+	ProjectJob,
 	StepId,
 	SyncChatStateFn,
 } from "@deviscope/shared";
@@ -25,13 +26,10 @@ interface UseExpertiseProps {
 	currentStep: StepId;
 	setCurrentStep: React.Dispatch<React.SetStateAction<StepId>>;
 	answers: ProjectAnswers;
-	files: ProjectFile[];
-	setFiles: React.Dispatch<React.SetStateAction<ProjectFile[]>>;
 	projectId?: string;
 	addMessage: AddMessageFn;
 	askStep: AskStepFn;
 	syncChatState: SyncChatStateFn;
-	setIsAnalyzing: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const useExpertise = ({
@@ -43,21 +41,12 @@ export const useExpertise = ({
 	messages,
 	currentStep,
 	answers,
-	setFiles,
 	projectId,
-	setIsAnalyzing,
 }: UseExpertiseProps) => {
-	const { setAnalyses } = useProject();
-	const handleStartExpertise = async () => {
-		if (!projectId) {
-			toast.error("Erreur de session", {
-				description:
-					"Le projet n'a pas pu être initialisé. Veuillez réessayer.",
-			});
-			return;
-		}
+	const { refreshJobs } = useProject();
 
-		setIsAnalyzing(true);
+	const createAnalysisJob = async (): Promise<string> => {
+		if (!projectId) throw new Error("Project ID manquant");
 
 		const projectPayload: AnalyseProjectBody = {
 			category,
@@ -72,47 +61,27 @@ export const useExpertise = ({
 			},
 		};
 
+		const enqueueResponse = await apiClient.post(
+			`/projects/${projectId}/analyze`,
+			projectPayload,
+		);
+		const newJob: ProjectJob = enqueueResponse.data as ProjectJob;
+
+		if (!newJob?.id) throw new Error("DB Job ID non reçu");
+
+		// Refetch les jobs au lieu de mettre à jour le state manuellement
+		await refreshJobs();
+
+		return newJob.id;
+	};
+
+	const handleStartExpertise = async () => {
+		if (!projectId) return toast.error("Erreur de session");
+
 		try {
-			const response = await apiClient.post(
-				`/projects/${projectId}/analyze`,
-				projectPayload,
-			);
-			const aiData = response.data;
-
-			setAnalyses((prev) => [aiData, ...prev]);
-
-			setFiles((prev) => prev.map((f) => ({ ...f, status: "success" })));
-
-			let updatedMessages = messages.filter((m) => m.type !== "options");
-
-			if (aiData.messages && Array.isArray(aiData.messages)) {
-				for (const aiMsg of aiData.messages) {
-					updatedMessages = [
-						...updatedMessages,
-						{
-							id: crypto.randomUUID(),
-							role: "bot",
-							groupId: activeGroupId,
-							type: aiMsg.type || "text",
-							stepId: currentStep,
-							content: aiMsg.content,
-							fileData: aiMsg.fileData,
-						},
-					];
-				}
-			}
-
-			return { updatedMessages, answers };
-		} catch (error) {
-			console.error("Erreur expertise:", error);
-
-			toast.error("Analyse interrompue", {
-				description:
-					"Le serveur d'IA n'a pas pu traiter vos documents. Veuillez réessayer.",
-				duration: 5000,
-			});
-		} finally {
-			setIsAnalyzing(false);
+			await createAnalysisJob();
+		} catch (err) {
+			toast.error("Impossible de lancer l'analyse");
 		}
 	};
 

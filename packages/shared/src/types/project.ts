@@ -146,6 +146,15 @@ export type AnalyseProjectBody = {
 	chatState: ChatState;
 };
 
+export type ProjectJob = {
+	id: string;
+	jobId: string;
+	progress: number;
+	status: string;
+	result: any;
+	processedAt?: Date;
+};
+
 export interface UpdateProjectBody {
 	name?: string;
 	category?: ProjectCategory;
@@ -169,6 +178,7 @@ export interface Project {
 	totalAmount?: number;
 	chatState: ChatState;
 	status?: "pending" | "archived";
+	activeJobs?: ProjectJob[];
 }
 
 export type ProjectListItem = Pick<

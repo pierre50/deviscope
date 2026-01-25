@@ -1,13 +1,12 @@
 "use client";
 
-import type { Project, ProjectFile } from "@deviscope/shared";
+import type { ChatState, Project } from "@deviscope/shared";
 import { useEffect, useState } from "react";
 import { ConversationalForm } from "@/components/dashboard/conversationalForm/ConversationalForm";
 
 export default function LandingPage() {
-	const [files, setFiles] = useState<ProjectFile[]>([]);
 	const [initialData, setInitialData] = useState<
-		Partial<Project> & { chatState: any }
+		Partial<Project> & { chatState: ChatState }
 	>();
 	const [isLoading, setIsLoading] = useState(true);
 
@@ -40,11 +39,7 @@ export default function LandingPage() {
 			</div>
 
 			<div className="w-full max-w-4xl aspect-[4/5] md:aspect-video max-h-[750px] bg-white rounded-md shadow-2xl shadow-primary/10 border border-slate-200 overflow-hidden relative">
-				<ConversationalForm
-					files={files}
-					initialData={initialData}
-					setFiles={setFiles}
-				/>
+				<ConversationalForm initialData={initialData} />
 			</div>
 		</div>
 	);

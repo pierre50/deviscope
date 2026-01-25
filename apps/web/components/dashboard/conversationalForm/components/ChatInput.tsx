@@ -86,6 +86,7 @@ export const ChatInput = ({
 						: "focus:ring-black/5 text-gray-700",
 				)}
 				value={inputValue}
+				disabled={!isTextAllowed}
 				onChange={(evt) => setInputValue(evt.target.value)}
 				placeholder={placeholder}
 				onKeyDown={(e) => {

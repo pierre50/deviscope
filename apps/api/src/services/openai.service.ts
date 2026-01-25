@@ -3,7 +3,7 @@ import OpenAI from "openai";
 import { generateComparison } from "@/ai/comparison/generateComparison";
 import { generateQuoteAnalysis } from "@/ai/quote/generateQuoteAnalysis";
 import { generateSimulation } from "@/ai/simulation/generateSimulation";
-import { randomDelay } from "@/utils/utils";
+//import { randomDelay } from "@/utils/utils";
 import { SireneService } from "./sirene.service";
 
 export class AIService {
@@ -36,7 +36,7 @@ export class AIService {
 
 	/*
 	 NO FONCTIONAL YET
-	*/
+	
 	async generateImmoSimulation(scrapedData: any) {
 		const BATCH_SIZE = 5;
 		const images = scrapedData.images;
@@ -173,5 +173,5 @@ Fournis une synthèse complète en JSON uniquement :
 				batchesProcessed: analyses.length,
 			},
 		};
-	}
+	}*/
 }

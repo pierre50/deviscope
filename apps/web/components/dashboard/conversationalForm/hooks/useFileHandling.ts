@@ -24,13 +24,10 @@ interface UseFileHandlingProps {
 	setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
 	currentStep: StepId;
 	answers: ProjectAnswers;
-	files: ProjectFile[];
-	setFiles: React.Dispatch<React.SetStateAction<ProjectFile[]>>;
 	projectId?: string;
 	addMessage: AddMessageFn;
 	syncChatState: SyncChatStateFn;
 	setAnswers: React.Dispatch<React.SetStateAction<ProjectAnswers>>;
-	setIsAnalyzing: React.Dispatch<React.SetStateAction<boolean>>;
 	handleNext: HandleNextFn;
 }
 
@@ -44,14 +41,11 @@ export const useFileHandling = ({
 	setAnswers,
 	currentStep,
 	answers,
-	files,
-	setFiles,
 	projectId,
 	addMessage,
 	syncChatState,
-	setIsAnalyzing,
 }: UseFileHandlingProps) => {
-	const { setProject } = useProject();
+	const { setFiles, files } = useProject();
 	const stepData = PROJECT_TREE[currentStep] || {
 		inputMode: "mixed",
 		allowedFileTypes: "all",
@@ -133,12 +127,10 @@ export const useFileHandling = ({
 		}
 
 		if (isPdf) {
-			setIsAnalyzing(true);
 			try {
 				const scan = await quickScanFile(file);
 
 				if (scan.type !== "DEVIS") {
-					setIsAnalyzing(false);
 					return addMessage("bot", {
 						content:
 							"Ce PDF ne ressemble pas à un devis. Vérifiez qu'il contient bien des prix et des prestations.",
@@ -146,13 +138,11 @@ export const useFileHandling = ({
 				}
 			} catch (error) {
 				console.error("Erreur lors du scan:", error);
-				setIsAnalyzing(false);
 				return addMessage("bot", {
 					content:
 						"Désolé, je n'ai pas réussi à lire ce PDF. Assurez-vous qu'il n'est pas corrompu ou protégé.",
 				});
 			} finally {
-				setIsAnalyzing(false);
 			}
 		}
 
@@ -170,19 +160,6 @@ export const useFileHandling = ({
 				const finalFile = data.file;
 
 				setFiles((prev) => [...prev, finalFile]);
-				setProject((prev) => {
-					if (!prev) return prev;
-
-					const alreadyExists = (prev.files || []).some(
-						(f) => f.id === finalFile.id,
-					);
-					if (alreadyExists) return prev;
-
-					return {
-						...prev,
-						files: [...(prev.files || []), finalFile],
-					};
-				});
 				await completeFileChatInteraction(finalFile);
 			} catch (error) {
 				console.error("Erreur upload:", error);

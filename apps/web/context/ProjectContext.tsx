@@ -1,6 +1,11 @@
 "use client";
 
-import type { Project, ProjectAnalysis } from "@deviscope/shared";
+import type {
+	Project,
+	ProjectAnalysis,
+	ProjectFile,
+	ProjectJob,
+} from "@deviscope/shared";
 import type React from "react";
 import {
 	createContext,
@@ -13,23 +18,35 @@ import { apiClient } from "@/lib/api-client";
 
 type ProjectContextType = {
 	project: Project | null;
-	setAnalyses: React.Dispatch<React.SetStateAction<ProjectAnalysis[]>>;
+	jobs: ProjectJob[];
+	files: ProjectFile[];
+	analyses: ProjectAnalysis[];
 	setProject: React.Dispatch<React.SetStateAction<Project | null>>;
-	analyses: any[]; // On stocke les analyses ici
+	setJobs: React.Dispatch<React.SetStateAction<ProjectJob[]>>;
+	setFiles: React.Dispatch<React.SetStateAction<ProjectFile[]>>;
+	setAnalyses: React.Dispatch<React.SetStateAction<ProjectAnalysis[]>>;
 	loading: boolean;
 	refreshProject: () => Promise<void>;
-	refreshAnalyses: () => Promise<void>; // Pour rafraîchir sans recharger tout le projet
+	refreshJobs: () => Promise<void>;
+	refreshFiles: () => Promise<void>;
+	refreshAnalyses: () => Promise<void>;
 };
 
 const ProjectContext = createContext<ProjectContextType | undefined>(undefined);
 
 const fallbackProjectContext: ProjectContextType = {
 	project: null,
-	setProject: () => {},
-	setAnalyses: () => {},
+	jobs: [],
+	files: [],
 	analyses: [],
+	setProject: () => {},
+	setJobs: () => {},
+	setFiles: () => {},
+	setAnalyses: () => {},
 	loading: false,
 	refreshProject: async () => {},
+	refreshJobs: async () => {},
+	refreshFiles: async () => {},
 	refreshAnalyses: async () => {},
 };
 
@@ -41,8 +58,28 @@ export function ProjectProvider({
 	projectId: string;
 }) {
 	const [project, setProject] = useState<Project | null>(null);
+	const [jobs, setJobs] = useState<ProjectJob[]>([]);
+	const [files, setFiles] = useState<ProjectFile[]>([]);
 	const [analyses, setAnalyses] = useState<ProjectAnalysis[]>([]);
 	const [loading, setLoading] = useState(true);
+
+	const fetchJobs = useCallback(async () => {
+		try {
+			const res = await apiClient.get(`/projects/${projectId}/jobs`);
+			setJobs(res.data || []);
+		} catch (error) {
+			console.error("Erreur chargement jobs:", error);
+		}
+	}, [projectId]);
+
+	const fetchFiles = useCallback(async () => {
+		try {
+			const res = await apiClient.get(`/projects/${projectId}/files`);
+			setFiles(res.data || []);
+		} catch (error) {
+			console.error("Erreur chargement files:", error);
+		}
+	}, [projectId]);
 
 	const fetchAnalyses = useCallback(async () => {
 		try {
@@ -56,11 +93,14 @@ export function ProjectProvider({
 	const fetchProject = async () => {
 		setLoading(true);
 		try {
-			const [projectRes] = await Promise.all([
-				apiClient.get(`/projects/${projectId}`),
+			await Promise.all([
+				apiClient
+					.get(`/projects/${projectId}`)
+					.then((res) => setProject(res.data)),
+				fetchJobs(),
+				fetchFiles(),
 				fetchAnalyses(),
 			]);
-			setProject(projectRes.data);
 		} catch (error) {
 			console.error("Erreur chargement projet:", error);
 		} finally {
@@ -78,11 +118,17 @@ export function ProjectProvider({
 		<ProjectContext.Provider
 			value={{
 				project,
-				setProject,
-				setAnalyses,
+				jobs,
+				files,
 				analyses,
+				setProject,
+				setJobs,
+				setFiles,
+				setAnalyses,
 				loading,
 				refreshProject: fetchProject,
+				refreshJobs: fetchJobs,
+				refreshFiles: fetchFiles,
 				refreshAnalyses: fetchAnalyses,
 			}}
 		>

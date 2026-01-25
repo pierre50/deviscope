@@ -33,7 +33,6 @@ interface ChatHeaderProps {
 	setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
 	setCurrentStep: React.Dispatch<React.SetStateAction<StepId>>;
 	setAnswers: React.Dispatch<React.SetStateAction<ProjectAnswers>>;
-	setFiles: React.Dispatch<React.SetStateAction<ProjectFile[]>>;
 }
 
 export function ChatHeader({
@@ -46,7 +45,6 @@ export function ChatHeader({
 	setPath,
 	setLoopIndexes,
 	setCurrentStep,
-	setFiles,
 }: ChatHeaderProps) {
 	const { profile } = useUser();
 
@@ -67,7 +65,6 @@ export function ChatHeader({
 
 		const startStep = "START";
 		setCurrentStep(startStep);
-		setFiles([]);
 
 		toast.success("La session a été réinitialisée.");
 	};

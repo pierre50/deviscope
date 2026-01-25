@@ -14,62 +14,15 @@ import type {
 	QuoteAnalysisContext,
 	SimulationContext,
 } from "@deviscope/shared";
-import { validateProjectFile } from "@deviscope/shared";
+import { type ProjectJob, validateProjectFile } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import { PDFParse } from "pdf-parse";
 import { fromBuffer } from "pdf2pic";
 import { optimizeImage } from "@/utils/image";
 import { mapToCamel } from "@/utils/mapping";
 import { CreditsService } from "./credits.service";
+import { enqueueAnalysis } from "./jobs/jobQueue";
 import { AIService } from "./openai.service";
-
-const FAKE_DATA = {
-	breakdown: {
-		details_generaux: [
-			{
-				item: "Réparation de l'infiltration",
-				remarque:
-					"Dépend de l'origine de l'infiltration (toiture, gouttière, etc.).",
-				estimation_paliers: "1500€ - 3000€",
-			},
-			{
-				item: "Traitement des murs",
-				remarque: "Nettoyage et traitement anti-moisissure.",
-				estimation_paliers: "1000€ - 2000€",
-			},
-			{
-				item: "Réfection des finitions",
-				remarque: "Reprise de l'enduit et peinture.",
-				estimation_paliers: "500€ - 2000€",
-			},
-		],
-		total_ttc_probable: 4500,
-		fourchette_estimation: {
-			max: 7000,
-			min: 3000,
-		},
-	},
-	expertise:
-		"La photo montre un mur avec des traces d'humidité importantes, probablement dues à une infiltration d'eau. Cela peut être causé par une fuite de toiture, un problème de gouttière ou une infiltration par les murs extérieurs. Les dommages visibles incluent des taches d'humidité et potentiellement de la moisissure.",
-	priceRange: {
-		max: 7000,
-		min: 3000,
-	},
-	devisMarkdown:
-		"Génère un RAPPORT D'EXPERTISE complet. \n# Expertise : Mur avec traces d'humidité\n## 1. Diagnostic des dommages\nLe mur présente des traces d'humidité importantes, probablement dues à une infiltration d'eau. Cela pourrait être causé par une fuite de toiture, un problème de gouttière ou une infiltration par les murs extérieurs.\n## 2. Analyse des coûts par scénarios (Min / Réaliste / Pessimiste)\n- **Min** : 3000€\n- **Réaliste** : 4500€\n- **Pessimiste** : 7000€\n## 3. Verdict de l'expert\nIl est crucial de traiter l'origine de l'infiltration pour éviter des dommages structurels plus graves. Réparation nécessaire pour éviter la détérioration.",
-	technicalPoints: [
-		"Identifier et réparer la source de l'infiltration d'eau.",
-		"Traiter les murs avec un produit anti-moisissure.",
-		"Consulter un professionnel pour une évaluation complète.",
-	],
-};
-
-const PROJECT_DETAILS_SELECT = `
-    *,
-    files:project_files(
-        id, name, url, type, size, status, created_at, project_id
-    )
-`;
 
 export class ProjectService {
 	private creditsService: CreditsService;
@@ -107,7 +60,7 @@ export class ProjectService {
 	async getById(id: string, userId: string) {
 		const { data, error } = await this.fastify.supabase
 			.from("projects")
-			.select(PROJECT_DETAILS_SELECT)
+			.select("*")
 			.eq("id", id)
 			.eq("user_id", userId)
 			.single();
@@ -130,7 +83,7 @@ export class ProjectService {
 				chat_state: payload.chatState,
 				user_id: payload.userId,
 			})
-			.select(PROJECT_DETAILS_SELECT)
+			.select("*")
 			.single();
 
 		if (error) throw error;
@@ -163,7 +116,7 @@ export class ProjectService {
 			.update(updateData)
 			.eq("id", id)
 			.eq("user_id", userId)
-			.select(PROJECT_DETAILS_SELECT)
+			.select("*")
 			.single();
 
 		if (error) throw error;
@@ -206,7 +159,62 @@ export class ProjectService {
 		return true;
 	}
 
-	async analyze(
+	async getActiveJobs(
+		projectId: string,
+		userId: string,
+	): Promise<ProjectJob[]> {
+		await this.verifyProjectOwnership(projectId, userId);
+
+		const { data, error } = await this.fastify.supabase
+			.from("project_jobs")
+			.select("*")
+			.eq("project_id", projectId)
+			.is("processed_at", null)
+			.in("status", ["pending", "processing", "completed"])
+			.order("created_at", { ascending: false });
+
+		if (error) throw error;
+		return mapToCamel<ProjectJob[]>(data);
+	}
+
+	async getProjectFiles(
+		projectId: string,
+		userId: string,
+	): Promise<ProjectFile[]> {
+		await this.verifyProjectOwnership(projectId, userId);
+
+		const { data, error } = await this.fastify.supabase
+			.from("project_files")
+			.select("*")
+			.eq("project_id", projectId)
+			.order("created_at", { ascending: false });
+
+		if (error) throw error;
+		return mapToCamel<ProjectFile[]>(data);
+	}
+
+	async markJobAsProcessed(
+		jobId: string,
+		projectId: string,
+		userId: string,
+	): Promise<ProjectJob> {
+		await this.verifyProjectOwnership(projectId, userId);
+
+		const { data, error } = await this.fastify.supabase
+			.from("project_jobs")
+			.update({
+				processed_at: new Date().toISOString(),
+			})
+			.eq("id", jobId)
+			.eq("project_id", projectId)
+			.select()
+			.single();
+
+		if (error) throw error;
+		return mapToCamel<ProjectJob>(data);
+	}
+
+	async analyzeViaQueue(
 		id: string,
 		userId: string,
 		context: {
@@ -215,10 +223,47 @@ export class ProjectService {
 			category: ProjectCategory;
 		},
 	) {
-		const project = await this.getById(id, userId);
-		if (!project) throw new Error("Projet non trouvé ou accès refusé");
+		await this.verifyProjectOwnership(id, userId);
 
-		const { chatState, type, category } = context;
+		const job = await enqueueAnalysis({
+			projectId: id,
+			userId,
+			chatState: context.chatState,
+			type: context.type,
+			category: context.category,
+		});
+
+		const { data: jobRecord, error } = await this.fastify.supabase
+			.from("project_jobs")
+			.insert({
+				project_id: id,
+				type: context.type,
+				status: "pending",
+				progress: 0,
+				job_id: job,
+			})
+			.select()
+			.single();
+
+		if (error || !jobRecord)
+			throw new Error("Impossible de créer le job en DB");
+
+		return mapToCamel<ProjectJob>(jobRecord);
+	}
+
+	async analyze(
+		projectId: string,
+		userId: string,
+		context: {
+			chatState: ChatState;
+			type: ProjectAnalysisType;
+			category: ProjectCategory;
+			onProgress: (progress: number, status?: string) => Promise<void>;
+		},
+	) {
+		await this.verifyProjectOwnership(projectId, userId);
+
+		const { chatState, type, category, onProgress } = context;
 		if (!category) {
 			throw new Error("Erreur lors de l'analyse la categorie et manquante");
 		}
@@ -227,7 +272,7 @@ export class ProjectService {
 			await this.creditsService.useCredits(
 				userId,
 				1,
-				`Analyse du projet: ${id}`,
+				`Analyse du projet: ${projectId}`,
 			);
 		} catch (error: any) {
 			if (error.message === "INSUFFICIENT_CREDITS") {
@@ -238,8 +283,12 @@ export class ProjectService {
 			throw error;
 		}
 
+		if (onProgress) {
+			await onProgress(20);
+		}
+
 		this.fastify.log.info(
-			{ id, userId },
+			{ projectId, userId },
 			"🚀 Crédit débité, début de l'analyse",
 		);
 
@@ -247,7 +296,7 @@ export class ProjectService {
 		switch (type) {
 			case "simulation": {
 				const { history, fileContents, pastAnalyses, postalCode } =
-					await this.prepareSimulationContext(chatState, project.id, userId);
+					await this.prepareSimulationContext(chatState, projectId, userId);
 
 				aiResult = await this.aiService.generateSimulation({
 					category,
@@ -256,11 +305,16 @@ export class ProjectService {
 					pastAnalyses,
 					postalCode,
 				});
+
+				if (onProgress) {
+					await onProgress(60);
+				}
+
 				break;
 			}
 			case "quote_analysis": {
 				const { history, simulationResult, quoteFiles } =
-					await this.prepareQuoteAnalysisContext(chatState, project.id, userId);
+					await this.prepareQuoteAnalysisContext(chatState, projectId, userId);
 
 				aiResult = await this.aiService.generateQuoteAnalysis({
 					category,
@@ -268,6 +322,11 @@ export class ProjectService {
 					simulation: simulationResult,
 					files: quoteFiles,
 				});
+
+				if (onProgress) {
+					await onProgress(60);
+				}
+
 				break;
 			}
 			default:
@@ -281,7 +340,7 @@ export class ProjectService {
 		const { data: analysis, error: analysisError } = await this.fastify.supabase
 			.from("project_analyses")
 			.insert({
-				project_id: id,
+				project_id: projectId,
 				type,
 				group_id: chatState.activeGroupId,
 				user_id: userId,
@@ -302,7 +361,7 @@ export class ProjectService {
 
 		// 🔥 COMPARAISON AUTOMATIQUE
 		const comparisonContext = await this.prepareComparisonContext(
-			project.id,
+			projectId,
 			userId,
 		);
 
@@ -313,7 +372,7 @@ export class ProjectService {
 			this.shouldTriggerAutoComparison(comparisonContext)
 		) {
 			this.fastify.log.info(
-				{ projectId: id },
+				{ projectId },
 				"✨ Déclenchement comparaison automatique",
 			);
 
@@ -327,7 +386,7 @@ export class ProjectService {
 					await this.fastify.supabase
 						.from("project_analyses")
 						.insert({
-							project_id: id,
+							project_id: projectId,
 							type: "comparison",
 							group_id: chatState.activeGroupId,
 							user_id: userId,
@@ -408,12 +467,11 @@ export class ProjectService {
 		size: number,
 		baseUrl: string,
 	) {
-		const project = await this.getById(projectId, userId);
-		if (!project) throw new Error("Projet non trouvé ou accès refusé");
+		const files = await this.getProjectFiles(projectId, userId);
 
 		const validation = validateProjectFile(
 			{ name: fileName, size, type: mimeType },
-			project.files || [],
+			files || [],
 		);
 
 		if (!validation.isValid) {
@@ -727,5 +785,21 @@ export class ProjectService {
 		}
 
 		return false;
+	}
+
+	private async verifyProjectOwnership(
+		projectId: string,
+		userId: string,
+	): Promise<void> {
+		const { data, error } = await this.fastify.supabase
+			.from("projects")
+			.select("id")
+			.eq("id", projectId)
+			.eq("user_id", userId)
+			.single();
+
+		if (error || !data) {
+			throw new Error("Project not found or unauthorized");
+		}
 	}
 }
