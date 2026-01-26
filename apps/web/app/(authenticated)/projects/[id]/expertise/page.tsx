@@ -1,6 +1,5 @@
 "use client";
 
-import type { ProjectAnalysis } from "@deviscope/shared"; // Importe ton type ici
 import {
 	AlertTriangle,
 	ArrowRight,
@@ -31,7 +30,7 @@ import {
 import { useProject } from "@/context/ProjectContext";
 
 export default function ExpertisePage() {
-	const { project, loading, analyses } = useProject();
+	const { loading, analyses, files } = useProject();
 
 	if (loading) {
 		return (
@@ -41,12 +40,10 @@ export default function ExpertisePage() {
 		);
 	}
 
-	// --- FILTRAGE DES DONNÉES ---
 	const simulation = analyses.find((a) => a.type === "simulation");
 	const quoteAnalyses = analyses.filter((a) => a.type === "quote_analysis");
 	const comparison = analyses.find((a) => a.type === "comparison");
-	const photos =
-		project?.files?.filter((f) => f.type.startsWith("image/")) || [];
+	const photos = files?.filter((f) => f.type.startsWith("image/")) || [];
 
 	const confidence = simulation?.metadata?.confidenceIndex || 0;
 
@@ -377,7 +374,7 @@ export default function ExpertisePage() {
 						</h3>
 					</div>
 					<div className="bg-white p-4 rounded-md border border-slate-100">
-						<DocumentGrid files={project?.files || []} />
+						<DocumentGrid files={photos || []} />
 					</div>
 				</div>
 			</div>

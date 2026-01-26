@@ -7,16 +7,15 @@ import type {
 	ProjectAnalysisType,
 	ProjectAnswers,
 	ProjectCategory,
-	ProjectFile,
 	StepId,
 } from "@deviscope/shared";
 import { Loader2, Rocket } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { forwardRef, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { AuthModal } from "@/components/auth/AuthModal";
 import { Button } from "@/components/ui/button";
 import { PROJECT_TREE } from "@/config/steps";
+import { useProject } from "@/context/ProjectContext";
 import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 import { useCreateProject } from "../hooks/useCreateProject";
@@ -24,6 +23,7 @@ import { useUpdateProject } from "../hooks/useUpdateProject";
 import { ChatHeader } from "./components/ChatHeader";
 import { ChatInput } from "./components/ChatInput";
 import { ChatMessages } from "./components/ChatMessages";
+import { getAnalyseMessage } from "./helpers";
 import { useChatLogic } from "./hooks/useChatLogic";
 import { useChatSync } from "./hooks/useChatSync";
 import { useExpertise } from "./hooks/useExpertise";
@@ -32,11 +32,15 @@ import { useJobsProgress } from "./hooks/useJobsProgress";
 
 interface ConversationalFormProps {
 	projectId?: string;
+	preventStartAnalyze?: () => void;
 	initialData?: Partial<Project> & { chatState: any };
 }
 
 export const ConversationalForm = forwardRef(
-	({ projectId, initialData }: ConversationalFormProps, ref) => {
+	(
+		{ projectId, initialData, preventStartAnalyze }: ConversationalFormProps,
+		ref,
+	) => {
 		const router = useRouter();
 		const { updateProject } = useUpdateProject(projectId);
 		const isFirstRender = useRef(true);
@@ -44,6 +48,7 @@ export const ConversationalForm = forwardRef(
 
 		const { createProject, isCreating } = useCreateProject();
 		const { profile } = useUser();
+		const { setAnalyses } = useProject();
 
 		const [messages, setMessages] = useState<Message[]>(
 			initialData?.chatState.messages || [],
@@ -67,8 +72,6 @@ export const ConversationalForm = forwardRef(
 			initialData?.chatState.loopIndexes || {},
 		);
 		const [name, setName] = useState<string>(initialData?.name || "");
-
-		const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
 		const currentAction = useMemo<ProjectAnalysisType>(() => {
 			const SIMULATION_CATEGORIES = ["GLOBAL_COLLECT"];
@@ -171,7 +174,10 @@ export const ConversationalForm = forwardRef(
 
 		const onFinalClick = async () => {
 			if (!profile) {
-				setIsAuthModalOpen(true);
+				if (preventStartAnalyze) {
+					preventStartAnalyze();
+				}
+				router.push("/login");
 			} else {
 				await handleStartExpertise();
 			}
@@ -242,11 +248,30 @@ export const ConversationalForm = forwardRef(
 				});
 
 				hasHandledCompletion.current = true;
-				// Can you analyzeJob.result to display message
-				console.log(analyzeJob.result);
-				//setAnalyses();
 
-				handleNext(stepData.nextStep);
+				const { analysis, autoComparison } =
+					typeof analyzeJob.result === "string"
+						? JSON.parse(analyzeJob.result)
+						: analyzeJob.result || {};
+
+				setAnalyses((prev) =>
+					[analysis, autoComparison, ...prev].filter(Boolean),
+				);
+
+				const newMessages = [...messages];
+				const successMessage: Message = {
+					id: crypto.randomUUID(),
+					role: "bot",
+					content: getAnalyseMessage(analysis.type, analysis.data),
+					type: "text",
+					stepId: currentStep,
+					groupId: activeGroupId,
+				};
+				newMessages.push(successMessage);
+				handleNext(stepData.nextStep, {
+					value: "ANALYZE_DONE",
+					messages: newMessages,
+				});
 			} catch (err) {
 				toast.error("Erreur lors de la finalisation de l'analyse");
 			}
@@ -382,14 +407,18 @@ export const ConversationalForm = forwardRef(
 								executeAction(option.actionStep);
 							} else {
 								const targetStep = option.nextStep || stepData.nextStep;
-								handleNext(targetStep, option.label, option.value, {
+								handleNext(targetStep, {
+									label: option.label,
+									value: option.value,
 									fromOptions: true,
 								});
 							}
 						}}
 						onMultipleSelect={(stepId, label, value) => {
 							const targetStep = stepId || stepData.nextStep;
-							handleNext(targetStep, label, value, {
+							handleNext(targetStep, {
+								label,
+								value,
 								fromOptions: true,
 							});
 						}}
@@ -401,12 +430,10 @@ export const ConversationalForm = forwardRef(
 								disabled={!isStepValid() || !!analyzeJob}
 								onClick={async () => {
 									if (stepData.nextStep) {
-										handleNext(
-											stepData.nextStep,
-											stepData.actionLabel,
-											undefined,
-											{ hideInChat: true },
-										);
+										handleNext(stepData.nextStep, {
+											label: stepData.actionLabel,
+											hideInChat: true,
+										});
 									} else {
 										console.warn("Not next step founded");
 										// TODO: handle that
@@ -475,12 +502,6 @@ export const ConversationalForm = forwardRef(
 					onSendMessage={sendMessage}
 					mode={isAnalyzing ? "none" : inputMode}
 					placeholder={getPlaceholder()}
-				/>
-
-				<AuthModal
-					open={isAuthModalOpen}
-					defaultMode="signup"
-					onOpenChange={setIsAuthModalOpen}
 				/>
 			</div>
 		);

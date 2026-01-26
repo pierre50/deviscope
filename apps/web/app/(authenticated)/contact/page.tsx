@@ -8,20 +8,34 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { apiClient } from "@/lib/api-client";
 
 export default function ContactPage() {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [isSent, setIsSent] = useState(false);
 
-	const handleSubmit = async (e: React.FormEvent) => {
+	const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
 		setIsSubmitting(true);
 
-		setTimeout(() => {
-			setIsSubmitting(false);
+		const formData = new FormData(e.currentTarget);
+		const payload = {
+			name: formData.get("name") as string,
+			email: formData.get("email") as string,
+			message: formData.get("message") as string,
+			subject: formData.get("subject") as string,
+		};
+
+		try {
+			await apiClient.post("/contact", payload);
+
 			setIsSent(true);
-			toast.success("Message envoyé avec succès !");
-		}, 1500);
+			toast.success("Message envoyé !");
+		} catch (error: any) {
+			toast.error(error.message || "Erreur lors de l'envoi");
+		} finally {
+			setIsSubmitting(false);
+		}
 	};
 
 	return (
@@ -47,7 +61,7 @@ export default function ContactPage() {
 								<div>
 									<h3 className="font-semibold text-slate-900">Email</h3>
 									<p className="text-sm text-muted-foreground">
-										contact@deviscope.com
+										contact@deviscope.fr
 									</p>
 								</div>
 							</CardContent>
@@ -88,14 +102,23 @@ export default function ContactPage() {
 								<form onSubmit={handleSubmit} className="space-y-6">
 									<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 										<div className="space-y-2">
-											<label className="text-sm font-medium">Votre nom</label>
-											<Input placeholder="Jean Dupont" required />
+											<label htmlFor="name" className="text-sm font-medium">
+												Votre nom
+											</label>
+											<Input
+												id="name"
+												name="name"
+												placeholder="Jean Dupont"
+												required
+											/>
 										</div>
 										<div className="space-y-2">
-											<label className="text-sm font-medium">
+											<label htmlFor="email" className="text-sm font-medium">
 												Email professionnel
 											</label>
 											<Input
+												id="email"
+												name="email"
 												type="email"
 												placeholder="jean@entreprise.fr"
 												required
@@ -104,13 +127,24 @@ export default function ContactPage() {
 									</div>
 
 									<div className="space-y-2">
-										<label className="text-sm font-medium">Sujet</label>
-										<Input placeholder="Comment puis-je..." required />
+										<label htmlFor="subject" className="text-sm font-medium">
+											Sujet
+										</label>
+										<Input
+											id="subject"
+											name="subject"
+											placeholder="Comment puis-je..."
+											required
+										/>
 									</div>
 
 									<div className="space-y-2">
-										<label className="text-sm font-medium">Message</label>
+										<label htmlFor="message" className="text-sm font-medium">
+											Message
+										</label>
 										<Textarea
+											id="message"
+											name="message"
 											placeholder="Dites-nous en plus sur votre besoin..."
 											className="min-h-[150px] resize-none"
 											required

@@ -144,13 +144,13 @@ export default function ProjectPage() {
 							<div className="flex flex-wrap gap-1">
 								{lastQuoteAnalysis.expertAnalysis?.strengths
 									?.slice(0, 2)
-									.map((s, i) => (
+									.map((strength: any, i: number) => (
 										<Badge
 											key={i}
 											variant="secondary"
 											className="bg-emerald-100 text-emerald-700 text-[9px]"
 										>
-											+ {s}
+											+ {strength}
 										</Badge>
 									))}
 							</div>

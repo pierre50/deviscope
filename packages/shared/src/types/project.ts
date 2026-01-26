@@ -30,11 +30,13 @@ export type AskStepFn = (
 
 export type HandleNextFn = (
 	nextStep?: StepId,
-	label?: string,
-	value?: string,
 	params?: {
+		label?: string;
+		value?: string;
 		hideInChat?: boolean;
 		fromOptions?: boolean;
+		messages?: Message[];
+		answers?: ProjectAnswers[];
 	},
 ) => void;
 

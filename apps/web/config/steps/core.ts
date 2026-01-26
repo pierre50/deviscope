@@ -73,9 +73,7 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 	},
 
 	AFTER_ANALYSIS_HUB: {
-		question: "### 🔍 Analyse terminée ! Quelle est la suite ?",
-		description:
-			"L'estimation est prête. Vous pouvez maintenant affiner le résultat, comparer vos devis ou trouver un professionnel.",
+		question: "Que souhaitez-vous faire ?",
 		options: [
 			{
 				// TODO si simulation existe déjà change le text en refaireSimulation

@@ -2,6 +2,7 @@
 
 import type { ChatState, Project } from "@deviscope/shared";
 import { useEffect, useState } from "react";
+import { AuthModal } from "@/components/auth/AuthModal";
 import { ConversationalForm } from "@/components/dashboard/conversationalForm/ConversationalForm";
 
 export default function LandingPage() {
@@ -9,6 +10,7 @@ export default function LandingPage() {
 		Partial<Project> & { chatState: ChatState }
 	>();
 	const [isLoading, setIsLoading] = useState(true);
+	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
 	useEffect(() => {
 		const savedData = localStorage.getItem("temp_deviscope_project");
@@ -39,8 +41,16 @@ export default function LandingPage() {
 			</div>
 
 			<div className="w-full max-w-4xl aspect-[4/5] md:aspect-video max-h-[750px] bg-white rounded-md shadow-2xl shadow-primary/10 border border-slate-200 overflow-hidden relative">
-				<ConversationalForm initialData={initialData} />
+				<ConversationalForm
+					initialData={initialData}
+					preventStartAnalyze={() => setIsAuthModalOpen(true)}
+				/>
 			</div>
+			<AuthModal
+				open={isAuthModalOpen}
+				defaultMode="signup"
+				onOpenChange={setIsAuthModalOpen}
+			/>
 		</div>
 	);
 }

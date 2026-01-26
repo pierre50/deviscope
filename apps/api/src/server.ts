@@ -43,6 +43,7 @@ interface EnvConfig {
 	OPENAI_API_KEY: string;
 	INSEE_API_KEY: string;
 	REDIS_URL: string;
+	RESEND_API_KEY: string;
 }
 
 declare module "fastify" {
@@ -69,6 +70,7 @@ const schema = {
 		"OPENAI_API_KEY",
 		"INSEE_API_KEY",
 		"REDIS_URL",
+		"RESEND_API_KEY",
 	],
 	properties: {
 		BACKEND_URL: { type: "string", default: "http://localhost:3002" },
@@ -87,6 +89,7 @@ const schema = {
 		OPENAI_API_KEY: { type: "string" },
 		INSEE_API_KEY: { type: "string" },
 		REDIS_URL: { type: "string" },
+		RESEND_API_KEY: { type: "string" },
 	},
 };
 

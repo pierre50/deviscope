@@ -287,7 +287,7 @@ export const useChatLogic = ({
 		// LOGIQUE HORS-URL (Message classique)
 		updateAnswers(text);
 		if (!stepData.actionLabel && stepData.nextStep) {
-			handleNext(stepData.nextStep, undefined, text);
+			handleNext(stepData.nextStep, { value: text });
 		}
 	};
 
@@ -308,14 +308,12 @@ export const useChatLogic = ({
 		});
 	};
 
-	const handleNext: HandleNextFn = async (
-		nextStep,
-		label,
-		value,
-		params = {},
-	) => {
+	const handleNext: HandleNextFn = async (nextStep, params = {}) => {
+		const { label, value } = params;
 		let finalValue = value;
-		const cleanMessages = messages.filter((m) => m.type !== "options");
+		const cleanMessages = (params?.messages || messages).filter(
+			(m) => m.type !== "options",
+		);
 
 		let newCategory = category;
 		if (currentStep === "CATEGORY_SELECTION") {
@@ -328,12 +326,7 @@ export const useChatLogic = ({
 
 		let nextActiveGroupId = activeGroupId;
 
-		const SIMULATION_CATEGORIES = ["GLOBAL_COLLECT"];
-
-		if (
-			nextStep &&
-			["DEVIS_START", ...SIMULATION_CATEGORIES].includes(nextStep)
-		) {
+		if (value === "ANALYZE_DONE") {
 			nextActiveGroupId = crypto.randomUUID();
 			setActiveGroupId(nextActiveGroupId);
 		}

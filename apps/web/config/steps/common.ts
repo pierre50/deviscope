@@ -10,7 +10,7 @@ export const commonSteps: Partial<Record<string, StepConfig>> = {
 		allowedFileTypes: "all",
 		uploadSuccessMessage:
 			"Document bien reçu ! Vous pouvez en ajouter d'autres ou me donner plus de détails par écrit.",
-		actionLabel: "Je continue",
+		actionLabel: "J'ai terminer",
 		nextStep: "LOCATION_CHECK",
 	},
 
