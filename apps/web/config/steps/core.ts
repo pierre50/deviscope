@@ -10,7 +10,7 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 		options: [
 			{
 				value: "HAS_DOCS",
-				label: "🔍 Analyser mes Devis",
+				label: "Analyser mes Devis",
 				description: "Vérifier les prix ou comparer plusieurs offres reçues.",
 				iconName: "FileSearch",
 				colorScheme: "emerald",
@@ -19,23 +19,23 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 			},
 			{
 				value: "SIMULATION",
-				label: "📊 Simuler un Budget",
+				label: "Simuler un Budget",
 				description:
 					"Estimer le coût d'une réparation ou de travaux sur photo.",
 				iconName: "Calculator",
 				tag: "simulation",
 				colorScheme: "blue",
 			},
-			{
+			/*{
 				value: "SIGNATURE",
-				label: "✍️ Signer un Devis",
+				label: "Signer un Devis",
 				description:
 					"Ajouter votre signature, la date et la mention 'Bon pour accord' sur un PDF.",
 				iconName: "PenTool",
 				tag: "signature",
 				colorScheme: "orange",
 				nextStep: "SIGN_START",
-			},
+			},*/
 		],
 		nextStep: "CATEGORY_SELECTION",
 	},
@@ -49,26 +49,36 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 		options: [
 			{
 				value: "building",
-				label: "🏠 Bâtiment / Travaux",
+				label: "Habitat & Travaux",
 				tag: "Bâtiment",
+				iconName: "Home",
+				colorScheme: "blue",
+				description: "Rénovation, gros œuvre, électricité...",
 			},
 			{
 				value: "auto",
-				label: "🚗 Automobile / Moto",
-				tag: "Automobile",
-			},
-			{
-				value: "health",
-				label: "🦷 Santé / Dentaire",
-				tag: "Santé",
+				label: "Automobile & Moto",
+				tag: "Auto",
+				iconName: "Car",
+				colorScheme: "orange",
+				description: "Mécanique, carrosserie, entretien...",
 			},
 			{
 				value: "garden",
-				label: "🌳 Jardin / Paysagisme",
+				label: "Jardin & Extérieur",
 				tag: "Jardin",
+				iconName: "TreePine",
+				colorScheme: "emerald",
+				description: "Piscine, paysagisme, clôtures...",
 			},
-			{ value: "it", label: "💻 Informatique", tag: "Informatique" },
-			{ value: "other", label: "📦 Autre", tag: "Autre" },
+			{
+				value: "it",
+				label: "Services Pro & IT",
+				tag: "Informatique",
+				iconName: "Laptop",
+				colorScheme: "purple",
+				description: "Développement, consulting, design...",
+			},
 		],
 	},
 
@@ -94,7 +104,7 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 					"Vérifiez la cohérence des tarifs et prestations de vos documents par rapport à mon expertise.",
 				nextStep: "DEVIS_START",
 			},
-			{
+			/*{
 				label: "Trouver un pro autour de moi",
 				value: "FIND_LOCAL_PRO",
 				iconName: "MapPin",
@@ -111,7 +121,7 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 				tag: "signature",
 				colorScheme: "orange",
 				nextStep: "SIGN_START",
-			},
+			},*/
 			{
 				label: "Terminer et archiver le projet",
 				value: "FINISH_AND_ARCHIVE",

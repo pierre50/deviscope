@@ -6,15 +6,18 @@ import {
 	ArrowRight,
 	Building2,
 	Calculator,
+	Car,
 	Check,
 	FileSearch,
 	Home,
 	Key,
+	Laptop,
 	Layers,
 	MapPin,
 	PenTool,
 	PlusCircle,
 	Sparkles,
+	TreePine,
 	TrendingUp,
 } from "lucide-react";
 import { useState } from "react";
@@ -48,6 +51,9 @@ const iconMap = {
 	Archive,
 	ArrowRight,
 	Check,
+	Car,
+	Laptop,
+	TreePine,
 } as const;
 
 export const ChatOptions = ({

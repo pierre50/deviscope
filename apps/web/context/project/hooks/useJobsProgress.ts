@@ -1,14 +1,20 @@
 import { useEffect } from "react";
-import { useProject } from "@/context/ProjectContext";
 import { apiClient } from "@/lib/api-client";
+import type { ProjectContextType } from "../ProjectContext";
 
-export const useJobsProgress = (projectId?: string) => {
-	const { jobs, setJobs } = useProject();
-	const activeJobs = jobs.filter((j) => !j.processedAt);
+type UseJobsProgressProps = Pick<
+	ProjectContextType,
+	"jobs" | "setJobs" | "project"
+>;
 
+export const useJobsProgress = ({
+	jobs,
+	setJobs,
+	project,
+}: UseJobsProgressProps) => {
 	// biome-ignore lint/correctness/useExhaustiveDependencies: onmounted init step
 	useEffect(() => {
-		if (!projectId || !activeJobs.length) return;
+		if (!project?.id || !jobs.length) return;
 
 		let cancelled = false;
 		let timeoutId: NodeJS.Timeout;
@@ -16,8 +22,8 @@ export const useJobsProgress = (projectId?: string) => {
 		const pollAllJobs = async () => {
 			try {
 				const results = await Promise.all(
-					activeJobs.map((job) =>
-						apiClient.get(`/projects/${projectId}/analyze/${job.jobId}`),
+					jobs.map((job) =>
+						apiClient.get(`/projects/${project?.id}/analyze/${job.jobId}`),
 					),
 				);
 
@@ -60,7 +66,5 @@ export const useJobsProgress = (projectId?: string) => {
 			cancelled = true;
 			clearTimeout(timeoutId);
 		};
-	}, [projectId, activeJobs.length]);
-
-	return activeJobs;
+	}, [project?.id, jobs.length]);
 };

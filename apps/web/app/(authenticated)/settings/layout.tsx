@@ -1,13 +1,6 @@
 "use client";
 
-import {
-	Bell,
-	CreditCard,
-	LogOut,
-	Palette,
-	ShieldCheck,
-	User,
-} from "lucide-react";
+import { CreditCard, ShieldCheck, User } from "lucide-react";
 import { usePathname } from "next/navigation";
 import type React from "react";
 import { Button } from "@/components/ui/button";
@@ -63,11 +56,7 @@ export default function SettingsLayout({
 				backHref="/dashboard"
 				tabs={tabs}
 				actions={
-					<Button
-						onClick={logout}
-						variant="outline"
-						size="sm"
-					>
+					<Button onClick={logout} variant="outline" size="sm">
 						Déconnexion
 					</Button>
 				}

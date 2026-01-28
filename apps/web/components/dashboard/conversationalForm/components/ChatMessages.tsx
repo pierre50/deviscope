@@ -1,17 +1,11 @@
 "use client";
 
-import type {
-	Message,
-	OptionsMode,
-	StepConfigOption,
-	StepId,
-} from "@deviscope/shared";
+import type { OptionsMode, StepConfigOption, StepId } from "@deviscope/shared";
 import { useEffect, useRef } from "react";
+import { useConversationalForm } from "../context/ConversationalFormProvider";
 import { ChatMessageItem } from "./ChatMessageItem";
 
 interface ChatMessagesProps {
-	activeGroupId: string;
-	messages: Message[];
 	optionsMode?: OptionsMode;
 	onSaveEdit: (messageId: string, newContent: any, stepId: StepId) => void;
 	onSelect?: (option: StepConfigOption) => void;
@@ -23,13 +17,13 @@ interface ChatMessagesProps {
 }
 
 export const ChatMessages = ({
-	messages,
 	optionsMode,
-	activeGroupId,
 	onSelect,
 	onSaveEdit,
 	onMultipleSelect,
 }: ChatMessagesProps) => {
+	const { messages, activeGroupId } = useConversationalForm();
+
 	const scrollRef = useRef<HTMLDivElement>(null);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll needs to trigger whenever messages array updates
@@ -38,6 +32,8 @@ export const ChatMessages = ({
 			scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
 		}
 	}, [messages]);
+
+	console.log(messages);
 
 	return (
 		<div

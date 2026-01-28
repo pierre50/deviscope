@@ -1,52 +1,53 @@
 import type {
-	AddMessageFn,
 	AnalyseProjectBody,
-	AskStepFn,
-	LoopIndexes,
-	Message,
 	ProjectAnalysisType,
-	ProjectAnswers,
 	ProjectCategory,
-	ProjectFile,
 	ProjectJob,
-	StepId,
-	SyncChatStateFn,
 } from "@deviscope/shared";
+import { useMemo } from "react";
 import { toast } from "sonner";
-import { useProject } from "@/context/ProjectContext";
+import { useProject } from "@/context/project/ProjectProvider";
 import { apiClient } from "@/lib/api-client";
+import { useConversationalForm } from "../context/ConversationalFormProvider";
 
-interface UseExpertiseProps {
-	activeGroupId: string;
-	category: ProjectCategory;
-	currentAction: ProjectAnalysisType;
-	loopIndexes: LoopIndexes;
-	path: StepId[];
-	messages: Message[];
-	currentStep: StepId;
-	setCurrentStep: React.Dispatch<React.SetStateAction<StepId>>;
-	answers: ProjectAnswers;
-	projectId?: string;
-	addMessage: AddMessageFn;
-	askStep: AskStepFn;
-	syncChatState: SyncChatStateFn;
-}
+export const useExpertise = () => {
+	const { refreshJobs, project } = useProject();
+	const {
+		category,
+		currentStep,
+		loopIndexes,
+		messages,
+		answers,
+		activeGroupId,
+		path,
+	} = useConversationalForm();
 
-export const useExpertise = ({
-	activeGroupId,
-	category,
-	currentAction,
-	loopIndexes,
-	path,
-	messages,
-	currentStep,
-	answers,
-	projectId,
-}: UseExpertiseProps) => {
-	const { refreshJobs } = useProject();
+	const currentAction = useMemo<ProjectAnalysisType>(() => {
+		const SIMULATION_CATEGORIES = ["GLOBAL_COLLECT"];
+
+		const lastDevisIndex = path.lastIndexOf("DEVIS_START");
+
+		let lastSimuIndex = -1;
+		for (let i = path.length - 1; i >= 0; i--) {
+			if (SIMULATION_CATEGORIES.includes(path[i] as ProjectCategory)) {
+				lastSimuIndex = i;
+				break;
+			}
+		}
+
+		if (lastDevisIndex !== -1 && lastDevisIndex > lastSimuIndex) {
+			return "quote_analysis";
+		}
+
+		if (lastSimuIndex !== -1) {
+			return "simulation";
+		}
+
+		return "initial";
+	}, [path]);
 
 	const createAnalysisJob = async (): Promise<string> => {
-		if (!projectId) throw new Error("Project ID manquant");
+		if (!project?.id) throw new Error("Project ID manquant");
 
 		const projectPayload: AnalyseProjectBody = {
 			category,
@@ -62,7 +63,7 @@ export const useExpertise = ({
 		};
 
 		const enqueueResponse = await apiClient.post(
-			`/projects/${projectId}/analyze`,
+			`/projects/${project.id}/analyze`,
 			projectPayload,
 		);
 		const newJob: ProjectJob = enqueueResponse.data as ProjectJob;
@@ -76,7 +77,7 @@ export const useExpertise = ({
 	};
 
 	const handleStartExpertise = async () => {
-		if (!projectId) return toast.error("Erreur de session");
+		if (!project?.id) return toast.error("Erreur de session");
 
 		try {
 			await createAnalysisJob();

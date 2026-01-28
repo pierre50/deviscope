@@ -1,57 +1,27 @@
-import type {
-	AddMessageFn,
-	HandleNextFn,
-	LoopIndexes,
-	Message,
-	ProjectAnswers,
-	ProjectCategory,
-	ProjectFile,
-	StepId,
-	SyncChatStateFn,
-} from "@deviscope/shared";
+import type { Message, ProjectFile } from "@deviscope/shared";
 import { validateProjectFile } from "@deviscope/shared";
-import { PROJECT_TREE } from "@/config/steps";
-import { useProject } from "@/context/ProjectContext";
+import { useProject } from "@/context/project/ProjectProvider";
 import { apiClient } from "@/lib/api-client";
 import { quickScanFile } from "@/lib/scan";
+import { useConversationalForm } from "../context/ConversationalFormProvider";
 
-interface UseFileHandlingProps {
-	category: ProjectCategory;
-	activeGroupId: string;
-	loopIndexes: LoopIndexes;
-	path: StepId[];
-	messages: Message[];
-	setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
-	currentStep: StepId;
-	answers: ProjectAnswers;
-	projectId?: string;
-	addMessage: AddMessageFn;
-	syncChatState: SyncChatStateFn;
-	setAnswers: React.Dispatch<React.SetStateAction<ProjectAnswers>>;
-	handleNext: HandleNextFn;
-}
+export const useFileHandling = () => {
+	const { setFiles, files, project } = useProject();
 
-export const useFileHandling = ({
-	category,
-	activeGroupId,
-	loopIndexes,
-	path,
-	messages,
-	setMessages,
-	setAnswers,
-	currentStep,
-	answers,
-	projectId,
-	addMessage,
-	syncChatState,
-}: UseFileHandlingProps) => {
-	const { setFiles, files } = useProject();
-	const stepData = PROJECT_TREE[currentStep] || {
-		inputMode: "mixed",
-		allowedFileTypes: "all",
-		question: "",
-	};
-	const allowedFile = stepData.allowedFileTypes;
+	const {
+		category,
+		currentStep,
+		loopIndexes,
+		messages,
+		setMessages,
+		answers,
+		setAnswers,
+		activeGroupId,
+		path,
+		stepData,
+		syncChatState,
+		addMessage,
+	} = useConversationalForm();
 
 	const completeFileChatInteraction = async (file: ProjectFile) => {
 		const updatedAnswers = { ...answers };
@@ -98,7 +68,7 @@ export const useFileHandling = ({
 
 		setMessages(finalMessages);
 
-		if (projectId) {
+		if (project?.id) {
 			await syncChatState({
 				category,
 				stepId: currentStep,
@@ -119,7 +89,7 @@ export const useFileHandling = ({
 
 		const isPdf = file.type === "application/pdf";
 		const validation = validateProjectFile(file, files, {
-			allowedMode: allowedFile,
+			allowedMode: stepData.allowedFileTypes,
 		});
 
 		if (!validation.isValid) {
@@ -142,17 +112,16 @@ export const useFileHandling = ({
 					content:
 						"Désolé, je n'ai pas réussi à lire ce PDF. Assurez-vous qu'il n'est pas corrompu ou protégé.",
 				});
-			} finally {
 			}
 		}
 
-		if (projectId) {
+		if (project?.id) {
 			try {
 				const formData = new FormData();
 				formData.append("file", file);
 
 				const { data } = await apiClient.post(
-					`/projects/${projectId}/upload`,
+					`/projects/${project.id}/upload`,
 					formData,
 					true,
 				);
@@ -167,6 +136,7 @@ export const useFileHandling = ({
 					content: "Erreur lors de l'envoi du fichier au serveur.",
 				});
 			}
+		} else {
 		}
 	};
 

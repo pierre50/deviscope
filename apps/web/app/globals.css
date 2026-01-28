@@ -64,25 +64,27 @@
 
 @layer base {
   :root {
-  /* ----------------- Fond et texte ----------------- */
-    --background: 210 40% 98.5%;        /* Fond clair légèrement cassé */
-    --foreground: 222.2 47% 11.2%;     /* Texte principal */
+    /* ----------------- Fond et texte ----------------- */
+    --background: 215 25% 95%;         /* Un gris-bleu très léger pour créer du relief avec les cartes */
+    --foreground: 224 71% 4%;           /* Un noir bleuté très profond */
 
-    /* ----------------- Cartes et popovers ----------------- */
-    --card: 0 0% 100%;                  /* Fond carte blanc */
-    --card-foreground: 222.2 47% 11.2%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 47% 11.2%;
+    /* ----------------- Cartes ----------------- */
+    --card: 0 0% 100%;                  /* Le blanc des cartes va "pop" sur le fond gris-bleu */
+    --card-foreground: 224 71% 4%;
 
     /* ----------------- Couleurs principales ----------------- */
-    --primary: 243 75% 59%;             /* Indigo */
+    /* Un bleu royal profond qui fait moins "violet" */
+    --primary: 221 83% 53%;             
     --primary-foreground: 210 40% 98%;
 
-    --secondary: 222.2 47.4% 11.2%;     /* Slate profond */
+    /* ----------------- Couleurs secondaires ----------------- */
+    /* On utilise un Slate beaucoup plus froid */
+    --secondary: 215 28% 17%;           
     --secondary-foreground: 210 40% 98%;
 
-    --muted: 214 32% 91%;
-    --muted-foreground: 215.4 16.3% 44%;
+    /* ----------------- Muted (Pour le côté moins fade) ----------------- */
+    --muted: 215 20% 90%;
+    --muted-foreground: 215 16% 47%;
 
     --accent: 214 32% 91%;
     --accent-foreground: 222.2 47.4% 11.2%;
@@ -193,6 +195,9 @@
   body {
     @apply bg-background text-foreground;
   }
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 @layer utilities {
@@ -205,5 +210,4 @@
     break-after: page;
     page-break-after: always;
   }
-
 }

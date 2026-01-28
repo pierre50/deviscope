@@ -151,6 +151,9 @@ export type IconName =
 	| "MapPin"
 	| "Archive"
 	| "ArrowRight"
+	| "Car"
+	| "TreePine"
+	| "Laptop"
 	| "Check";
 
 export interface LoopConfig {

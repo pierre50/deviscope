@@ -167,6 +167,7 @@ export const ChatMessageItem = ({
 									/>
 
 									<input
+										aria-label="Sélectionner un fichier"
 										type="file"
 										ref={fileInputRef}
 										className="hidden"
@@ -222,7 +223,7 @@ export const ChatMessageItem = ({
 								{content && (
 									<div className="p-4">
 										{role === "bot" ? (
-											<div className="prose prose-sm max-w-none wrap-break-words text-gray-800">
+											<div className="prose prose-sm text-left max-w-none wrap-break-words text-gray-800">
 												<MarkdownRenderer content={(content as string) || ""} />
 												{description && (
 													<p className="mt-2 text-xs text-gray-500 italic border-t pt-2 border-gray-100">

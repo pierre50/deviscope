@@ -52,7 +52,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
 				pathname.startsWith("/dashboard") ||
 				pathname.startsWith("/projects")
 			) {
-				router.push("/login");
+				router.push("/");
 			}
 			return;
 		}

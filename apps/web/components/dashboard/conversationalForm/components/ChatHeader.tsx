@@ -1,12 +1,5 @@
 "use client";
 
-import type {
-	LoopIndexes,
-	Message,
-	ProjectAnswers,
-	ProjectFile,
-	StepId,
-} from "@deviscope/shared";
 import { RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -22,32 +15,26 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useUser } from "@/context/UserContext";
 import { Button } from "../../../ui/button";
+import { useConversationalForm } from "../context/ConversationalFormProvider";
 
 interface ChatHeaderProps {
-	messagesCount: number;
-	currentStep: StepId;
-	path: StepId[];
 	projectId?: string;
-	setLoopIndexes: React.Dispatch<React.SetStateAction<LoopIndexes>>;
-	setPath: React.Dispatch<React.SetStateAction<StepId[]>>;
-	setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
-	setCurrentStep: React.Dispatch<React.SetStateAction<StepId>>;
-	setAnswers: React.Dispatch<React.SetStateAction<ProjectAnswers>>;
 }
 
-export function ChatHeader({
-	messagesCount,
-	currentStep,
-	path,
-	projectId,
-	setMessages,
-	setAnswers,
-	setPath,
-	setLoopIndexes,
-	setCurrentStep,
-}: ChatHeaderProps) {
+export function ChatHeader({ projectId }: ChatHeaderProps) {
 	const { profile } = useUser();
+	const {
+		currentStep,
+		setCurrentStep,
+		setLoopIndexes,
+		setMessages,
+		setAnswers,
+		path,
+		setPath,
+		messages,
+	} = useConversationalForm();
 
+	const messagesCount = messages.length;
 	const isFinalStep = currentStep === "ANALYSE_CONFIRM";
 	const estimatedTotalSteps = 12;
 	const progressPercentage = isFinalStep

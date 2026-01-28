@@ -12,7 +12,15 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
 	const [mounted, setMounted] = useState(false);
 
-	const publicPages = ["/login", "/register", "/auth/reset-password", "/"];
+	const publicPages = [
+		"/",
+		"/login",
+		"/auth/reset-password",
+		"/contact",
+		"/terms",
+		"/privacy",
+		"/mentions",
+	];
 
 	useEffect(() => {
 		setMounted(true);
@@ -23,7 +31,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 			if (profile && isPublicPage) {
 				router.replace("/dashboard");
 			} else if (!profile && !isPublicPage) {
-				router.replace("/login");
+				router.replace("/");
 			}
 		}
 	}, [profile, loading, pathname, router]);

@@ -5,11 +5,11 @@ import { usePathname } from "next/navigation";
 import type React from "react";
 import { use } from "react";
 import { toast } from "sonner";
-import { useUpdateProject } from "@/components/dashboard/hooks/useUpdateProject";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { NavHeader } from "@/components/ui/nav-header";
-import { ProjectProvider, useProject } from "@/context/ProjectContext";
+import { useProjects } from "@/context/ProjectsContext";
+import { ProjectProvider, useProject } from "@/context/project/ProjectProvider";
 
 function ProjectSkeleton() {
 	return (
@@ -31,16 +31,27 @@ function ProjectLayoutContent({
 	projectId: string;
 }) {
 	const pathname = usePathname();
-	const { project, loading } = useProject();
-
-	const { updateProject, isUpdating } = useUpdateProject(projectId);
+	const { project, loading, updateProject, isUpdating } = useProject();
+	const { setProjects } = useProjects();
 
 	const isArchived = project?.status === "archived";
 
 	const handleToggleArchive = async () => {
 		try {
 			const newStatus = isArchived ? "pending" : "archived";
-			await updateProject({ status: newStatus });
+			const updated = await updateProject({ status: newStatus });
+			setProjects((prev) =>
+				prev.map((p) =>
+					p.id === updated.id
+						? {
+								id: updated.id,
+								name: updated.name,
+								status: updated.status,
+								createdAt: updated.createdAt,
+							}
+						: p,
+				),
+			);
 			toast.success(isArchived ? "Projet restauré" : "Projet archivé");
 		} catch (err) {}
 	};

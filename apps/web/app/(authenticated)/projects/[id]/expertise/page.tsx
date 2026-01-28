@@ -27,7 +27,7 @@ import {
 	SheetTitle,
 	SheetTrigger,
 } from "@/components/ui/sheet";
-import { useProject } from "@/context/ProjectContext";
+import { useProject } from "@/context/project/ProjectProvider";
 
 export default function ExpertisePage() {
 	const { loading, analyses, files } = useProject();

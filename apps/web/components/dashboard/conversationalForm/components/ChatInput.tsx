@@ -1,18 +1,13 @@
 "use client";
 
-import type { FileType, StepInputMode } from "@deviscope/shared";
+import type { FileType } from "@deviscope/shared";
 import { Paperclip, Send } from "lucide-react";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useProject } from "@/context/project/ProjectProvider";
 import { cn } from "@/lib/utils";
-
-interface ChatInputProps {
-	onFileSelect: (e: React.ChangeEvent<HTMLInputElement>) => void;
-	onSendMessage: (text: string) => void;
-	placeholder?: string;
-	mode: StepInputMode;
-	allowedFileTypes?: FileType;
-}
+import { useConversationalForm } from "../context/ConversationalFormProvider";
+import { useFileHandling } from "../hooks/useFileHandling";
 
 const getAcceptAttribute = (type?: FileType) => {
 	switch (type) {
@@ -25,25 +20,79 @@ const getAcceptAttribute = (type?: FileType) => {
 	}
 };
 
-export const ChatInput = ({
-	onFileSelect,
-	onSendMessage,
-	allowedFileTypes,
-	placeholder = "Répondez ici...",
-	mode,
-}: ChatInputProps) => {
+export const ChatInput = () => {
 	const [inputValue, setInputValue] = useState("");
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
+	const { isAnalyzing } = useProject();
+	const {
+		currentStep,
+		stepData,
+		setAnswers,
+		activeGroupId,
+		addMessage,
+		handleNext,
+	} = useConversationalForm();
+
+	const mode = isAnalyzing ? "none" : stepData.inputMode;
 	const isFileAllowed = mode === "mixed" || mode === "file-only";
 	const isTextAllowed = mode === "mixed" || mode === "text-only";
+	const placeholder = useMemo(() => {
+		if (currentStep === "ANALYSE_CONFIRM") {
+			return "Prêt pour l'expertise...";
+		}
+
+		const fileTypeLabel =
+			stepData.allowedFileTypes === "images"
+				? "une photo"
+				: stepData.allowedFileTypes === "pdfs"
+					? "un PDF"
+					: "un document";
+
+		switch (stepData.inputMode) {
+			case "file-only":
+				return `Cliquez sur le trombone pour joindre ${fileTypeLabel}...`;
+			case "text-only":
+				return "Écrivez votre message ici...";
+			case "mixed":
+				return `Écrivez un message ou joignez ${fileTypeLabel}...`;
+			case "none":
+			default:
+				return "Sélectionnez une option ci-dessus...";
+		}
+	}, [currentStep, stepData.inputMode, stepData.allowedFileTypes]);
+
+	const sendMessage = async (text: string) => {
+		const updateAnswers = (text: string) => {
+			setAnswers((prev) => {
+				const currentGroupAnswers = prev[activeGroupId] || {};
+				const existing = currentGroupAnswers[currentStep] || [];
+				const currentArray = Array.isArray(existing) ? existing : [existing];
+
+				return {
+					...prev,
+					[activeGroupId]: {
+						...currentGroupAnswers,
+						[currentStep]: [...currentArray, text],
+					},
+				};
+			});
+		};
+		addMessage("user", { content: text });
+		updateAnswers(text);
+		if (!stepData.actionLabel && stepData.nextStep) {
+			handleNext(stepData.nextStep, { value: text });
+		}
+	};
+
+	const { handleFileUpload } = useFileHandling();
 
 	const handleSend = () => {
 		if (!isTextAllowed || !inputValue.trim()) {
 			return;
 		}
 		if (inputValue) {
-			onSendMessage(inputValue);
+			sendMessage(inputValue);
 			setInputValue("");
 		}
 	};
@@ -60,8 +109,8 @@ export const ChatInput = ({
 				type="file"
 				className="hidden"
 				ref={fileInputRef}
-				onChange={onFileSelect}
-				accept={getAcceptAttribute(allowedFileTypes)}
+				onChange={handleFileUpload}
+				accept={getAcceptAttribute(stepData.allowedFileTypes)}
 				disabled={!isFileAllowed}
 			/>
 

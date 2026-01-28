@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { DocumentGrid } from "@/components/dashboard/DocumentGrid";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useProject } from "@/context/ProjectContext";
+import { useProject } from "@/context/project/ProjectProvider";
 import { apiClient } from "@/lib/api-client";
 
 export default function ProjectDocumentsPage() {

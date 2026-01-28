@@ -1,16 +1,14 @@
 import type { SyncChatStateFn } from "@deviscope/shared";
 import { useCallback } from "react";
+import { useProjects } from "@/context/ProjectsContext";
+import { useProject } from "@/context/project/ProjectProvider";
 import { useUser } from "@/context/UserContext";
-import { useUpdateProject } from "../../hooks/useUpdateProject";
 
-interface UseChatSyncProps {
-	projectId?: string;
-}
-
-export const useChatSync = ({ projectId }: UseChatSyncProps) => {
+export const useChatSync = () => {
 	const userContext = useUser();
-	const { updateProject } = useUpdateProject(projectId);
-	const isGuest = !projectId && !userContext?.profile;
+	const { updateProject, project } = useProject();
+	const { setProjects } = useProjects();
+	const isGuest = !project?.id && !userContext?.profile;
 
 	const syncChatState: SyncChatStateFn = useCallback(
 		async ({
@@ -38,7 +36,7 @@ export const useChatSync = ({ projectId }: UseChatSyncProps) => {
 				chatState,
 			};
 
-			if (!projectId) {
+			if (!project?.id) {
 				if (isGuest) {
 					localStorage.setItem(
 						"temp_deviscope_project",
@@ -47,9 +45,21 @@ export const useChatSync = ({ projectId }: UseChatSyncProps) => {
 				}
 				return;
 			}
-			updateProject(payload);
+			const updated = await updateProject(payload);
+			setProjects((prev) =>
+				prev.map((p) =>
+					p.id === updated.id
+						? {
+								id: updated.id,
+								name: updated.name,
+								status: updated.status,
+								createdAt: updated.createdAt,
+							}
+						: p,
+				),
+			);
 		},
-		[projectId, isGuest, updateProject],
+		[project?.id, isGuest, updateProject, setProjects],
 	);
 
 	return {

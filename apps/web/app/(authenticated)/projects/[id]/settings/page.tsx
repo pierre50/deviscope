@@ -1,23 +1,26 @@
 "use client";
 
-import { AlertTriangle, Loader2, Save } from "lucide-react";
+import { Loader2, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { toast } from "sonner";
 import { DangerZoneAction } from "@/components/dashboard/DangerZoneAction";
-import { useUpdateProject } from "@/components/dashboard/hooks/useUpdateProject";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { useProject } from "@/context/ProjectContext";
 import { useProjects } from "@/context/ProjectsContext";
+import { useProject } from "@/context/project/ProjectProvider";
 import { apiClient } from "@/lib/api-client";
 
 export default function SettingsPage() {
 	const router = useRouter();
-	const { project, loading: projectLoading } = useProject();
+	const {
+		project,
+		loading: projectLoading,
+		updateProject,
+		isUpdating,
+	} = useProject();
 	const { setProjects } = useProjects();
-	const { updateProject, isUpdating } = useUpdateProject(project?.id);
 	const [name, setName] = useState(project?.name || "");
 	const [isDeleting, setIsDeleting] = useState(false);
 
@@ -31,11 +34,22 @@ export default function SettingsPage() {
 		}
 
 		try {
-			await updateProject({
+			const updated = await updateProject({
 				name: name,
-				//isManualName: true,
+				// TODO: isManualName: true,
 			});
-			toast.success("Projet mis à jour");
+			setProjects((prev) =>
+				prev.map((p) =>
+					p.id === updated?.id
+						? {
+								id: updated.id,
+								name: updated.name,
+								status: updated.status,
+								createdAt: updated.createdAt,
+							}
+						: p,
+				),
+			);
 		} catch (error) {}
 	};
 

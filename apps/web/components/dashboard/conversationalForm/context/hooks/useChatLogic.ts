@@ -4,7 +4,6 @@ import type {
 	HandleNextFn,
 	LoopIndexes,
 	Message,
-	ProjectAnswers,
 	ProjectCategory,
 	ProjectGroupAnswers,
 	StepConfig,
@@ -14,59 +13,54 @@ import type {
 import { toast } from "sonner";
 import { PROJECT_TREE } from "@/config/steps";
 import { useUser } from "@/context/UserContext";
+import type { ConversationalFormContextType } from "../ConversationalFormContext";
 
-interface UseChatLogicProps {
-	//setIsScraping: React.Dispatch<React.SetStateAction<boolean>>;
-	category: ProjectCategory;
-	setCategory: React.Dispatch<React.SetStateAction<ProjectCategory>>;
-	activeGroupId: string;
-	setActiveGroupId: React.Dispatch<React.SetStateAction<string>>;
-	name: string;
-	setName: React.Dispatch<React.SetStateAction<string>>;
-	loopIndexes: LoopIndexes;
-	setLoopIndexes: React.Dispatch<React.SetStateAction<LoopIndexes>>;
-	path: StepId[];
-	setPath: React.Dispatch<React.SetStateAction<StepId[]>>;
-	messages: Message[];
-	setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
-	currentStep: StepId;
-	setCurrentStep: React.Dispatch<React.SetStateAction<StepId>>;
-	answers: ProjectAnswers;
-	setAnswers: React.Dispatch<React.SetStateAction<ProjectAnswers>>;
-	projectId?: string;
+type UseChatLogicProps = Pick<
+	ConversationalFormContextType,
+	| "messages"
+	| "currentStep"
+	| "answers"
+	| "activeGroupId"
+	| "path"
+	| "loopIndexes"
+	| "name"
+	| "category"
+	| "setMessages"
+	| "setCurrentStep"
+	| "setAnswers"
+	| "setActiveGroupId"
+	| "setPath"
+	| "setLoopIndexes"
+	| "setName"
+	| "setCategory"
+	| "stepData"
+> & {
 	syncChatState: SyncChatStateFn;
-}
+	projectId?: string;
+};
 
 export const useChatLogic = ({
-	//setIsScraping,
+	syncChatState,
+	projectId,
 	category,
 	setCategory,
-	setActiveGroupId,
-	activeGroupId,
-	setName,
-	name,
-	loopIndexes,
-	setLoopIndexes,
-	path,
-	setPath,
-	messages,
-	setMessages,
 	currentStep,
 	setCurrentStep,
-	syncChatState,
+	loopIndexes,
+	setLoopIndexes,
+	messages,
+	setMessages,
 	answers,
 	setAnswers,
-	projectId,
+	activeGroupId,
+	setActiveGroupId,
+	name,
+	setName,
+	path,
+	setPath,
+	stepData,
 }: UseChatLogicProps) => {
 	const { profile } = useUser();
-
-	const stepData = PROJECT_TREE[currentStep] || {
-		inputMode: "mixed",
-		allowedFileTypes: "all",
-		question: "",
-	};
-	const inputMode = stepData.inputMode || "none";
-	const allowedFile = stepData.allowedFileTypes || "all";
 
 	const resolveNextStep = (
 		currentStepId: StepId,
@@ -208,10 +202,13 @@ export const useChatLogic = ({
 				},
 			];
 		}
+		console.log("askstep", newMessages);
 
 		setMessages(newMessages);
 		return newMessages;
 	};
+
+	console.log(messages);
 
 	const addMessage: AddMessageFn = (role, payload, type = "text") => {
 		setMessages((prev) => [
@@ -227,85 +224,6 @@ export const useChatLogic = ({
 				stepId: currentStep,
 			},
 		]);
-	};
-
-	const sendMessage = async (text: string) => {
-		// 1. On affiche toujours le message utilisateur immédiatement
-		addMessage("user", { content: text });
-
-		/*
-		 MUST BE IMPROVED NOT REALLY SATISFIYNG
-		 const urlRegex = /(https?:\/\/[^\s]+)/g;
-		const foundUrl = text.match(urlRegex)?.[0];
-		if (foundUrl) {
-			setIsScraping(true);
-			try {
-				// APPEL BACKEND : On oublie pas le groupId
-				const { data: response } = await apiClient.post(
-					`/projects/${projectId}/scrape`,
-					{
-						url: foundUrl,
-						groupId: activeGroupId, // Crucial pour ta table project_scrapings
-					},
-				);
-
-				// On récupère la data renvoyée par ton nouveau service (qui est en snake_case en DB mais peut être transformée)
-				const scrap = response.data;
-
-				addMessage("bot", {
-					content: `J'ai bien récupéré les infos pour : **${scrap.title}**. J'ai analysé les ${scrap.images?.length || 0} photos pour l'expertise.`,
-				});
-
-				// Stockage dans les answers (on garde la structure metadata)
-				setAnswers((prev) => ({
-					...prev,
-					[activeGroupId]: {
-						...prev[activeGroupId],
-						[`${currentStep}_metadata`]: scrap,
-						[currentStep]: text,
-					},
-				}));
-			} catch (error) {
-				console.error("Erreur scraping:", error);
-				addMessage("bot", {
-					content:
-						"Je n'ai pas pu extraire les données du lien automatiquement, mais pas de souci, on continue !",
-				});
-
-				// On enregistre quand même le texte brut pour ne pas perdre l'URL
-				updateAnswers(text);
-			} finally {
-				setIsScraping(false);
-				// On passe à la suite après le scrap (succès ou échec)
-				if (!stepData.actionLabel && stepData.nextStep) {
-					handleNext(stepData.nextStep, undefined, text);
-				}
-			}
-			return; // On sort pour éviter de relancer la logique hors-URL
-		}*/
-
-		// LOGIQUE HORS-URL (Message classique)
-		updateAnswers(text);
-		if (!stepData.actionLabel && stepData.nextStep) {
-			handleNext(stepData.nextStep, { value: text });
-		}
-	};
-
-	// Petite fonction helper pour éviter la répétition du setAnswers complexe
-	const updateAnswers = (text: string) => {
-		setAnswers((prev) => {
-			const currentGroupAnswers = prev[activeGroupId] || {};
-			const existing = currentGroupAnswers[currentStep] || [];
-			const currentArray = Array.isArray(existing) ? existing : [existing];
-
-			return {
-				...prev,
-				[activeGroupId]: {
-					...currentGroupAnswers,
-					[currentStep]: [...currentArray, text],
-				},
-			};
-		});
 	};
 
 	const handleNext: HandleNextFn = async (nextStep, params = {}) => {
@@ -440,61 +358,9 @@ export const useChatLogic = ({
 		}
 	};
 
-	const isStepValid = () => {
-		const currentAnswer = answers?.[activeGroupId]?.[currentStep];
-
-		if (!currentAnswer) {
-			return false;
-		}
-		if (stepData.isOptional) {
-			return true;
-		}
-
-		switch (inputMode) {
-			case "text-only":
-			case "file-only":
-			case "mixed":
-				return currentAnswer && currentAnswer.length > 0;
-
-			default:
-				return true;
-		}
-	};
-
-	const getPlaceholder = () => {
-		if (currentStep === "ANALYSE_CONFIRM") {
-			return "Prêt pour l'expertise...";
-		}
-
-		const fileTypeLabel =
-			allowedFile === "images"
-				? "une photo"
-				: allowedFile === "pdfs"
-					? "un PDF"
-					: "un document";
-
-		switch (inputMode) {
-			case "file-only":
-				return `Cliquez sur le trombone pour joindre ${fileTypeLabel}...`;
-			case "text-only":
-				return "Écrivez votre message ici...";
-			case "mixed":
-				return `Écrivez un message ou joignez ${fileTypeLabel}...`;
-			case "none":
-			default:
-				return "Sélectionnez une option ci-dessus...";
-		}
-	};
-
 	return {
 		askStep,
 		addMessage,
-		sendMessage,
 		handleNext,
-		isStepValid,
-		getPlaceholder,
-		stepData,
-		inputMode,
-		allowedFile,
 	};
 };

@@ -25,10 +25,9 @@ import {
 	SheetTitle,
 	SheetTrigger,
 } from "@/components/ui/sheet";
-import { useProject } from "@/context/ProjectContext";
+import { useProject } from "@/context/project/ProjectProvider";
 
 export default function ProjectPage() {
-	const formRef = useRef<any>(null);
 	const router = useRouter();
 	const { project, files, analyses } = useProject();
 
@@ -62,11 +61,7 @@ export default function ProjectPage() {
 	return (
 		<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-140px)]">
 			<div className="lg:col-span-8 flex flex-col min-h-0">
-				<ConversationalForm
-					ref={formRef}
-					projectId={project.id}
-					initialData={project}
-				/>
+				<ConversationalForm projectId={project.id} initialData={project} />
 			</div>
 
 			{/* COLONNE DROITE : EXPERTISE DYNAMIQUE */}
