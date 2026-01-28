@@ -187,7 +187,7 @@ export const ChatMessageItem = ({
 										<Button
 											variant="default"
 											size="sm"
-											className="h-8 text-xs font-bold bg-primary text-white hover:bg-primary shadow-sm"
+											className="h-8 text-xs font-bold"
 											onClick={handleSave}
 										>
 											Enregistrer

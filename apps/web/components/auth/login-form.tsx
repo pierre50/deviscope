@@ -81,7 +81,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
 						required
 						value={email}
 						onChange={(e) => setEmail(e.target.value)}
-						className="rounded-xl border-slate-200 py-6"
+						className="rounded-md border-slate-200 py-6"
 					/>
 				</div>
 
@@ -107,7 +107,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
 						required
 						value={password}
 						onChange={(e) => setPassword(e.target.value)}
-						className="rounded-xl border-slate-200 py-6"
+						className="rounded-md border-slate-200 py-6"
 					/>
 				</div>
 

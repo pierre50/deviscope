@@ -34,12 +34,12 @@ export function NavUser() {
 								size="lg"
 								className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
 							>
-								<Avatar className="h-8 w-8 rounded-lg">
+								<Avatar className="h-8 w-8 rounded-md">
 									<AvatarImage
 										src={profile?.avatarUrl}
 										alt={profile?.firstName}
 									/>
-									<AvatarFallback className="rounded-lg bg-primary/10 text-primary font-bold">
+									<AvatarFallback className="rounded-md bg-primary/10 text-primary font-bold">
 										{initial}
 									</AvatarFallback>
 								</Avatar>
@@ -56,7 +56,7 @@ export function NavUser() {
 						</DropdownMenuTrigger>
 
 						<DropdownMenuContent
-							className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg"
+							className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-md"
 							side="top"
 							align="end"
 							sideOffset={4}

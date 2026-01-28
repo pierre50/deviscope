@@ -330,7 +330,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 						{scenariosDecouverte.map((s, i) => (
 							<div
 								key={i}
-								className="bg-white rounded-xl p-4 shadow-sm border border-amber-100"
+								className="bg-white rounded-md p-4 shadow-sm border border-amber-100"
 							>
 								<div className="flex justify-between mb-2">
 									<span className="text-[10px] font-black uppercase text-amber-600 bg-amber-50 px-2 py-0.5 rounded">
@@ -386,7 +386,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 
 					<div className="grid grid-cols-2 gap-4">
 						{metreEstime.surfaceM2 && (
-							<div className="bg-white/10 p-3 rounded-xl">
+							<div className="bg-white/10 p-3 rounded-md">
 								<p className="text-[10px] uppercase text-slate-400 font-bold">
 									Surface
 								</p>
@@ -395,7 +395,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 						)}
 
 						{metreEstime.lineaireMl && (
-							<div className="bg-white/10 p-3 rounded-xl">
+							<div className="bg-white/10 p-3 rounded-md">
 								<p className="text-[10px] uppercase text-slate-400 font-bold">
 									Linéaire
 								</p>
@@ -473,7 +473,6 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 							handlePrint(() => printRef.current);
 						}
 					}}
-					className="rounded-md"
 				>
 					<Download className="h-4 w-4 mr-2" />
 					Télécharger le rapport PDF

@@ -62,10 +62,8 @@ export default function SettingsLayout({
 				}
 			/>
 
-			<main className="flex-1 max-w-4xl w-full mx-auto p-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-				<div className="bg-white border rounded-xl shadow-sm p-8">
-					{children}
-				</div>
+			<main className="flex-1 max-w-5xl w-full mx-auto p-6 animate-in fade-in duration-300">
+				{children}
 			</main>
 		</div>
 	);

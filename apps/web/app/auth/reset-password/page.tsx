@@ -127,7 +127,7 @@ export default function ResetPasswordPage() {
 				</div>
 
 				{!token && (
-					<div className="p-3 bg-amber-50 border border-amber-100 rounded-xl text-amber-700 text-xs text-center">
+					<div className="p-3 bg-amber-50 border border-amber-100 rounded-md text-amber-700 text-xs text-center">
 						Attention : Aucun jeton de récupération détecté. Assurez-vous
 						d'avoir cliqué sur le lien reçu par email.
 					</div>
@@ -144,7 +144,7 @@ export default function ResetPasswordPage() {
 							required
 							value={password}
 							onChange={(e) => setPassword(e.target.value)}
-							className="py-6 rounded-xl"
+							className="py-6 rounded-md"
 						/>
 					</div>
 

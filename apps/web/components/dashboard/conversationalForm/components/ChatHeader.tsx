@@ -99,7 +99,7 @@ export function ChatHeader({ projectId }: ChatHeaderProps) {
 									<span>Recommencer</span>
 								</Button>
 							</AlertDialogTrigger>
-							<AlertDialogContent className="rounded-[32px] border-none shadow-2xl">
+							<AlertDialogContent className="rounded-md border-none shadow-2xl">
 								<AlertDialogHeader>
 									<AlertDialogTitle className="text-xl font-bold">
 										Tout recommencer ?

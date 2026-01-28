@@ -15,7 +15,7 @@ export const IdentityFields = ({ formData, setFormData }: any) => (
 				onChange={(e) =>
 					setFormData({ ...formData, firstName: e.target.value })
 				}
-				className="rounded-xl border-slate-200"
+				className="rounded-md border-slate-200"
 			/>
 		</div>
 		<div className="space-y-2">
@@ -27,7 +27,7 @@ export const IdentityFields = ({ formData, setFormData }: any) => (
 				required
 				value={formData.lastName}
 				onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-				className="rounded-xl border-slate-200"
+				className="rounded-md border-slate-200"
 			/>
 		</div>
 	</div>
@@ -70,7 +70,7 @@ export const LocationFields = ({ formData, setFormData }: any) => {
 					maxLength={5}
 					value={formData.zipCode}
 					onChange={handleZipChange}
-					className="rounded-xl border-slate-200"
+					className="rounded-md border-slate-200"
 				/>
 			</div>
 			<div className="space-y-2">
@@ -80,7 +80,7 @@ export const LocationFields = ({ formData, setFormData }: any) => {
 				<Input
 					readOnly
 					value={formData.region}
-					className="bg-slate-50 border-slate-200 text-slate-500 rounded-xl cursor-not-allowed"
+					className="bg-slate-50 border-slate-200 text-slate-500 rounded-md cursor-not-allowed"
 				/>
 			</div>
 		</div>

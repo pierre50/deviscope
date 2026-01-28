@@ -71,7 +71,7 @@ export function SignUpForm({
 					placeholder="expert@deviscope.fr"
 					value={formData.email}
 					onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-					className="rounded-xl border-slate-200"
+					className="rounded-md border-slate-200"
 				/>
 			</div>
 
@@ -86,13 +86,13 @@ export function SignUpForm({
 					onChange={(e) =>
 						setFormData({ ...formData, password: e.target.value })
 					}
-					className="rounded-xl border-slate-200"
+					className="rounded-md border-slate-200"
 				/>
 			</div>
 
 			<Button
 				type="submit"
-				className="w-full py-7 bg-primary hover:bg-primary text-white font-bold text-lg rounded-md shadow-xl shadow-primary/10 transition-all active:scale-[0.98]"
+				className="w-full py-7 font-bold text-lg"
 				disabled={loading}
 			>
 				{loading ? (

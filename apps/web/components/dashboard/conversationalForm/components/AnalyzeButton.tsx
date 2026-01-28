@@ -29,7 +29,7 @@ export const AnalyzeButton = () => {
 	return (
 		<div className="flex flex-col items-center gap-4 pt-4">
 			<Button
-				className="relative bg-primary hover:scale-105 transition-all text-white px-8 py-6 rounded-md shadow-lg disabled:opacity-100 overflow-hidden"
+				className="relative px-8 py-6 overflow-hidden"
 				onClick={onFinalClick}
 				disabled={isAnalyzing}
 			>

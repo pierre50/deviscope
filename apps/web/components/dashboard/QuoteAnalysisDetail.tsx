@@ -125,7 +125,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 			{/* VERDICT */}
 			<div className="bg-white rounded-md p-6 shadow-sm border border-slate-200">
 				<div className="flex items-start gap-4">
-					<div className={`p-3 rounded-xl bg-${scoreColor}-100`}>
+					<div className={`p-3 rounded-md bg-${scoreColor}-100`}>
 						<ShieldCheck className={`h-6 w-6 text-${scoreColor}-600`} />
 					</div>
 					<div className="flex-1">
@@ -205,14 +205,14 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 					</h3>
 
 					<div className="space-y-3">
-						<div className="flex justify-between items-center p-4 bg-slate-50 rounded-xl">
+						<div className="flex justify-between items-center p-4 bg-slate-50 rounded-md">
 							<span className="text-sm text-slate-600">Total HT</span>
 							<span className="text-xl font-bold text-slate-800">
 								{safe(devisInfo.totalHt, 0).toLocaleString("fr-FR")} €
 							</span>
 						</div>
 
-						<div className="flex justify-between items-center p-4 bg-gradient-to-r from-primary to-purple-600 rounded-xl text-white">
+						<div className="flex justify-between items-center p-4 bg-gradient-to-r from-primary to-purple-600 rounded-md text-white">
 							<span className="text-sm font-medium">Total TTC</span>
 							<span className="text-2xl font-black">
 								{safe(devisInfo.totalTtc, 0).toLocaleString("fr-FR")} €
@@ -246,7 +246,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 						{strengths.map((item, i) => (
 							<div
 								key={i}
-								className="flex items-start gap-3 bg-white/60 p-3 rounded-xl"
+								className="flex items-start gap-3 bg-white/60 p-3 rounded-md"
 							>
 								<CheckCircle2 className="h-4 w-4 text-emerald-600 mt-0.5" />
 								<span className="text-sm text-emerald-900">{item}</span>
@@ -266,7 +266,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 						{redFlags.map((item, i) => (
 							<div
 								key={i}
-								className="flex items-start gap-3 bg-white/60 p-3 rounded-xl"
+								className="flex items-start gap-3 bg-white/60 p-3 rounded-md"
 							>
 								<AlertCircle className="h-4 w-4 text-red-600 mt-0.5" />
 								<span className="text-sm text-red-900 font-medium">{item}</span>
@@ -286,7 +286,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 						{missingItems.map((item, i) => (
 							<div
 								key={i}
-								className="flex items-center gap-2 text-sm text-amber-900 bg-white/40 px-3 py-2 rounded-lg"
+								className="flex items-center gap-2 text-sm text-amber-900 bg-white/40 px-3 py-2 rounded-md"
 							>
 								<div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
 								{item}

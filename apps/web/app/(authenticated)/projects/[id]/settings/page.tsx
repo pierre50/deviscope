@@ -76,7 +76,7 @@ export default function SettingsPage() {
 
 	return (
 		<div className="max-w-7xl mx-auto space-y-8">
-			<section className="grid gap-6 p-6 border rounded-xl bg-white shadow-sm">
+			<section className="grid gap-6 p-6 border rounded-md bg-white shadow-sm">
 				<div className="space-y-4">
 					<label
 						htmlFor="project-name"

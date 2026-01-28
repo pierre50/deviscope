@@ -46,7 +46,7 @@ export default function RootLayout({
 						</Button>
 					</Link>
 					<Link href="/login?mode=signup">
-						<Button className="rounded-xl font-bold px-6 shadow-lg shadow-primary/20">
+						<Button className="rounded-md font-bold px-6 shadow-lg shadow-primary/20">
 							Essai gratuit
 						</Button>
 					</Link>

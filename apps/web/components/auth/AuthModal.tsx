@@ -38,7 +38,7 @@ export function AuthModal({
 
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
-			<DialogContent className="sm:max-w-[420px] rounded-[32px] p-8">
+			<DialogContent className="sm:max-w-[420px] rounded-md p-8">
 				{!isAwaitingEmail ? (
 					<>
 						<DialogHeader className="space-y-3">

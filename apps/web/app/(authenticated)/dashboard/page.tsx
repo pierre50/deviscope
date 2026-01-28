@@ -78,7 +78,7 @@ export default function DashboardHub() {
 										))}
 									</div>
 								) : (
-									<div className="flex flex-col items-center justify-center py-12 text-center border-2 border-dashed rounded-lg">
+									<div className="flex flex-col items-center justify-center py-12 text-center border-2 border-dashed rounded-md">
 										<AlertCircle className="h-8 w-8 text-slate-300 mb-2" />
 										<p className="text-sm text-slate-500">
 											Aucun projet actif.

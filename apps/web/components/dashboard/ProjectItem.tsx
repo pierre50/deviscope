@@ -15,10 +15,10 @@ export const ProjectItem = ({ project }: ProjectItemProps) => {
 		<button
 			type="button"
 			onClick={() => router.push(`/projects/${project.id}`)}
-			className="w-full flex items-center justify-between p-4 border rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all duration-200 group text-left bg-white shadow-sm"
+			className="w-full flex items-center justify-between p-4 border rounded-md hover:bg-slate-50 hover:border-slate-300 transition-all duration-200 group text-left bg-white shadow-sm"
 		>
 			<div className="flex items-center gap-4">
-				<div className="p-2.5 bg-primary/10 rounded-xl group-hover:bg-primary/10 transition-colors shrink-0">
+				<div className="p-2.5 bg-primary/10 rounded-md group-hover:bg-primary/10 transition-colors shrink-0">
 					<FileText className="h-5 w-5 text-primary" />
 				</div>
 				<div>

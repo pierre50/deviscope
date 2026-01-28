@@ -52,7 +52,6 @@ export const ActionButton = () => {
 										);*/
 					}
 				}}
-				className="bg-primary rounded-xl"
 			>
 				{stepData.actionLabel}
 			</Button>

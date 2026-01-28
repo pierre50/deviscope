@@ -48,46 +48,45 @@ export default function ProfileSettingsPage() {
 	}, [profile]);
 
 	return (
-		<form onSubmit={handleSave} className="space-y-8">
-			<div>
-				<h3 className="text-lg font-bold mb-1">Informations personnelles</h3>
-				<p className="text-sm text-slate-500 mb-6">
-					Ces informations seront utilisées pour vos devis.
-				</p>
+		<div className="bg-white border border-slate-100 rounded-md p-8 shadow-sm">
+			<form onSubmit={handleSave} className="space-y-8">
+				<div>
+					<h3 className="text-lg font-bold mb-1">Informations personnelles</h3>
+					<p className="text-sm text-slate-500 mb-6">
+						Ces informations seront utilisées pour vos devis.
+					</p>
 
-				<div className="space-y-6">
-					<IdentityFields formData={formData} setFormData={setFormData} />
-					<LocationFields formData={formData} setFormData={setFormData} />
+					<div className="space-y-6">
+						<IdentityFields formData={formData} setFormData={setFormData} />
+						<LocationFields formData={formData} setFormData={setFormData} />
 
-					<div className="space-y-2">
-						<Label className="text-slate-700 font-semibold">
-							Email professionnel
-						</Label>
-						<Input
-							value={formData.email}
-							readOnly
-							className="bg-slate-50 border-slate-200 text-slate-500 rounded-xl cursor-not-allowed"
-						/>
-						<p className="text-[12px] text-slate-400">
-							L'email ne peut pas être modifié pour le moment.
-						</p>
+						<div className="space-y-2">
+							<Label className="text-slate-700 font-semibold">
+								Email professionnel
+							</Label>
+							<Input
+								value={formData.email}
+								readOnly
+								className="bg-slate-50 border-slate-200 text-slate-500 rounded-md cursor-not-allowed"
+							/>
+							<p className="text-[12px] text-slate-400">
+								L'email ne peut pas être modifié pour le moment.
+							</p>
+						</div>
 					</div>
 				</div>
-			</div>
 
-			<div className="flex justify-end pt-4">
-				<Button
-					disabled={isSaving}
-					className="bg-primary hover:bg-primary rounded-xl px-8"
-				>
-					{isSaving ? (
-						<Loader2 className="mr-2 h-4 w-4 animate-spin" />
-					) : (
-						<Save className="mr-2 h-4 w-4" />
-					)}
-					Enregistrer les modifications
-				</Button>
-			</div>
-		</form>
+				<div className="flex justify-end pt-4">
+					<Button disabled={isSaving}>
+						{isSaving ? (
+							<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+						) : (
+							<Save className="mr-2 h-4 w-4" />
+						)}
+						Enregistrer les modifications
+					</Button>
+				</div>
+			</form>
+		</div>
 	);
 }

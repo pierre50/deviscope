@@ -5,9 +5,9 @@ import { BarChart3, Search, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { ConversationalForm } from "@/components/dashboard/conversationalForm/ConversationalForm";
-import { CardPricingWrapper } from "@/components/pricing/CardPricingWrapper";
+import { CreditPackCard } from "@/components/pricing/CreditPackCard";
 import { FeatureCard } from "@/components/pricing/FeatureCard";
-import { PricingFeature } from "@/components/pricing/PricingFeature";
+import { SubscriptionPlanCard } from "@/components/pricing/SubscriptionPlanCard";
 import { Button } from "@/components/ui/button";
 import {
 	CREDIT_PACKS,
@@ -52,7 +52,7 @@ export default function LandingPage() {
 					</p>
 				</div>
 
-				<div className="w-full max-w-4xl aspect-[4/5] md:aspect-video max-h-[750px] bg-white rounded-2xl shadow-2xl shadow-primary/10 border border-slate-200 overflow-hidden relative">
+				<div className="w-full max-w-4xl aspect-[4/5] md:aspect-video max-h-[750px] bg-white rounded-md shadow-2xl shadow-primary/10 border border-slate-200 overflow-hidden relative">
 					<ConversationalForm
 						initialData={initialData}
 						preventCreateProject={() => {}}
@@ -112,66 +112,33 @@ export default function LandingPage() {
 
 					<div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
 						{/* 1. Plan Gratuit (Hardcoded car pas en constante) */}
-						<CardPricingWrapper>
-							<div className="space-y-1">
-								<h3 className="font-bold text-xl text-slate-900">
-									{FREE_PLAN.title}
-								</h3>
-								<p className="text-xs text-slate-500">{FREE_PLAN.subtitle}</p>
-							</div>
-							<div className="mt-6 flex items-baseline gap-1">
-								<span className="text-4xl font-extrabold text-slate-900">
-									{FREE_PLAN.price}€
-								</span>
-								<span className="text-slate-500 text-sm font-medium">
-									{FREE_PLAN.unit}
-								</span>
-							</div>
-							<ul className="space-y-3 py-8 grow">
-								{FREE_PLAN.features.map((feature, i) => (
-									<PricingFeature key={i} text={feature} />
-								))}
-							</ul>
-							<Button
-								variant="outline"
-								className="w-full py-6 font-bold border-slate-200 hover:bg-slate-50 scroll-mt-20"
-								onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-							>
-								Commencer gratuitement
-							</Button>
-						</CardPricingWrapper>
+						<SubscriptionPlanCard
+							title={FREE_PLAN.title}
+							subtitle={FREE_PLAN.subtitle}
+							price={FREE_PLAN.price}
+							unit={FREE_PLAN.unit}
+							features={FREE_PLAN.features}
+							buttonText="Commencer gratuitement"
+							buttonVariant="outline"
+							onAction={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+						/>
 
 						{/* 2. Plan PRO (Mapping tes constantes) */}
 						{SUBSCRIPTION_PLANS.map((plan) => (
-							<CardPricingWrapper key={plan.id} highlighted>
-								<div className="absolute top-0 right-0 bg-primary text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-widest">
-									Abonnement
-								</div>
-								<h3 className="font-bold text-xl text-slate-900">
-									{plan.title}
-								</h3>
-								<div className="mt-4 flex items-baseline gap-1">
-									<span className="text-4xl font-extrabold text-slate-900">
-										{plan.price}€
-									</span>
-									<span className="text-slate-500 text-sm">{plan.unit}</span>
-								</div>
-								<ul className="space-y-3 py-8 grow">
-									{plan.features.map((feature, i) => (
-										<PricingFeature key={i} text={feature} highlighted />
-									))}
-								</ul>
-								<Button
-									className="w-full py-6 font-bold shadow-lg shadow-primary/20"
-									onClick={() => setIsAuthModalOpen(true)}
-								>
-									Devenir {plan.title}
-								</Button>
-							</CardPricingWrapper>
+							<SubscriptionPlanCard
+								key={plan.id}
+								// On passe les données de base (title, price, unit, features)
+								{...plan}
+								// On force le style Pro
+								highlighted={true}
+								buttonText={`Devenir ${plan.title}`}
+								buttonVariant="default"
+								onAction={() => setIsAuthModalOpen(true)}
+							/>
 						))}
 
 						{/* 3. Packs de Crédits (Tes recharges) */}
-						<div className="bg-slate-900 p-8 rounded-2xl text-white flex flex-col space-y-6 shadow-xl scroll-mt-20">
+						<div className="bg-slate-900 p-8 rounded-md text-white flex flex-col space-y-6 shadow-xl scroll-mt-20">
 							<div>
 								<h3 className="font-bold text-xl">Besoin ponctuel ?</h3>
 								<p className="text-slate-400 text-sm mt-2 italic">
@@ -180,42 +147,17 @@ export default function LandingPage() {
 							</div>
 							<div className="space-y-3 grow">
 								{CREDIT_PACKS.map((pack) => (
-									<div
+									<CreditPackCard
 										key={pack.id}
-										className={`flex justify-between items-center p-4 rounded-xl border transition-all ${
-											pack.highlight
-												? "bg-white/10 border-primary/50 ring-1 ring-primary/30"
-												: "bg-white/5 border-white/10 hover:bg-white/10"
-										}`}
-									>
-										<div className="space-y-0.5">
-											<div className="flex items-center gap-2">
-												<p className="font-bold text-sm text-white">
-													{pack.title}
-												</p>
-												{pack.highlight && (
-													<span className="text-[9px] bg-primary text-white px-1.5 py-0.5 rounded-full uppercase">
-														Top
-													</span>
-												)}
-											</div>
-											<p className="text-[11px] text-slate-400">
-												{pack.credits} crédits
-											</p>
-										</div>
-										<span className="font-bold text-white bg-white/10 px-2 py-1 rounded text-sm">
-											{pack.price}€
-										</span>
-									</div>
+										{...pack}
+										variant="marketing"
+										onAction={() => setIsAuthModalOpen(true)}
+									/>
 								))}
 							</div>
-							<Button
-								variant="secondary"
-								className="w-full py-6 font-bold bg-white text-slate-900 hover:bg-slate-100"
-								onClick={() => setIsAuthModalOpen(true)}
-							>
-								Acheter un pack
-							</Button>
+							<p className="text-[10px] text-center text-slate-500 font-bold uppercase tracking-widest">
+								Paiement sécurisé via Stripe
+							</p>
 						</div>
 					</div>
 				</div>

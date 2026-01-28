@@ -46,7 +46,7 @@ export function DangerZoneAction({
 	};
 
 	return (
-		<div className="p-6 border border-red-100 bg-red-50/50 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+		<div className="p-6 border border-red-100 bg-red-50/50 rounded-md flex flex-col md:flex-row md:items-center justify-between gap-4">
 			<div className="space-y-1">
 				<p className="font-semibold text-red-900">{title}</p>
 				<p className="text-sm text-red-700/80">{description}</p>
@@ -68,7 +68,7 @@ export function DangerZoneAction({
 							<div>
 								<p className="text-slate-600">{dialogDescription}</p>
 
-								<div className="bg-amber-100 border border-amber-200 p-3 rounded-lg text-amber-800 text-sm">
+								<div className="bg-amber-100 border border-amber-200 p-3 rounded-md text-amber-800 text-sm">
 									Veuillez saisir <strong>{confirmationValue}</strong> pour
 									confirmer.
 								</div>

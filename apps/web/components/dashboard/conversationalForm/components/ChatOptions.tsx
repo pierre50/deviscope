@@ -133,7 +133,7 @@ export const ChatOptions = ({
 									{Icon && (
 										<div
 											className={cn(
-												"p-2 rounded-xl shrink-0",
+												"p-2 rounded-md shrink-0",
 												isSelected ? "bg-white" : "bg-gray-50",
 											)}
 										>
@@ -172,7 +172,7 @@ export const ChatOptions = ({
 							key={opt.value}
 							variant={isSelected ? "default" : "outline"}
 							className={cn(
-								"rounded-xl shadow-sm transition-all active:scale-95",
+								"rounded-md shadow-sm transition-all active:scale-95",
 								isSelected
 									? "bg-primary hover:bg-primary"
 									: "bg-white hover:bg-slate-50 border-slate-200",

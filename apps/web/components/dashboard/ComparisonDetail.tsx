@@ -124,9 +124,9 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 
 			{/* SYNTHESE */}
 			{data.syntheseExecutive && (
-				<div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+				<div className="bg-white rounded-md p-6 shadow-sm border border-slate-200">
 					<div className="flex items-start gap-3">
-						<div className="p-2 rounded-lg bg-indigo-50">
+						<div className="p-2 rounded-md bg-indigo-50">
 							<FileText className="h-5 w-5 text-indigo-600" />
 						</div>
 						<div className="flex-1">
@@ -143,14 +143,14 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 
 			{/* COMPARAISON VS SIMULATION */}
 			{data.ecartVsSimulation && (
-				<div className="bg-gradient-to-br from-blue-50 to-cyan-50 border-2 border-blue-300 rounded-2xl p-6">
+				<div className="bg-gradient-to-br from-blue-50 to-cyan-50 border-2 border-blue-300 rounded-md p-6">
 					<h3 className="font-bold flex items-center gap-2 text-blue-800 mb-4">
 						<TrendingUp className="h-5 w-5" />
 						Comparaison avec la simulation estimée
 					</h3>
 
 					<div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-						<div className="bg-white rounded-xl p-4 text-center">
+						<div className="bg-white rounded-md p-4 text-center">
 							<p className="text-xs text-blue-600 font-bold mb-1">
 								Estimation IA
 							</p>
@@ -165,7 +165,7 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 							</p>
 						</div>
 
-						<div className="bg-white rounded-xl p-4 text-center">
+						<div className="bg-white rounded-md p-4 text-center">
 							<p className="text-xs text-emerald-600 font-bold mb-1">
 								Devis le plus proche
 							</p>
@@ -177,7 +177,7 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 							</p>
 						</div>
 
-						<div className="bg-white rounded-xl p-4">
+						<div className="bg-white rounded-md p-4">
 							<p className="text-xs text-slate-600 font-bold mb-2">
 								Conformité des devis
 							</p>
@@ -207,7 +207,7 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 							<div className="space-y-2">
 								{data.ecartVsSimulation.devisConformes.map(
 									(devis: any, i: number) => (
-										<div key={i} className="bg-white/60 p-3 rounded-lg text-sm">
+										<div key={i} className="bg-white/60 p-3 rounded-md text-sm">
 											<div className="flex justify-between items-center">
 												<span className="font-semibold text-slate-800">
 													{devis.entreprise}
@@ -238,7 +238,7 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 									(devis: any, i: number) => (
 										<div
 											key={i}
-											className={`p-3 rounded-lg text-sm ${
+											className={`p-3 rounded-md text-sm ${
 												devis.alerte
 													? "bg-red-100 border border-red-300"
 													: "bg-white/60"
@@ -269,7 +269,7 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 				</div>
 			)}
 			{alertesCritiques.length > 0 && (
-				<div className="bg-red-50 border-2 border-red-200 rounded-2xl p-6">
+				<div className="bg-red-50 border-2 border-red-200 rounded-md p-6">
 					<h3 className="font-bold flex items-center gap-2 text-red-800 mb-4">
 						<ShieldAlert className="h-5 w-5" />
 						Alertes critiques ({alertesCritiques.length})
@@ -279,7 +279,7 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 						{alertesCritiques.map((alerte, i) => (
 							<div
 								key={i}
-								className="flex items-start gap-3 bg-white/60 backdrop-blur-sm p-4 rounded-xl"
+								className="flex items-start gap-3 bg-white/60 backdrop-blur-sm p-4 rounded-md"
 							>
 								<AlertTriangle className="h-5 w-5 text-red-600 mt-0.5 flex-shrink-0" />
 								<div className="flex-1">
@@ -321,7 +321,7 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 
 			{/* CLASSEMENT */}
 			{classementFinal.length > 0 && (
-				<div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+				<div className="bg-white rounded-md p-6 shadow-sm border border-slate-200">
 					<h3 className="font-bold flex items-center gap-2 text-slate-800 mb-4">
 						<Award className="h-5 w-5 text-amber-500" />
 						Classement final
@@ -333,7 +333,7 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 							return (
 								<div
 									key={item.rang}
-									className={`flex items-center justify-between rounded-xl p-4 transition-all ${
+									className={`flex items-center justify-between rounded-md p-4 transition-all ${
 										isWinner
 											? "bg-gradient-to-r from-amber-50 to-yellow-50 border-2 border-amber-300 shadow-md"
 											: "bg-slate-50 border border-slate-200"
@@ -389,7 +389,7 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 							return (
 								<div
 									key={devis.devisId}
-									className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:shadow-md transition-shadow"
+									className="bg-white rounded-md p-5 shadow-sm border border-slate-200 hover:shadow-md transition-shadow"
 								>
 									<div className="flex items-start justify-between mb-4">
 										<div className="flex-1">
@@ -417,13 +417,13 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 									</div>
 
 									<div className="grid grid-cols-2 gap-3 mb-4">
-										<div className="bg-slate-50 p-3 rounded-xl text-center">
+										<div className="bg-slate-50 p-3 rounded-md text-center">
 											<p className="text-xs text-slate-500 mb-1">Total HT</p>
 											<p className="font-bold text-slate-800">
 												{devis.totalHt.toLocaleString("fr-FR")} €
 											</p>
 										</div>
-										<div className="bg-indigo-50 p-3 rounded-xl text-center">
+										<div className="bg-indigo-50 p-3 rounded-md text-center">
 											<p className="text-xs text-indigo-600 mb-1">Total TTC</p>
 											<p className="font-bold text-indigo-900">
 												{devis.totalTtc.toLocaleString("fr-FR")} €
@@ -498,7 +498,7 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 
 			{/* TABLEAU COMPARATIF - DYNAMIQUE */}
 			{tableauComparatif.length > 0 && (
-				<div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+				<div className="bg-white rounded-md p-6 shadow-sm border border-slate-200">
 					<h3 className="font-bold flex items-center gap-2 text-slate-800 mb-4">
 						<FileText className="h-5 w-5 text-indigo-500" />
 						Tableau comparatif détaillé
@@ -559,7 +559,7 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 
 			{/* RECOMMANDATION FINALE */}
 			{recommandationFinale?.devisRecommande && (
-				<div className="bg-gradient-to-br from-emerald-50 to-green-50 border-2 border-emerald-300 rounded-2xl p-6 shadow-md">
+				<div className="bg-gradient-to-br from-emerald-50 to-green-50 border-2 border-emerald-300 rounded-md p-6 shadow-md">
 					<h3 className="font-bold flex items-center gap-2 text-emerald-800 mb-4">
 						<ListChecks className="h-5 w-5" />
 						Notre recommandation : {recommandationFinale.devisRecommande}
@@ -608,7 +608,7 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 					</div>
 
 					{recommandationFinale.alternatives && (
-						<div className="p-4 bg-white/60 rounded-xl">
+						<div className="p-4 bg-white/60 rounded-md">
 							<p className="text-sm font-semibold text-slate-700 mb-1">
 								Plan B
 							</p>
@@ -622,7 +622,7 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 
 			{/* PROCHAINES ÉTAPES */}
 			{data.nextSteps && data.nextSteps.length > 0 && (
-				<div className="bg-blue-50 border-2 border-blue-200 rounded-2xl p-6">
+				<div className="bg-blue-50 border-2 border-blue-200 rounded-md p-6">
 					<h3 className="font-bold flex items-center gap-2 text-blue-800 mb-4">
 						<TrendingUp className="h-5 w-5" />
 						Prochaines étapes recommandées

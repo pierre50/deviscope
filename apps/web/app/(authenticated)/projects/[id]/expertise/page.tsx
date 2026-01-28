@@ -52,7 +52,7 @@ export default function ExpertisePage() {
 			{/* 1. SECTION SIMULATION (L'ESTIMATION IA) */}
 			{simulation ? (
 				<section
-					className={`relative overflow-hidden bg-primary rounded-lg p-6 text-primary-foreground shadow-xl shadow-primary/20`}
+					className={`relative overflow-hidden bg-primary rounded-md p-6 text-primary-foreground shadow-xl shadow-primary/20`}
 				>
 					{/* Header de la section - Plus "Audit" */}
 					<div className="flex items-start justify-between mb-6">
@@ -213,7 +213,7 @@ export default function ExpertisePage() {
 						<section className="group bg-emerald-50 border border-emerald-100 rounded-md p-6 cursor-pointer hover:border-emerald-300 hover:shadow-md transition-all">
 							<div className="flex items-center justify-between">
 								<div className="flex items-center gap-4">
-									<div className="p-3 bg-emerald-500 rounded-xl text-white group-hover:scale-105 transition-transform">
+									<div className="p-3 bg-emerald-500 rounded-md text-white group-hover:scale-105 transition-transform">
 										<TrendingUp className="h-6 w-6" />
 									</div>
 
@@ -275,7 +275,7 @@ export default function ExpertisePage() {
 										<SheetTrigger asChild>
 											<div className="group bg-white border border-slate-200 rounded-md p-5 hover:border-blue-300 hover:shadow-md transition-all flex items-center justify-between cursor-pointer">
 												<div className="flex items-start gap-4">
-													<div className="h-12 w-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors flex-shrink-0">
+													<div className="h-12 w-12 bg-primary/10 rounded-md flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors flex-shrink-0">
 														<LayoutGrid className="h-6 w-6" />
 													</div>
 
