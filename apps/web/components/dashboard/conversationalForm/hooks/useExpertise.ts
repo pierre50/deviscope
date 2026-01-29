@@ -5,7 +5,7 @@ import type {
 	ProjectCategory,
 	ProjectJob,
 } from "@deviscope/shared";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { toast } from "sonner";
 import { useProject } from "@/context/project/ProjectProvider";
 import { apiClient } from "@/lib/api-client";
@@ -13,8 +13,13 @@ import { useConversationalForm } from "../context/ConversationalFormProvider";
 import { getAnalyseMessage } from "../helpers";
 
 export const useExpertise = () => {
-	const { refreshJobs, project, waitForAnalysis, completedResult } =
-		useProject();
+	const {
+		refreshJobs,
+		project,
+		waitForAnalysis,
+		completedResult,
+		isAnalyzing,
+	} = useProject();
 	const {
 		category,
 		currentStep,
@@ -123,6 +128,12 @@ export const useExpertise = () => {
 			toast.error("Impossible de lancer ou de terminer l'analyse");
 		}
 	};
+
+	useEffect(() => {
+		if (completedResult && !isAnalyzing) {
+			handleCompleteAnalysis(completedResult);
+		}
+	}, [completedResult, isAnalyzing]);
 
 	return {
 		handleStartExpertise,
