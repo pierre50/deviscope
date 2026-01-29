@@ -73,7 +73,6 @@ export function ConversationalFormProvider({
 		stepData,
 	});
 
-	console.log("pv", messages);
 	const getChatState = useCallback(
 		() => ({
 			category,

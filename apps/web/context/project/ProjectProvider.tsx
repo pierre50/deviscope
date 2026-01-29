@@ -28,8 +28,16 @@ export function ProjectProvider({
 	const { files, setFiles, fetchFiles } = useProjectFiles(projectId);
 	const { analyses, setAnalyses, fetchAnalyses } =
 		useProjectAnalysis(projectId);
-	const { jobs, setJobs, analyzeJob, isAnalyzing, fetchJobs } =
-		useProjectJobs(project);
+	const {
+		jobs,
+		setJobs,
+		analyzeJob,
+		isAnalyzing,
+		isWaiting,
+		fetchJobs,
+		waitForAnalysis,
+		completedResult,
+	} = useProjectJobs(project, setAnalyses);
 
 	const refreshProject = useCallback(async () => {
 		setLoading(true);
@@ -82,6 +90,7 @@ export function ProjectProvider({
 	const value: ProjectContextType = {
 		project,
 		isAnalyzing,
+		isWaiting,
 		jobs,
 		analyzeJob,
 		files,
@@ -97,6 +106,8 @@ export function ProjectProvider({
 		refreshFiles: fetchFiles,
 		refreshAnalyses: fetchAnalyses,
 		updateProject,
+		waitForAnalysis,
+		completedResult,
 	};
 
 	return (

@@ -25,14 +25,14 @@ export function NavUser() {
 	const initial = profile?.firstName?.charAt(0) || "U";
 
 	return (
-		<SidebarFooter className="p-4">
+		<SidebarFooter>
 			<SidebarMenu>
 				<SidebarMenuItem>
 					<DropdownMenu>
 						<DropdownMenuTrigger asChild>
 							<SidebarMenuButton
 								size="lg"
-								className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+								className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground group-data-[collapsible=icon]:justify-center"
 							>
 								<Avatar className="h-8 w-8 rounded-md">
 									<AvatarImage
@@ -43,7 +43,7 @@ export function NavUser() {
 										{initial}
 									</AvatarFallback>
 								</Avatar>
-								<div className="grid flex-1 text-left text-sm leading-tight">
+								<div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
 									<span className="truncate font-semibold">
 										{profile?.firstName || "Utilisateur"}
 									</span>
@@ -51,7 +51,7 @@ export function NavUser() {
 										{profile?.email}
 									</span>
 								</div>
-								<MoreHorizontal className="ml-auto h-4 w-4 text-muted-foreground" />
+								<MoreHorizontal className="ml-auto h-4 w-4 text-muted-foreground group-data-[collapsible=icon]:hidden" />
 							</SidebarMenuButton>
 						</DropdownMenuTrigger>
 

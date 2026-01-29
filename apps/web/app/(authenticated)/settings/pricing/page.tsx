@@ -123,7 +123,6 @@ export default function PricingSettings() {
 			</div>
 
 			{/* 2. GRILLE TARIF ET PACKS */}
-			{/* Ajout de items-start pour éviter que les blocs ne s'étirent */}
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start pt-4">
 				{/* ABONNEMENT */}
 				<div className="space-y-6">
@@ -134,15 +133,9 @@ export default function PricingSettings() {
 						<SubscriptionPlanCard
 							key={plan.id}
 							{...plan}
-							// Style : On surligne si l'utilisateur n'est pas encore Pro
-							highlighted={!isPro}
-							// Texte dynamique du bouton
 							buttonText={isPro ? "Plan Actuel" : `Passer à ${plan.title}`}
-							// Variant dynamique : Outline si déjà possédé, Default pour inciter à l'achat
 							buttonVariant={isPro ? "outline" : "default"}
-							// On passe l'état de chargement au composant
 							isLoading={loadingId === plan.stripePriceId}
-							// On désactive si c'est déjà le plan actuel
 							onAction={() =>
 								!isPro && handleCheckout(plan.stripePriceId, true, 500)
 							}

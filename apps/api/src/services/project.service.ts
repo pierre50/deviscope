@@ -14,7 +14,11 @@ import type {
 	QuoteAnalysisContext,
 	SimulationContext,
 } from "@deviscope/shared";
-import { type ProjectJob, validateProjectFile } from "@deviscope/shared";
+import {
+	calculateAnalysisCost,
+	type ProjectJob,
+	validateProjectFile,
+} from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import { PDFParse } from "pdf-parse";
 import { fromBuffer } from "pdf2pic";
@@ -264,6 +268,9 @@ export class ProjectService {
 		await this.verifyProjectOwnership(projectId, userId);
 
 		const { chatState, type, category, onProgress } = context;
+
+		const cost = calculateAnalysisCost(chatState.messages, type);
+
 		if (!category) {
 			throw new Error("Erreur lors de l'analyse la categorie et manquante");
 		}
@@ -271,7 +278,7 @@ export class ProjectService {
 		try {
 			await this.creditsService.useCredits(
 				userId,
-				1,
+				cost,
 				`Analyse du projet: ${projectId}`,
 			);
 		} catch (error: any) {

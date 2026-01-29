@@ -366,6 +366,7 @@ export default function ExpertisePage() {
 				</div>
 
 				{/* GALERIE PHOTOS */}
+				{/* GALERIE PHOTOS */}
 				<div className="space-y-6">
 					<div className="flex items-center gap-2">
 						<ImageIcon className="h-5 w-5 text-slate-400" />
@@ -373,8 +374,23 @@ export default function ExpertisePage() {
 							Galerie Projet ({photos.length})
 						</h3>
 					</div>
+
 					<div className="bg-white p-4 rounded-md border border-slate-100">
-						<DocumentGrid files={photos || []} />
+						{photos.length > 0 ? (
+							<DocumentGrid files={photos} />
+						) : (
+							<div className="flex flex-col items-center justify-center py-12 px-4 text-center">
+								<div className="bg-slate-50 p-3 rounded-full mb-3">
+									<ImageIcon className="h-6 w-6 text-slate-300" />
+								</div>
+								<p className="text-sm font-medium text-slate-500">
+									Aucune photo pour le moment
+								</p>
+								<p className="text-[11px] text-slate-400 mt-1 max-w-[180px]">
+									Ajoutez des photos via le chat pour enrichir l'expertise.
+								</p>
+							</div>
+						)}
 					</div>
 				</div>
 			</div>

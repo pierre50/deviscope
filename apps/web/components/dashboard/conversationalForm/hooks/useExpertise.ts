@@ -1,5 +1,6 @@
 import type {
 	AnalyseProjectBody,
+	Message,
 	ProjectAnalysisType,
 	ProjectCategory,
 	ProjectJob,
@@ -9,9 +10,11 @@ import { toast } from "sonner";
 import { useProject } from "@/context/project/ProjectProvider";
 import { apiClient } from "@/lib/api-client";
 import { useConversationalForm } from "../context/ConversationalFormProvider";
+import { getAnalyseMessage } from "../helpers";
 
 export const useExpertise = () => {
-	const { refreshJobs, project } = useProject();
+	const { refreshJobs, project, waitForAnalysis, completedResult } =
+		useProject();
 	const {
 		category,
 		currentStep,
@@ -20,6 +23,8 @@ export const useExpertise = () => {
 		answers,
 		activeGroupId,
 		path,
+		handleNext,
+		stepData,
 	} = useConversationalForm();
 
 	const currentAction = useMemo<ProjectAnalysisType>(() => {
@@ -76,13 +81,46 @@ export const useExpertise = () => {
 		return newJob.id;
 	};
 
+	const handleCompleteAnalysis = (result: any) => {
+		const newMessages = [...messages];
+		const successMessage: Message = {
+			id: crypto.randomUUID(),
+			role: "bot",
+			content: getAnalyseMessage(result.analysis.type, result.analysis.data),
+			type: "text",
+			stepId: currentStep,
+			groupId: activeGroupId,
+		};
+		newMessages.push(successMessage);
+		handleNext(stepData.nextStep, {
+			value: "ANALYZE_DONE",
+			messages: newMessages,
+		});
+
+		toast.success("Expertise terminée !");
+		console.log("Résultat reçu :", result);
+	};
+
 	const handleStartExpertise = async () => {
 		if (!project?.id) return toast.error("Erreur de session");
 
 		try {
-			await createAnalysisJob();
+			toast.info("Analyse lancée...");
+
+			// 1. Create the job FIRST
+			const jobId = await createAnalysisJob();
+
+			// 2. THEN start waiting with the job ID
+			const analysisPromise = waitForAnalysis(jobId);
+
+			// 3. Wait for the job to complete
+			const result = await analysisPromise;
+
+			// 4. All done! Process the final result
+			handleCompleteAnalysis(result);
 		} catch (err) {
-			toast.error("Impossible de lancer l'analyse");
+			console.error("Expertise error:", err);
+			toast.error("Impossible de lancer ou de terminer l'analyse");
 		}
 	};
 

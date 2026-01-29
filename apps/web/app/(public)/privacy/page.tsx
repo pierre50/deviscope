@@ -2,9 +2,12 @@
 
 import { EyeOff, FileText, Lock, ShieldCheck } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { useUser } from "@/context/UserContext";
 
 export default function PrivacyPage() {
 	const lastUpdate = "28 Janvier 2026";
+
+	const { profile } = useUser();
 
 	return (
 		<div className="min-h-screen bg-slate-50/50 py-12 px-6 scroll-mt-20">
@@ -112,7 +115,7 @@ export default function PrivacyPage() {
 					<p className="text-sm text-muted-foreground">
 						Une question ?{" "}
 						<a
-							href="/contact"
+							href={profile ? "/support" : "/contact"}
 							className="text-primary hover:underline font-medium"
 						>
 							Contactez Pierre

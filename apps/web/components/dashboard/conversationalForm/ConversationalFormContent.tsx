@@ -14,7 +14,7 @@ interface ConversationalFormProps {
 export const ConversationalFormContent = ({
 	preventStartAnalyze,
 }: ConversationalFormProps) => {
-	useAnalyzeComplete();
+	//useAnalyzeComplete();
 
 	useAutoSync();
 

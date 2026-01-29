@@ -1,0 +1,15 @@
+export const Brand = () => (
+	<h1
+		className="
+			origin-left
+			text-2xl font-black tracking-tighter text-slate-900
+			transition-opacity duration-300 ease-in-out
+			group-data-[collapsible=icon]:scale-x-0
+			group-data-[collapsible=icon]:opacity-0
+			group-data-[collapsible=icon]:absolute
+			group-data-[collapsible=icon]:pointer-events-none
+		"
+	>
+		DEVISCOPE<span className="text-primary">.</span>
+	</h1>
+);

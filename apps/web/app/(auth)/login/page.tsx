@@ -3,20 +3,18 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { AuthForm } from "@/components/auth/AuthForm";
+import { Brand } from "@/components/ui/Brand";
 
 function LoginContent() {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 
-	// On récupère le mode depuis l'URL (?mode=signup), sinon par défaut 'login'
 	const mode = (searchParams.get("mode") as "login" | "signup") || "login";
 
 	return (
 		<div className="w-full max-w-md p-8 bg-white rounded-md border shadow-xl shadow-slate-200/50">
 			<div className="flex flex-col items-center mb-8 space-y-2">
-				<h1 className="text-3xl font-black tracking-tighter text-slate-900">
-					DEVISCOPE<span className="text-primary">.</span>
-				</h1>
+				<Brand />
 				<p className="text-sm text-slate-500 font-medium">
 					{mode === "signup"
 						? "Créez votre compte expert en quelques secondes"

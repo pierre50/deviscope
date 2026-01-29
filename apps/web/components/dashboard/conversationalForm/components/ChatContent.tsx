@@ -23,8 +23,6 @@ export const ChatContent = () => {
 		handleNext,
 	} = useConversationalForm();
 
-	console.log(messages);
-
 	const executeAction = async (action: ActionStep) => {
 		switch (action) {
 			case "ARCHIVE_AND_REDIRECT": {

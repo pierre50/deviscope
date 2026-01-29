@@ -6,6 +6,8 @@ import { NavUser } from "@/components/dashboard/NavUser";
 import { NewProjectButton } from "@/components/dashboard/NewProjectButton";
 import { ProjectList } from "@/components/dashboard/ProjectList";
 import { SidebarCredits } from "@/components/dashboard/SidebarCredits";
+import { Footer } from "@/components/public/Footer";
+import { Brand } from "@/components/ui/Brand";
 import {
 	Sidebar,
 	SidebarContent,
@@ -45,12 +47,11 @@ export default function AuthenticatedLayout({
 			<SidebarProvider>
 				<div className="flex min-h-screen w-full">
 					<Sidebar collapsible="icon" className="shrink-0 border-r">
-						<SidebarHeader className="p-4 flex flex-row items-center justify-between">
-							<h1 className="font-bold text-lg truncate group-data-[state=collapsed]:hidden">
-								Deviscope
-							</h1>
-							<SidebarTrigger className="-mr-2 ml-auto" />
+						<SidebarHeader className="relative p-4 grid items-center grid-cols-[1fr_auto] group-data-[collapsible=icon]:grid-cols-1">
+							<Brand />
+							<SidebarTrigger className="justify-self-end group-data-[collapsible=icon]:justify-self-center" />
 						</SidebarHeader>
+
 						<SidebarContent>
 							<SidebarMenu className="px-2">
 								<SidebarMenuItem>
@@ -62,10 +63,10 @@ export default function AuthenticatedLayout({
 									</SidebarMenuButton>
 								</SidebarMenuItem>
 							</SidebarMenu>
-							<SidebarSeparator className="my-2" />
 							<SidebarGroup className="p-0">
 								<NewProjectButton />
 								<SidebarSeparator className="my-2" />
+
 								<SidebarGroupLabel className="px-4 text-[10px] uppercase font-semibold text-slate-500">
 									Projets récents
 								</SidebarGroupLabel>
@@ -75,8 +76,10 @@ export default function AuthenticatedLayout({
 						<SidebarCredits />
 						<NavUser />
 					</Sidebar>
-
-					<div className="w-full h-full px-0">{children}</div>
+					<div className="flex flex-col w-full min-h-screen">
+						<main className="flex-1 w-full px-0">{children}</main>
+						<Footer variant="dashboard" />
+					</div>
 				</div>
 			</SidebarProvider>
 		</ProjectsProvider>

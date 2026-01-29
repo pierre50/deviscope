@@ -19,6 +19,9 @@ export const metadata: Metadata = {
 	title: "Deviscope | Expertise et Comparaison de Devis Travaux",
 	description:
 		"Analysez, comparez et estimez vos devis de travaux grâce à l'IA. Obtenez un chiffrage précis et évitez les mauvaises surprises pour vos projets de rénovation.",
+	icons: {
+		icon: "/favicon.svg",
+	},
 };
 
 export default function RootLayout({

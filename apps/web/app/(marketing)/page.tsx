@@ -55,8 +55,6 @@ export default function LandingPage() {
 				<div className="w-full max-w-4xl aspect-[4/5] md:aspect-video max-h-[750px] bg-white rounded-md shadow-2xl shadow-primary/10 border border-slate-200 overflow-hidden relative">
 					<ConversationalForm
 						initialData={initialData}
-						preventCreateProject={() => {}}
-						preventUpdateProject={() => {}}
 						preventStartAnalyze={() => setIsAuthModalOpen(true)}
 					/>
 				</div>
@@ -97,7 +95,7 @@ export default function LandingPage() {
 			{/* BLOCK 3 : PRICING */}
 			<section
 				id="pricing"
-				className="py-24 bg-slate-50 px-6 border-y border-slate-200 scroll-mt-20"
+				className="py-24 bg-slate-50 px-6 border-y border-slate-200"
 			>
 				<div className="max-w-6xl mx-auto">
 					<div className="text-center mb-16 space-y-4">
@@ -138,7 +136,7 @@ export default function LandingPage() {
 						))}
 
 						{/* 3. Packs de Crédits (Tes recharges) */}
-						<div className="bg-slate-900 p-8 rounded-md text-white flex flex-col space-y-6 shadow-xl scroll-mt-20">
+						<div className="bg-slate-900 p-8 rounded-md text-white flex flex-col space-y-6 shadow-xl">
 							<div>
 								<h3 className="font-bold text-xl">Besoin ponctuel ?</h3>
 								<p className="text-slate-400 text-sm mt-2 italic">

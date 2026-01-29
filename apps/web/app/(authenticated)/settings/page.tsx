@@ -48,7 +48,7 @@ export default function ProfileSettingsPage() {
 	}, [profile]);
 
 	return (
-		<div className="bg-white border border-slate-100 rounded-md p-8 shadow-sm">
+		<div className="bg-white border border-slate-100 rounded-md p-8 shadow-sm scroll-mt-40">
 			<form onSubmit={handleSave} className="space-y-8">
 				<div>
 					<h3 className="text-lg font-bold mb-1">Informations personnelles</h3>

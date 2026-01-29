@@ -44,11 +44,10 @@ export const CREDIT_PACKS = [
 	{
 		id: "pack_20",
 		credits: 20,
-		title: "Pack Projet", // Le pack le plus populaire pour comparer
+		title: "Pack Projet",
 		stripePriceId: "price_1SqMApB86L3MFR9XIV1ORHUf",
 		description: "Parfait pour comparer 4 devis ou simulations.",
 		price: "14.90",
-		highlight: true,
 	},
 	{
 		id: "pack_100",

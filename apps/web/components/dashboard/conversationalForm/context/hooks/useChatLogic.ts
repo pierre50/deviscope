@@ -202,13 +202,9 @@ export const useChatLogic = ({
 				},
 			];
 		}
-		console.log("askstep", newMessages);
-
 		setMessages(newMessages);
 		return newMessages;
 	};
-
-	console.log(messages);
 
 	const addMessage: AddMessageFn = (role, payload, type = "text") => {
 		setMessages((prev) => [

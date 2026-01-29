@@ -47,9 +47,9 @@ export function ProjectList() {
 						<SidebarMenuButton asChild isActive={isActive}>
 							<Link
 								href={`/projects/${project.id}`}
-								className="flex items-center justify-between"
+								className="flex items-center justify-between group-data-[collapsible=icon]:justify-center"
 							>
-								<div className="flex items-center gap-2 overflow-hidden">
+								<div className="flex items-center gap-2 overflow-hidden group-data-[collapsible=icon]:hidden">
 									<div
 										className={`h-1.5 w-1.5 rounded-full shrink-0 ${isActive ? "bg-primary" : "bg-slate-300"}`}
 									/>

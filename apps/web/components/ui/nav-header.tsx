@@ -38,7 +38,7 @@ export function NavHeader({
 				className,
 			)}
 		>
-			<div className="max-w-7xl mx-auto flex items-center justify-between">
+			<div className="max-w-7xl mx-auto flex items-center justify-between mb-4">
 				<div className="flex items-center gap-4">
 					{backHref && (
 						<Link
@@ -51,17 +51,23 @@ export function NavHeader({
 
 					<div>
 						{loading ? (
-							<div className="h-6 w-48 bg-slate-200 animate-pulse rounded mb-1" />
-						) : (
-							<div className="text-xl font-bold text-slate-900 leading-tight">
-								{title}
+							<div className="flex flex-col gap-1">
+								<div className="h-6 w-48 bg-slate-200 animate-pulse rounded" />
+								{subtitle && (
+									<div className="h-3 w-24 bg-slate-100 animate-pulse rounded" />
+								)}
 							</div>
-						)}
-
-						{subtitle && !loading && (
-							<p className="text-[10px] text-slate-400 font-mono uppercase tracking-widest">
-								{subtitle}
-							</p>
+						) : (
+							<>
+								<div className="text-xl font-bold text-slate-900 leading-tight">
+									{title}
+								</div>
+								{subtitle && (
+									<p className="text-[10px] text-slate-400 font-mono uppercase tracking-widest">
+										{subtitle}
+									</p>
+								)}
+							</>
 						)}
 					</div>
 				</div>
@@ -70,7 +76,7 @@ export function NavHeader({
 			</div>
 
 			{tabs && tabs.length > 0 && (
-				<nav className="max-w-7xl mx-auto mt-4 flex gap-1">
+				<nav className="max-w-7xl mx-auto flex gap-1">
 					{tabs.map((tab) => (
 						<Link
 							key={tab.name}

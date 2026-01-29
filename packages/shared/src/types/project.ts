@@ -153,7 +153,7 @@ export type ProjectJob = {
 	jobId: string;
 	progress: number;
 	status: string;
-	result: any;
+	result: ProjectJobResult;
 	processedAt?: Date;
 };
 
@@ -232,6 +232,11 @@ export interface ComparisonContext {
 	simulation: ProjectAnalysis | null;
 	quotes: ProjectAnalysis[];
 }
+
+export type ProjectJobResult = {
+	analysis: ProjectAnalysis;
+	autoComparison?: ComparisonContext;
+};
 
 export interface AIContext {
 	postalCode?: string;

@@ -27,8 +27,8 @@ export default function SecuritySettingsPage() {
 	};
 
 	return (
-		<div className="bg-white border border-slate-100 rounded-md p-8 shadow-sm">
-			<section className="space-y-4">
+		<div className="space-y-8">
+			<section className="grid gap-6 p-6 border rounded-md bg-white shadow-sm">
 				<h3 className="text-lg font-bold">Mot de passe</h3>
 				<p className="text-sm text-slate-500">
 					Mettez à jour votre mot de passe pour sécuriser votre compte.

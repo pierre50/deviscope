@@ -66,14 +66,9 @@ export function SubscriptionPlanCard({
 
 			<Button
 				variant={buttonVariant}
-				loading={isLoading} // Ton bouton gère maintenant le spinner tout seul
+				loading={isLoading}
 				disabled={isLoading}
-				className={cn(
-					"w-full py-6 font-bold transition-all",
-					highlighted
-						? "shadow-lg shadow-primary/20"
-						: "border-slate-200 hover:bg-slate-50",
-				)}
+				className={"w-full py-6 font-bold transition-all"}
 				onClick={onAction}
 			>
 				{buttonText}

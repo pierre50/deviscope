@@ -33,8 +33,6 @@ export const ChatMessages = ({
 		}
 	}, [messages]);
 
-	console.log(messages);
-
 	return (
 		<div
 			ref={scrollRef}

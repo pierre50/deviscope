@@ -5,6 +5,7 @@ import type {
 	ProjectAnalysis,
 	ProjectFile,
 	ProjectJob,
+	ProjectJobResult,
 } from "@deviscope/shared";
 import type React from "react";
 import { createContext } from "react";
@@ -12,10 +13,12 @@ import { createContext } from "react";
 export type ProjectContextType = {
 	project: Project | null;
 	isAnalyzing?: boolean;
+	isWaiting?: boolean;
 	jobs: ProjectJob[];
 	analyzeJob?: ProjectJob | null;
 	files: ProjectFile[];
 	analyses: ProjectAnalysis[];
+	completedResult: ProjectJobResult | null;
 	setProject: React.Dispatch<React.SetStateAction<Project | null>>;
 	setJobs: React.Dispatch<React.SetStateAction<ProjectJob[]>>;
 	setFiles: React.Dispatch<React.SetStateAction<ProjectFile[]>>;
@@ -27,6 +30,7 @@ export type ProjectContextType = {
 	refreshAnalyses: () => Promise<void>;
 	isUpdating?: boolean;
 	updateProject: (payload: Partial<Project>) => Promise<Project>;
+	waitForAnalysis: (jobId?: string) => Promise<ProjectJobResult>;
 };
 
 export const ProjectContext = createContext<ProjectContextType | undefined>(
@@ -36,10 +40,12 @@ export const ProjectContext = createContext<ProjectContextType | undefined>(
 export const fallbackProjectContext: ProjectContextType = {
 	project: null,
 	isAnalyzing: false,
+	isWaiting: false,
 	jobs: [],
 	analyzeJob: null,
 	files: [],
 	analyses: [],
+	completedResult: null,
 	setProject: () => {},
 	setJobs: () => {},
 	setFiles: () => {},
@@ -53,4 +59,5 @@ export const fallbackProjectContext: ProjectContextType = {
 	updateProject: async () => {
 		throw new Error("ProjectProvider not found");
 	},
+	waitForAnalysis: () => Promise.reject("ProjectProvider not found"),
 };
