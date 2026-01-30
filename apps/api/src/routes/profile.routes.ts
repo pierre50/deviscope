@@ -43,4 +43,25 @@ export async function profileRoutes(fastify: FastifyInstance) {
 				.send({ message: "Erreur lors de la suppression du compte" });
 		}
 	});
+
+	// profileRoutes.ts
+	fastify.patch("/password", async (request, reply) => {
+		const userId = (request.user as any).id;
+		const { currentPassword, newPassword } = request.body as any;
+
+		if (!currentPassword || !newPassword || newPassword.length < 6) {
+			return reply
+				.status(400)
+				.send({ message: "Données invalides ou mot de passe trop court" });
+		}
+
+		try {
+			await profileService.updatePassword(userId, currentPassword, newPassword);
+
+			return { success: true, message: "Mot de passe mis à jour" };
+		} catch (error: any) {
+			const statusCode = error.statusCode || 500;
+			return reply.status(statusCode).send({ message: error.message });
+		}
+	});
 }

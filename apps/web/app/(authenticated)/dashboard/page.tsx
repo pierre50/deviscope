@@ -1,10 +1,8 @@
 "use client";
 
-import { AlertCircle, Archive, FileText, Plus } from "lucide-react";
-import { useCreateProject } from "@/components/dashboard/hooks/useCreateProject";
+import { AlertCircle, Archive, FileText } from "lucide-react";
 import { ProjectItem } from "@/components/dashboard/ProjectItem";
 import { ProjectListArchived } from "@/components/dashboard/ProjectListArchived";
-import { Button } from "@/components/ui/button";
 import {
 	Card,
 	CardContent,
@@ -17,83 +15,101 @@ import { useProjects } from "@/context/ProjectsContext";
 
 export default function DashboardHub() {
 	const { projects, loading } = useProjects();
-	const { createProject, isCreating } = useCreateProject();
 
 	return (
-		<div className="flex-1 overflow-y-auto bg-slate-50/50 p-6 md:p-8">
-			<div className="space-y-8">
+		<div className="space-y-8">
+			{/* 1. Les statistiques en ligne (Grid) */}
+			<div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
+				<Card className="border-none shadow-sm bg-white">
+					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+						<CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+							Expertises Actives
+						</CardTitle>
+						<FileText className="h-4 w-4 text-primary" />
+					</CardHeader>
+					<CardContent>
+						<div className="text-3xl font-black">{projects.length}</div>
+					</CardContent>
+				</Card>
+
+				{/* On peut imaginer d'autres stats ici plus tard */}
+				<Card className="border-none shadow-sm bg-white opacity-50">
+					<CardHeader className="pb-2">
+						<CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+							Économies Détectées
+						</CardTitle>
+					</CardHeader>
+					<CardContent>
+						<div className="text-xl font-bold italic text-slate-400">
+							Bientôt...
+						</div>
+					</CardContent>
+				</Card>
+			</div>
+
+			{/* 2. La section principale avec les onglets */}
+			<Tabs defaultValue="active" className="space-y-6">
 				<div className="flex items-center justify-between">
-					<div>
-						<h2 className="text-3xl font-bold tracking-tight">Bonjour !</h2>
-						<p className="text-muted-foreground">
-							Voici le résumé de vos expertises.
-						</p>
-					</div>
-					<Button
-						loading={isCreating}
-						onClick={() => createProject()}
-						className="gap-2"
-					>
-						<Plus className="h-4 w-4" /> Nouvelle expertise
-					</Button>
-				</div>
-
-				<div className="grid gap-4 md:grid-cols-3">
-					<Card>
-						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-							<CardTitle className="text-sm font-medium">
-								Total Actifs
-							</CardTitle>
-							<FileText className="h-4 w-4 text-muted-foreground" />
-						</CardHeader>
-						<CardContent>
-							<div className="text-2xl font-bold">{projects.length}</div>
-						</CardContent>
-					</Card>
-				</div>
-
-				<Tabs defaultValue="active" className="space-y-6">
-					<TabsList className="bg-white border">
-						<TabsTrigger value="active">Expertises en cours</TabsTrigger>
-						<TabsTrigger value="archive" className="gap-2">
-							<Archive className="h-3.5 w-3.5" /> Archives
+					<TabsList className="bg-slate-200/50 p-1">
+						<TabsTrigger
+							value="active"
+							className="text-xs font-bold uppercase tracking-tight data-[state=active]:bg-white data-[state=active]:shadow-sm"
+						>
+							En cours
+						</TabsTrigger>
+						<TabsTrigger
+							value="archive"
+							className="text-xs font-bold uppercase tracking-tight gap-2 data-[state=active]:bg-white data-[state=active]:shadow-sm"
+						>
+							<Archive className="h-3 w-3" /> Archives
 						</TabsTrigger>
 					</TabsList>
+				</div>
 
-					<TabsContent value="active">
-						<Card>
-							<CardHeader>
-								<CardTitle>Expertises récentes</CardTitle>
-								<CardDescription>
-									Vos dernières analyses actives.
-								</CardDescription>
-							</CardHeader>
-							<CardContent>
-								{loading ? (
-									<p className="text-sm text-muted-foreground">Chargement...</p>
-								) : projects.length > 0 ? (
-									<div className="space-y-4">
-										{projects.map((project) => (
-											<ProjectItem key={project.id} project={project} />
-										))}
+				<TabsContent value="active" className="mt-0 border-none outline-none">
+					<Card className="border-none shadow-sm bg-white overflow-hidden">
+						<CardHeader className="border-b border-slate-50 bg-slate-50/30">
+							<CardTitle className="text-sm font-bold">
+								Analyses récentes
+							</CardTitle>
+							<CardDescription className="text-xs">
+								Gérez et suivez vos expertises en temps réel.
+							</CardDescription>
+						</CardHeader>
+						<CardContent className="p-0">
+							{" "}
+							{/* P-0 pour que les items touchent les bords */}
+							{loading ? (
+								<div className="p-8 text-center text-sm text-muted-foreground">
+									Chargement...
+								</div>
+							) : projects.length > 0 ? (
+								<div className="divide-y divide-slate-50">
+									{projects.map((project) => (
+										<div key={project.id} className="p-2">
+											<ProjectItem project={project} />
+										</div>
+									))}
+								</div>
+							) : (
+								<div className="flex flex-col items-center justify-center py-20 text-center">
+									<div className="h-16 w-16 bg-slate-100 rounded-full flex items-center justify-center mb-4">
+										<AlertCircle className="h-8 w-8 text-slate-300" />
 									</div>
-								) : (
-									<div className="flex flex-col items-center justify-center py-12 text-center border-2 border-dashed rounded-md">
-										<AlertCircle className="h-8 w-8 text-slate-300 mb-2" />
-										<p className="text-sm text-slate-500">
-											Aucun projet actif.
-										</p>
-									</div>
-								)}
-							</CardContent>
-						</Card>
-					</TabsContent>
+									<p className="font-bold text-slate-900">Aucun projet actif</p>
+									<p className="text-sm text-slate-500 max-w-[200px] mx-auto">
+										Commencez par créer votre première expertise technique.
+									</p>
+								</div>
+							)}
+						</CardContent>
+					</Card>
+				</TabsContent>
 
-					<TabsContent value="archive">
-						<ProjectListArchived />
-					</TabsContent>
-				</Tabs>
-			</div>
+				<TabsContent value="archive">
+					<ProjectListArchived />
+				</TabsContent>
+			</Tabs>
 		</div>
 	);
 }

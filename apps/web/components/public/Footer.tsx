@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { Brand } from "../ui/Brand";
 
 interface FooterLink {
 	label: string;
@@ -12,7 +13,6 @@ interface FooterLink {
 
 interface FooterProps {
 	variant?: "marketing" | "dashboard";
-	title?: string;
 	description?: string;
 	navigationLinks?: FooterLink[];
 	legalLinks?: FooterLink[];
@@ -22,7 +22,6 @@ interface FooterProps {
 
 export function Footer({
 	variant = "marketing",
-	title = "DEVISCOPE.",
 	navigationLinks,
 	legalLinks,
 	copyright,
@@ -67,7 +66,9 @@ export function Footer({
 				<div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
 					{/* Logo & Description */}
 					<div className="col-span-1 md:col-span-2 space-y-4">
-						<span className="text-xl font-black tracking-tighter">{title}</span>
+						<span className="text-xl font-black tracking-tighter">
+							<Brand />
+						</span>
 						<p className="text-sm text-slate-500 max-w-xs leading-relaxed">
 							{variant === "marketing"
 								? "L'intelligence artificielle au service de vos devis. Ne signez plus jamais un contrat sans l'avoir analysé."

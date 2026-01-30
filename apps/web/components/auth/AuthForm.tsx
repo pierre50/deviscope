@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { LoginForm } from "./login-form";
-import { SignUpForm } from "./signup-form";
+import { LoginForm } from "./LoginForm";
+import { SignUpForm } from "./SignupForm";
 
 interface AuthFormProps {
 	onLoginSuccess?: () => void;

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { DangerZoneAction } from "@/components/dashboard/DangerZoneAction";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { ChangePasswordDialog } from "@/components/user/ChangePasswordDialog";
 import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 
@@ -29,11 +30,15 @@ export default function SecuritySettingsPage() {
 	return (
 		<div className="space-y-8">
 			<section className="grid gap-6 p-6 border rounded-md bg-white shadow-sm">
-				<h3 className="text-lg font-bold">Mot de passe</h3>
-				<p className="text-sm text-slate-500">
-					Mettez à jour votre mot de passe pour sécuriser votre compte.
-				</p>
-				<Button variant="outline">Modifier le mot de passe</Button>
+				<div>
+					<h3 className="text-lg font-bold">Mot de passe</h3>
+					<p className="text-sm text-slate-500">
+						Mettez à jour votre mot de passe pour sécuriser votre compte.
+					</p>
+				</div>
+				<div className="flex">
+					<ChangePasswordDialog />
+				</div>
 			</section>
 			<Separator />
 			{userEmail && (

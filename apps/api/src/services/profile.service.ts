@@ -58,4 +58,41 @@ export class ProfileService {
 		}
 		return mapToCamel<UserProfile>(profile);
 	}
+
+	// ProfileService.ts
+	async updatePassword(
+		userId: string,
+		currentPassword: string,
+		newPassword: string,
+	) {
+		const {
+			data: { user },
+			error: userError,
+		} = await this.fastify.supabase.auth.admin.getUserById(userId);
+
+		if (userError || !user?.email) {
+			throw new Error("Utilisateur introuvable");
+		}
+
+		const { error: signInError } =
+			await this.fastify.supabase.auth.signInWithPassword({
+				email: user.email,
+				password: currentPassword,
+			});
+
+		if (signInError) {
+			const error = new Error("Mot de passe actuel incorrect");
+			(error as any).statusCode = 401;
+			throw error;
+		}
+
+		const { error: updateError } =
+			await this.fastify.supabase.auth.admin.updateUserById(userId, {
+				password: newPassword,
+			});
+
+		if (updateError) throw updateError;
+
+		return { success: true };
+	}
 }
