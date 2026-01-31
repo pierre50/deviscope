@@ -37,6 +37,7 @@ export const useChatSync = () => {
 			};
 
 			if (!project?.id) {
+				debugger;
 				if (isGuest) {
 					localStorage.setItem(
 						"temp_deviscope_project",
