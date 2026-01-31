@@ -8,9 +8,9 @@ import type {
 } from "@deviscope/shared";
 import { Check, Pencil, PlusCircle, RefreshCcw, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/Button";
 import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
-import { Textarea } from "@/components/ui/textarea";
+import { Textarea } from "@/components/ui/Textrea";
 import { cn } from "@/lib/utils";
 import { FilePreview } from "../../FilePreview";
 import { ChatOptions } from "./ChatOptions";

@@ -1,7 +1,7 @@
 "use client";
 
 import { EyeOff, FileText, Lock, ShieldCheck } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/Card";
 import { useUser } from "@/context/UserContext";
 
 export default function PrivacyPage() {

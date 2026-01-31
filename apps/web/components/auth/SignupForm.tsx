@@ -3,13 +3,15 @@
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { IdentityFields, LocationFields } from "@/components/auth/FormFields";
-import { PasswordField } from "@/components/auth/PasswordField";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
+import { Button } from "@/components/ui/Button";
+import { FormField } from "@/components/ui/FormField";
+import { Input } from "@/components/ui/Input";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { apiClient } from "@/lib/api-client";
-import { PASSWORD_MIN_LENGTH } from "@/lib/auth-validation";
+import { PASSWORD_MIN_LENGTH, validatePassword } from "@/lib/auth-validation";
+import { IdentityFields } from "./IdentifyFields";
+import { LocationFields } from "./LocationFields";
 
 export function SignUpForm({
 	onSuccess,
@@ -26,21 +28,24 @@ export function SignUpForm({
 		region: "",
 	});
 
-	const isPasswordValid = formData.password.length >= PASSWORD_MIN_LENGTH;
-	const canSubmit = formData.email && isPasswordValid && formData.region;
+	const passwordError =
+		formData.password.length > 0 ? validatePassword(formData.password) : null;
+	const isEmailValid =
+		formData.email.includes("@") && formData.email.includes(".");
+
+	const canSubmit =
+		formData.email &&
+		isEmailValid &&
+		formData.password.length >= PASSWORD_MIN_LENGTH &&
+		formData.region &&
+		formData.firstName &&
+		formData.lastName;
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 
-		if (!formData.region) {
-			toast.error("Veuillez saisir un code postal valide.");
-			return;
-		}
-
-		if (!isPasswordValid) {
-			toast.error(
-				`Le mot de passe doit faire au moins ${PASSWORD_MIN_LENGTH} caractères.`,
-			);
+		if (!canSubmit) {
+			toast.error("Veuillez remplir correctement tous les champs.");
 			return;
 		}
 
@@ -67,31 +72,42 @@ export function SignUpForm({
 			onSubmit={handleSubmit}
 			className="space-y-4 animate-in fade-in duration-500"
 		>
+			{/* Note: Pense à passer 'errors' à ces composants si tu veux du rouge dessus aussi */}
 			<IdentityFields formData={formData} setFormData={setFormData} />
 
 			<LocationFields formData={formData} setFormData={setFormData} />
 
-			<div className="space-y-2">
-				<Label htmlFor="email" className="text-slate-700 font-semibold text-xs">
-					Email professionnel
-				</Label>
+			{/* Email avec FormField */}
+			<FormField
+				label="Email professionnel"
+				error={
+					formData.email.length > 5 && !isEmailValid ? "Email invalide" : null
+				}
+			>
 				<Input
 					id="email"
 					type="email"
 					required
 					placeholder="expert@deviscope.fr"
 					value={formData.email}
+					error={formData.email.length > 5 && !isEmailValid}
 					onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-					className="rounded-md border-slate-200 h-9"
+					className="h-9"
 				/>
-			</div>
+			</FormField>
 
-			<PasswordField
-				label="Mot de passe"
-				value={formData.password}
-				onChange={(val) => setFormData({ ...formData, password: val })}
-				showError={formData.password.length > 0}
-			/>
+			{/* Password avec FormField + PasswordInput (Remplace PasswordField) */}
+			<FormField label="Mot de passe" error={passwordError}>
+				<PasswordInput
+					value={formData.password}
+					onChange={(e) =>
+						setFormData({ ...formData, password: e.target.value })
+					}
+					error={!!passwordError}
+					placeholder="6 caractères minimum"
+					className="h-9"
+				/>
+			</FormField>
 
 			<Button
 				type="submit"

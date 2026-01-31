@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { CreditPackCard } from "@/components/pricing/CreditPackCard";
 import { SubscriptionPlanCard } from "@/components/pricing/SubscriptionPlanCard";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/Button";
 import { Progress } from "@/components/ui/Progress";
 import { CREDIT_PACKS, SUBSCRIPTION_PLANS } from "@/constants/pricing";
 import { useUser } from "@/context/UserContext";

@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { toast } from "sonner";
 import { DangerZoneAction } from "@/components/dashboard/DangerZoneAction";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/Button";
+import { FormField } from "@/components/ui/FormField";
+import { Input } from "@/components/ui/Input";
+import { Separator } from "@/components/ui/Separator";
 import { useProjects } from "@/context/ProjectsContext";
 import { useProject } from "@/context/project/ProjectProvider";
 import { apiClient } from "@/lib/api-client";
@@ -29,28 +30,28 @@ export default function SettingsPage() {
 	}, [project]);
 
 	const handleUpdate = async () => {
-		if (!name.trim()) {
-			return toast.error("Le nom ne peut pas être vide");
-		}
-
 		try {
 			const updated = await updateProject({
-				name: name,
-				// TODO: isManualName: true,
+				name: name.trim(),
+				isManualName: true,
 			});
-			setProjects((prev) =>
-				prev.map((p) =>
-					p.id === updated?.id
-						? {
-								id: updated.id,
-								name: updated.name,
-								status: updated.status,
-								createdAt: updated.createdAt,
-							}
-						: p,
-				),
-			);
-		} catch (error) {}
+
+			if (updated) {
+				setProjects((prev) =>
+					prev.map((p) =>
+						p.id === updated.id
+							? {
+									...p,
+									name: updated.name,
+								}
+							: p,
+					),
+				);
+				toast.success("Projet mis à jour");
+			}
+		} catch (error) {
+			// L'erreur est probablement déjà gérée dans updateProject ou via toast
+		}
 	};
 
 	const handleDelete = async () => {
@@ -76,39 +77,37 @@ export default function SettingsPage() {
 
 	return (
 		<div className="max-w-7xl mx-auto space-y-8">
-			<section className="grid gap-6 p-6 border rounded-md bg-white shadow-sm">
-				<div className="space-y-4">
-					<label
-						htmlFor="project-name"
-						className="text-sm font-semibold text-slate-700"
-					>
-						Nom du projet
-					</label>
+			<section className="p-6 border rounded-md bg-white shadow-sm">
+				<FormField label="Nom du projet" className="max-w-2xl">
 					<div className="flex flex-col sm:flex-row gap-3">
 						<Input
 							id="project-name"
 							value={name}
 							onChange={(e) => setName(e.target.value)}
 							placeholder="Ex: Rénovation Cuisine Lyon"
-							className="flex-1"
+							className="flex-1 h-10"
 						/>
 						<Button
-							loading={isUpdating}
+							disabled={isUpdating}
 							onClick={handleUpdate}
-							className="sm:min-w-[140px]"
+							className="sm:min-w-[140px] font-semibold"
 						>
-							<Save className="mr-2" size={16} />
+							{isUpdating ? (
+								<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+							) : (
+								<Save className="mr-2 h-4 w-4" />
+							)}
 							Enregistrer
 						</Button>
 					</div>
-					<p className="text-xs text-slate-500 italic">
+					<p className="text-[11px] text-slate-500 italic mt-2">
 						L'IA ne renommera plus automatiquement ce projet si vous changez le
 						nom manuellement.
 					</p>
-				</div>
+				</FormField>
 			</section>
 
-			<Separator />
+			<Separator className="opacity-50" />
 
 			<DangerZoneAction
 				title="Supprimer ce projet"

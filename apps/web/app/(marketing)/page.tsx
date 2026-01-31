@@ -8,7 +8,7 @@ import { ConversationalForm } from "@/components/dashboard/conversationalForm/Co
 import { CreditPackCard } from "@/components/pricing/CreditPackCard";
 import { FeatureCard } from "@/components/pricing/FeatureCard";
 import { SubscriptionPlanCard } from "@/components/pricing/SubscriptionPlanCard";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/Button";
 import {
 	CREDIT_PACKS,
 	FREE_PLAN,

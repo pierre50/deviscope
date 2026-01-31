@@ -3,8 +3,8 @@
 import { Plus } from "lucide-react";
 import type React from "react";
 import { useCreateProject } from "@/components/dashboard/hooks/useCreateProject";
-import { Button } from "@/components/ui/button";
-import { NavHeader } from "@/components/ui/nav-header";
+import { Button } from "@/components/ui/Button";
+import { NavHeader } from "@/components/ui/NavHeader";
 import { useUser } from "@/context/UserContext";
 
 export default function DashboardLayout({

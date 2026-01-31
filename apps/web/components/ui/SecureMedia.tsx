@@ -1,7 +1,7 @@
 import { AlertCircle, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { apiClient } from "@/lib/api-client";
-import { PdfPreview } from "./pdf-preview";
+import { PdfPreview } from "./PdfPreview";
 
 interface SecureMediaProps {
 	url: string;

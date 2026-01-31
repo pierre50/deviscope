@@ -3,7 +3,7 @@
 import { calculateAnalysisCost } from "@deviscope/shared";
 import { Loader2, Rocket } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/Button";
 import { useProject } from "@/context/project/ProjectProvider";
 import { useUser } from "@/context/UserContext";
 import { cn } from "@/lib/utils";

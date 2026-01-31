@@ -3,7 +3,7 @@
 import type { FileType } from "@deviscope/shared";
 import { Paperclip, Send } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/Button";
 import { useProject } from "@/context/project/ProjectProvider";
 import { cn } from "@/lib/utils";
 import { useConversationalForm } from "../context/ConversationalFormProvider";

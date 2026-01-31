@@ -17,8 +17,8 @@ import { ComparisonDetail } from "@/components/dashboard/ComparisonDetail";
 import { DocumentGrid } from "@/components/dashboard/DocumentGrid";
 import { QuoteAnalysisDetail } from "@/components/dashboard/QuoteAnalysisDetail";
 import { SimulationDetail } from "@/components/dashboard/SimulationDetail";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import {
 	Sheet,
 	SheetContent,
@@ -26,7 +26,7 @@ import {
 	SheetHeader,
 	SheetTitle,
 	SheetTrigger,
-} from "@/components/ui/sheet";
+} from "@/components/ui/Sheet";
 import { useProject } from "@/context/project/ProjectProvider";
 
 export default function ExpertisePage() {

@@ -20,7 +20,7 @@ import {
 	SidebarProvider,
 	SidebarSeparator,
 	SidebarTrigger,
-} from "@/components/ui/sidebar";
+} from "@/components/ui/Sidebar";
 import { ProjectsProvider } from "@/context/ProjectsContext";
 import { useUser } from "@/context/UserContext";
 

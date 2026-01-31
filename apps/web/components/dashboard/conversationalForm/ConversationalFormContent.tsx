@@ -3,7 +3,6 @@
 import { ChatContent } from "./components/ChatContent";
 import { ChatHeader } from "./components/ChatHeader";
 import { ChatInput } from "./components/ChatInput";
-import { useAnalyzeComplete } from "./hooks/useAnalyzeComplete";
 import { useAutoSync } from "./hooks/useAutoSync";
 import { useInitChat } from "./hooks/useInitChat";
 
@@ -14,8 +13,6 @@ interface ConversationalFormProps {
 export const ConversationalFormContent = ({
 	preventStartAnalyze,
 }: ConversationalFormProps) => {
-	//useAnalyzeComplete();
-
 	useAutoSync();
 
 	useInitChat();

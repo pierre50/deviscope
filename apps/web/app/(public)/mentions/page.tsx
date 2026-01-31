@@ -1,7 +1,7 @@
 "use client";
 
 import { Globe, Mail, Scale, User } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/Card";
 
 export default function MentionsLegalesPage() {
 	return (

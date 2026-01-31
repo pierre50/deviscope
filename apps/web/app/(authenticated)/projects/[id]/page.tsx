@@ -14,9 +14,9 @@ import { useRouter } from "next/navigation";
 import { useMemo, useRef } from "react";
 import { ConversationalForm } from "@/components/dashboard/conversationalForm/ConversationalForm";
 import { DocumentGrid } from "@/components/dashboard/DocumentGrid";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import {
 	Sheet,
 	SheetContent,
@@ -24,7 +24,7 @@ import {
 	SheetHeader,
 	SheetTitle,
 	SheetTrigger,
-} from "@/components/ui/sheet";
+} from "@/components/ui/Sheet";
 import { useProject } from "@/context/project/ProjectProvider";
 
 export default function ProjectPage() {

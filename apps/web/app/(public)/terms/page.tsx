@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertTriangle, CreditCard, FileText, Zap } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/Card";
 
 export default function TermsPage() {
 	return (

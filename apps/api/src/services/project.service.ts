@@ -36,6 +36,9 @@ export class ProjectService {
 		this.creditsService = new CreditsService(fastify);
 		this.aiService = new AIService(fastify);
 	}
+
+	// ===== Routes authentifiées seulement =====
+
 	async getAll(userId: string) {
 		const { data: projects, error } = await this.fastify.supabase
 			.from("projects")
@@ -61,22 +64,32 @@ export class ProjectService {
 		return mapToCamel<ProjectListItem[]>(projects);
 	}
 
-	async getById(id: string, userId: string) {
+	// ===== Routes semi-publiques (anonyme ou authentifié) =====
+
+	/**
+	 * Récupérer un projet par ID (sans vérifier la propriété)
+	 * La vérification de propriété se fait dans les routes
+	 */
+	async getById(id: string): Promise<Project> {
 		const { data, error } = await this.fastify.supabase
 			.from("projects")
 			.select("*")
 			.eq("id", id)
-			.eq("user_id", userId)
 			.single();
 
 		if (error) throw error;
 		return mapToCamel<Project>(data);
 	}
 
+	/**
+	 * Créer un nouveau projet
+	 * ✅ Supporté: userId null pour anonyme, sessionId toujours défini
+	 */
 	async create(payload: {
 		name?: string;
 		chatState?: Partial<ChatState>;
-		userId: string;
+		userId: string | null; // ✅ Peut être null
+		sessionId: string; // ✅ Toujours défini
 		category?: ProjectCategory;
 	}) {
 		const { data, error } = await this.fastify.supabase
@@ -85,7 +98,8 @@ export class ProjectService {
 				category: payload.category || "other",
 				name: payload.name,
 				chat_state: payload.chatState,
-				user_id: payload.userId,
+				user_id: payload.userId, // null si anonyme
+				session_id: payload.sessionId, // ✅ Toujours défini
 			})
 			.select("*")
 			.single();
@@ -95,45 +109,88 @@ export class ProjectService {
 		return mapToCamel<Project>(data);
 	}
 
+	/**
+	 * Mettre à jour un projet
+	 * ✅ Supporté: userId peut être null, sessionId pour vérification
+	 */
 	async update(
 		id: string,
-		userId: string,
+		userId: string | null, // ✅ Peut être null
+		sessionId: string, // ✅ Pour vérification propriété
 		payload: {
+			isManualName?: boolean;
 			name?: string;
 			category?: ProjectCategory;
 			chatState?: ChatState;
 			status?: string;
 		},
 	) {
-		const { name, chatState, status, category } = payload;
+		const { name, chatState, isManualName, status, category } = payload;
+
+		const { data: currentProject, error: fetchError } =
+			await this.fastify.supabase
+				.from("projects")
+				.select("is_manual_name")
+				.eq("id", id)
+				.single();
+
+		if (fetchError || !currentProject) throw new Error("Projet introuvable");
 
 		const updateData: any = {};
-		if (name !== undefined) updateData.name = name;
+		if (name !== undefined) {
+			if (isManualName === true || !currentProject.is_manual_name) {
+				updateData.name = name;
+			}
+		}
+
 		if (chatState !== undefined) updateData.chat_state = chatState;
 		if (status !== undefined) updateData.status = status;
 		if (category !== undefined) updateData.category = category;
 
 		if (Object.keys(updateData).length === 0) return null;
 
-		const { data, error } = await this.fastify.supabase
+		// ✅ Double vérification: userId OU sessionId
+		let query = this.fastify.supabase
 			.from("projects")
 			.update(updateData)
-			.eq("id", id)
-			.eq("user_id", userId)
-			.select("*")
-			.single();
+			.eq("id", id);
+
+		if (userId) {
+			// Utilisateur authentifié
+			query = query.eq("user_id", userId);
+		} else {
+			// Utilisateur anonyme: vérifier sessionId ET user_id null
+			query = query.eq("session_id", sessionId).is("user_id", null);
+		}
+
+		const { data, error } = await query.select("*").single();
 
 		if (error) throw error;
 		return mapToCamel<Project>(data);
 	}
 
-	async delete(id: string, userId: string) {
-		const { data: filesToDelete, error: fetchError } =
-			await this.fastify.supabase
-				.from("project_files")
-				.select("storage_path")
-				.eq("project_id", id)
-				.eq("user_id", userId);
+	/**
+	 * Supprimer un projet
+	 * ✅ Supporté: userId peut être null, sessionId pour vérification
+	 */
+	async delete(
+		id: string,
+		userId: string | null, // ✅ Peut être null
+		sessionId: string, // ✅ Pour vérification propriété
+	) {
+		// Récupérer les fichiers à supprimer
+		let fileQuery = this.fastify.supabase
+			.from("project_files")
+			.select("storage_path")
+			.eq("project_id", id);
+
+		if (userId) {
+			fileQuery = fileQuery.eq("user_id", userId);
+		} else {
+			fileQuery = fileQuery.eq("session_id", sessionId).is("user_id", null);
+		}
+
+		const { data: filesToDelete, error: fetchError } = await fileQuery;
 
 		if (fetchError) throw fetchError;
 
@@ -152,16 +209,206 @@ export class ProjectService {
 			}
 		}
 
-		const { error: deleteError } = await this.fastify.supabase
+		// Supprimer le projet
+		let deleteQuery = this.fastify.supabase
 			.from("projects")
 			.delete()
-			.eq("id", id)
-			.eq("user_id", userId);
+			.eq("id", id);
+
+		if (userId) {
+			deleteQuery = deleteQuery.eq("user_id", userId);
+		} else {
+			deleteQuery = deleteQuery.eq("session_id", sessionId).is("user_id", null);
+		}
+
+		const { error: deleteError } = await deleteQuery;
 
 		if (deleteError) throw deleteError;
 
 		return true;
 	}
+
+	/**
+	 * Récupérer un fichier par ID
+	 * Utilisé par le guard guardFileOwnership
+	 */
+	async getFileById(
+		projectId: string,
+		fileId: string,
+	): Promise<ProjectFile | null> {
+		const { data, error } = await this.fastify.supabase
+			.from("project_files")
+			.select("*")
+			.eq("id", fileId)
+			.eq("project_id", projectId)
+			.single();
+
+		if (error) {
+			if (error.code === "PGRST116") return null; // Not found
+			throw error;
+		}
+
+		return mapToCamel<ProjectFile>(data);
+	}
+
+	/**
+	 * Uploader un fichier
+	 * ✅ Supporté: userId peut être null, sessionId toujours défini
+	 */
+	async uploadProjectFile(
+		projectId: string,
+		userId: string | null, // ✅ Peut être null
+		sessionId: string, // ✅ Toujours défini
+		file: Buffer,
+		fileName: string,
+		mimeType: string,
+		size: number,
+		baseUrl: string,
+	) {
+		// Récupérer les fichiers existants du projet
+		let filesQuery = this.fastify.supabase
+			.from("project_files")
+			.select("*")
+			.eq("project_id", projectId);
+
+		if (userId) {
+			filesQuery = filesQuery.eq("user_id", userId);
+		} else {
+			filesQuery = filesQuery.eq("session_id", sessionId).is("user_id", null);
+		}
+
+		const { data: files, error: filesError } = await filesQuery;
+
+		if (filesError) throw filesError;
+
+		const validation = validateProjectFile(
+			{ name: fileName, size, type: mimeType },
+			files || [],
+		);
+
+		if (!validation.isValid) {
+			const err = new Error(validation.error);
+			(err as any).statusCode = 400;
+			throw err;
+		}
+
+		const fileId = crypto.randomUUID();
+		const safeFileName = fileName.replace(/[^a-z0-9.]/gi, "_").toLowerCase();
+
+		// ✅ Chemin inclut userId ou sessionId
+		const storagePath = userId
+			? `${userId}/${projectId}/${fileId}_${safeFileName}`
+			: `sessions/${sessionId}/${projectId}/${fileId}_${safeFileName}`;
+
+		const { error: uploadError } = await this.fastify.supabase.storage
+			.from("project-files")
+			.upload(storagePath, file, { contentType: mimeType, upsert: false });
+
+		if (uploadError) throw uploadError;
+
+		const cleanBaseUrl = baseUrl.replace(/\/$/, "");
+		const proxyUrl = `${cleanBaseUrl}/api/projects/${projectId}/files/${fileId}/view`;
+
+		const { data: dbFile, error: dbError } = await this.fastify.supabase
+			.from("project_files")
+			.insert({
+				id: fileId,
+				project_id: projectId,
+				user_id: userId, // null si anonyme
+				session_id: sessionId, // ✅ Toujours défini
+				name: fileName,
+				url: proxyUrl,
+				type: mimeType,
+				size: size,
+				storage_path: storagePath,
+			})
+			.select("id, name, url, type, size, status, created_at, project_id")
+			.single();
+
+		if (dbError) throw dbError;
+		return mapToCamel<ProjectFile>(dbFile);
+	}
+
+	/**
+	 * Supprimer un fichier
+	 * ✅ Supporté: userId peut être null, sessionId pour vérification
+	 */
+	async deleteProjectFile(
+		projectId: string,
+		fileId: string,
+		userId: string | null, // ✅ Peut être null
+		sessionId: string, // ✅ Pour vérification propriété
+	) {
+		let fileQuery = this.fastify.supabase
+			.from("project_files")
+			.select("id, storage_path")
+			.eq("id", fileId)
+			.eq("project_id", projectId);
+
+		if (userId) {
+			fileQuery = fileQuery.eq("user_id", userId);
+		} else {
+			fileQuery = fileQuery.eq("session_id", sessionId).is("user_id", null);
+		}
+
+		const { data: file, error: fetchError } = await fileQuery.single();
+
+		if (fetchError || !file) {
+			const err = new Error("Fichier non trouvé ou accès refusé");
+			(err as any).statusCode = 404;
+			throw err;
+		}
+
+		const { error: storageError } = await this.fastify.supabase.storage
+			.from("project-files")
+			.remove([file.storage_path]);
+
+		if (storageError) {
+			this.fastify.log.error(`Erreur Storage: ${storageError.message}`);
+		}
+
+		const { error: dbError } = await this.fastify.supabase
+			.from("project_files")
+			.delete()
+			.eq("id", fileId)
+			.eq("project_id", projectId);
+
+		if (dbError) throw dbError;
+
+		return { success: true };
+	}
+
+	/**
+	 * Récupérer un stream de fichier pour visualisation
+	 * Signature simplifiée: vérification propriété faite dans le guard
+	 */
+	async getFileStream(projectId: string, fileId: string) {
+		const { data: dbFile, error: dbError } = await this.fastify.supabase
+			.from("project_files")
+			.select("storage_path, type")
+			.eq("id", fileId)
+			.eq("project_id", projectId)
+			.single();
+
+		if (dbError || !dbFile) {
+			throw new Error("Fichier non trouvé ou accès refusé");
+		}
+
+		const { data, error: storageError } = await this.fastify.supabase.storage
+			.from("project-files")
+			.download(dbFile.storage_path);
+
+		if (storageError) throw storageError;
+
+		const buffer = Buffer.from(await data.arrayBuffer());
+
+		return {
+			buffer,
+			mimeType: dbFile.type,
+		};
+	}
+
+	// ===== Routes authentifiées seulement (nécessitent userId) =====
 
 	async getActiveJobs(
 		projectId: string,
@@ -465,121 +712,6 @@ export class ProjectService {
 		return mapToCamel<ProjectAnalysis[]>(data);
 	}
 
-	async uploadProjectFile(
-		projectId: string,
-		userId: string,
-		file: Buffer,
-		fileName: string,
-		mimeType: string,
-		size: number,
-		baseUrl: string,
-	) {
-		const files = await this.getProjectFiles(projectId, userId);
-
-		const validation = validateProjectFile(
-			{ name: fileName, size, type: mimeType },
-			files || [],
-		);
-
-		if (!validation.isValid) {
-			const err = new Error(validation.error);
-			(err as any).statusCode = 400;
-			throw err;
-		}
-
-		const fileId = crypto.randomUUID();
-		const safeFileName = fileName.replace(/[^a-z0-9.]/gi, "_").toLowerCase();
-		const filePath = `${userId}/${projectId}/${fileId}_${safeFileName}`;
-
-		const { error: uploadError } = await this.fastify.supabase.storage
-			.from("project-files")
-			.upload(filePath, file, { contentType: mimeType, upsert: false });
-
-		if (uploadError) throw uploadError;
-
-		const cleanBaseUrl = baseUrl.replace(/\/$/, "");
-		const proxyUrl = `${cleanBaseUrl}/api/projects/${projectId}/files/${fileId}/view`;
-
-		const { data: dbFile, error: dbError } = await this.fastify.supabase
-			.from("project_files")
-			.insert({
-				id: fileId,
-				project_id: projectId,
-				user_id: userId,
-				name: fileName,
-				url: proxyUrl,
-				type: mimeType,
-				size: size,
-				storage_path: filePath,
-			})
-			.select("id, name, url, type, size, status, created_at, project_id")
-			.single();
-
-		if (dbError) throw dbError;
-		return mapToCamel<ProjectFile>(dbFile);
-	}
-
-	async deleteProjectFile(projectId: string, fileId: string, userId: string) {
-		const { data: file, error: fetchError } = await this.fastify.supabase
-			.from("project_files")
-			.select("id, storage_path")
-			.eq("id", fileId)
-			.eq("project_id", projectId)
-			.eq("user_id", userId)
-			.single();
-
-		if (fetchError || !file) {
-			const err = new Error("Fichier non trouvé ou accès refusé");
-			(err as any).statusCode = 404;
-			throw err;
-		}
-
-		const { error: storageError } = await this.fastify.supabase.storage
-			.from("project-files")
-			.remove([file.storage_path]);
-
-		if (storageError) {
-			this.fastify.log.error(`Erreur Storage: ${storageError.message}`);
-		}
-
-		const { error: dbError } = await this.fastify.supabase
-			.from("project_files")
-			.delete()
-			.eq("id", fileId)
-			.eq("project_id", projectId);
-
-		if (dbError) throw dbError;
-
-		return { success: true };
-	}
-
-	async getFileStream(projectId: string, fileId: string, userId: string) {
-		const { data: dbFile, error: dbError } = await this.fastify.supabase
-			.from("project_files")
-			.select("storage_path, type")
-			.eq("id", fileId)
-			.eq("project_id", projectId)
-			.eq("user_id", userId)
-			.single();
-
-		if (dbError || !dbFile) {
-			throw new Error("Fichier non trouvé ou accès refusé");
-		}
-
-		const { data, error: storageError } = await this.fastify.supabase.storage
-			.from("project-files")
-			.download(dbFile.storage_path);
-
-		if (storageError) throw storageError;
-
-		const buffer = Buffer.from(await data.arrayBuffer());
-
-		return {
-			buffer,
-			mimeType: dbFile.type,
-		};
-	}
-
 	private extractChatHistory(chatState: ChatState): AIHistoryItem[] {
 		const { path, messages, activeGroupId } = chatState;
 		const groupMessages = messages.filter((m) => m.groupId === activeGroupId);
@@ -632,11 +764,7 @@ export class ProjectService {
 					const fileId = viewIndex !== -1 ? parts[viewIndex - 1] : null;
 					if (!fileId) return null;
 
-					const { buffer } = await this.getFileStream(
-						projectId,
-						fileId,
-						userId,
-					);
+					const { buffer } = await this.getFileStream(projectId, fileId);
 
 					if (
 						contentType.includes("pdf") ||
@@ -756,6 +884,7 @@ export class ProjectService {
 			quoteFiles,
 		};
 	};
+
 	private prepareComparisonContext = async (
 		projectId: string,
 		userId: string,
@@ -794,6 +923,10 @@ export class ProjectService {
 		return false;
 	}
 
+	/**
+	 * Vérifier que l'utilisateur possède le projet
+	 * Utilisé par les routes authentifiées seulement
+	 */
 	private async verifyProjectOwnership(
 		projectId: string,
 		userId: string,

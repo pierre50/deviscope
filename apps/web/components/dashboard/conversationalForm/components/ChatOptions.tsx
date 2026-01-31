@@ -21,7 +21,7 @@ import {
 	TrendingUp,
 } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
 interface ChatOptionsProps {

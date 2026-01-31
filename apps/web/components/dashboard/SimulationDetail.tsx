@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { useRef } from "react";
 import { useReactToPrint } from "react-to-print";
-import { Button } from "../ui/button";
+import { Button } from "../ui/Button";
 import { CircularGauge } from "../ui/CircularGauge";
 import { MarkdownRenderer } from "../ui/MarkdownRenderer";
 

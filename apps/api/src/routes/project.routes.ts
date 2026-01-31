@@ -4,135 +4,325 @@ import type {
 	UpdateProjectBody,
 } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
+import {
+	getIdentifiers,
+	guardAuthenticated,
+	guardFileOwnership,
+	guardProjectOwnership,
+} from "@/routes/guards/project.guards";
 import { getJobStatus } from "@/services/jobs/jobQueue";
 import { ProjectService } from "@/services/project.service";
+
 //import { ScraperService } from "@/services/scraper.service";
 
 export async function projectRoutes(fastify: FastifyInstance) {
 	const projectService = new ProjectService(fastify);
 	//const scraperService = new ScraperService(fastify);
 
-	fastify.get("/", async (request, reply) => {
-		try {
-			const projects = await projectService.getAll((request.user as any).id);
-			return { data: projects };
-		} catch (error: any) {
-			return reply.status(500).send({ error: error.message });
-		}
-	});
+	// ===== Routes publiques (pas d'authentification requise) =====
 
-	fastify.get("/archived", async (request, reply) => {
-		try {
-			const projects = await projectService.getArchived(
-				(request.user as any).id,
-			);
-			return { data: projects };
-		} catch (error: any) {
-			return reply.status(500).send({ error: error.message });
-		}
-	});
-
-	fastify.get("/:id", async (request, reply) => {
-		const { id } = request.params as { id: string };
-		try {
-			const project = await projectService.getById(
-				id,
-				(request.user as any).id,
-			);
-			if (!project)
-				return reply.status(404).send({ error: "Projet non trouvé" });
-			return { data: project };
-		} catch (error: any) {
-			return reply.status(500).send({ error: error.message });
-		}
-	});
-
+	/**
+	 * POST / - Créer un nouveau projet
+	 * ✅ Disponible hors ligne (anonyme ou authentifié)
+	 */
 	fastify.post<{ Body: CreateProjectBody }>("/", async (request, reply) => {
-		const { name, chatState, category } = request.body;
+		const identifiers = getIdentifiers(request);
+
 		try {
 			const newProject = await projectService.create({
-				name,
-				category,
-				chatState,
-				userId: (request.user as any).id,
+				name: request.body.name,
+				category: request.body.category,
+				chatState: request.body.chatState,
+				userId: identifiers.userId,
+				sessionId: identifiers.sessionId,
 			});
+
 			return reply.status(201).send({ data: newProject });
 		} catch (error: any) {
 			return reply.status(500).send({ error: error.message });
 		}
 	});
 
-	fastify.patch<{ Body: UpdateProjectBody }>("/:id", async (request, reply) => {
-		const { id } = request.params as { id: string };
-		const { name, chatState, status, category } = request.body;
+	/**
+	 * GET /:id - Récupérer un projet
+	 * ✅ Disponible hors ligne (vérification propriété)
+	 */
+	fastify.get<{ Params: { id: string } }>("/:id", async (request, reply) => {
 		try {
-			const updatedProject = await projectService.update(
-				id,
-				(request.user as any).id,
-				{
-					category,
-					name,
-					chatState,
-					status,
-				},
+			const { project } = await guardProjectOwnership(
+				request,
+				reply,
+				projectService,
+				request.params.id,
 			);
-			return { data: updatedProject };
+			return { data: project };
 		} catch (error: any) {
-			return reply
-				.status(403)
-				.send({ error: "Action non autorisée sur ce projet" });
+			if (error.statusCode) {
+				return error;
+			}
+			return reply.status(500).send({ error: error.message });
 		}
 	});
 
-	fastify.delete("/:id", async (request, reply) => {
-		const { id } = request.params as { id: string };
-		try {
-			await projectService.delete(id, (request.user as any).id);
-			return reply.status(204).send();
-		} catch (error: any) {
-			return reply
-				.status(403)
-				.send({ error: "Impossible de supprimer ce projet" });
-		}
-	});
-
-	/*fastify.post<{ Body: AnalyseProjectBody }>(
-		"/:id/analyze",
+	/**
+	 * PATCH /:id - Mettre à jour un projet
+	 * ✅ Disponible hors ligne
+	 */
+	fastify.patch<{ Params: { id: string }; Body: UpdateProjectBody }>(
+		"/:id",
 		async (request, reply) => {
-			const { id } = request.params as { id: string };
-			const { chatState, category, type } = request.body;
 			try {
-				const aiResult = await projectService.analyze(
-					id,
-					(request.user as any).id,
-					{ chatState, type, category },
+				const { project, userId, sessionId } = await guardProjectOwnership(
+					request,
+					reply,
+					projectService,
+					request.params.id,
 				);
-				return { data: aiResult };
+
+				const updatedProject = await projectService.update(
+					project.id,
+					userId,
+					sessionId,
+					{
+						category: request.body.category,
+						name: request.body.name,
+						chatState: request.body.chatState,
+						status: request.body.status,
+					},
+				);
+
+				return { data: updatedProject };
 			} catch (error: any) {
-				return reply.status(500).send({ error: error.message });
+				if (error.statusCode) {
+					return error;
+				}
+				return reply.status(403).send({
+					error: "Action non autorisée sur ce projet",
+				});
 			}
 		},
-	);*/
-	fastify.post<{ Body: AnalyseProjectBody }>(
-		"/:id/analyze",
+	);
+
+	/**
+	 * DELETE /:id - Supprimer un projet
+	 * ✅ Disponible hors ligne
+	 */
+	fastify.delete<{ Params: { id: string } }>("/:id", async (request, reply) => {
+		try {
+			const { project, userId, sessionId } = await guardProjectOwnership(
+				request,
+				reply,
+				projectService,
+				request.params.id,
+			);
+
+			await projectService.delete(project.id, userId, sessionId);
+			return reply.status(204).send();
+		} catch (error: any) {
+			if (error.statusCode) {
+				return error;
+			}
+			return reply.status(403).send({
+				error: "Impossible de supprimer ce projet",
+			});
+		}
+	});
+
+	/**
+	 * POST /:id/upload - Uploader un fichier
+	 * ✅ Disponible hors ligne
+	 */
+	fastify.post<{ Params: { id: string } }>(
+		"/:id/upload",
 		async (request, reply) => {
-			const { id } = request.params as { id: string };
-			const { chatState, category, type } = request.body;
+			const data = await request.file();
+
+			if (!data) {
+				return reply.status(400).send({ error: "Aucun fichier détecté" });
+			}
 
 			try {
+				const { project, userId, sessionId } = await guardProjectOwnership(
+					request,
+					reply,
+					projectService,
+					request.params.id,
+				);
+
+				const buffer = await data.toBuffer();
+
+				const fileObject = await projectService.uploadProjectFile(
+					project.id,
+					userId,
+					sessionId,
+					buffer,
+					data.filename,
+					data.mimetype,
+					buffer.length,
+					fastify.config.BACKEND_URL,
+				);
+
+				return { data: { file: fileObject } };
+			} catch (error: any) {
+				if (error.statusCode) {
+					return error;
+				}
+				request.log.error(error);
+				const statusCode = error.statusCode || 500;
+				return reply.status(statusCode).send({
+					error: error.message || "Erreur lors de l'upload",
+				});
+			}
+		},
+	);
+
+	/**
+	 * DELETE /:id/documents/:fileId - Supprimer un fichier
+	 * ✅ Disponible hors ligne
+	 */
+	fastify.delete("/:id/documents/:fileId", async (request, reply) => {
+		const { id: projectId, fileId } = request.params as {
+			id: string;
+			fileId: string;
+		};
+
+		try {
+			const { project, userId, sessionId } = await guardFileOwnership(
+				request,
+				reply,
+				projectService,
+				projectId,
+				fileId,
+			);
+
+			await projectService.deleteProjectFile(
+				project.id,
+				fileId,
+				userId,
+				sessionId,
+			);
+
+			return {
+				data: {
+					success: true,
+					message: "Fichier supprimé avec succès",
+				},
+			};
+		} catch (error: any) {
+			if (error.statusCode) {
+				return error;
+			}
+			request.log.error(error);
+			const statusCode = error.statusCode || 500;
+			return reply.status(statusCode).send({
+				error: error.message || "Erreur lors de la suppression",
+			});
+		}
+	});
+
+	/**
+	 * GET /:projectId/files/:fileId/view - Visualiser/télécharger un fichier
+	 * ✅ Disponible hors ligne
+	 */
+	fastify.get("/:projectId/files/:fileId/view", async (request, reply) => {
+		const { projectId, fileId } = request.params as {
+			projectId: string;
+			fileId: string;
+		};
+
+		try {
+			const { project } = await guardFileOwnership(
+				request,
+				reply,
+				projectService,
+				projectId,
+				fileId,
+			);
+
+			const { buffer, mimeType } = await projectService.getFileStream(
+				project.id,
+				fileId,
+			);
+
+			return reply
+				.type(mimeType)
+				.header("Cache-Control", "public, max-age=3600")
+				.send(buffer);
+		} catch (error: any) {
+			if (error.statusCode) {
+				return error;
+			}
+			request.log.error(error);
+			return reply.status(403).send({ error: "Accès refusé" });
+		}
+	});
+
+	// ===== Routes authentifiées uniquement =====
+
+	/**
+	 * GET / - Lister les projets de l'utilisateur
+	 * ❌ Non disponible hors ligne (nécessite authentication)
+	 */
+	fastify.get("/", async (request, reply) => {
+		try {
+			const { userId } = guardAuthenticated(request, reply);
+			const projects = await projectService.getAll(userId);
+			return { data: projects };
+		} catch (error: any) {
+			if (error.statusCode) {
+				return error;
+			}
+			return reply.status(500).send({ error: error.message });
+		}
+	});
+
+	/**
+	 * GET /archived - Lister les projets archivés
+	 * ❌ Non disponible hors ligne
+	 */
+	fastify.get("/archived", async (request, reply) => {
+		try {
+			const { userId } = guardAuthenticated(request, reply);
+			const projects = await projectService.getArchived(userId);
+			return { data: projects };
+		} catch (error: any) {
+			if (error.statusCode) {
+				return error;
+			}
+			return reply.status(500).send({ error: error.message });
+		}
+	});
+
+	/**
+	 * POST /:id/analyze - Analyser un projet
+	 * ❌ Non disponible hors ligne (job queue nécessite backend)
+	 */
+	fastify.post<{ Params: { id: string }; Body: AnalyseProjectBody }>(
+		"/:id/analyze",
+		async (request, reply) => {
+			try {
+				const { userId } = guardAuthenticated(request, reply);
+
 				const job = await projectService.analyzeViaQueue(
-					id,
-					(request.user as any).id,
-					{ chatState, category, type },
+					request.params.id,
+					userId,
+					request.body,
 				);
 
 				return reply.status(202).send({ data: job });
 			} catch (error: any) {
+				if (error.statusCode) {
+					return error;
+				}
 				return reply.status(500).send({ error: error.message });
 			}
 		},
 	);
 
+	/**
+	 * GET /:id/analyze/:jobId - Récupérer le statut d'une analyse
+	 * ❌ Non disponible hors ligne
+	 */
 	fastify.get<{ Params: { id: string; jobId: string } }>(
 		"/:id/analyze/:jobId",
 		async (request, reply) => {
@@ -145,7 +335,7 @@ export async function projectRoutes(fastify: FastifyInstance) {
 					jobId: status.jobId,
 					progress: status.progress,
 				};
-				// Si complété, retourner les données
+
 				if (status.status === "completed") {
 					return reply.status(200).send({
 						data: {
@@ -157,7 +347,6 @@ export async function projectRoutes(fastify: FastifyInstance) {
 					});
 				}
 
-				// Si échoué
 				if (status.status === "failed") {
 					return reply.status(400).send({
 						data: {
@@ -176,212 +365,112 @@ export async function projectRoutes(fastify: FastifyInstance) {
 		},
 	);
 
+	/**
+	 * PATCH /:id/jobs/:jobId - Marquer un job comme traité
+	 * ❌ Non disponible hors ligne
+	 */
 	fastify.patch<{
 		Params: { id: string; jobId: string };
 		Body: { processedAt: string };
 	}>("/:id/jobs/:jobId", async (request, reply) => {
-		const { id: projectId, jobId } = request.params;
-
 		try {
-			const userId = (request.user as any).id;
+			const { userId } = guardAuthenticated(request, reply);
+			const { id: projectId, jobId } = request.params;
 
 			const data = await projectService.markJobAsProcessed(
 				jobId,
 				projectId,
 				userId,
 			);
+
 			return reply.status(200).send({ data });
-		} catch (err: any) {
-			fastify.log.error(`Error updating job ${jobId}:`, err);
+		} catch (error: any) {
+			if (error.statusCode) {
+				return error;
+			}
+			fastify.log.error(`Error updating job ${request.params.jobId}:`, error);
 			return reply.status(500).send({
 				error: "Failed to update job",
 			});
 		}
 	});
 
-	fastify.post("/:id/upload", async (request, reply) => {
-		const { id } = request.params as { id: string };
-		const data = await request.file();
-
-		if (!data) {
-			return reply.status(400).send({ error: "Aucun fichier détecté" });
-		}
-
-		try {
-			const buffer = await data.toBuffer();
-
-			const fileObject = await projectService.uploadProjectFile(
-				id,
-				(request.user as any).id,
-				buffer,
-				data.filename,
-				data.mimetype,
-				buffer.length,
-				fastify.config.BACKEND_URL,
-			);
-
-			return { data: { file: fileObject } };
-		} catch (error: any) {
-			request.log.error(error);
-			const statusCode = error.statusCode || 500;
-			return reply
-				.status(statusCode)
-				.send({ error: error.message || "Erreur lors de l'upload" });
-		}
-	});
-
-	fastify.delete("/:id/documents/:fileId", async (request, reply) => {
-		const { id: projectId, fileId } = request.params as {
-			id: string;
-			fileId: string;
-		};
-
-		try {
-			const userId = (request.user as any).id;
-
-			await projectService.deleteProjectFile(projectId, fileId, userId);
-
-			return {
-				data: {
-					success: true,
-					message: "Fichier supprimé avec succès",
-				},
-			};
-		} catch (error: any) {
-			request.log.error(error);
-			const statusCode = error.statusCode || 500;
-			return reply
-				.status(statusCode)
-				.send({ error: error.message || "Erreur lors de la suppression" });
-		}
-	});
-
+	/**
+	 * GET /:id/jobs - Lister les jobs actifs d'un projet
+	 * ❌ Non disponible hors ligne
+	 */
 	fastify.get<{ Params: { id: string } }>(
 		"/:id/jobs",
 		async (request, reply) => {
-			const { id: projectId } = request.params;
-			const userId = request.user?.id;
-
-			if (!userId) {
-				return reply.status(401).send({ error: "Unauthorized" });
-			}
-
 			try {
-				const jobs = await projectService.getActiveJobs(projectId, userId);
+				const { userId } = guardAuthenticated(request, reply);
+				const jobs = await projectService.getActiveJobs(
+					request.params.id,
+					userId,
+				);
 
 				return reply.status(200).send({ data: jobs });
-			} catch (err: any) {
-				return reply.status(403).send({ error: err.message });
+			} catch (error: any) {
+				if (error.statusCode) {
+					return error;
+				}
+				return reply.status(403).send({ error: error.message });
 			}
 		},
 	);
 
+	/**
+	 * GET /:id/files - Lister les fichiers d'un projet
+	 * ❌ Non disponible hors ligne
+	 */
 	fastify.get<{ Params: { id: string } }>(
 		"/:id/files",
 		async (request, reply) => {
-			const { id: projectId } = request.params;
-			const userId = request.user?.id;
-
-			if (!userId) {
-				return reply.status(401).send({ error: "Unauthorized" });
-			}
-
 			try {
-				const files = await projectService.getProjectFiles(projectId, userId);
+				const { userId } = guardAuthenticated(request, reply);
+				const files = await projectService.getProjectFiles(
+					request.params.id,
+					userId,
+				);
 
 				return reply.status(200).send({ data: files });
-			} catch (err: any) {
+			} catch (error: any) {
+				if (error.statusCode) {
+					return error;
+				}
 				fastify.log.error(
-					`Error fetching files for project ${projectId}:`,
-					err,
+					`Error fetching files for project ${request.params.id}:`,
+					error,
 				);
-				return reply.status(403).send({ error: err.message });
+				return reply.status(403).send({ error: error.message });
 			}
 		},
 	);
 
-	fastify.get("/:projectId/files/:fileId/view", async (request, reply) => {
-		const { projectId, fileId } = request.params as {
-			projectId: string;
-			fileId: string;
-		};
-
-		try {
-			const { buffer, mimeType } = await projectService.getFileStream(
-				projectId,
-				fileId,
-				(request.user as any).id,
-			);
-
-			return reply
-				.type(mimeType)
-				.header("Cache-Control", "public, max-age=3600")
-				.send(buffer);
-		} catch (error: any) {
-			request.log.error(error);
-			return reply.status(403).send({ error: "Accès refusé" });
-		}
-	});
-
+	/**
+	 * GET /:id/analysis - Récupérer l'analyse d'un projet
+	 * ❌ Non disponible hors ligne
+	 */
 	fastify.get<{ Params: { id: string } }>(
 		"/:id/analysis",
 		async (request, reply) => {
-			const { id } = request.params;
-			const userId = (request.user as any).id;
-
 			try {
-				const analysis = await projectService.getProjectAnalyses(id, userId);
+				const { userId } = guardAuthenticated(request, reply);
+				const analysis = await projectService.getProjectAnalyses(
+					request.params.id,
+					userId,
+				);
+
 				if (!analysis) {
-					return reply
-						.status(404)
-						.send({ message: "Aucune analyse trouvée pour ce projet." });
+					return reply.status(404).send({
+						message: "Aucune analyse trouvée pour ce projet.",
+					});
 				}
+
 				return { data: analysis };
 			} catch (error: any) {
 				return reply.status(500).send({ error: error.message });
 			}
 		},
 	);
-
-	/*fastify.post<{
-		Params: { id: string };
-		Body: { url: string; groupId: string };
-	}>("/:id/scrape", async (request, reply) => {
-		const { id: projectId } = request.params;
-		const { url, groupId } = request.body;
-		const userId = (request.user as any).id;
-
-		// Validation de base
-		if (!url || !url.startsWith("http")) {
-			return reply.status(400).send({ error: "Une URL valide est requise" });
-		}
-
-		if (!groupId) {
-			return reply
-				.status(400)
-				.send({ error: "Le groupId est requis pour lier l'annonce" });
-		}
-
-		try {
-			const result = await scraperService.scrapeAndAnalyzeProperty(
-				projectId,
-				groupId,
-				userId,
-				url,
-				fastify.config.BACKEND_URL,
-			);
-
-			// 3. On renvoie tout au front (le titre servira pour le message du bot)
-			return {
-				success: true,
-				data: result,
-			};
-		} catch (error: any) {
-			request.log.error(`[Route Scrape] ${error.message}`);
-			return reply.status(500).send({
-				error:
-					"Nous n'avons pas pu récupérer les informations de cette annonce.",
-			});
-		}
-	});*/
 }

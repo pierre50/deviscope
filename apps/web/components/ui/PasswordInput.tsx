@@ -2,8 +2,8 @@
 
 import { Eye, EyeOff } from "lucide-react";
 import * as React from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 import { cn } from "@/lib/utils";
 
 export interface PasswordInputProps
@@ -19,11 +19,8 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
 			<div className="relative">
 				<Input
 					type={showPassword ? "text" : "password"}
-					className={cn(
-						"pr-10",
-						error && "border-red-500 focus-visible:ring-red-500",
-						className,
-					)}
+					className={cn("pr-10", className)}
+					error={error}
 					ref={ref}
 					{...props}
 				/>
@@ -33,22 +30,15 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
 					size="sm"
 					className={cn(
 						"absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent transition-colors",
-						error
-							? "text-red-400 hover:text-red-500"
-							: "text-muted-foreground hover:text-foreground",
+						error ? "text-red-500" : "text-muted-foreground",
 					)}
 					onClick={() => setShowPassword((prev) => !prev)}
 				>
 					{showPassword ? (
-						<EyeOff className="h-4 w-4" aria-hidden="true" />
+						<EyeOff className="h-4 w-4" />
 					) : (
-						<Eye className="h-4 w-4" aria-hidden="true" />
+						<Eye className="h-4 w-4" />
 					)}
-					<span className="sr-only">
-						{showPassword
-							? "Masquer le mot de passe"
-							: "Afficher le mot de passe"}
-					</span>
 				</Button>
 			</div>
 		);

@@ -5,9 +5,9 @@ import { usePathname } from "next/navigation";
 import type React from "react";
 import { use } from "react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { NavHeader } from "@/components/ui/nav-header";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { NavHeader } from "@/components/ui/NavHeader";
 import { useProjects } from "@/context/ProjectsContext";
 import { ProjectProvider, useProject } from "@/context/project/ProjectProvider";
 

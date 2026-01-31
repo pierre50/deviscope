@@ -12,16 +12,16 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 	AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+} from "@/components/ui/AlertDialog";
+import { Button } from "@/components/ui/Button";
 import {
 	Dialog,
 	DialogContent,
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
-} from "@/components/ui/dialog";
-import { SecureMedia } from "../ui/secure-media";
+} from "@/components/ui/Dialog";
+import { SecureMedia } from "../ui/SecureMedia";
 
 interface FilePreviewProps {
 	fileData: FileData;

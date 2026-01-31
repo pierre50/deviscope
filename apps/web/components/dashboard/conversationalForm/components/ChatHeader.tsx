@@ -12,9 +12,9 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 	AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+} from "@/components/ui/AlertDialog";
 import { useUser } from "@/context/UserContext";
-import { Button } from "../../../ui/button";
+import { Button } from "../../../ui/Button";
 import { useConversationalForm } from "../context/ConversationalFormProvider";
 
 interface ChatHeaderProps {

@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import { NavHeader } from "@/components/ui/nav-header";
+import { NavHeader } from "@/components/ui/NavHeader";
 
 export default function SettingsLayout({
 	children,

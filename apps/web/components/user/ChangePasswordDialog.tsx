@@ -3,8 +3,7 @@
 import { Loader2, Lock } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { PasswordField } from "@/components/auth/PasswordField"; // Ton nouveau composant
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/Button";
 import {
 	Dialog,
 	DialogContent,
@@ -13,12 +12,12 @@ import {
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
-} from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { PasswordInput } from "@/components/ui/password-input";
-import { Separator } from "@/components/ui/separator";
+} from "@/components/ui/Dialog";
+import { FormField } from "@/components/ui/FormField";
+import { PasswordInput } from "@/components/ui/PasswordInput";
+import { Separator } from "@/components/ui/Separator";
 import { apiClient } from "@/lib/api-client";
-import { PASSWORD_MIN_LENGTH } from "@/lib/auth-validation";
+import { PASSWORD_MIN_LENGTH, validatePassword } from "@/lib/auth-validation";
 
 export function ChangePasswordDialog() {
 	const [open, setOpen] = useState(false);
@@ -28,8 +27,15 @@ export function ChangePasswordDialog() {
 	const [newPassword, setNewPassword] = useState("");
 	const [confirmPassword, setConfirmPassword] = useState("");
 
-	// Logique de validation pour le bouton
+	// Logique de validation
+	const passwordError =
+		newPassword.length > 0 ? validatePassword(newPassword) : null;
 	const passwordsMatch = newPassword === confirmPassword;
+	const confirmError =
+		confirmPassword.length > 0 && !passwordsMatch
+			? "Les mots de passe ne correspondent pas"
+			: null;
+
 	const canSubmit =
 		currentPassword.length > 0 &&
 		newPassword.length >= PASSWORD_MIN_LENGTH &&
@@ -71,17 +77,14 @@ export function ChangePasswordDialog() {
 				<form onSubmit={handleSubmit} className="space-y-4">
 					<DialogHeader>
 						<DialogTitle className="text-lg font-bold">Sécurité</DialogTitle>
-						<DialogDescription className="text-xs">
+						<DialogDescription className="text-xs text-slate-500">
 							Modifiez votre mot de passe pour sécuriser votre accès.
 						</DialogDescription>
 					</DialogHeader>
 
 					<div className="space-y-4 py-2">
-						{/* Pas de validation sur l'actuel, juste requis */}
-						<div className="space-y-1.5">
-							<Label className="text-xs font-semibold text-slate-700">
-								Mot de passe actuel
-							</Label>
+						{/* Champ Actuel - Pas d'erreur complexe ici */}
+						<FormField label="Mot de passe actuel">
 							<PasswordInput
 								id="currentPassword"
 								required
@@ -89,50 +92,44 @@ export function ChangePasswordDialog() {
 								onChange={(e) => setCurrentPassword(e.target.value)}
 								className="h-9"
 							/>
-						</div>
+						</FormField>
 
-						<Separator />
+						<Separator className="opacity-50" />
 
 						<div className="space-y-4">
-							{/* Utilisation du composant générique pour le nouveau MDP */}
-							<PasswordField
-								label="Nouveau mot de passe"
-								value={newPassword}
-								onChange={setNewPassword}
-								showError={newPassword.length > 0}
-							/>
+							{/* Nouveau MDP avec FormField générique */}
+							<FormField label="Nouveau mot de passe" error={passwordError}>
+								<PasswordInput
+									id="newPassword"
+									required
+									value={newPassword}
+									onChange={(e) => setNewPassword(e.target.value)}
+									error={!!passwordError}
+									className="h-9"
+								/>
+							</FormField>
 
-							{/* Pour la confirmation, on garde une logique spécifique (match) */}
-							<div className="space-y-1.5">
-								<Label className="text-xs font-semibold text-slate-700">
-									Confirmation
-								</Label>
+							{/* Confirmation avec FormField générique */}
+							<FormField label="Confirmation" error={confirmError}>
 								<PasswordInput
 									id="confirmPassword"
 									required
 									value={confirmPassword}
 									onChange={(e) => setConfirmPassword(e.target.value)}
-									error={confirmPassword.length > 0 && !passwordsMatch}
+									error={!!confirmError}
 									className="h-9"
 								/>
-								{confirmPassword.length > 0 && !passwordsMatch && (
-									<p className="text-[10px] text-red-500 font-medium animate-in fade-in">
-										Les mots de passe ne correspondent pas.
-									</p>
-								)}
-							</div>
+							</FormField>
 						</div>
 					</div>
 
-					<DialogFooter className="pt-4">
+					<DialogFooter className="pt-2">
 						<Button
 							type="submit"
 							disabled={!canSubmit || isLoading}
-							className="w-full sm:w-auto font-semibold"
+							className="w-full sm:w-auto font-bold"
 						>
-							{isLoading ? (
-								<Loader2 className="h-4 w-4 animate-spin mr-2" />
-							) : null}
+							{isLoading && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
 							Sauvegarder
 						</Button>
 					</DialogFooter>

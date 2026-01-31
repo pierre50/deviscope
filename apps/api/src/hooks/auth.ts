@@ -1,25 +1,51 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 
-export const authenticate = async (
+/**
+ * Hook Hybride : Tente d'identifier l'utilisateur mais ne bloque pas.
+ * Utile pour les routes accessibles aux invités (Projects).
+ */
+export const optionalAuthenticate = async (
 	request: FastifyRequest,
 	reply: FastifyReply,
 ) => {
 	const authHeader = request.headers.authorization;
 
-	if (!authHeader) {
-		return reply.status(401).send({ error: "Token manquant" });
+	// Si pas de header, on s'arrête là, request.user reste undefined
+	if (!authHeader || !authHeader.startsWith("Bearer ")) {
+		return;
 	}
 
 	const token = authHeader.replace("Bearer ", "");
 
-	const {
-		data: { user },
-		error,
-	} = await request.server.supabase.auth.getUser(token);
+	try {
+		const {
+			data: { user },
+			error,
+		} = await request.server.supabase.auth.getUser(token);
 
-	if (error || !user) {
-		return reply.status(401).send({ error: "Session invalide ou expirée" });
+		// Si on trouve un user, on le met dans la requête
+		if (!error && user) {
+			(request as any).user = user;
+		}
+	} catch (err) {
+		// En mode hybride, on ignore silencieusement les erreurs de token
+		request.log.debug("Optional Auth failed: Token invalide");
 	}
+};
 
-	(request as any).user = user;
+/**
+ * Hook Strict : Bloque la requête si pas d'utilisateur valide.
+ * Utile pour Profiles, Billing, etc.
+ */
+export const authenticate = async (
+	request: FastifyRequest,
+	reply: FastifyReply,
+) => {
+	// On appelle la logique optionnelle
+	await optionalAuthenticate(request, reply);
+
+	// Si après l'appel, l'user n'est toujours pas là -> 401
+	if (!(request as any).user) {
+		return reply.status(401).send({ error: "Authentification requise" });
+	}
 };

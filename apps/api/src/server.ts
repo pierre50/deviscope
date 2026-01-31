@@ -1,6 +1,10 @@
+import "@/types/fastify";
+
+import fastifyCookie from "@fastify/cookie";
 import cors from "@fastify/cors";
 import fastifyEnv from "@fastify/env";
 import helmet from "@fastify/helmet";
+import fastifyJwt from "@fastify/jwt";
 import multipart from "@fastify/multipart";
 import rateLimit from "@fastify/rate-limit";
 import Fastify, {
@@ -11,51 +15,11 @@ import Fastify, {
 import supabasePlugin from "@/plugins/supabase";
 import { apiRoutes } from "@/routes/api";
 import { cleanupOldJobs, initializeQueue } from "@/services/jobs/jobQueue";
+import { sessionHook } from "./hooks/session";
 import { setupAnalyzeWorker } from "./services/jobs/analyzeWorker";
 import { stripeWebhook } from "./webhooks/stripe.webhook";
 
-declare module "fastify" {
-	interface FastifyRequest {
-		user: {
-			id: string;
-			email: string;
-			firstName?: string;
-			lastName?: string;
-			avatarUrl?: string;
-			role: "admin" | "user" | "enterprise" | "guest";
-			zipCode?: string;
-			region?: string;
-			country?: string;
-		};
-	}
-}
-
-interface EnvConfig {
-	BACKEND_URL: string;
-	FRONTEND_URL: string;
-	SUPABASE_URL: string;
-	SUPABASE_ANON_KEY: string;
-	SUPABASE_SERVICE_ROLE_KEY: string;
-	NODE_ENV: string;
-	PORT: string;
-	STRIPE_SECRET_KEY: string;
-	STRIPE_WEBHOOK_SECRET: string;
-	OPENAI_API_KEY: string;
-	INSEE_API_KEY: string;
-	REDIS_URL: string;
-	RESEND_API_KEY: string;
-}
-
-declare module "fastify" {
-	interface FastifyInstance {
-		config: EnvConfig;
-	}
-}
-
-const fastify: FastifyInstance = Fastify({
-	logger: true,
-	bodyLimit: 1048576,
-});
+// ===== CONFIGURATION =====
 
 const schema = {
 	type: "object",
@@ -99,21 +63,41 @@ const options = {
 	dotenv: true,
 };
 
+// ===== CRÉATION DE L'INSTANCE =====
+
+const fastify: FastifyInstance = Fastify({
+	logger: true,
+	bodyLimit: 1048576,
+	trustProxy: true,
+});
+
+// ===== DÉMARRAGE =====
+
 const start = async (): Promise<void> => {
 	try {
+		// ✅ 1. Charger les variables d'environnement
 		await fastify.register(fastifyEnv, options);
 
+		// ✅ 2. Enregistrer Supabase
 		await fastify.register(supabasePlugin);
 
+		// ✅ 3. Enregistrer les cookies (IMPORTANT: EN PREMIER)
+		await fastify.register(fastifyCookie, {
+			secret: fastify.config.SUPABASE_SERVICE_ROLE_KEY, // ou une clé spécifique
+		});
+
+		// ✅ 4. Sécurité
 		await fastify.register(helmet, {
 			contentSecurityPolicy: false,
 		});
 
+		// ✅ 5. Rate limiting
 		await fastify.register(rateLimit, {
 			max: 100,
 			timeWindow: "1 minute",
 		});
 
+		// ✅ 6. Multipart (uploads de fichiers)
 		await fastify.register(multipart, {
 			limits: {
 				fieldNameSize: 100,
@@ -124,6 +108,7 @@ const start = async (): Promise<void> => {
 			},
 		});
 
+		// ✅ 7. CORS (avec credentials pour les cookies)
 		await fastify.register(cors, {
 			origin:
 				fastify.config.NODE_ENV === "production"
@@ -131,18 +116,30 @@ const start = async (): Promise<void> => {
 					: true,
 			methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
 			allowedHeaders: ["Content-Type", "Authorization"],
-			credentials: true,
+			credentials: true, // ✅ Important pour les cookies
 		});
+
+		// ✅ 8. JWT (authentification optionnelle)
+		await fastify.register(fastifyJwt, {
+			secret: fastify.config.SUPABASE_ANON_KEY,
+			sign: {
+				expiresIn: "7d",
+			},
+		});
+
+		// ===== GESTION DES ERREURS =====
 
 		fastify.setErrorHandler(
 			(error: any, request: FastifyRequest, reply: FastifyReply) => {
 				fastify.log.error(error);
+
 				if (error.code === "FST_REQ_FILE_TOO_LARGE") {
 					return reply.status(413).send({
 						error: "Payload Too Large",
 						message: "Le fichier est trop volumineux (max 10Mo)",
 					});
 				}
+
 				const statusCode = error.statusCode || 500;
 				reply.status(statusCode).send({
 					error: statusCode === 500 ? "Internal Server Error" : error.name,
@@ -151,17 +148,27 @@ const start = async (): Promise<void> => {
 			},
 		);
 
+		// ===== ROUTES =====
+
+		// Health check
 		fastify.get("/health", async () => ({
 			status: "OK",
 			timestamp: new Date().toISOString(),
 		}));
 
+		// Webhooks Stripe
 		await fastify.register(stripeWebhook, { prefix: "/api/webhooks" });
 
-		initializeQueue(fastify);
-
+		// API routes
+		fastify.addHook("preHandler", sessionHook);
 		await fastify.register(apiRoutes, { prefix: "/api" });
 
+		// ===== JOBS & WORKERS =====
+
+		// Initialiser la file d'attente
+		initializeQueue(fastify);
+
+		// Démarrer le worker d'analyse
 		try {
 			await setupAnalyzeWorker(fastify);
 			console.log("✅ Job worker started");
@@ -172,6 +179,7 @@ const start = async (): Promise<void> => {
 			);
 		}
 
+		// Nettoyer les anciens jobs (toutes les heures)
 		setInterval(
 			() => {
 				cleanupOldJobs(7).catch((err) =>
@@ -181,10 +189,15 @@ const start = async (): Promise<void> => {
 			60 * 60 * 1000,
 		);
 
+		// ===== DÉMARRAGE =====
+
 		const port = Number(fastify.config.PORT) || 3002;
 		await fastify.listen({ port, host: "0.0.0.0" });
 
 		console.log(`🚀 API Deviscope lancée sur le port ${port}`);
+		console.log(`   📍 Backend: ${fastify.config.BACKEND_URL}`);
+		console.log(`   🌐 Frontend: ${fastify.config.FRONTEND_URL}`);
+		console.log(`   🔒 Environment: ${fastify.config.NODE_ENV}`);
 	} catch (err) {
 		fastify.log.error(err);
 		process.exit(1);

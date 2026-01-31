@@ -1,7 +1,7 @@
 // components/dashboard/analysis-card.tsx
 import { AlertCircle, CheckCircle2, FileText } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/Badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 
 export function AnalysisCard({ file }: { file: any }) {
 	// Simulation de données extraites par l'IA (à lier à ta DB plus tard)

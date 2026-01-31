@@ -174,6 +174,7 @@ export interface Project {
 	id: string;
 	name: string;
 	files: ProjectFile[];
+	isManualName: boolean;
 	category: ProjectCategory;
 	createdAt: string;
 	updatedAt?: string;

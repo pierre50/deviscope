@@ -1,4 +1,12 @@
 import type { FastifyInstance } from "fastify";
+import {
+	getAuthenticatedUser,
+	type UpdatePasswordInput,
+	type UpdateProfileInput,
+	updatePasswordSchema,
+	updateProfileSchema,
+	validateSensitiveOperation,
+} from "@/routes/guards/profile.guards";
 import { AuthService } from "@/services/auth.service";
 import { ProfileService } from "@/services/profile.service";
 
@@ -6,62 +14,174 @@ export async function profileRoutes(fastify: FastifyInstance) {
 	const profileService = new ProfileService(fastify);
 	const authService = new AuthService(fastify);
 
-	fastify.get("/me", async (request) => {
-		const userId = (request.user as any).id;
-		const profile = await profileService.getByUserId(userId);
-		return { data: profile };
-	});
-
-	fastify.patch("/me", async (request) => {
-		const userId = (request.user as any).id;
-
-		const { firstName, lastName, zipCode, region } = request.body as any;
-
-		const profile = await profileService.update(userId, {
-			firstName,
-			lastName,
-			zipCode,
-			region,
-		});
-		return { data: profile, success: true };
-	});
-
-	fastify.delete("/me", async (request, reply) => {
-		const authHeader = request.headers.authorization;
-		if (!authHeader) return reply.status(401).send({ message: "Non autorisé" });
-
-		const token = authHeader.replace("Bearer ", "");
-
+	/**
+	 * GET /me - Récupérer le profil de l'utilisateur authentifié
+	 * ✅ Sécurisé: authentification requise
+	 */
+	fastify.get("/me", async (request, reply) => {
 		try {
-			const userId = await authService.getUserIdFromToken(token);
-			await authService.deleteUserFull(userId);
+			const userId = getAuthenticatedUser(request);
+			const profile = await profileService.getByUserId(userId);
 
-			return reply.status(204).send();
-		} catch (error) {
+			if (!profile) {
+				return reply.status(404).send({ message: "Profil non trouvé" });
+			}
+
+			return { data: profile };
+		} catch (error: any) {
+			if (error.message === "UNAUTHORIZED") {
+				return reply.status(401).send({ message: "Non authentifié" });
+			}
+			fastify.log.error(error);
 			return reply
 				.status(500)
-				.send({ message: "Erreur lors de la suppression du compte" });
+				.send({ message: "Erreur lors de la récupération" });
 		}
 	});
 
-	// profileRoutes.ts
-	fastify.patch("/password", async (request, reply) => {
-		const userId = (request.user as any).id;
-		const { currentPassword, newPassword } = request.body as any;
-
-		if (!currentPassword || !newPassword || newPassword.length < 6) {
-			return reply
-				.status(400)
-				.send({ message: "Données invalides ou mot de passe trop court" });
-		}
-
+	/**
+	 * PATCH /me - Mettre à jour le profil
+	 * ✅ Sécurisé: authentification + validation Zod
+	 */
+	fastify.patch<{ Body: UpdateProfileInput }>("/me", async (request, reply) => {
 		try {
-			await profileService.updatePassword(userId, currentPassword, newPassword);
+			const userId = getAuthenticatedUser(request);
 
-			return { success: true, message: "Mot de passe mis à jour" };
+			// ✅ Valider les données entrantes
+			const validation = updateProfileSchema.safeParse(request.body);
+
+			if (!validation.success) {
+				return reply.status(400).send({
+					message: "Erreur de validation",
+					errors: validation.error.flatten().fieldErrors,
+				});
+			}
+
+			const profile = await profileService.update(userId, validation.data);
+
+			return { data: profile, success: true };
 		} catch (error: any) {
-			const statusCode = error.statusCode || 500;
-			return reply.status(statusCode).send({ message: error.message });
+			if (error.message === "UNAUTHORIZED") {
+				return reply.status(401).send({ message: "Non authentifié" });
+			}
+			fastify.log.error(error);
+			return reply
+				.status(500)
+				.send({ message: "Erreur lors de la mise à jour" });
 		}
 	});
+
+	/**
+	 * DELETE /me - Supprimer le compte complet
+	 * ✅ Sécurisé:
+	 *    - Authentification requise
+	 *    - Token frais (moins de 5 minutes)
+	 *    - Pas d'extraction du token du header (utiliser request.user)
+	 *    - Rate limiting recommandé
+	 */
+	fastify.delete("/me", async (request, reply) => {
+		try {
+			// ✅ Utiliser request.user au lieu d'extraire du header
+			const userId = getAuthenticatedUser(request);
+
+			// ✅ Vérifier que la session est récente (opération sensible)
+			validateSensitiveOperation(request, reply);
+
+			// ⚠️ TODO: Implémenter une double confirmation
+			// Option 1: Email de confirmation
+			// Option 2: Code OTP
+			// Option 3: Mot de passe
+
+			await authService.deleteUserFull(userId);
+
+			// ✅ Invalider la session
+			reply.clearCookie("session_id"); // Si utilisé
+
+			return reply.status(204).send();
+		} catch (error: any) {
+			if (error.statusCode) {
+				return error;
+			}
+			if (error.message === "UNAUTHORIZED") {
+				return reply.status(401).send({ message: "Non authentifié" });
+			}
+			fastify.log.error(error);
+			return reply.status(500).send({
+				message: "Erreur lors de la suppression du compte",
+			});
+		}
+	});
+
+	/**
+	 * PATCH /password - Changer le mot de passe
+	 * ✅ Sécurisé:
+	 *    - Authentification requise
+	 *    - Token frais (moins de 5 minutes)
+	 *    - Validation Zod stricte:
+	 *      - Min 8 caractères
+	 *      - Min 1 majuscule
+	 *      - Min 1 minuscule
+	 *      - Min 1 chiffre
+	 *    - Confirmation de mot de passe
+	 *    - Vérification ancien ≠ nouveau
+	 *    - Rate limiting recommandé
+	 */
+	fastify.patch<{ Body: UpdatePasswordInput }>(
+		"/password",
+		async (request, reply) => {
+			try {
+				const userId = getAuthenticatedUser(request);
+
+				// ✅ Vérifier que la session est récente (opération sensible)
+				validateSensitiveOperation(request, reply);
+
+				// ✅ Valider les données avec Zod
+				const validation = updatePasswordSchema.safeParse(request.body);
+
+				if (!validation.success) {
+					return reply.status(400).send({
+						message: "Erreur de validation",
+						errors: validation.error.flatten().fieldErrors,
+					});
+				}
+
+				const { currentPassword, newPassword } = validation.data;
+
+				// ✅ Vérifier le mot de passe actuel avant de changer
+				const result = await profileService.updatePassword(
+					userId,
+					currentPassword,
+					newPassword,
+				);
+
+				if (!result.success) {
+					return reply.status(401).send({
+						message: "Mot de passe actuel incorrect",
+					});
+				}
+
+				// ✅ Invalider la session (forcer re-login avec nouveau password)
+				reply.clearCookie("session_id");
+
+				return {
+					success: true,
+					message: "Mot de passe mis à jour. Veuillez vous reconnecter.",
+				};
+			} catch (error: any) {
+				if (error.statusCode) {
+					return error;
+				}
+				if (error.message === "UNAUTHORIZED") {
+					return reply.status(401).send({ message: "Non authentifié" });
+				}
+
+				fastify.log.error(error);
+
+				// ❌ Ne pas révéler pourquoi l'erreur exacte (sécurité)
+				return reply.status(500).send({
+					message: "Erreur lors de la mise à jour du mot de passe",
+				});
+			}
+		},
+	);
 }

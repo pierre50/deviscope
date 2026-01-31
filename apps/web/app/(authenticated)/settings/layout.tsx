@@ -3,8 +3,8 @@
 import { CreditCard, ShieldCheck, User } from "lucide-react";
 import { usePathname } from "next/navigation";
 import type React from "react";
-import { Button } from "@/components/ui/button";
-import { NavHeader } from "@/components/ui/nav-header";
+import { Button } from "@/components/ui/Button";
+import { NavHeader } from "@/components/ui/NavHeader";
 import { useUser } from "@/context/UserContext";
 
 export default function SettingsLayout({

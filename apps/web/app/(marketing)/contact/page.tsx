@@ -2,7 +2,7 @@
 
 import { CheckCircle2, Mail, MapPin, MessageSquare } from "lucide-react";
 import { ContactForm } from "@/components/public/ContactForm";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/Card";
 
 export default function MarketingContactPage() {
 	return (

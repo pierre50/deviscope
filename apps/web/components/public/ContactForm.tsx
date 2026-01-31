@@ -1,11 +1,12 @@
 "use client";
 
-import { CheckCircle2, Send } from "lucide-react";
+import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/Button";
+import { FormField } from "@/components/ui/FormField";
+import { Input } from "@/components/ui/Input";
+import { Textarea } from "@/components/ui/Textarea";
 import { apiClient } from "@/lib/api-client";
 
 interface ContactFormProps {
@@ -40,15 +41,19 @@ export function ContactForm({ defaultValues }: ContactFormProps) {
 
 	if (isSent) {
 		return (
-			<div className="flex flex-col items-center justify-center py-12 text-center space-y-4">
-				<div className="h-16 w-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center animate-in zoom-in duration-300">
+			<div className="flex flex-col items-center justify-center py-12 text-center space-y-4 animate-in fade-in zoom-in duration-500">
+				<div className="h-16 w-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center">
 					<CheckCircle2 size={32} />
 				</div>
-				<h2 className="text-2xl font-bold">C'est envoyé !</h2>
-				<p className="text-muted-foreground">
+				<h2 className="text-2xl font-bold text-slate-900">C'est envoyé !</h2>
+				<p className="text-slate-500 max-w-[300px]">
 					Merci pour votre message. Nous reviendrons vers vous très rapidement.
 				</p>
-				<Button variant="outline" onClick={() => setIsSent(false)}>
+				<Button
+					variant="outline"
+					onClick={() => setIsSent(false)}
+					className="mt-4"
+				>
 					Envoyer un autre message
 				</Button>
 			</div>
@@ -58,22 +63,18 @@ export function ContactForm({ defaultValues }: ContactFormProps) {
 	return (
 		<form onSubmit={handleSubmit} className="space-y-6">
 			<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-				<div className="space-y-2">
-					<label htmlFor="name" className="text-sm font-medium">
-						Votre nom
-					</label>
+				<FormField label="Votre nom">
 					<Input
 						id="name"
 						name="name"
 						defaultValue={defaultValues?.name}
 						placeholder="Jean Dupont"
 						required
+						className="h-10"
 					/>
-				</div>
-				<div className="space-y-2">
-					<label htmlFor="email" className="text-sm font-medium">
-						Email professionnel
-					</label>
+				</FormField>
+
+				<FormField label="Email professionnel">
 					<Input
 						id="email"
 						name="email"
@@ -81,27 +82,23 @@ export function ContactForm({ defaultValues }: ContactFormProps) {
 						defaultValue={defaultValues?.email}
 						placeholder="jean@entreprise.fr"
 						required
+						className="h-10"
 					/>
-				</div>
+				</FormField>
 			</div>
 
-			<div className="space-y-2">
-				<label htmlFor="subject" className="text-sm font-medium">
-					Sujet
-				</label>
+			<FormField label="Sujet">
 				<Input
 					id="subject"
 					name="subject"
 					defaultValue={defaultValues?.subject}
 					placeholder="Comment puis-je..."
 					required
+					className="h-10"
 				/>
-			</div>
+			</FormField>
 
-			<div className="space-y-2">
-				<label htmlFor="message" className="text-sm font-medium">
-					Message
-				</label>
+			<FormField label="Message">
 				<Textarea
 					id="message"
 					name="message"
@@ -109,14 +106,18 @@ export function ContactForm({ defaultValues }: ContactFormProps) {
 					className="min-h-[150px] resize-none"
 					required
 				/>
-			</div>
+			</FormField>
 
 			<Button
 				type="submit"
-				className="w-full sm:w-auto gap-2"
+				className="w-full sm:w-auto gap-2 font-bold px-8 py-6"
 				disabled={isSubmitting}
 			>
-				<Send size={16} />
+				{isSubmitting ? (
+					<Loader2 size={18} className="animate-spin" />
+				) : (
+					<Send size={18} />
+				)}
 				{isSubmitting ? "Envoi en cours..." : "Envoyer mon message"}
 			</Button>
 		</form>

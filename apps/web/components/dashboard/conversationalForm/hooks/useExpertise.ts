@@ -129,6 +129,7 @@ export const useExpertise = () => {
 		}
 	};
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: onmounted init step
 	useEffect(() => {
 		if (completedResult && !isAnalyzing) {
 			handleCompleteAnalysis(completedResult);
