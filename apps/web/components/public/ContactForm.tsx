@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
-import { Textarea } from "@/components/ui/trextarea";
+import { Textarea } from "@/components/ui/Textarea";
 import { apiClient } from "@/lib/api-client";
 
 interface ContactFormProps {

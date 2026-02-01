@@ -42,7 +42,7 @@ export function ChatLoading() {
 
 			{/* Input factice */}
 			<div className="p-4 bg-white border-t">
-				<div className="h-10 w-full bg-slate-100 animate-pulse rounded-lg" />
+				<div className="h-10 w-full bg-slate-100 animate-pulse rounded-md" />
 			</div>
 		</div>
 	);
