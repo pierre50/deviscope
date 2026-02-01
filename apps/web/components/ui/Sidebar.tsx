@@ -676,7 +676,10 @@ const SidebarMenuSkeleton = React.forwardRef<
 		<div
 			ref={ref}
 			data-sidebar="menu-skeleton"
-			className={cn("flex h-8 items-center gap-2 rounded-[var(--radius)] px-2", className)}
+			className={cn(
+				"flex h-8 items-center gap-2 rounded-[var(--radius)] px-2",
+				className,
+			)}
 			{...props}
 		>
 			{showIcon && (

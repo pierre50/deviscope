@@ -13,9 +13,9 @@ import {
 	AlertDialogTitle,
 	AlertDialogTrigger,
 } from "@/components/ui/AlertDialog";
+import { Button } from "@/components/ui/Button";
 import { useProject } from "@/context/project/ProjectProvider";
 import { useUser } from "@/context/UserContext";
-import { Button } from "../../../ui/Button";
 import { useConversationalForm } from "../context/ConversationalFormProvider";
 
 interface ChatHeaderProps {
