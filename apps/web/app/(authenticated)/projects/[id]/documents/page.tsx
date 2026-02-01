@@ -44,20 +44,6 @@ export default function ProjectDocumentsPage() {
 						onChange={(e) => setSearchTerm(e.target.value)}
 					/>
 				</div>
-				<div className="flex gap-2">
-					<Button
-						variant="outline"
-						className="rounded-[var(--radius)] border-slate-200"
-					>
-						<Filter className="h-4 w-4 mr-2" /> Type
-					</Button>
-					<Button
-						variant="outline"
-						className="rounded-[var(--radius)] border-slate-200 text-slate-400"
-					>
-						Date ↓
-					</Button>
-				</div>
 			</div>
 
 			{/* CONTENU PRINCIPAL */}

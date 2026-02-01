@@ -116,16 +116,9 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
 				<Button
 					type="submit"
 					className="w-full py-6 bg-primary hover:bg-primary/90 text-white font-bold text-base rounded-[var(--radius)] shadow-lg transition-all"
-					disabled={loading}
+					loading={loading}
 				>
-					{loading ? (
-						<div className="flex items-center gap-2">
-							<Loader2 className="h-5 w-5 animate-spin" />
-							<span>Connexion...</span>
-						</div>
-					) : (
-						"Accéder à l'espace expert"
-					)}
+					Se connecter
 				</Button>
 			</form>
 		</div>

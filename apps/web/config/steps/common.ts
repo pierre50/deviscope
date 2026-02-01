@@ -31,9 +31,8 @@ export const commonSteps: Partial<Record<string, StepConfig>> = {
 	},
 
 	LOCATION_CHECK: {
-		// TODO: condition hide it if already have the value
 		question:
-			"📍 Lieu de l'expertise, les tarifs varient selon la région. Votre projet se situe-t-il bien à **{profile.zipCode} ({profile.region})** ?",
+			"Lieu de l'expertise, les tarifs varient selon la région. Votre projet se situe-t-il bien à **{profile.zipCode} ({profile.region})** ?",
 		description: "Cela me permet d'ajuster mes bases de prix au marché local.",
 		options: [
 			{
@@ -50,7 +49,7 @@ export const commonSteps: Partial<Record<string, StepConfig>> = {
 	},
 
 	LOCATION_UPDATE: {
-		question: "📮 Quel est le code postal du projet ?",
+		question: "Quel est le code postal du projet ?",
 		inputMode: "text-only",
 		placeholder: "Ex: 33000",
 		nextStep: "ANALYSE_CONFIRM",

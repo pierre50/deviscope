@@ -64,7 +64,7 @@ export default function AuthenticatedLayout({
 								</SidebarMenuItem>
 							</SidebarMenu>
 							<SidebarGroup className="p-0">
-								<NewProjectButton />
+								<NewProjectButton variant="sidebar" />
 								<SidebarSeparator className="my-2" />
 
 								<SidebarGroupLabel className="px-4 text-[10px] uppercase font-semibold text-slate-500">
@@ -73,7 +73,6 @@ export default function AuthenticatedLayout({
 								<ProjectList />
 							</SidebarGroup>
 						</SidebarContent>
-						<SidebarCredits />
 						<NavUser />
 					</Sidebar>
 					<div className="flex flex-col w-full min-h-screen">

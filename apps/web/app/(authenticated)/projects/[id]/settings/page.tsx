@@ -1,20 +1,15 @@
 "use client";
 
 import { Loader2, Save } from "lucide-react";
-import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { toast } from "sonner";
-import { DangerZoneAction } from "@/components/dashboard/DangerZoneAction";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
-import { Separator } from "@/components/ui/Separator";
 import { useProjects } from "@/context/ProjectsContext";
 import { useProject } from "@/context/project/ProjectProvider";
-import { apiClient } from "@/lib/api-client";
 
 export default function SettingsPage() {
-	const router = useRouter();
 	const {
 		project,
 		loading: projectLoading,
@@ -23,7 +18,6 @@ export default function SettingsPage() {
 	} = useProject();
 	const { setProjects } = useProjects();
 	const [name, setName] = useState(project?.name || "");
-	const [isDeleting, setIsDeleting] = useState(false);
 
 	React.useEffect(() => {
 		if (project?.name) setName(project.name);
@@ -51,19 +45,6 @@ export default function SettingsPage() {
 			}
 		} catch (error) {
 			// L'erreur est probablement déjà gérée dans updateProject ou via toast
-		}
-	};
-
-	const handleDelete = async () => {
-		setIsDeleting(true);
-		try {
-			await apiClient.delete(`/projects/${project?.id}`);
-			setProjects((prev) => prev.filter((p) => p.id !== project?.id));
-			toast.success("Projet supprimé");
-			router.push("/dashboard");
-		} catch (error) {
-			toast.error("Échec de la suppression");
-			setIsDeleting(false);
 		}
 	};
 
@@ -106,19 +87,6 @@ export default function SettingsPage() {
 					</p>
 				</FormField>
 			</section>
-
-			<Separator className="opacity-50" />
-
-			<DangerZoneAction
-				title="Supprimer ce projet"
-				description="Toutes les analyses, documents et données liés à ce projet seront définitivement effacés."
-				buttonText="Supprimer le projet"
-				dialogTitle="Confirmer la suppression"
-				dialogDescription={`Cette action est irréversible. Toutes les données liées au projet "${project?.name}" seront perdues.`}
-				confirmationValue={project?.name || "SUPPRIMER"}
-				onConfirm={handleDelete}
-				isLoading={isDeleting}
-			/>
 		</div>
 	);
 }

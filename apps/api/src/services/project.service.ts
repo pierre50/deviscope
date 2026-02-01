@@ -44,21 +44,8 @@ export class ProjectService {
 			.from("projects")
 			.select("id, status, name, created_at")
 			.eq("user_id", userId)
-			.neq("status", "archived")
 			.order("created_at", { ascending: false })
 			.limit(50);
-
-		if (error) throw error;
-		return mapToCamel<ProjectListItem[]>(projects);
-	}
-
-	async getArchived(userId: string) {
-		const { data: projects, error } = await this.fastify.supabase
-			.from("projects")
-			.select("id, status, name, created_at")
-			.eq("user_id", userId)
-			.eq("status", "archived")
-			.order("created_at", { ascending: false });
 
 		if (error) throw error;
 		return mapToCamel<ProjectListItem[]>(projects);
@@ -251,54 +238,42 @@ export class ProjectService {
 		return mapToCamel<ProjectFile>(data);
 	}
 
+	async getFilesByProjectId(projectId: string): Promise<ProjectFile[]> {
+		const { data, error } = await this.fastify.supabase
+			.from("project_files")
+			.select("id, name, size, type, status, created_at, project_id, group_id")
+			.eq("project_id", projectId);
+
+		if (error) {
+			this.fastify.log.error(`Erreur getFilesByProjectId: ${error.message}`);
+			throw error;
+		}
+
+		return mapToCamel<ProjectFile[]>(data);
+	}
+
 	/**
 	 * Uploader un fichier
 	 * ✅ Supporté: userId peut être null, sessionId toujours défini
 	 */
 	async uploadProjectFile(
-		projectId: string,
-		userId: string | null, // ✅ Peut être null
-		sessionId: string, // ✅ Toujours défini
+		project: Project,
+		userId: string | null,
+		sessionId: string,
 		file: Buffer,
 		fileName: string,
 		mimeType: string,
 		size: number,
 		baseUrl: string,
+		groupId: string | null,
 	) {
-		// Récupérer les fichiers existants du projet
-		let filesQuery = this.fastify.supabase
-			.from("project_files")
-			.select("*")
-			.eq("project_id", projectId);
-
-		if (userId) {
-			filesQuery = filesQuery.eq("user_id", userId);
-		} else {
-			filesQuery = filesQuery.eq("session_id", sessionId).is("user_id", null);
-		}
-
-		const { data: files, error: filesError } = await filesQuery;
-
-		if (filesError) throw filesError;
-
-		const validation = validateProjectFile(
-			{ name: fileName, size, type: mimeType },
-			files || [],
-		);
-
-		if (!validation.isValid) {
-			const err = new Error(validation.error);
-			(err as any).statusCode = 400;
-			throw err;
-		}
-
 		const fileId = crypto.randomUUID();
 		const safeFileName = fileName.replace(/[^a-z0-9.]/gi, "_").toLowerCase();
 
 		// ✅ Chemin inclut userId ou sessionId
 		const storagePath = userId
-			? `${userId}/${projectId}/${fileId}_${safeFileName}`
-			: `sessions/${sessionId}/${projectId}/${fileId}_${safeFileName}`;
+			? `${userId}/${project.id}/${fileId}_${safeFileName}`
+			: `sessions/${sessionId}/${project.id}/${fileId}_${safeFileName}`;
 
 		const { error: uploadError } = await this.fastify.supabase.storage
 			.from("project-files")
@@ -307,22 +282,23 @@ export class ProjectService {
 		if (uploadError) throw uploadError;
 
 		const cleanBaseUrl = baseUrl.replace(/\/$/, "");
-		const proxyUrl = `${cleanBaseUrl}/api/projects/${projectId}/files/${fileId}/view`;
+		const proxyUrl = `${cleanBaseUrl}/api/projects/${project.id}/files/${fileId}/view`;
 
 		const { data: dbFile, error: dbError } = await this.fastify.supabase
 			.from("project_files")
 			.insert({
 				id: fileId,
-				project_id: projectId,
-				user_id: userId, // null si anonyme
-				session_id: sessionId, // ✅ Toujours défini
+				project_id: project.id,
+				user_id: userId,
+				session_id: sessionId,
 				name: fileName,
 				url: proxyUrl,
 				type: mimeType,
 				size: size,
+				group_id: groupId,
 				storage_path: storagePath,
 			})
-			.select("id, name, url, type, size, status, created_at, project_id")
+			.select("*")
 			.single();
 
 		if (dbError) throw dbError;
@@ -409,6 +385,47 @@ export class ProjectService {
 	}
 
 	// ===== Routes authentifiées seulement (nécessitent userId) =====
+
+	async countByUserId(userId: string): Promise<number> {
+		const { count, error } = await this.fastify.supabase
+			.from("projects")
+			.select("*", { count: "exact", head: true })
+			.eq("user_id", userId);
+
+		if (error) {
+			console.error("Erreur lors du comptage des projets (userId):", error);
+			throw error;
+		}
+
+		return count || 0;
+	}
+
+	async countBySession(sessionId: string): Promise<number> {
+		const { count } = await this.fastify.supabase
+			.from("projects")
+			.select("*", { count: "exact", head: true })
+			.eq("session_id", sessionId)
+			.is("user_id", null);
+		return count || 0;
+	}
+
+	async countAnalysesByProjectId(
+		projectId: string,
+		options: { excludeTypes: string[] },
+	): Promise<number> {
+		const { count, error } = await this.fastify.supabase
+			.from("project_analyses")
+			.select("*", { count: "exact", head: true })
+			.eq("project_id", projectId)
+			.not("type", "in", `(${options.excludeTypes.join(",")})`);
+
+		if (error) {
+			console.error("Erreur countAnalysesByProjectId:", error);
+			throw error;
+		}
+
+		return count || 0;
+	}
 
 	async getActiveJobs(
 		projectId: string,

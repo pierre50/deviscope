@@ -1,7 +1,8 @@
 "use client";
 
 import type { UserProfile } from "@deviscope/shared";
-import { usePathname, useRouter } from "next/navigation";
+import { FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
+import { useRouter } from "next/navigation";
 import {
 	createContext,
 	type Dispatch,
@@ -10,6 +11,7 @@ import {
 	useCallback,
 	useContext,
 	useEffect,
+	useMemo,
 	useRef,
 	useState,
 } from "react";
@@ -17,6 +19,8 @@ import { apiClient } from "@/lib/api-client";
 
 interface UserContextType {
 	profile: UserProfile | null;
+	plan: typeof FREE_PLAN;
+	isPro: boolean;
 	loading: boolean;
 	setProfile: Dispatch<SetStateAction<UserProfile | null>>;
 	refreshProfile: () => Promise<void>;
@@ -30,7 +34,16 @@ export function UserProvider({ children }: { children: ReactNode }) {
 	const [loading, setLoading] = useState(true);
 	const isRefreshing = useRef(false);
 	const router = useRouter();
-	const pathname = usePathname();
+
+	const plan = useMemo(() => {
+		if (!profile || profile.planType === "free") {
+			return FREE_PLAN;
+		}
+		const proPlan = SUBSCRIPTION_PLANS.find((p) => p.id === "pro");
+		return proPlan || FREE_PLAN;
+	}, [profile]);
+
+	const isPro = useMemo(() => profile?.planType === "pro", [profile]);
 
 	const logout = useCallback(() => {
 		localStorage.removeItem("supabase.access_token");
@@ -48,30 +61,24 @@ export function UserProvider({ children }: { children: ReactNode }) {
 		if (!token) {
 			setProfile(null);
 			setLoading(false);
-			if (
-				pathname.startsWith("/dashboard") ||
-				pathname.startsWith("/projects")
-			) {
-				router.push("/");
-			}
+			// On ne redirige pas systématiquement ici pour laisser le AuthGuard gérer
 			return;
 		}
 
 		try {
 			const res = await apiClient.get("/profiles/me");
-
 			if (res?.data) {
 				setProfile(res.data);
 			} else {
 				throw new Error("Profil vide");
 			}
 		} catch (err) {
-			console.error("Session invalide ou erreur API", err);
+			console.error("Session invalide", err);
 			logout();
 		} finally {
 			setLoading(false);
 		}
-	}, [pathname, router, logout]);
+	}, [logout]);
 
 	const safeRefresh = async () => {
 		if (isRefreshing.current) return;
@@ -83,19 +90,14 @@ export function UserProvider({ children }: { children: ReactNode }) {
 		}
 	};
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies:oninit profile fetch
+	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll needs to trigger whenever messages array updates
 	useEffect(() => {
-		if (!profile) {
-			safeRefresh();
-		}
+		if (!profile) safeRefresh();
 
 		const handleStorageChange = (e: StorageEvent) => {
 			if (e.key === "supabase.access_token") {
-				if (e.newValue) {
-					safeRefresh();
-				} else {
-					setProfile(null);
-				}
+				if (e.newValue) safeRefresh();
+				else setProfile(null);
 			}
 		};
 
@@ -105,7 +107,15 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
 	return (
 		<UserContext.Provider
-			value={{ profile, loading, setProfile, refreshProfile, logout }}
+			value={{
+				profile,
+				plan,
+				isPro,
+				loading,
+				setProfile,
+				refreshProfile,
+				logout,
+			}}
 		>
 			{children}
 		</UserContext.Provider>

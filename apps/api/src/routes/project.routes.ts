@@ -6,17 +6,22 @@ import type {
 import type { FastifyInstance } from "fastify";
 import {
 	getIdentifiers,
+	guardAnalysisLimit,
 	guardAuthenticated,
 	guardFileOwnership,
+	guardProjectFileQuota,
+	guardProjectLimit,
 	guardProjectOwnership,
 } from "@/routes/guards/project.guards";
 import { getJobStatus } from "@/services/jobs/jobQueue";
+import { ProfileService } from "@/services/profile.service";
 import { ProjectService } from "@/services/project.service";
 
 //import { ScraperService } from "@/services/scraper.service";
 
 export async function projectRoutes(fastify: FastifyInstance) {
 	const projectService = new ProjectService(fastify);
+	const profileService = new ProfileService(fastify);
 	//const scraperService = new ScraperService(fastify);
 
 	// ===== Routes publiques (pas d'authentification requise) =====
@@ -26,6 +31,8 @@ export async function projectRoutes(fastify: FastifyInstance) {
 	 * ✅ Disponible hors ligne (anonyme ou authentifié)
 	 */
 	fastify.post<{ Body: CreateProjectBody }>("/", async (request, reply) => {
+		await guardProjectLimit(request, reply, projectService, profileService);
+
 		const identifiers = getIdentifiers(request);
 
 		try {
@@ -104,31 +111,6 @@ export async function projectRoutes(fastify: FastifyInstance) {
 	);
 
 	/**
-	 * DELETE /:id - Supprimer un projet
-	 * ✅ Disponible hors ligne
-	 */
-	fastify.delete<{ Params: { id: string } }>("/:id", async (request, reply) => {
-		try {
-			const { project, userId, sessionId } = await guardProjectOwnership(
-				request,
-				reply,
-				projectService,
-				request.params.id,
-			);
-
-			await projectService.delete(project.id, userId, sessionId);
-			return reply.status(204).send();
-		} catch (error: any) {
-			if (error.statusCode) {
-				return error;
-			}
-			return reply.status(403).send({
-				error: "Impossible de supprimer ce projet",
-			});
-		}
-	});
-
-	/**
 	 * POST /:id/upload - Uploader un fichier
 	 * ✅ Disponible hors ligne
 	 */
@@ -141,18 +123,35 @@ export async function projectRoutes(fastify: FastifyInstance) {
 				return reply.status(400).send({ error: "Aucun fichier détecté" });
 			}
 
+			const projectId = request.params.id;
+			const groupId = (data.fields?.groupId as any)?.value || null;
+
 			try {
 				const { project, userId, sessionId } = await guardProjectOwnership(
 					request,
 					reply,
 					projectService,
-					request.params.id,
+					projectId,
+				);
+
+				await guardProjectFileQuota(
+					request,
+					reply,
+					projectService,
+					profileService,
+					projectId,
+					{
+						name: data.filename,
+						size: data.file.bytesRead,
+						type: data.mimetype,
+					},
+					groupId,
 				);
 
 				const buffer = await data.toBuffer();
 
 				const fileObject = await projectService.uploadProjectFile(
-					project.id,
+					project,
 					userId,
 					sessionId,
 					buffer,
@@ -160,6 +159,7 @@ export async function projectRoutes(fastify: FastifyInstance) {
 					data.mimetype,
 					buffer.length,
 					fastify.config.BACKEND_URL,
+					groupId,
 				);
 
 				return { data: { file: fileObject } };
@@ -179,7 +179,8 @@ export async function projectRoutes(fastify: FastifyInstance) {
 	/**
 	 * DELETE /:id/documents/:fileId - Supprimer un fichier
 	 * ✅ Disponible hors ligne
-	 */
+	 * */
+
 	fastify.delete("/:id/documents/:fileId", async (request, reply) => {
 		const { id: projectId, fileId } = request.params as {
 			id: string;
@@ -277,40 +278,45 @@ export async function projectRoutes(fastify: FastifyInstance) {
 	});
 
 	/**
-	 * GET /archived - Lister les projets archivés
-	 * ❌ Non disponible hors ligne
-	 */
-	fastify.get("/archived", async (request, reply) => {
-		try {
-			const { userId } = guardAuthenticated(request, reply);
-			const projects = await projectService.getArchived(userId);
-			return { data: projects };
-		} catch (error: any) {
-			if (error.statusCode) {
-				return error;
-			}
-			return reply.status(500).send({ error: error.message });
-		}
-	});
-
-	/**
 	 * POST /:id/analyze - Analyser un projet
 	 * ❌ Non disponible hors ligne (job queue nécessite backend)
+	 */
+	/**
+	 * POST /:id/analyze - Analyser un projet
 	 */
 	fastify.post<{ Params: { id: string }; Body: AnalyseProjectBody }>(
 		"/:id/analyze",
 		async (request, reply) => {
+			const projectId = request.params.id;
+
 			try {
+				// 1. Vérifier que l'utilisateur est connecté
 				const { userId } = guardAuthenticated(request, reply);
 
+				// 2. Vérifier que le projet appartient bien à cet utilisateur
+				await guardProjectOwnership(request, reply, projectService, projectId);
+
+				// 3. Vérifier la limite d'analyses (quota du plan)
+				// On passe profileService (ou userService) pour checker le plan Pro/Free
+				await guardAnalysisLimit(
+					request,
+					reply,
+					projectService,
+					profileService,
+					projectId,
+				);
+
+				// 4. Lancer l'analyse via la queue
 				const job = await projectService.analyzeViaQueue(
-					request.params.id,
+					projectId,
 					userId,
 					request.body,
 				);
 
+				// 202 Accepted : Le traitement a commencé en arrière-plan
 				return reply.status(202).send({ data: job });
 			} catch (error: any) {
+				// Si une erreur a été jetée par un Guard (401, 403, 404), on la renvoie telle quelle
 				if (error.statusCode) {
 					return error;
 				}

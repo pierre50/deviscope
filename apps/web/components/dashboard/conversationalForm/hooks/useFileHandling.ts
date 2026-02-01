@@ -1,11 +1,13 @@
 import type { Message, ProjectFile } from "@deviscope/shared";
 import { validateProjectFile } from "@deviscope/shared";
 import { useProject } from "@/context/project/ProjectProvider";
+import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 import { quickScanFile } from "@/lib/scan";
 import { useConversationalForm } from "../context/ConversationalFormProvider";
 
 export const useFileHandling = () => {
+	const { plan } = useUser();
 	const { setFiles, files, project } = useProject();
 
 	const {
@@ -88,8 +90,11 @@ export const useFileHandling = () => {
 		}
 
 		const isPdf = file.type === "application/pdf";
+
 		const validation = validateProjectFile(file, files, {
 			allowedMode: stepData.allowedFileTypes,
+			activeGroupId,
+			planLimits: plan.limits,
 		});
 
 		if (!validation.isValid) {
@@ -118,6 +123,9 @@ export const useFileHandling = () => {
 		if (project?.id) {
 			try {
 				const formData = new FormData();
+				if (activeGroupId) {
+					formData.append("groupId", activeGroupId);
+				}
 				formData.append("file", file);
 
 				const { data } = await apiClient.post(

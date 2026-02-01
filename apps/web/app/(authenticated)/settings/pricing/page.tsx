@@ -1,44 +1,40 @@
 "use client";
 
-import { CreditCard, Loader2, Sparkles, Zap } from "lucide-react";
+import { SUBSCRIPTION_PLANS } from "@deviscope/shared";
+import { CreditCard, InfinityIcon, Loader2, Zap } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { CreditPackCard } from "@/components/pricing/CreditPackCard";
 import { SubscriptionPlanCard } from "@/components/pricing/SubscriptionPlanCard";
 import { Button } from "@/components/ui/Button";
 import { Progress } from "@/components/ui/Progress";
-import { CREDIT_PACKS, SUBSCRIPTION_PLANS } from "@/constants/pricing";
+import { useProjects } from "@/context/ProjectsContext";
 import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
+import { cn } from "@/lib/utils";
 
 export default function PricingSettings() {
 	const hasShownToast = useRef(false);
-	const { profile } = useUser();
+	const { profile, isPro, plan: currentPlan } = useUser();
+	const { activeProjects } = useProjects();
 	const [loadingId, setLoadingId] = useState<string | null>(null);
 
-	const QUOTAS = { free: 50, pro: 500, enterprise: 5000 };
-	const maxCredits = profile?.planType
-		? QUOTAS[profile.planType as keyof typeof QUOTAS]
-		: 50;
-	const currentCredits = profile?.creditsBalance ?? 0;
+	const maxProjects = currentPlan.limits.maxProjects;
+	const currentProjectsCount = activeProjects?.length ?? 0;
 
-	const percentage = (currentCredits / maxCredits) * 100;
-	const isPro = profile?.planType === "pro";
+	const isUnlimited = maxProjects === -1;
+	const percentage = isUnlimited
+		? 100
+		: Math.min((currentProjectsCount / maxProjects) * 100, 100);
 
 	const searchParams = useSearchParams();
 
-	const handleCheckout = async (
-		priceId: string,
-		isSubscription: boolean,
-		creditsAmount?: number,
-	) => {
+	const handleCheckout = async (priceId: string) => {
 		setLoadingId(priceId);
 		try {
 			const { data } = await apiClient.post("/billing/create-checkout", {
 				priceId,
-				isSubscription,
-				creditsAmount,
+				isSubscription: true,
 			});
 			if (data.url) window.location.href = data.url;
 		} catch (error) {
@@ -62,8 +58,7 @@ export default function PricingSettings() {
 
 	useEffect(() => {
 		if (hasShownToast.current) return;
-		const success = searchParams.get("success");
-		if (success) {
+		if (searchParams.get("success")) {
 			toast.success("Compte mis à jour !");
 		}
 		hasShownToast.current = true;
@@ -71,117 +66,111 @@ export default function PricingSettings() {
 
 	return (
 		<div className="space-y-10">
-			{/* 1. RÉCAPITULATIF DES CRÉDITS */}
+			{/* 1. RÉCAPITULATIF DU PLAN */}
 			<div className="bg-white border border-slate-200 rounded-[var(--radius)] p-8 shadow-sm">
 				<div className="flex justify-between items-start mb-6">
 					<div>
 						<h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-							<Sparkles className="text-primary" size={20} />
-							Crédits d'analyse
+							<Zap className="text-primary fill-primary/10" size={20} />
+							Votre abonnement
 						</h2>
 						<p className="text-sm text-slate-500">
-							Plan actuel :{" "}
-							<span className="font-bold text-primary uppercase">
-								{profile?.planType || "gratuit"}
+							Vous utilisez actuellement le plan{" "}
+							<span className="font-black text-primary uppercase">
+								{currentPlan.title}
 							</span>
 						</p>
 					</div>
 					{isPro && (
-						<div className="bg-primary/10 text-primary text-[10px] font-bold px-3 py-1 rounded-full border border-primary/20">
-							PRO
+						<div className="bg-primary text-primary-foreground text-[10px] font-black px-3 py-1 rounded-full shadow-lg shadow-primary/20 uppercase tracking-widest">
+							Membre Pro
 						</div>
 					)}
 				</div>
 
-				<div className="space-y-4">
-					<div className="flex justify-between items-end">
-						<div className="flex items-baseline gap-2">
-							<span className="text-4xl font-black text-slate-900">
-								{currentCredits}
-							</span>
-							<span className="text-slate-400 font-bold text-xs uppercase tracking-wider">
-								disponibles
-							</span>
-						</div>
-						<span className="text-slate-400 text-xs font-medium italic">
-							Quota max : {maxCredits}
-						</span>
-					</div>
-
-					<Progress
-						value={percentage}
-						className="h-2.5 bg-slate-100 [&>div]:bg-primary rounded-full"
-					/>
-
-					<p className="text-[11px] text-slate-500 flex items-center gap-1.5 font-medium italic">
-						<Zap size={12} className="text-primary fill-primary/10" />
-						{isPro
-							? "Réinitialisation automatique le 1er du mois."
-							: "Passez au plan Pro pour 500 crédits/mois."}
-					</p>
-				</div>
-			</div>
-
-			{/* 2. GRILLE TARIF ET PACKS */}
-			<div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start pt-4">
-				{/* ABONNEMENT */}
 				<div className="space-y-6">
-					<h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest px-1">
-						Abonnement
-					</h3>
-					{SUBSCRIPTION_PLANS.map((plan) => (
-						<SubscriptionPlanCard
-							key={plan.id}
-							{...plan}
-							buttonText={isPro ? "Plan Actuel" : `Passer à ${plan.title}`}
-							buttonVariant={isPro ? "outline" : "default"}
-							isLoading={loadingId === plan.stripePriceId}
-							onAction={() =>
-								!isPro && handleCheckout(plan.stripePriceId, true, 500)
-							}
-						/>
-					))}
-				</div>
-
-				{/* PACKS DE RECHARGES */}
-				<div className="space-y-6">
-					<h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest px-1">
-						Recharges
-					</h3>
-					<div className="bg-white border border-slate-200 rounded-[var(--radius)] p-8 space-y-4 shadow-sm">
-						<div className="space-y-4">
-							{CREDIT_PACKS.map((pack) => (
-								<CreditPackCard
-									key={pack.id}
-									{...pack}
-									variant="dashboard"
-									isLoading={loadingId === pack.stripePriceId}
-									onAction={() =>
-										handleCheckout(pack.stripePriceId, false, pack.credits)
-									}
-								/>
-							))}
+					<div className="space-y-3">
+						<div className="flex justify-between items-end">
+							<div className="flex items-baseline gap-2">
+								<span className="text-4xl font-black text-slate-900">
+									{isUnlimited ? (
+										<InfinityIcon className="h-8 w-8 inline-block" />
+									) : (
+										currentProjectsCount
+									)}
+								</span>
+								<span className="text-slate-400 font-bold text-xs uppercase tracking-wider">
+									{isUnlimited
+										? "Projets créés (Illimité)"
+										: `/ ${maxProjects} projets utilisés`}
+								</span>
+							</div>
+							{!isUnlimited && (
+								<span
+									className={cn(
+										"text-xs font-bold",
+										percentage > 80 ? "text-amber-500" : "text-slate-400",
+									)}
+								>
+									{Math.round(percentage)}%
+								</span>
+							)}
 						</div>
-						<p className="text-[10px] text-center text-slate-400 italic pt-2">
-							Les recharges ponctuelles n'expirent jamais.
+
+						{!isUnlimited && (
+							<Progress
+								value={percentage}
+								className="h-2.5 bg-slate-100 rounded-full overflow-hidden"
+								// Note: Assure-toi que ton composant Progress utilise l'arrondi global
+							/>
+						)}
+
+						<p className="text-[11px] text-slate-500 flex items-center gap-1.5 font-medium italic">
+							{isPro ? (
+								<>
+									🚀 Vous profitez de toutes les fonctionnalités sans limites.
+								</>
+							) : (
+								<>💡 Passez au plan Pro pour créer des projets en illimité.</>
+							)}
 						</p>
 					</div>
 				</div>
 			</div>
 
-			{/* 3. SECTION STRIPE (PORTAL) */}
+			{/* 2. PLANS DISPONIBLES (Affiché uniquement si pas Pro) */}
+			{!isPro && (
+				<div className="space-y-6">
+					<h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.2em] mb-4">
+						Améliorer votre compte
+					</h3>
+					<div className="grid grid-cols-1 gap-6">
+						{SUBSCRIPTION_PLANS.map((plan) => (
+							<SubscriptionPlanCard
+								key={plan.id}
+								{...plan}
+								buttonText={`Passer à l'offre ${plan.title}`}
+								isLoading={loadingId === plan.stripePriceId}
+								onAction={() => handleCheckout(plan.stripePriceId)}
+							/>
+						))}
+					</div>
+				</div>
+			)}
+
+			{/* 3. SECTION GESTION STRIPE */}
 			{profile?.stripeCustomerId && (
-				<div className="flex flex-col sm:flex-row items-center justify-between p-6 border-2 border-dashed border-slate-200 rounded-[var(--radius)] bg-white gap-4 mt-8">
+				<div className="flex flex-col sm:flex-row items-center justify-between p-6 border-2 border-dashed border-slate-200 rounded-[var(--radius)] bg-slate-50/50 gap-4">
 					<div className="flex items-center gap-4">
-						<div className="p-3 bg-slate-50 rounded-[var(--radius)] border border-slate-100 text-slate-600">
+						<div className="p-3 bg-white rounded-[var(--radius)] border border-slate-200 text-slate-400 shadow-sm">
 							<CreditCard size={24} />
 						</div>
 						<div>
-							<p className="text-sm font-bold text-slate-900">
-								Factures & Paiement
+							<p className="text-sm font-black text-slate-900 uppercase tracking-tight">
+								Facturation & Portail
 							</p>
 							<p className="text-xs text-slate-500">
-								Gérez vos coordonnées bancaires et vos reçus.
+								Téléchargez vos factures et modifiez votre moyen de paiement.
 							</p>
 						</div>
 					</div>
@@ -189,7 +178,7 @@ export default function PricingSettings() {
 						onClick={handleOpenPortal}
 						variant="outline"
 						disabled={!!loadingId}
-						className="font-bold border-slate-200 rounded-[var(--radius)]"
+						className="font-bold bg-white border-slate-200 rounded-[var(--radius)] hover:bg-slate-50"
 					>
 						{loadingId === "portal" ? (
 							<Loader2 className="animate-spin" />

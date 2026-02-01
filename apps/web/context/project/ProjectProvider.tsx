@@ -2,9 +2,10 @@
 
 import type { Project } from "@deviscope/shared";
 import type React from "react";
-import { useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api-client";
+import { useUser } from "../UserContext";
 import { useProjectAnalysis } from "./ProjectAnalysisContext";
 import {
 	fallbackProjectContext,
@@ -21,6 +22,7 @@ export function ProjectProvider({
 	children: React.ReactNode;
 	projectId?: string;
 }) {
+	const { plan } = useUser();
 	const [project, setProject] = useState<Project | null>(null);
 	const [loading, setLoading] = useState(true);
 	const [isUpdating, setIsUpdating] = useState(false);
@@ -39,6 +41,18 @@ export function ProjectProvider({
 		waitForAnalysis,
 		completedResult,
 	} = useProjectJobs(project, setAnalyses);
+
+	const canCreateAnalysis = useMemo(() => {
+		if (plan.limits.maxAnalysesPerProject === -1) {
+			return true;
+		}
+
+		const relevantAnalysesCount = analyses.filter(
+			(analyse) => analyse.type !== "comparison",
+		).length;
+
+		return relevantAnalysesCount < plan.limits.maxAnalysesPerProject;
+	}, [analyses, plan]);
 
 	const refreshProject = useCallback(async () => {
 		setLoading(true);
@@ -99,6 +113,7 @@ export function ProjectProvider({
 		files,
 		analyses,
 		isUpdating,
+		canCreateAnalysis,
 		setProject,
 		setJobs,
 		setFiles,

@@ -18,7 +18,7 @@ export const ConversationalForm = ({
 	}
 	return (
 		<ConversationalFormProvider initialData={project}>
-			<ConversationalFormContent />
+			<ConversationalFormContent preventStartAnalyze={preventStartAnalyze} />
 		</ConversationalFormProvider>
 	);
 };

@@ -24,6 +24,7 @@ export type ProjectContextType = {
 	setFiles: React.Dispatch<React.SetStateAction<ProjectFile[]>>;
 	setAnalyses: React.Dispatch<React.SetStateAction<ProjectAnalysis[]>>;
 	loading: boolean;
+	canCreateAnalysis: boolean;
 	refreshProject: () => Promise<void>;
 	refreshJobs: () => Promise<void>;
 	refreshFiles: () => Promise<void>;
@@ -51,6 +52,7 @@ export const fallbackProjectContext: ProjectContextType = {
 	setFiles: () => {},
 	setAnalyses: () => {},
 	loading: false,
+	canCreateAnalysis: true,
 	refreshProject: async () => {},
 	refreshJobs: async () => {},
 	refreshFiles: async () => {},

@@ -22,15 +22,23 @@ interface MinimalFile {
 export function validateProjectFile(
 	file: MinimalFile,
 	existingFiles: ProjectFile[],
-	constraints: { allowedMode?: "images" | "pdfs" | "all" } = {},
+	constraints: {
+		allowedMode?: "images" | "pdfs" | "all";
+		activeGroupId?: string | null;
+		planLimits: any;
+	},
 ): ValidationResult {
-	if (existingFiles.length >= 10) {
-		return {
-			isValid: false,
-			error: "Vous avez atteint la limite de 10 fichiers pour ce projet.",
-		};
+	if (constraints.activeGroupId) {
+		const filesInGroup = existingFiles.filter(
+			(f) => f.groupId === constraints.activeGroupId,
+		);
+		if (filesInGroup.length >= constraints.planLimits.maxFilesPerAnalysis) {
+			return {
+				isValid: false,
+				error: `Limite de ${constraints.planLimits.maxFilesPerAnalysis} fichiers atteinte pour cette analyse.`,
+			};
+		}
 	}
-
 	const isDuplicate = existingFiles.some(
 		(f) => f.name === file.name && f.size === file.size,
 	);

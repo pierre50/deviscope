@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 interface SubscriptionPlanCardProps {
 	title: string;
-	subtitle?: string; // Optionnel pour le plan Free
+	subtitle?: string;
 	price: string | number;
 	unit: string;
 	features: string[];
@@ -14,8 +14,9 @@ interface SubscriptionPlanCardProps {
 	buttonText: string;
 	buttonVariant?: "default" | "outline";
 	onAction: () => void;
-	isLoading?: boolean; // Ajoute celle-ci
+	isLoading?: boolean;
 	disabled?: boolean;
+	badge?: string; // ← Ajoute ça
 }
 
 export function SubscriptionPlanCard({
@@ -29,6 +30,7 @@ export function SubscriptionPlanCard({
 	buttonVariant = "default",
 	isLoading = false,
 	onAction,
+	badge, // ← Ajoute ça
 }: SubscriptionPlanCardProps) {
 	return (
 		<div
@@ -40,9 +42,9 @@ export function SubscriptionPlanCard({
 			)}
 		>
 			{/* Badge conditionnel */}
-			{highlighted && (
-				<div className="absolute top-0 right-0 bg-primary text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-widest">
-					Abonnement
+			{badge && (
+				<div className="absolute top-0 right-0 bg-slate-900 text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-widest">
+					{badge}
 				</div>
 			)}
 

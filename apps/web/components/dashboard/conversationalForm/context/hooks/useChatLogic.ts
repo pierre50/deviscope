@@ -73,6 +73,10 @@ export const useChatLogic = ({
 		const stepData = PROJECT_TREE[currentStepId];
 		if (!stepData) return null;
 
+		if (nextStep === "LOCATION_CHECK" && !profile) {
+			return "LOCATION_UPDATE";
+		}
+
 		if (stepData.loopConfig?.counterValueKey && stepData.loopConfig.loopId) {
 			const { counterValueKey, loopId, restartStep } = stepData.loopConfig;
 			const totalToReach = Number(groupAnswers[counterValueKey]);

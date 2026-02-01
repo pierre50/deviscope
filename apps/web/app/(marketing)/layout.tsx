@@ -49,7 +49,7 @@ export default function RootLayout({
 					</Link>
 					<Link href="/login?mode=signup">
 						<Button className="rounded-[var(--radius)] font-bold px-6 shadow-lg shadow-primary/20">
-							Essai gratuit
+							Démarrer gratuitement
 						</Button>
 					</Link>
 				</div>

@@ -3,6 +3,7 @@
 import { Plus } from "lucide-react";
 import type React from "react";
 import { useCreateProject } from "@/components/dashboard/hooks/useCreateProject";
+import { NewProjectButton } from "@/components/dashboard/NewProjectButton";
 import { Button } from "@/components/ui/Button";
 import { NavHeader } from "@/components/ui/NavHeader";
 import { useUser } from "@/context/UserContext";
@@ -13,7 +14,6 @@ export default function DashboardLayout({
 	children: React.ReactNode;
 }) {
 	const { profile } = useUser();
-	const { createProject, isCreating } = useCreateProject();
 
 	return (
 		<div className="flex flex-col min-h-screen bg-slate-50/50">
@@ -22,13 +22,7 @@ export default function DashboardLayout({
 				subtitle={`Bienvenue, ${profile?.firstName || "Expert"}`}
 				actions={
 					<div className="flex items-center gap-3">
-						<Button
-							loading={isCreating}
-							onClick={() => createProject()}
-							className="gap-2 bg-primary font-bold uppercase text-xs"
-						>
-							<Plus className="h-4 w-4" /> Nouvelle expertise
-						</Button>
+						<NewProjectButton />
 					</div>
 				}
 			/>

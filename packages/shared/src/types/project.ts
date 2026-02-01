@@ -128,6 +128,7 @@ export interface ProjectFile {
 	size: number;
 	status?: "pending" | "success" | "uploading" | "error";
 	category?: string;
+	groupId: string;
 	createdAt: string;
 	updatedAt?: string;
 	file?: File;

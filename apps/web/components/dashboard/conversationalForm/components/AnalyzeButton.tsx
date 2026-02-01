@@ -1,8 +1,10 @@
 "use client";
 
 import { calculateAnalysisCost } from "@deviscope/shared";
-import { Loader2, Rocket, Sparkles } from "lucide-react";
+import { Crown, Loader2, Rocket, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { UpgradeModal } from "@/components/pricing/UpgradeModal";
 import { Button } from "@/components/ui/Button";
 import { useProject } from "@/context/project/ProjectProvider";
 import { useUser } from "@/context/UserContext";
@@ -10,29 +12,43 @@ import { cn } from "@/lib/utils";
 import { useConversationalForm } from "../context/ConversationalFormProvider";
 import { useExpertise } from "../hooks/useExpertise";
 
-export const AnalyzeButton = () => {
+interface AnalyzeButtonProps {
+	preventStartAnalyze?: () => void;
+}
+
+export const AnalyzeButton = ({ preventStartAnalyze }: AnalyzeButtonProps) => {
 	const router = useRouter();
-	const { analyzeJob, isAnalyzing } = useProject();
+	const { analyzeJob, isAnalyzing, canCreateAnalysis } = useProject();
 	const { messages, activeGroupId } = useConversationalForm();
 	const { profile } = useUser();
 	const { handleStartExpertise } = useExpertise();
 
+	// ✅ État pour gérer l'ouverture de la modal d'upgrade
+	const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
+
 	const analysisCost = calculateAnalysisCost(messages, activeGroupId);
 
 	const onFinalClick = async () => {
+		// 1. Si pas de profil -> Direction login ou action préventive
 		if (!profile) {
-			// On redirige vers login, mais avec un paramètre pour revenir ici
-			// Ton AuthGuard ou ta page Login devra gérer le redirect
-			const currentPath = window.location.pathname;
-			router.push(
-				`/login?next=${encodeURIComponent(currentPath)}&action=analyze`,
-			);
-		} else {
-			await handleStartExpertise();
+			if (typeof preventStartAnalyze === "function") {
+				preventStartAnalyze();
+			} else {
+				router.push("/login");
+			}
+			return;
 		}
+
+		// 2. Si profil mais limite atteinte -> Modal Upgrade
+		if (!canCreateAnalysis) {
+			setIsUpgradeModalOpen(true);
+			return;
+		}
+
+		// 3. Sinon -> On lance l'expertise
+		await handleStartExpertise();
 	};
 
-	// Label dynamique pour le bouton
 	const buttonLabel = isAnalyzing
 		? `Expertise ${analyzeJob?.progress || 0}%`
 		: "Lancer l'expertise";
@@ -46,11 +62,13 @@ export const AnalyzeButton = () => {
 					"shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)]",
 					"active:scale-[0.98]",
 					isAnalyzing && "opacity-90",
+					!isAnalyzing &&
+						!canCreateAnalysis &&
+						"bg-amber-600 hover:bg-amber-700 shadow-amber-900/20", // Style "Limite"
 				)}
 				onClick={onFinalClick}
 				disabled={isAnalyzing}
 			>
-				{/* Progress Bar (Voile blanc interne) */}
 				{isAnalyzing && analyzeJob && analyzeJob.progress > 0 && (
 					<div
 						className="absolute inset-0 bg-white/20 transition-all duration-500"
@@ -62,6 +80,8 @@ export const AnalyzeButton = () => {
 					<div className="flex items-center gap-2.5">
 						{isAnalyzing ? (
 							<Loader2 className="h-5 w-5 animate-spin" />
+						) : !canCreateAnalysis ? (
+							<Crown className="h-5 w-5 text-amber-200" /> // Couronne si bloqué
 						) : (
 							<Rocket className="h-5 w-5" />
 						)}
@@ -70,16 +90,16 @@ export const AnalyzeButton = () => {
 						</span>
 					</div>
 
-					{/* Section de droite (Coût ou Offre) */}
 					{!isAnalyzing && (
 						<>
 							<div className="h-5 w-[1px] bg-primary-foreground/20" />
-
 							<div className="flex flex-col items-start leading-none">
 								{profile ? (
 									<>
 										<span className="text-[10px] font-black uppercase tracking-wider opacity-90">
-											{analysisCost} CRÉDITS
+											{canCreateAnalysis
+												? `${analysisCost} CRÉDITS`
+												: "LIMITE ATTEINTE"}
 										</span>
 									</>
 								) : (
@@ -112,8 +132,19 @@ export const AnalyzeButton = () => {
 						<span className="w-1 h-1 rounded-full bg-yellow-400 animate-ping" />
 						Inscrivez-vous pour lancer l'analyse gratuitement
 					</p>
+				) : !canCreateAnalysis ? (
+					<p className="text-[10px] text-amber-600 uppercase font-bold tracking-widest flex items-center gap-2">
+						Passez Pro pour analyser plus de devis sur ce projet
+					</p>
 				) : null}
 			</div>
+
+			{/* ✅ Modal d'upgrade */}
+			<UpgradeModal
+				isOpen={isUpgradeModalOpen}
+				onClose={() => setIsUpgradeModalOpen(false)}
+				reason="limit_reached"
+			/>
 		</div>
 	);
 };

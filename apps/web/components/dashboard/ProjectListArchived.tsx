@@ -1,8 +1,5 @@
 "use client";
 
-import type { Project } from "@deviscope/shared"; // Import du type partagé
-import { Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
 import {
 	Card,
 	CardContent,
@@ -10,35 +7,11 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/Card";
-import { apiClient } from "@/lib/api-client";
+import { useProjects } from "@/context/ProjectsContext";
 import { ProjectItem } from "./ProjectItem";
 
 export function ProjectListArchived() {
-	const [archived, setArchived] = useState<Project[]>([]);
-	const [loading, setLoading] = useState(true);
-
-	const fetchArchived = async () => {
-		setLoading(true);
-		try {
-			const res = await apiClient.get("/projects/archived");
-			setArchived(res.data);
-		} catch (err) {
-			console.error(err);
-		} finally {
-			setLoading(false);
-		}
-	};
-
-	useEffect(() => {
-		fetchArchived();
-	}, []);
-
-	if (loading)
-		return (
-			<div className="flex justify-center p-12">
-				<Loader2 className="animate-spin" />
-			</div>
-		);
+	const { archivedProjects } = useProjects();
 
 	return (
 		<Card>
@@ -49,9 +22,9 @@ export function ProjectListArchived() {
 				</CardDescription>
 			</CardHeader>
 			<CardContent>
-				{archived.length > 0 ? (
+				{archivedProjects.length > 0 ? (
 					<div className="space-y-4">
-						{archived.map((project) => (
+						{archivedProjects.map((project) => (
 							<div key={project.id} className="relative group">
 								<ProjectItem project={project} />
 							</div>

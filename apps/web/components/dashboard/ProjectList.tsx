@@ -14,13 +14,13 @@ import { useProjects } from "@/context/ProjectsContext";
 export function ProjectList() {
 	const pathname = usePathname();
 
-	const { projects, loading, refreshProjects } = useProjects();
+	const { activeProjects, loading, refreshProjects } = useProjects();
 
 	useEffect(() => {
-		if (projects.length === 0) {
+		if (activeProjects.length === 0) {
 			refreshProjects();
 		}
-	}, [refreshProjects, projects.length]);
+	}, [refreshProjects, activeProjects.length]);
 
 	if (loading) {
 		return (
@@ -30,7 +30,7 @@ export function ProjectList() {
 		);
 	}
 
-	if (projects.length === 0) {
+	if (activeProjects.length === 0) {
 		return (
 			<div className="px-4 py-2 text-[10px] text-muted-foreground italic">
 				Aucun projet récent
@@ -40,7 +40,7 @@ export function ProjectList() {
 
 	return (
 		<SidebarMenu className="px-2">
-			{projects.map((project) => {
+			{activeProjects.map((project) => {
 				const isActive = pathname.includes(project.id);
 				return (
 					<SidebarMenuItem key={project.id}>

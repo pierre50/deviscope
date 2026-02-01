@@ -1,4 +1,3 @@
-// components/ui/Footer.tsx
 "use client";
 
 import Link from "next/link";
@@ -44,8 +43,9 @@ export function Footer({
 		],
 	};
 
-	// Liens légaux communs
+	// Liens légaux communs - FAQ en premier
 	const defaultLegalLinks: FooterLink[] = [
+		{ label: "FAQ", href: "/faq" },
 		{ label: "Confidentialité", href: "/privacy" },
 		{ label: "CGU / CGV", href: "/terms" },
 		{ label: "Mentions Légales", href: "/mentions" },
@@ -99,7 +99,7 @@ export function Footer({
 					{/* Légal */}
 					<div className="flex flex-col gap-4">
 						<span className="font-bold text-sm uppercase tracking-widest text-slate-900">
-							Légal
+							Ressources
 						</span>
 						{legLinks.map((link) => (
 							<Link
@@ -109,7 +109,12 @@ export function Footer({
 								rel={
 									link.target === "_blank" ? "noopener noreferrer" : undefined
 								}
-								className="text-sm text-slate-500 hover:text-primary transition-colors"
+								className={cn(
+									"text-sm transition-colors",
+									link.label === "FAQ"
+										? "font-semibold text-primary hover:text-primary/80"
+										: "text-slate-500 hover:text-primary",
+								)}
 							>
 								{link.label}
 							</Link>

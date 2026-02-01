@@ -111,14 +111,11 @@ export function SignUpForm({
 
 			<Button
 				type="submit"
+				loading={loading}
 				className="w-full py-7 font-bold text-lg shadow-xl"
-				disabled={loading || !canSubmit}
+				disabled={!canSubmit}
 			>
-				{loading ? (
-					<Loader2 className="h-5 w-5 animate-spin" />
-				) : (
-					"Créer mon profil expert"
-				)}
+				Créer mon compte
 			</Button>
 		</form>
 	);

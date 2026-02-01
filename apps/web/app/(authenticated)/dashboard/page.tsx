@@ -14,7 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
 import { useProjects } from "@/context/ProjectsContext";
 
 export default function DashboardHub() {
-	const { projects, loading } = useProjects();
+	const { activeProjects, loading } = useProjects();
 
 	return (
 		<div className="space-y-8">
@@ -28,7 +28,7 @@ export default function DashboardHub() {
 						<FileText className="h-4 w-4 text-primary" />
 					</CardHeader>
 					<CardContent>
-						<div className="text-3xl font-black">{projects.length}</div>
+						<div className="text-3xl font-black">{activeProjects.length}</div>
 					</CardContent>
 				</Card>
 
@@ -83,9 +83,9 @@ export default function DashboardHub() {
 								<div className="p-8 text-center text-sm text-muted-foreground">
 									Chargement...
 								</div>
-							) : projects.length > 0 ? (
+							) : activeProjects.length > 0 ? (
 								<div className="divide-y divide-slate-50">
-									{projects.map((project) => (
+									{activeProjects.map((project) => (
 										<div key={project.id} className="p-2">
 											<ProjectItem project={project} />
 										</div>

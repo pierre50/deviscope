@@ -26,7 +26,7 @@ export function AuthForm({
 			)}
 
 			<div className="relative flex justify-center text-xs uppercase">
-				<span className="bg-white px-2 text-slate-400">Ou</span>
+				<span className="px-2 text-slate-400">Ou</span>
 			</div>
 
 			<Button

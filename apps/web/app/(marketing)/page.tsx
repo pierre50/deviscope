@@ -1,25 +1,18 @@
 "use client";
 
-import type { ChatState, Project } from "@deviscope/shared";
-import { BarChart3, Search, ShieldCheck } from "lucide-react";
+import { FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
+import { BarChart3, Lock, Search, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { ConversationalForm } from "@/components/dashboard/conversationalForm/ConversationalForm";
-import { CreditPackCard } from "@/components/pricing/CreditPackCard";
 import { FeatureCard } from "@/components/pricing/FeatureCard";
 import { SubscriptionPlanCard } from "@/components/pricing/SubscriptionPlanCard";
 import { Button } from "@/components/ui/Button";
-import {
-	CREDIT_PACKS,
-	FREE_PLAN,
-	SUBSCRIPTION_PLANS,
-} from "@/constants/pricing";
 import { ProjectProvider } from "@/context/project/ProjectProvider";
 
 export default function LandingPage() {
 	const [projectId, setProjectId] = useState<string>();
 	const [isLoading, setIsLoading] = useState(true);
-
 	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
 	useEffect(() => {
@@ -27,7 +20,6 @@ export default function LandingPage() {
 		if (projectId) {
 			setProjectId(projectId);
 		}
-
 		setIsLoading(false);
 	}, []);
 
@@ -36,24 +28,43 @@ export default function LandingPage() {
 	return (
 		<div className="flex flex-col w-full">
 			{/* BLOCK 1 : HERO & CHAT */}
-			<section className="flex flex-col items-center justify-center text-center p-6 space-y-8 py-12 md:py-20 bg-gradient-to-b from-slate-50 to-white scroll-mt-20">
-				<div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-1000">
-					<h1 className="text-5xl md:text-7xl font-extrabold tracking-tight text-slate-900">
-						Ne signez plus vos devis <br />
-						<span className="text-primary italic">les yeux fermés.</span>
-					</h1>
-					<p className="max-w-[700px] mx-auto text-xl text-muted-foreground">
-						Travaux, auto, services pro : Simulez vos prix et laissez notre IA
-						analyser la conformité de vos devis en 30 secondes.
-					</p>
-				</div>
+			<section className="min-h-[80vh] flex items-center bg-gradient-to-b from-slate-50 to-white pt-10 pb-12 px-6">
+				<div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+					{/* COLONNE GAUCHE : Texte & Accroche */}
+					<div className="text-left space-y-6 animate-in fade-in slide-in-from-left-4 duration-1000">
+						<h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.1]">
+							Ne signez plus vos devis <br />
+							<span className="text-primary italic">sans vérification.</span>
+						</h1>
+						<p className="max-w-[500px] text-lg md:text-xl text-muted-foreground">
+							Analysez vos devis en 30 secondes. Détectez les prix anormaux, les
+							anomalies de TVA et les artisans non assurés.
+						</p>
 
-				<div className="w-full max-w-4xl aspect-[4/5] md:aspect-video max-h-[750px] bg-white rounded-[var(--radius)] shadow-2xl shadow-primary/10 border border-slate-200 overflow-hidden relative">
-					<ProjectProvider projectId={projectId}>
-						<ConversationalForm
-							preventStartAnalyze={() => setIsAuthModalOpen(true)}
-						/>
-					</ProjectProvider>
+						{/* Trust signals */}
+						<div className="flex flex-col gap-3 pt-4 text-sm font-medium text-slate-600">
+							<span className="flex items-center gap-2">
+								<Lock size={16} className="text-primary" />
+								Données chiffrées et sécurisées
+							</span>
+							<span className="flex items-center gap-2">
+								<ShieldCheck size={16} className="text-primary" />
+								Vérification instantanée SIREN & TVA
+							</span>
+							<span className="flex items-center gap-2">
+								✨ Essai gratuit, sans carte bancaire
+							</span>
+						</div>
+					</div>
+
+					{/* COLONNE DROITE : Le Tchat */}
+					<div className="w-full h-[600px] md:h-[650px] bg-white rounded-[var(--radius)] shadow-2xl shadow-primary/10 border border-slate-200 overflow-hidden relative">
+						<ProjectProvider projectId={projectId}>
+							<ConversationalForm
+								preventStartAnalyze={() => setIsAuthModalOpen(true)}
+							/>
+						</ProjectProvider>
+					</div>
 				</div>
 			</section>
 
@@ -97,16 +108,16 @@ export default function LandingPage() {
 				<div className="max-w-6xl mx-auto">
 					<div className="text-center mb-16 space-y-4">
 						<h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900">
-							Un tarif adapté à vos besoins
+							Commencez gratuitement
 						</h2>
 						<p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-							Commencez gratuitement pour tester, puis choisissez la formule qui
-							correspond à l'ampleur de votre projet.
+							Testez la puissance de l'IA pour analyser vos devis et simuler vos
+							projets. Aucune carte bancaire requise.
 						</p>
 					</div>
 
-					<div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
-						{/* 1. Plan Gratuit (Hardcoded car pas en constante) */}
+					<div className="max-w-2xl mx-auto">
+						{/* Plan Gratuit - Full width, centré */}
 						<SubscriptionPlanCard
 							title={FREE_PLAN.title}
 							subtitle={FREE_PLAN.subtitle}
@@ -114,46 +125,36 @@ export default function LandingPage() {
 							unit={FREE_PLAN.unit}
 							features={FREE_PLAN.features}
 							buttonText="Commencer gratuitement"
-							buttonVariant="outline"
-							onAction={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+							buttonVariant="default"
+							onAction={() =>
+								window.scrollTo({
+									top: 0,
+									behavior: "smooth",
+								})
+							}
 						/>
 
-						{/* 2. Plan PRO (Mapping tes constantes) */}
-						{SUBSCRIPTION_PLANS.map((plan) => (
-							<SubscriptionPlanCard
-								key={plan.id}
-								// On passe les données de base (title, price, unit, features)
-								{...plan}
-								// On force le style Pro
-								highlighted={true}
-								buttonText={`Devenir ${plan.title}`}
-								buttonVariant="default"
-								onAction={() => setIsAuthModalOpen(true)}
-							/>
-						))}
-
-						{/* 3. Packs de Crédits (Tes recharges) */}
-						<div className="bg-slate-900 p-8 rounded-[var(--radius)] text-white flex flex-col space-y-6 shadow-xl">
-							<div>
-								<h3 className="font-bold text-xl">Besoin ponctuel ?</h3>
-								<p className="text-slate-400 text-sm mt-2 italic">
-									Sans engagement, crédits à vie.
+						{/* Plan Pro - Petit badge "Plus tard" */}
+						{SUBSCRIPTION_PLANS.length > 0 && (
+							<div className="mt-12 pt-12 border-t border-slate-200">
+								<p className="text-center text-sm text-muted-foreground mb-6">
+									Besoin de plus ? Découvrez nos offres premium pour les
+									professionnels.
 								</p>
+								<div className="grid grid-cols-1 gap-8">
+									{SUBSCRIPTION_PLANS.map((plan) => (
+										<SubscriptionPlanCard
+											key={plan.id}
+											{...plan}
+											buttonText={`Essayer ${plan.title}`}
+											buttonVariant="outline"
+											onAction={() => setIsAuthModalOpen(true)}
+											badge="Pour les pros"
+										/>
+									))}
+								</div>
 							</div>
-							<div className="space-y-3 grow">
-								{CREDIT_PACKS.map((pack) => (
-									<CreditPackCard
-										key={pack.id}
-										{...pack}
-										variant="marketing"
-										onAction={() => setIsAuthModalOpen(true)}
-									/>
-								))}
-							</div>
-							<p className="text-[10px] text-center text-slate-500 font-bold uppercase tracking-widest">
-								Paiement sécurisé via Stripe
-							</p>
-						</div>
+						)}
 					</div>
 				</div>
 			</section>
@@ -165,8 +166,8 @@ export default function LandingPage() {
 						Prêt à sécuriser votre budget ?
 					</h2>
 					<p className="text-slate-400 text-lg">
-						Rejoignez les centaines d'utilisateurs qui ne signent plus leurs
-						devis sans l'avis de Deviscope.
+						Analysez vos devis en 30 secondes. Sans inscription préalable,
+						directement depuis le chat.
 					</p>
 					<Button
 						size="lg"

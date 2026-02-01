@@ -10,7 +10,11 @@ import { ActionButton } from "./ActionButton";
 import { AnalyzeButton } from "./AnalyzeButton";
 import { ChatMessages } from "./ChatMessages";
 
-export const ChatContent = () => {
+interface ChatContentFormProps {
+	preventStartAnalyze?: () => void;
+}
+
+export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 	const router = useRouter();
 	const { updateProject } = useProject();
 	const { setProjects } = useProjects();
@@ -115,7 +119,9 @@ export const ChatContent = () => {
 			/>
 
 			{stepData.actionLabel && <ActionButton />}
-			{stepData.actionStep === "START_ANALYSE" && <AnalyzeButton />}
+			{stepData.actionStep === "START_ANALYSE" && (
+				<AnalyzeButton preventStartAnalyze={preventStartAnalyze} />
+			)}
 		</div>
 	);
 };

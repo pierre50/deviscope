@@ -13,6 +13,7 @@ import {
 	AlertDialogTitle,
 	AlertDialogTrigger,
 } from "@/components/ui/AlertDialog";
+import { useProject } from "@/context/project/ProjectProvider";
 import { useUser } from "@/context/UserContext";
 import { Button } from "../../../ui/Button";
 import { useConversationalForm } from "../context/ConversationalFormProvider";
@@ -23,28 +24,19 @@ interface ChatHeaderProps {
 
 export function ChatHeader({ projectId }: ChatHeaderProps) {
 	const { profile } = useUser();
+	const { project } = useProject();
 	const {
-		currentStep,
 		setCurrentStep,
 		setLoopIndexes,
 		setMessages,
 		setAnswers,
-		path,
 		setPath,
 		messages,
 	} = useConversationalForm();
 
 	const messagesCount = messages.length;
-	const isFinalStep = currentStep === "ANALYSE_CONFIRM";
-	const estimatedTotalSteps = 12;
-	const progressPercentage = isFinalStep
-		? 100
-		: Math.min(Math.round((path.length / estimatedTotalSteps) * 100), 95);
 
 	const onReset = () => {
-		localStorage.removeItem("deviscope_temp_project");
-		localStorage.removeItem("temp_id");
-
 		setMessages([]);
 		setAnswers({});
 		setPath([]);
@@ -58,32 +50,11 @@ export function ChatHeader({ projectId }: ChatHeaderProps) {
 
 	return (
 		<div className="flex-none w-full bg-white border-b relative">
-			<div className="absolute top-0 left-0 w-full h-[3px] bg-slate-100">
-				<div
-					className="h-full bg-primary transition-all duration-700 ease-in-out"
-					style={{ width: `${progressPercentage}%` }}
-				/>
-			</div>
-
 			<div className="px-6 py-4 flex justify-between items-center">
 				<div className="flex items-center gap-2 flex-1">
-					<div
-						className={`h-2 w-2 rounded-full ${projectId ? "bg-green-500" : "bg-primary animate-pulse"}`}
-					/>
 					<span className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-400">
-						{projectId ? "Projet Actif" : "Simulation IA"}
+						{project?.name ? "Projet Actif" : "Simulation IA"}
 					</span>
-				</div>
-
-				<div className="flex flex-col items-center flex-1">
-					<span className="text-[9px] font-bold text-slate-400 uppercase tracking-tight">
-						Avancement
-					</span>
-					<div className="flex items-center gap-1">
-						<span className="text-sm font-black text-slate-700">
-							{progressPercentage}%
-						</span>
-					</div>
 				</div>
 
 				<div className="flex justify-end flex-1">
@@ -115,7 +86,7 @@ export function ChatHeader({ projectId }: ChatHeaderProps) {
 									</AlertDialogCancel>
 									<AlertDialogAction
 										onClick={onReset}
-										className="rounded-[var(--radius)] bg-red-500 hover:bg-red-600 text-white font-bold transition-colors"
+										className="bg-red-600 hover:bg-red-700 text-white font-bold"
 									>
 										Oui, réinitialiser
 									</AlertDialogAction>
