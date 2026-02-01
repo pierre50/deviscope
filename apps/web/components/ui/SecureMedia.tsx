@@ -87,14 +87,9 @@ export const SecureMedia = ({
 
 	if (type === "application/pdf") {
 		return (
-			<button
-				aria-label="Voir le document PDF (ouvre un nouvel onglet)"
-				type="button"
-				className="group relative cursor-pointer w-full text-left focus:outline-none focus:ring-2 focus:ring-primary rounded-[var(--radius)]"
-				onClick={() => window.open(blobUrl, "_blank")}
-			>
+			<div className="group relative cursor-pointer w-full text-left focus:outline-none focus:ring-2 focus:ring-primary rounded-[var(--radius)]">
 				<PdfPreview url={url} />
-			</button>
+			</div>
 		);
 	}
 

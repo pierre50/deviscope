@@ -1,3 +1,8 @@
+import "fastify";
+import "@fastify/jwt";
+import "@fastify/cookie";
+import "@fastify/multipart";
+
 /**
  * src/types/fastify.d.ts - OVERRIDE CORRECT DE @fastify/jwt
  */
@@ -16,6 +21,7 @@ interface EnvConfig {
 	INSEE_API_KEY: string;
 	REDIS_URL: string;
 	RESEND_API_KEY: string;
+	JWT_SECRET: string;
 }
 
 /**
@@ -44,22 +50,36 @@ declare module "@fastify/jwt" {
 
 declare module "fastify" {
 	interface FastifyInstance {
-		/**
-		 * Configuration d'environnement
-		 */
 		config: EnvConfig;
+		jwt: any;
+		authenticate: any;
 	}
 
 	interface FastifyRequest {
-		/**
-		 * Session ID pour les utilisateurs anonymes
-		 */
 		sessionId: string;
-
-		/**
-		 * Configuration d'environnement
-		 */
 		config: EnvConfig;
+		user: AuthUser;
+		cookies: { [key: string]: string | undefined };
+		file: () => Promise<import("@fastify/multipart").MultipartFile>;
+		files: () => AsyncIterableIterator<
+			import("@fastify/multipart").MultipartFile
+		>;
+		saveRequestFiles: () => Promise<
+			Array<import("@fastify/multipart").MultipartFile>
+		>;
+	}
+
+	interface FastifyReply {
+		setCookie(
+			name: string,
+			value: string,
+			options?: import("@fastify/cookie").CookieSerializeOptions,
+		): this;
+
+		clearCookie(
+			name: string,
+			options?: import("@fastify/cookie").CookieSerializeOptions,
+		): this;
 	}
 }
 

@@ -12,9 +12,11 @@ import Fastify, {
 	type FastifyReply,
 	type FastifyRequest,
 } from "fastify";
+import Redis from "ioredis";
 import supabasePlugin from "@/plugins/supabase";
 import { apiRoutes } from "@/routes/api";
 import { cleanupOldJobs, initializeQueue } from "@/services/jobs/jobQueue";
+import { DEFAULT_COOKIE_OPTIONS } from "./config/cookies";
 import { sessionHook } from "./hooks/session";
 import { setupAnalyzeWorker } from "./services/jobs/analyzeWorker";
 import { stripeWebhook } from "./webhooks/stripe.webhook";
@@ -54,6 +56,7 @@ const schema = {
 		INSEE_API_KEY: { type: "string" },
 		REDIS_URL: { type: "string" },
 		RESEND_API_KEY: { type: "string" },
+		JWT_SECRET: { type: "string" },
 	},
 };
 
@@ -76,52 +79,83 @@ const fastify: FastifyInstance = Fastify({
 const start = async (): Promise<void> => {
 	try {
 		// ✅ 1. Charger les variables d'environnement
-		await fastify.register(fastifyEnv, options);
+		await fastify.register(fastifyEnv as any, options);
+
+		const redis = new Redis(fastify.config.REDIS_URL, {
+			maxRetriesPerRequest: null, // Requis pour Bull v4
+		});
+
+		redis.on("error", (err) => {
+			fastify.log.error(`Redis Error: ${err.message}`);
+		});
 
 		// ✅ 2. Enregistrer Supabase
-		await fastify.register(supabasePlugin);
+		await fastify.register(supabasePlugin as any);
 
 		// ✅ 3. Enregistrer les cookies (IMPORTANT: EN PREMIER)
-		await fastify.register(fastifyCookie, {
-			secret: fastify.config.SUPABASE_SERVICE_ROLE_KEY, // ou une clé spécifique
+		await fastify.register(fastifyCookie as any, {
+			secret: fastify.config.SUPABASE_SERVICE_ROLE_KEY,
+			parseOptions: DEFAULT_COOKIE_OPTIONS,
 		});
 
 		// ✅ 4. Sécurité
-		await fastify.register(helmet, {
-			contentSecurityPolicy: false,
+		await fastify.register(helmet as any, {
+			contentSecurityPolicy: {
+				directives: {
+					defaultSrc: ["'self'"],
+					scriptSrc: ["'self'"],
+					objectSrc: ["'none'"],
+					frameAncestors: ["'none'"],
+				},
+			},
+			referrerPolicy: {
+				policy: "strict-origin-when-cross-origin",
+			},
+			hsts: {
+				maxAge: 31536000, // 1 an
+				includeSubDomains: true,
+				preload: true,
+			},
 		});
 
 		// ✅ 5. Rate limiting
-		await fastify.register(rateLimit, {
+		await fastify.register(rateLimit as any, {
 			max: 100,
 			timeWindow: "1 minute",
+			allowList: ["/health"],
+			redis,
+			skipOnError: true,
 		});
 
 		// ✅ 6. Multipart (uploads de fichiers)
-		await fastify.register(multipart, {
+		await fastify.register(multipart as any, {
 			limits: {
-				fieldNameSize: 100,
-				fieldSize: 1000000,
-				fields: 10,
 				fileSize: 10485760,
 				files: 1,
+			},
+			// Ajoute une validation
+			onFile: async (fieldData: any) => {
+				const allowedMimes = ["image/jpeg", "image/png", "application/pdf"];
+				if (!allowedMimes.includes(fieldData.mimetype)) {
+					throw new Error("Type de fichier non autorisé");
+				}
 			},
 		});
 
 		// ✅ 7. CORS (avec credentials pour les cookies)
-		await fastify.register(cors, {
+		await fastify.register(cors as any, {
 			origin:
 				fastify.config.NODE_ENV === "production"
 					? ["https://www.deviscope.fr", "https://deviscope.fr"]
 					: true,
 			methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
 			allowedHeaders: ["Content-Type", "Authorization"],
-			credentials: true, // ✅ Important pour les cookies
+			credentials: true,
 		});
 
 		// ✅ 8. JWT (authentification optionnelle)
-		await fastify.register(fastifyJwt, {
-			secret: fastify.config.SUPABASE_ANON_KEY,
+		await fastify.register(fastifyJwt as any, {
+			secret: fastify.config.JWT_SECRET,
 			sign: {
 				expiresIn: "7d",
 			},

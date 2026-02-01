@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import type { FastifyReply, FastifyRequest } from "fastify";
+import { DEFAULT_COOKIE_OPTIONS } from "@/config/cookies";
 
 export const SESSION_COOKIE_NAME = "session_id";
 const SESSION_COOKIE_MAX_AGE = 7 * 24 * 60 * 60; // 7 days
@@ -21,13 +22,7 @@ export async function sessionHook(
 
 	if (!sessionId) {
 		sessionId = randomUUID();
-		reply.setCookie(SESSION_COOKIE_NAME, sessionId, {
-			httpOnly: true,
-			secure: process.env.NODE_ENV === "production",
-			sameSite: "lax",
-			maxAge: SESSION_COOKIE_MAX_AGE,
-			path: "/",
-		});
+		reply.setCookie(SESSION_COOKIE_NAME, sessionId, DEFAULT_COOKIE_OPTIONS);
 	}
 
 	// ✅ Ajoute à la request pour utilisation dans les routes

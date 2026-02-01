@@ -101,7 +101,7 @@ export const useFileHandling = () => {
 			return addMessage("bot", { content: validation.error });
 		}
 
-		if (isPdf) {
+		/*if (isPdf) {
 			try {
 				const scan = await quickScanFile(file);
 
@@ -118,7 +118,7 @@ export const useFileHandling = () => {
 						"Désolé, je n'ai pas réussi à lire ce PDF. Assurez-vous qu'il n'est pas corrompu ou protégé.",
 				});
 			}
-		}
+		}*/
 
 		if (project?.id) {
 			try {
