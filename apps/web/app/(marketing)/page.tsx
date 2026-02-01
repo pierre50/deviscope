@@ -7,7 +7,7 @@ import { AuthModal } from "@/components/auth/AuthModal";
 import { ConversationalForm } from "@/components/dashboard/conversationalForm/ConversationalForm";
 import { FeatureCard } from "@/components/pricing/FeatureCard";
 import { SubscriptionPlanCard } from "@/components/pricing/SubscriptionPlanCard";
-import { Button } from "@/components/ui/Buttond";
+import { Button } from "@/components/ui/Button";
 import { ProjectProvider } from "@/context/project/ProjectProvider";
 
 export default function LandingPage() {

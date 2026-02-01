@@ -4,7 +4,7 @@ import { FileText, Filter, Search } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { DocumentGrid } from "@/components/dashboard/DocumentGrid";
-import { Button } from "@/components/ui/Buttond";
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useProject } from "@/context/project/ProjectProvider";
 import { apiClient } from "@/lib/api-client";

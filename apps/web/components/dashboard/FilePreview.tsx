@@ -13,14 +13,14 @@ import {
 	AlertDialogTitle,
 	AlertDialogTrigger,
 } from "@/components/ui/AlertDialog";
-import { Button } from "@/components/ui/Buttond";
+import { Button } from "@/components/ui/Button";
 import {
 	Dialog,
 	DialogContent,
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
-} from "@/components/ui/Dialogd";
+} from "@/components/ui/Dialog";
 import { SecureMedia } from "../ui/SecureMedia";
 
 interface FilePreviewProps {

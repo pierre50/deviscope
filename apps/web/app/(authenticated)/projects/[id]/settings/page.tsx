@@ -3,7 +3,7 @@
 import { Loader2, Save } from "lucide-react";
 import React, { useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/Buttond";
+import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { useProjects } from "@/context/ProjectsContext";

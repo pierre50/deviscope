@@ -2,7 +2,7 @@
 
 import { HelpCircle, Mail, MessageSquare } from "lucide-react";
 import { ContactForm } from "@/components/public/ContactForm";
-import { Button } from "@/components/ui/Buttond";
+import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
 import { useUser } from "@/context/UserContext";
 

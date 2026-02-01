@@ -1,7 +1,7 @@
 "use client";
 
 import { PricingFeature } from "@/components/pricing/PricingFeature";
-import { Button } from "@/components/ui/Buttond";
+import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
 interface SubscriptionPlanCardProps {

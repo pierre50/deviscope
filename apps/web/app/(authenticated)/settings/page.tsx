@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { IdentityFields } from "@/components/auth/IdentifyFields";
 import { LocationFields } from "@/components/auth/LocationFields";
-import { Button } from "@/components/ui/Buttond";
+import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { useUser } from "@/context/UserContext";

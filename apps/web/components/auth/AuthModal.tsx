@@ -2,14 +2,14 @@
 
 import { MailCheck } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/Buttond";
+import { Button } from "@/components/ui/Button";
 import {
 	Dialog,
 	DialogContent,
 	DialogDescription,
 	DialogHeader,
 	DialogTitle,
-} from "@/components/ui/Dialogd";
+} from "@/components/ui/Dialog";
 import { AuthForm } from "./AuthForm";
 
 export function AuthModal({

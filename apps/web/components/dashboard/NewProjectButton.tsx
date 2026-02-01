@@ -3,12 +3,12 @@
 import { Crown, Loader2, Plus } from "lucide-react";
 import { useState } from "react";
 import { useCreateProject } from "@/components/dashboard/hooks/useCreateProject";
-import { Button } from "@/components/ui/Buttond";
+import { Button } from "@/components/ui/Button";
 import {
 	SidebarMenu,
 	SidebarMenuButton,
 	SidebarMenuItem,
-} from "@/components/ui/Sidebard";
+} from "@/components/ui/Sidebar";
 import { useProjects } from "@/context/ProjectsContext";
 import { cn } from "@/lib/utils";
 import { UpgradeModal } from "../pricing/UpgradeModal";

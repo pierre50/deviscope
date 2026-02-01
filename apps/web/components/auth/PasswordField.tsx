@@ -1,5 +1,5 @@
 // components/auth/PasswordField.tsx
-import { Label } from "@/components/ui/Labeld";
+import { Label } from "@/components/ui/Label";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { validatePassword } from "@/lib/auth-validation";
 

@@ -2,7 +2,7 @@
 
 import { LogOut, Mail, MoreHorizontal, Settings } from "lucide-react";
 import Link from "next/link";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/Avatard";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/Avatar";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -16,7 +16,7 @@ import {
 	SidebarMenu,
 	SidebarMenuButton,
 	SidebarMenuItem,
-} from "@/components/ui/Sidebard";
+} from "@/components/ui/Sidebar";
 import { useUser } from "@/context/UserContext";
 
 export function NavUser() {

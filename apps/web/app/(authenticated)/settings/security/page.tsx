@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { DangerZoneAction } from "@/components/dashboard/DangerZoneAction";
-import { Button } from "@/components/ui/Buttond";
+import { Button } from "@/components/ui/Button";
 import { Separator } from "@/components/ui/Separator";
 import { ChangePasswordDialog } from "@/components/user/ChangePasswordDialog";
 import { useUser } from "@/context/UserContext";

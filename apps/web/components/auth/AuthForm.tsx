@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/Buttond";
+import { Button } from "@/components/ui/Button";
 import { LoginForm } from "./LoginForm";
 import { SignUpForm } from "./SignupForm";
 

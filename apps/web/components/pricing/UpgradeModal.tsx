@@ -4,13 +4,13 @@ import { FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
 import { Check, Rocket, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/Buttond";
+import { Button } from "@/components/ui/Button";
 import {
 	Dialog,
 	DialogContent,
 	DialogDescription,
 	DialogTitle,
-} from "@/components/ui/Dialogd";
+} from "@/components/ui/Dialog";
 import { apiClient } from "@/lib/api-client";
 
 interface UpgradeModalProps {

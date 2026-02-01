@@ -15,9 +15,9 @@ import {
 } from "lucide-react";
 import { useRef } from "react";
 import { useReactToPrint } from "react-to-print";
-import { Button } from "../ui/Buttond";
-import { CircularGauge } from "../ui/CircularGauge";
-import { MarkdownRenderer } from "../ui/MarkdownRenderer";
+import { Button } from "@/components/ui/Button";
+import { CircularGauge } from "@/components/ui/CircularGauge";
+import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
 
 interface SimulationProps {
 	analysis?: {

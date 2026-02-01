@@ -8,7 +8,7 @@ import type {
 } from "@deviscope/shared";
 import { Check, Pencil, PlusCircle, RefreshCcw, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/Buttond";
+import { Button } from "@/components/ui/Button";
 import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
 import { Textarea } from "@/components/ui/Textarea";
 import { cn } from "@/lib/utils";
