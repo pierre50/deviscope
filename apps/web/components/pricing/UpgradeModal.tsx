@@ -10,7 +10,7 @@ import {
 	DialogContent,
 	DialogDescription,
 	DialogTitle,
-} from "@/components/ui/Dialog";
+} from "@/components/ui/Dialogd";
 import { apiClient } from "@/lib/api-client";
 
 interface UpgradeModalProps {
