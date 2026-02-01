@@ -13,7 +13,7 @@ import {
 	AlertDialogTitle,
 	AlertDialogTrigger,
 } from "@/components/ui/AlertDialog";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Buttond";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 

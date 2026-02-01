@@ -8,7 +8,7 @@ import {
 	SidebarMenu,
 	SidebarMenuButton,
 	SidebarMenuItem,
-} from "@/components/ui/Sidebar";
+} from "@/components/ui/Sidebard";
 import { useProjects } from "@/context/ProjectsContext";
 
 export function ProjectList() {

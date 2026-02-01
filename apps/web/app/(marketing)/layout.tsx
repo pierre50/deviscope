@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Footer } from "@/components/public/Footer";
 import { Brand } from "@/components/ui/Brand";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Buttond";
 
 export default function RootLayout({
 	children,

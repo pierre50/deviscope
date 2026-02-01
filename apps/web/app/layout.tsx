@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Toaster } from "@/components/ui/Sonner";
+import { Toaster } from "@/components/ui/Sonnerd";
 import "./globals.css";
 import { AuthGuard } from "@/components/auth/AuthGuard";
 import ComingSoon from "@/components/public/ComingSoon";

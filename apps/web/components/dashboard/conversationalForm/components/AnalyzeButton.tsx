@@ -5,7 +5,7 @@ import { Crown, Loader2, Rocket, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { UpgradeModal } from "@/components/pricing/UpgradeModal";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Buttond";
 import { useProject } from "@/context/project/ProjectProvider";
 import { useUser } from "@/context/UserContext";
 import { cn } from "@/lib/utils";

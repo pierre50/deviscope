@@ -3,7 +3,7 @@
 import { CreditCard, ShieldCheck, User } from "lucide-react";
 import { usePathname } from "next/navigation";
 import type React from "react";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Buttond";
 import { NavHeader } from "@/components/ui/NavHeader";
 import { useUser } from "@/context/UserContext";
 

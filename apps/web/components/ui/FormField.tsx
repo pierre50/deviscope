@@ -1,4 +1,4 @@
-import { Label } from "@/components/ui/Label";
+import { Label } from "@/components/ui/Labeld";
 import { cn } from "@/lib/utils";
 
 interface FormFieldProps {

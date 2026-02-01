@@ -1,7 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Buttond";
 import { cn } from "@/lib/utils";
 
 interface CreditPackCardProps {

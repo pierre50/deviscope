@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import type React from "react";
 import { useCreateProject } from "@/components/dashboard/hooks/useCreateProject";
 import { NewProjectButton } from "@/components/dashboard/NewProjectButton";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Buttond";
 import { NavHeader } from "@/components/ui/NavHeader";
 import { useUser } from "@/context/UserContext";
 

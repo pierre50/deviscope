@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { SubscriptionPlanCard } from "@/components/pricing/SubscriptionPlanCard";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Buttond";
 import { Progress } from "@/components/ui/Progress";
 import { useProjects } from "@/context/ProjectsContext";
 import { useUser } from "@/context/UserContext";

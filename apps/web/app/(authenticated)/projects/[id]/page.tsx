@@ -14,8 +14,8 @@ import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { ConversationalForm } from "@/components/dashboard/conversationalForm/ConversationalForm";
 import { DocumentGrid } from "@/components/dashboard/DocumentGrid";
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badged";
+import { Button } from "@/components/ui/Buttond";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import {
 	Sheet,

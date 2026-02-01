@@ -1,6 +1,6 @@
 // components/dashboard/analysis-card.tsx
 import { AlertCircle, CheckCircle2, FileText } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
+import { Badge } from "@/components/ui/Badged";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 
 export function AnalysisCard({ file }: { file: any }) {
