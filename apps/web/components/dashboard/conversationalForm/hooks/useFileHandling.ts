@@ -136,7 +136,6 @@ export const useFileHandling = () => {
 					content: "Erreur lors de l'envoi du fichier au serveur.",
 				});
 			}
-		} else {
 		}
 	};
 

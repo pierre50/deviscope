@@ -11,7 +11,7 @@ import {
 	Scale,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef } from "react";
+import { useMemo } from "react";
 import { ConversationalForm } from "@/components/dashboard/conversationalForm/ConversationalForm";
 import { DocumentGrid } from "@/components/dashboard/DocumentGrid";
 import { Badge } from "@/components/ui/Badge";
@@ -61,7 +61,7 @@ export default function ProjectPage() {
 	return (
 		<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-140px)]">
 			<div className="lg:col-span-8 flex flex-col min-h-0">
-				<ConversationalForm projectId={project.id} initialData={project} />
+				<ConversationalForm />
 			</div>
 
 			{/* COLONNE DROITE : EXPERTISE DYNAMIQUE */}

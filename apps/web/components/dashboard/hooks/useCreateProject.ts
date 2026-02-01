@@ -1,45 +1,40 @@
 "use client";
 
 import type {
+	ChatState,
 	CreateProjectBody,
-	Message,
-	ProjectAnswers,
 	ProjectListItem,
-	StepId,
 } from "@deviscope/shared";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useProjects } from "@/context/ProjectsContext";
+import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 
 interface CreateProjectPayload {
 	name?: string;
-	stepId?: StepId;
-	answers?: ProjectAnswers;
-	path?: StepId[];
-	messages?: Message[];
+	chatState?: ChatState;
 }
 
 export const useCreateProject = () => {
 	const router = useRouter();
+	const { profile } = useUser();
 	const { setProjects } = useProjects();
 
 	const [isCreating, setIsCreating] = useState(false);
 
-	const createProject = async (data?: CreateProjectPayload) => {
+	const createProject = async (payload?: CreateProjectPayload) => {
 		setIsCreating(true);
 		try {
-			const payload: CreateProjectBody = {
-				name: data?.name,
+			const finalPayload: CreateProjectBody = {
+				name: payload?.name,
 				chatState: {
-					currentStep: data?.stepId || "START",
-					answers: data?.answers,
-					path: data?.path,
-					messages: data?.messages,
+					...payload?.chatState,
+					currentStep: payload?.chatState?.currentStep || "START",
 				},
 			};
-			const response = await apiClient.post("/projects", payload);
+			const response = await apiClient.post("/projects", finalPayload);
 
 			const newProject = response.data;
 
@@ -50,13 +45,12 @@ export const useCreateProject = () => {
 				createdAt: newProject.createdAt,
 			};
 
-			localStorage.removeItem("temp_deviscope_project");
-
 			toast.success("Projet sauvegardé !");
 
-			setProjects((prev) => [projectItem, ...prev]);
-
-			router.push(`/projects/${newProject.id}`);
+			if (profile) {
+				setProjects((prev) => [projectItem, ...prev]);
+				router.push(`/projects/${newProject.id}`);
+			}
 
 			return newProject;
 		} catch (error) {

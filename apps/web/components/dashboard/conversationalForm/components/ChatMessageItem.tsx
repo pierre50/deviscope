@@ -10,7 +10,7 @@ import { Check, Pencil, PlusCircle, RefreshCcw, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
-import { Textarea } from "@/components/ui/Textrea";
+import { Textarea } from "@/components/ui/Textarea";
 import { cn } from "@/lib/utils";
 import { FilePreview } from "../../FilePreview";
 import { ChatOptions } from "./ChatOptions";
@@ -60,7 +60,6 @@ export const ChatMessageItem = ({
 	const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 		const file = e.target.files?.[0];
 		if (!file) return;
-		console.log("Fichier sélectionné :", file.name);
 	};
 
 	const handleSave = () => {

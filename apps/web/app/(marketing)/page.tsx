@@ -14,24 +14,20 @@ import {
 	FREE_PLAN,
 	SUBSCRIPTION_PLANS,
 } from "@/constants/pricing";
+import { ProjectProvider } from "@/context/project/ProjectProvider";
 
 export default function LandingPage() {
-	const [initialData, setInitialData] = useState<
-		Partial<Project> & { chatState: ChatState }
-	>();
+	const [projectId, setProjectId] = useState<string>();
 	const [isLoading, setIsLoading] = useState(true);
+
 	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
 	useEffect(() => {
-		const savedData = localStorage.getItem("temp_deviscope_project");
-		if (savedData) {
-			try {
-				const result = JSON.parse(savedData);
-				setInitialData({ chatState: result.chatState, name: result.name });
-			} catch (e) {
-				console.error("Erreur localStorage", e);
-			}
+		const projectId = localStorage.getItem("temp_deviscope_project_id");
+		if (projectId) {
+			setProjectId(projectId);
 		}
+
 		setIsLoading(false);
 	}, []);
 
@@ -53,10 +49,11 @@ export default function LandingPage() {
 				</div>
 
 				<div className="w-full max-w-4xl aspect-[4/5] md:aspect-video max-h-[750px] bg-white rounded-md shadow-2xl shadow-primary/10 border border-slate-200 overflow-hidden relative">
-					<ConversationalForm
-						initialData={initialData}
-						preventStartAnalyze={() => setIsAuthModalOpen(true)}
-					/>
+					<ProjectProvider projectId={projectId}>
+						<ConversationalForm
+							preventStartAnalyze={() => setIsAuthModalOpen(true)}
+						/>
+					</ProjectProvider>
 				</div>
 			</section>
 

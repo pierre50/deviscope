@@ -19,15 +19,16 @@ export function ProjectProvider({
 	projectId,
 }: {
 	children: React.ReactNode;
-	projectId: string;
+	projectId?: string;
 }) {
 	const [project, setProject] = useState<Project | null>(null);
 	const [loading, setLoading] = useState(true);
 	const [isUpdating, setIsUpdating] = useState(false);
 
-	const { files, setFiles, fetchFiles } = useProjectFiles(projectId);
-	const { analyses, setAnalyses, fetchAnalyses } =
-		useProjectAnalysis(projectId);
+	const { files, setFiles, fetchFiles } = useProjectFiles(project?.id);
+	const { analyses, setAnalyses, fetchAnalyses } = useProjectAnalysis(
+		project?.id,
+	);
 	const {
 		jobs,
 		setJobs,
@@ -59,12 +60,14 @@ export function ProjectProvider({
 
 	const updateProject = useCallback(
 		async (payload: Partial<Project>) => {
-			if (!projectId) return;
+			if (!project?.id) {
+				return;
+			}
 
 			setIsUpdating(true);
 			try {
 				const response = await apiClient.patch(
-					`/projects/${projectId}`,
+					`/projects/${project.id}`,
 					payload,
 				);
 				const updatedProject = response.data;
@@ -78,7 +81,7 @@ export function ProjectProvider({
 				setIsUpdating(false);
 			}
 		},
-		[projectId],
+		[project?.id],
 	);
 
 	useEffect(() => {

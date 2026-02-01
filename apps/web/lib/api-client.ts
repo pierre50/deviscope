@@ -53,7 +53,11 @@ export const apiClient = {
 		const finalUrl = endpoint.startsWith("http")
 			? endpoint
 			: `${API_URL}${endpoint}`;
-		const res = await fetch(finalUrl, { method: "GET", headers });
+		const res = await fetch(finalUrl, {
+			method: "GET",
+			headers,
+			credentials: "include",
+		});
 		return handleResponse(res);
 	},
 
@@ -67,6 +71,7 @@ export const apiClient = {
 		const res = await fetch(`${API_URL}${endpoint}`, {
 			method: "POST",
 			headers: { ...defaultHeaders, ...customHeaders },
+			credentials: "include",
 			body: isFormData ? data : JSON.stringify(data),
 		});
 		return handleResponse(res);
@@ -77,6 +82,7 @@ export const apiClient = {
 		const res = await fetch(`${API_URL}${endpoint}`, {
 			method: "PATCH",
 			headers,
+			credentials: "include",
 			body: JSON.stringify(data),
 		});
 		return handleResponse(res);
@@ -87,7 +93,11 @@ export const apiClient = {
 		const finalUrl = endpoint.startsWith("http")
 			? endpoint
 			: `${API_URL}${endpoint}`;
-		const res = await fetch(finalUrl, { method: "DELETE", headers });
+		const res = await fetch(finalUrl, {
+			method: "DELETE",
+			headers,
+			credentials: "include",
+		});
 		return handleResponse(res);
 	},
 };

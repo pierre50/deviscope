@@ -4,12 +4,14 @@ import type { Project, ProjectJob, ProjectJobResult } from "@deviscope/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api-client";
+import { useUser } from "../UserContext";
 import { useJobsProgress } from "./hooks/useJobsProgress";
 
 export const useProjectJobs = (
 	project: Project | null,
 	setAnalyses: React.Dispatch<React.SetStateAction<any[]>>,
 ) => {
+	const { profile } = useUser();
 	const [jobs, setJobs] = useState<ProjectJob[]>([]);
 	const [completedResult, setCompletedResult] =
 		useState<ProjectJobResult | null>(null);
@@ -26,7 +28,7 @@ export const useProjectJobs = (
 	useJobsProgress({ jobs, setJobs, project });
 
 	const fetchJobs = useCallback(async () => {
-		if (!project?.id) return;
+		if (!project?.id || !profile) return;
 		try {
 			const res = await apiClient.get(`/projects/${project?.id}/jobs`);
 			setJobs(res.data || []);
@@ -36,7 +38,7 @@ export const useProjectJobs = (
 		} catch (error) {
 			console.error("Erreur chargement jobs:", error);
 		}
-	}, [project?.id]);
+	}, [project?.id, profile]);
 
 	const waitForAnalysis = useCallback(
 		(jobId?: string): Promise<ProjectJobResult> => {
@@ -88,17 +90,17 @@ export const useProjectJobs = (
 
 				// Resolve ALL pending waiters for this job
 				const waiters = pendingWaiters.current.get(job.id) || [];
-				waiters.forEach((resolve) => resolve(result));
+				waiters.forEach((resolve) => {
+					resolve(result);
+				});
 				pendingWaiters.current.delete(job.id);
 
 				setIsWaiting(false);
-				setJobs([]); // Clear jobs to stop loading
+				setJobs([]);
 			} catch (err) {
 				console.error("Error finalizing analysis:", err);
 				toast.error("Erreur lors de la finalisation");
 
-				// Reject all pending waiters on error
-				const waiters = pendingWaiters.current.get(job.id) || [];
 				pendingWaiters.current.delete(job.id);
 				setIsWaiting(false);
 			}
@@ -106,6 +108,7 @@ export const useProjectJobs = (
 		[project?.id, setAnalyses],
 	);
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll needs to trigger whenever messages array updates
 	useEffect(() => {
 		if (analyzeJob?.status === "completed") {
 			handleAnalysisComplete(analyzeJob);

@@ -1,20 +1,23 @@
 "use client";
 
-import type { ChatState, Project } from "@deviscope/shared";
+import { useProject } from "@/context/project/ProjectProvider";
 import { ConversationalFormContent } from "./ConversationalFormContent";
+import { ChatLoading } from "./components/ChatLoading";
 import { ConversationalFormProvider } from "./context/ConversationalFormProvider";
 
 interface ConversationalFormProps {
-	projectId?: string;
 	preventStartAnalyze?: () => void;
-	initialData?: Partial<Project> & { chatState: ChatState };
 }
 
 export const ConversationalForm = ({
-	initialData,
+	preventStartAnalyze,
 }: ConversationalFormProps) => {
+	const { project, loading } = useProject();
+	if (loading) {
+		return <ChatLoading />;
+	}
 	return (
-		<ConversationalFormProvider initialData={initialData}>
+		<ConversationalFormProvider initialData={project}>
 			<ConversationalFormContent />
 		</ConversationalFormProvider>
 	);

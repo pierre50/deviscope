@@ -9,12 +9,12 @@ import type {
 import type React from "react";
 import { useCallback, useContext, useState } from "react";
 import { PROJECT_TREE } from "@/config/steps";
-import { useChatSync } from "./hooks/useChatSync";
 import {
 	ConversationalFormContext,
 	fallbackContext,
 } from "./ConversationalFormContext";
 import { useChatLogic } from "./hooks/useChatLogic";
+import { useChatSync } from "./hooks/useChatSync";
 
 export function ConversationalFormProvider({
 	children,

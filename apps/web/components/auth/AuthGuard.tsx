@@ -25,11 +25,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 	];
 
 	// Pages d'authentification
-	const authPages = [
-		"/login",
-		"/auth/reset-password",
-		"/auth/verify-email",
-	];
+	const authPages = ["/login", "/auth/reset-password", "/auth/verify-email"];
 
 	// Pages légales (accessibles même connecté)
 	const legalPages = ["/terms", "/privacy", "/mentions", "/cookies", "/legal"];

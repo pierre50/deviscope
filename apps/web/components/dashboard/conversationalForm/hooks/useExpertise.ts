@@ -103,7 +103,6 @@ export const useExpertise = () => {
 		});
 
 		toast.success("Expertise terminée !");
-		console.log("Résultat reçu :", result);
 	};
 
 	const handleStartExpertise = async () => {
