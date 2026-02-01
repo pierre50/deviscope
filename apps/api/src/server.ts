@@ -37,6 +37,8 @@ const schema = {
 		"INSEE_API_KEY",
 		"REDIS_URL",
 		"RESEND_API_KEY",
+		"JWT_SECRET",
+		"COOKIE_SECRET",
 	],
 	properties: {
 		BACKEND_URL: { type: "string", default: "http://localhost:3002" },
@@ -57,6 +59,7 @@ const schema = {
 		REDIS_URL: { type: "string" },
 		RESEND_API_KEY: { type: "string" },
 		JWT_SECRET: { type: "string" },
+		COOKIE_SECRET: { type: "string" },
 	},
 };
 
@@ -78,27 +81,23 @@ const fastify: FastifyInstance = Fastify({
 
 const start = async (): Promise<void> => {
 	try {
-		// ✅ 1. Charger les variables d'environnement
 		await fastify.register(fastifyEnv as any, options);
 
 		const redis = new Redis(fastify.config.REDIS_URL, {
-			maxRetriesPerRequest: null, // Requis pour Bull v4
+			maxRetriesPerRequest: null,
 		});
 
 		redis.on("error", (err) => {
 			fastify.log.error(`Redis Error: ${err.message}`);
 		});
 
-		// ✅ 2. Enregistrer Supabase
 		await fastify.register(supabasePlugin as any);
 
-		// ✅ 3. Enregistrer les cookies (IMPORTANT: EN PREMIER)
 		await fastify.register(fastifyCookie as any, {
-			secret: fastify.config.SUPABASE_SERVICE_ROLE_KEY,
+			secret: fastify.config.COOKIE_SECRET,
 			parseOptions: DEFAULT_COOKIE_OPTIONS,
 		});
 
-		// ✅ 4. Sécurité
 		await fastify.register(helmet as any, {
 			contentSecurityPolicy: {
 				directives: {
@@ -118,7 +117,6 @@ const start = async (): Promise<void> => {
 			},
 		});
 
-		// ✅ 5. Rate limiting
 		await fastify.register(rateLimit as any, {
 			max: 100,
 			timeWindow: "1 minute",
@@ -127,13 +125,11 @@ const start = async (): Promise<void> => {
 			skipOnError: true,
 		});
 
-		// ✅ 6. Multipart (uploads de fichiers)
 		await fastify.register(multipart as any, {
 			limits: {
 				fileSize: 10485760,
 				files: 1,
 			},
-			// Ajoute une validation
 			onFile: async (fieldData: any) => {
 				const allowedMimes = ["image/jpeg", "image/png", "application/pdf"];
 				if (!allowedMimes.includes(fieldData.mimetype)) {
@@ -142,7 +138,6 @@ const start = async (): Promise<void> => {
 			},
 		});
 
-		// ✅ 7. CORS (avec credentials pour les cookies)
 		await fastify.register(cors as any, {
 			origin:
 				fastify.config.NODE_ENV === "production"
@@ -153,7 +148,6 @@ const start = async (): Promise<void> => {
 			credentials: true,
 		});
 
-		// ✅ 8. JWT (authentification optionnelle)
 		await fastify.register(fastifyJwt as any, {
 			secret: fastify.config.JWT_SECRET,
 			sign: {
@@ -162,7 +156,6 @@ const start = async (): Promise<void> => {
 		});
 
 		// ===== GESTION DES ERREURS =====
-
 		fastify.setErrorHandler(
 			(error: any, request: FastifyRequest, reply: FastifyReply) => {
 				fastify.log.error(error);
