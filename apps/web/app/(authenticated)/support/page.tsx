@@ -32,7 +32,7 @@ function InfoCard({ icon, title, desc, bgColor = "bg-primary/10" }: any) {
 	return (
 		<Card className="border-none shadow-sm">
 			<CardContent className="p-6 flex items-start gap-4">
-				<div className={`p-2 rounded-md ${bgColor}`}>{icon}</div>
+				<div className={`p-2 rounded-[var(--radius)] ${bgColor}`}>{icon}</div>
 				<div>
 					<h3 className="font-semibold text-slate-900">{title}</h3>
 					<p className="text-sm text-muted-foreground">{desc}</p>

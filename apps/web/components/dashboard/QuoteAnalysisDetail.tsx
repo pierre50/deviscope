@@ -96,7 +96,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 	return (
 		<div className="max-w-6xl mx-auto space-y-6 p-6 bg-slate-50">
 			{/* HEADER */}
-			<div className="bg-gradient-to-br from-primary to-purple-700 rounded-md p-8 text-white shadow-xl">
+			<div className="bg-gradient-to-br from-primary to-purple-700 rounded-[var(--radius)] p-8 text-white shadow-xl">
 				<div className="flex flex-col md:flex-row items-center justify-between gap-6">
 					<div className="flex-1">
 						<div className="flex items-center gap-2 mb-2">
@@ -123,9 +123,9 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 			</div>
 
 			{/* VERDICT */}
-			<div className="bg-white rounded-md p-6 shadow-sm border border-slate-200">
+			<div className="bg-white rounded-[var(--radius)] p-6 shadow-sm border border-slate-200">
 				<div className="flex items-start gap-4">
-					<div className={`p-3 rounded-md bg-${scoreColor}-100`}>
+					<div className={`p-3 rounded-[var(--radius)] bg-${scoreColor}-100`}>
 						<ShieldCheck className={`h-6 w-6 text-${scoreColor}-600`} />
 					</div>
 					<div className="flex-1">
@@ -141,7 +141,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 
 			{/* ENTREPRISE */}
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-				<div className="bg-white rounded-md p-6 shadow-sm border border-slate-200 space-y-4">
+				<div className="bg-white rounded-[var(--radius)] p-6 shadow-sm border border-slate-200 space-y-4">
 					<h3 className="font-bold flex items-center gap-2 text-slate-800">
 						<Building2 className="h-5 w-5 text-primary" />
 						Informations entreprise
@@ -198,21 +198,21 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 				</div>
 
 				{/* MONTANTS */}
-				<div className="bg-white rounded-md p-6 shadow-sm border border-slate-200 space-y-4">
+				<div className="bg-white rounded-[var(--radius)] p-6 shadow-sm border border-slate-200 space-y-4">
 					<h3 className="font-bold flex items-center gap-2 text-slate-800">
 						<Euro className="h-5 w-5 text-emerald-500" />
 						Montants
 					</h3>
 
 					<div className="space-y-3">
-						<div className="flex justify-between items-center p-4 bg-slate-50 rounded-md">
+						<div className="flex justify-between items-center p-4 bg-slate-50 rounded-[var(--radius)]">
 							<span className="text-sm text-slate-600">Total HT</span>
 							<span className="text-xl font-bold text-slate-800">
 								{safe(devisInfo.totalHt, 0).toLocaleString("fr-FR")} €
 							</span>
 						</div>
 
-						<div className="flex justify-between items-center p-4 bg-gradient-to-r from-primary to-purple-600 rounded-md text-white">
+						<div className="flex justify-between items-center p-4 bg-gradient-to-r from-primary to-purple-600 rounded-[var(--radius)] text-white">
 							<span className="text-sm font-medium">Total TTC</span>
 							<span className="text-2xl font-black">
 								{safe(devisInfo.totalTtc, 0).toLocaleString("fr-FR")} €
@@ -237,7 +237,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 
 			{/* BLOCS ANALYSE */}
 			{strengths.length > 0 && (
-				<div className="bg-emerald-50 border-2 border-emerald-200 rounded-md p-6">
+				<div className="bg-emerald-50 border-2 border-emerald-200 rounded-[var(--radius)] p-6">
 					<h3 className="font-bold flex items-center gap-2 text-emerald-800 mb-4">
 						<ListChecks className="h-5 w-5" />
 						Points forts ({strengths.length})
@@ -246,7 +246,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 						{strengths.map((item, i) => (
 							<div
 								key={i}
-								className="flex items-start gap-3 bg-white/60 p-3 rounded-md"
+								className="flex items-start gap-3 bg-white/60 p-3 rounded-[var(--radius)]"
 							>
 								<CheckCircle2 className="h-4 w-4 text-emerald-600 mt-0.5" />
 								<span className="text-sm text-emerald-900">{item}</span>
@@ -257,7 +257,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 			)}
 
 			{redFlags.length > 0 && (
-				<div className="bg-red-50 border-2 border-red-200 rounded-md p-6">
+				<div className="bg-red-50 border-2 border-red-200 rounded-[var(--radius)] p-6">
 					<h3 className="font-bold flex items-center gap-2 text-red-800 mb-4">
 						<ShieldAlert className="h-5 w-5" />
 						Points d'alerte ({redFlags.length})
@@ -266,7 +266,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 						{redFlags.map((item, i) => (
 							<div
 								key={i}
-								className="flex items-start gap-3 bg-white/60 p-3 rounded-md"
+								className="flex items-start gap-3 bg-white/60 p-3 rounded-[var(--radius)]"
 							>
 								<AlertCircle className="h-4 w-4 text-red-600 mt-0.5" />
 								<span className="text-sm text-red-900 font-medium">{item}</span>
@@ -277,7 +277,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 			)}
 
 			{missingItems.length > 0 && (
-				<div className="bg-amber-50 border-2 border-amber-200 rounded-md p-6">
+				<div className="bg-amber-50 border-2 border-amber-200 rounded-[var(--radius)] p-6">
 					<h3 className="font-bold flex items-center gap-2 text-amber-800 mb-4">
 						<AlertTriangle className="h-5 w-5" />À clarifier avec l'entreprise (
 						{missingItems.length})
@@ -286,7 +286,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 						{missingItems.map((item, i) => (
 							<div
 								key={i}
-								className="flex items-center gap-2 text-sm text-amber-900 bg-white/40 px-3 py-2 rounded-md"
+								className="flex items-center gap-2 text-sm text-amber-900 bg-white/40 px-3 py-2 rounded-[var(--radius)]"
 							>
 								<div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
 								{item}
@@ -298,7 +298,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 
 			{/* POSTES */}
 			{postes.length > 0 && (
-				<div className="bg-white rounded-md p-6 shadow-sm border border-slate-200">
+				<div className="bg-white rounded-[var(--radius)] p-6 shadow-sm border border-slate-200">
 					<h3 className="font-bold flex items-center gap-2 text-slate-800 mb-4">
 						<FileText className="h-5 w-5 text-primary" />
 						Détail des postes
@@ -337,7 +337,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 			)}
 
 			{/* RAPPORT */}
-			<div className="bg-white rounded-md p-8 shadow-sm border border-slate-200">
+			<div className="bg-white rounded-[var(--radius)] p-8 shadow-sm border border-slate-200">
 				<h3 className="font-bold flex items-center gap-2 text-slate-800 mb-6">
 					<FileText className="h-5 w-5 text-primary" />
 					Rapport détaillé de l'expert

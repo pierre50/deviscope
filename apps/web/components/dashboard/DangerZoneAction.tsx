@@ -12,10 +12,10 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 	AlertDialogTrigger,
-} from "@/components/ui/AlertDialog"; 
-import { Button } from "@/components/ui/Button"; 
+} from "@/components/ui/AlertDialog";
+import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
-import { Input } from "@/components/ui/Input"; 
+import { Input } from "@/components/ui/Input";
 
 interface DangerZoneActionProps {
 	title: string;
@@ -51,7 +51,7 @@ export function DangerZoneAction({
 	};
 
 	return (
-		<div className="p-6 border border-red-100 bg-red-50/50 rounded-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+		<div className="p-6 border border-red-100 bg-red-50/50 rounded-[var(--radius)] flex flex-col md:flex-row md:items-center justify-between gap-4">
 			<div className="space-y-1">
 				<p className="font-semibold text-red-900">{title}</p>
 				<p className="text-sm text-red-700/80">{description}</p>
@@ -72,7 +72,7 @@ export function DangerZoneAction({
 						<div className="space-y-4">
 							<p className="text-sm text-slate-600">{dialogDescription}</p>
 
-							<div className="bg-amber-50 border border-amber-200 p-3 rounded-md text-amber-800 text-xs leading-relaxed">
+							<div className="bg-amber-50 border border-amber-200 p-3 rounded-[var(--radius)] text-amber-800 text-xs leading-relaxed">
 								Pour confirmer, veuillez saisir :{" "}
 								<span className="font-mono font-bold select-all bg-white px-1 rounded border border-amber-300">
 									{confirmationValue}

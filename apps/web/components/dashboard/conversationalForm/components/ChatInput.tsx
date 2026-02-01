@@ -118,7 +118,7 @@ export const ChatInput = () => {
 				variant="ghost"
 				size="icon"
 				asChild
-				className="rounded-md hover:bg-gray-100 disabled:opacity-50"
+				className="rounded-[var(--radius)] hover:bg-gray-100 disabled:opacity-50"
 				disabled={!isFileAllowed}
 			>
 				<label htmlFor="file-upload">
@@ -129,7 +129,7 @@ export const ChatInput = () => {
 
 			<input
 				className={cn(
-					"flex-1 px-4 py-2 text-sm bg-gray-100 rounded-md focus:outline-none focus:ring-2 transition-all",
+					"flex-1 px-4 py-2 text-sm bg-gray-100 rounded-[var(--radius)] focus:outline-none focus:ring-2 transition-all",
 					!isTextAllowed
 						? "cursor-not-allowed opacity-60 text-gray-400 select-none"
 						: "focus:ring-black/5 text-gray-700",
@@ -149,7 +149,7 @@ export const ChatInput = () => {
 				size="icon"
 				disabled={!isTextAllowed || !inputValue.trim()}
 				className={cn(
-					"rounded-md transition-all",
+					"rounded-[var(--radius)] transition-all",
 					isTextAllowed
 						? "bg-gray-200 text-gray-400"
 						: "bg-black text-white hover:opacity-90",

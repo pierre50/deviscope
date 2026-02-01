@@ -29,7 +29,7 @@ export default function SecuritySettingsPage() {
 
 	return (
 		<div className="space-y-8">
-			<section className="grid gap-6 p-6 border rounded-md bg-white shadow-sm">
+			<section className="grid gap-6 p-6 border rounded-[var(--radius)] bg-white shadow-sm">
 				<div>
 					<h3 className="text-lg font-bold">Mot de passe</h3>
 					<p className="text-sm text-slate-500">

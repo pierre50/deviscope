@@ -94,7 +94,7 @@ export default function PrivacyPage() {
 							<strong> Resend</strong> (Emails), et
 							<strong> OpenAI/Anthropic</strong> (Analyse).
 						</p>
-						<p className="italic text-xs bg-slate-100 p-3 rounded-md border-l-4 border-slate-300">
+						<p className="italic text-xs bg-slate-100 p-3 rounded-[var(--radius)] border-l-4 border-slate-300">
 							Note : Aucune donnée personnelle permettant de vous identifier
 							n'est utilisée pour entraîner des modèles d'IA tiers sans
 							anonymisation préalable.

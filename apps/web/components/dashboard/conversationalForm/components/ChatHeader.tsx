@@ -99,7 +99,7 @@ export function ChatHeader({ projectId }: ChatHeaderProps) {
 									<span>Recommencer</span>
 								</Button>
 							</AlertDialogTrigger>
-							<AlertDialogContent className="rounded-md border-none shadow-2xl">
+							<AlertDialogContent className="rounded-[var(--radius)] border-none shadow-2xl">
 								<AlertDialogHeader>
 									<AlertDialogTitle className="text-xl font-bold">
 										Tout recommencer ?
@@ -110,12 +110,12 @@ export function ChatHeader({ projectId }: ChatHeaderProps) {
 									</AlertDialogDescription>
 								</AlertDialogHeader>
 								<AlertDialogFooter className="gap-2 sm:gap-0">
-									<AlertDialogCancel className="rounded-md border-slate-200 text-slate-600 hover:bg-slate-50">
+									<AlertDialogCancel className="rounded-[var(--radius)] border-slate-200 text-slate-600 hover:bg-slate-50">
 										Continuer l'analyse
 									</AlertDialogCancel>
 									<AlertDialogAction
 										onClick={onReset}
-										className="rounded-md bg-red-500 hover:bg-red-600 text-white font-bold transition-colors"
+										className="rounded-[var(--radius)] bg-red-500 hover:bg-red-600 text-white font-bold transition-colors"
 									>
 										Oui, réinitialiser
 									</AlertDialogAction>

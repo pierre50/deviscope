@@ -42,7 +42,7 @@ export const AnalyzeButton = () => {
 			<Button
 				className={cn(
 					"relative h-14 px-8 overflow-hidden transition-all duration-200",
-					"bg-primary hover:bg-primary/90 text-primary-foreground rounded-md",
+					"bg-primary hover:bg-primary/90 text-primary-foreground rounded-[var(--radius)]",
 					"shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)]",
 					"active:scale-[0.98]",
 					isAnalyzing && "opacity-90",

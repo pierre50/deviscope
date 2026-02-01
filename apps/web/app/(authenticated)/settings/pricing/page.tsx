@@ -72,7 +72,7 @@ export default function PricingSettings() {
 	return (
 		<div className="space-y-10">
 			{/* 1. RÉCAPITULATIF DES CRÉDITS */}
-			<div className="bg-white border border-slate-200 rounded-md p-8 shadow-sm">
+			<div className="bg-white border border-slate-200 rounded-[var(--radius)] p-8 shadow-sm">
 				<div className="flex justify-between items-start mb-6">
 					<div>
 						<h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
@@ -148,7 +148,7 @@ export default function PricingSettings() {
 					<h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest px-1">
 						Recharges
 					</h3>
-					<div className="bg-white border border-slate-200 rounded-md p-8 space-y-4 shadow-sm">
+					<div className="bg-white border border-slate-200 rounded-[var(--radius)] p-8 space-y-4 shadow-sm">
 						<div className="space-y-4">
 							{CREDIT_PACKS.map((pack) => (
 								<CreditPackCard
@@ -171,9 +171,9 @@ export default function PricingSettings() {
 
 			{/* 3. SECTION STRIPE (PORTAL) */}
 			{profile?.stripeCustomerId && (
-				<div className="flex flex-col sm:flex-row items-center justify-between p-6 border-2 border-dashed border-slate-200 rounded-md bg-white gap-4 mt-8">
+				<div className="flex flex-col sm:flex-row items-center justify-between p-6 border-2 border-dashed border-slate-200 rounded-[var(--radius)] bg-white gap-4 mt-8">
 					<div className="flex items-center gap-4">
-						<div className="p-3 bg-slate-50 rounded-md border border-slate-100 text-slate-600">
+						<div className="p-3 bg-slate-50 rounded-[var(--radius)] border border-slate-100 text-slate-600">
 							<CreditCard size={24} />
 						</div>
 						<div>
@@ -189,7 +189,7 @@ export default function PricingSettings() {
 						onClick={handleOpenPortal}
 						variant="outline"
 						disabled={!!loadingId}
-						className="font-bold border-slate-200 rounded-md"
+						className="font-bold border-slate-200 rounded-[var(--radius)]"
 					>
 						{loadingId === "portal" ? (
 							<Loader2 className="animate-spin" />

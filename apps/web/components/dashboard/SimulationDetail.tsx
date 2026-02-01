@@ -128,7 +128,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 			className="max-w-6xl mx-auto space-y-6 p-6 bg-slate-50 print:bg-white"
 		>
 			{/* HEADER */}
-			<div className="bg-gradient-to-br from-primary to-primary rounded-md p-8 text-white shadow-xl page-break-inside-avoid print:bg-none print:bg-white print:text-slate-900 print:shadow-none print:border print:border-slate-200">
+			<div className="bg-gradient-to-br from-primary to-primary rounded-[var(--radius)] p-8 text-white shadow-xl page-break-inside-avoid print:bg-none print:bg-white print:text-slate-900 print:shadow-none print:border print:border-slate-200">
 				<div className="flex flex-col md:flex-row items-start justify-between gap-6">
 					<div className="flex-1 space-y-3">
 						<div className="space-y-1">
@@ -168,7 +168,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 					</div>
 
 					{/* Bloc Fiabilité */}
-					<div className="flex flex-col items-center bg-white/10 backdrop-blur-md p-5 rounded-md border border-white/20 print:bg-white print:border-slate-200 shadow-inner">
+					<div className="flex flex-col items-center bg-white/10 backdrop-blur-md p-5 rounded-[var(--radius)] border border-white/20 print:bg-white print:border-slate-200 shadow-inner">
 						<span className="text-[9px] uppercase font-black mb-3 opacity-80 tracking-widest">
 							Indice de Fiabilité
 						</span>
@@ -187,7 +187,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 
 			{/* TOTALS GRID */}
 			<div className="grid grid-cols-1 md:grid-cols-3 gap-4 page-break-inside-avoid">
-				<div className="bg-white rounded-md p-6 shadow-sm border-b-4 border-primary">
+				<div className="bg-white rounded-[var(--radius)] p-6 shadow-sm border-b-4 border-primary">
 					<p className="text-xs font-bold text-slate-400 uppercase mb-1">
 						Estimation Probable
 					</p>
@@ -199,7 +199,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 					</p>
 				</div>
 
-				<div className="bg-white rounded-md p-6 shadow-sm border-b-4 border-emerald-400">
+				<div className="bg-white rounded-[var(--radius)] p-6 shadow-sm border-b-4 border-emerald-400">
 					<div className="flex items-center gap-2 text-emerald-600 mb-1">
 						<TrendingDown className="h-4 w-4" />
 						<span className="text-xs font-bold uppercase">
@@ -213,7 +213,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 					</p>
 				</div>
 
-				<div className="bg-white rounded-md p-6 shadow-sm border-b-4 border-rose-400">
+				<div className="bg-white rounded-[var(--radius)] p-6 shadow-sm border-b-4 border-rose-400">
 					<div className="flex items-center gap-2 text-rose-600 mb-1">
 						<TrendingUp className="h-4 w-4" />
 						<span className="text-xs font-bold uppercase">
@@ -229,7 +229,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 			</div>
 
 			{/* TABLEAU */}
-			<div className="bg-white rounded-md shadow-sm border border-slate-200 overflow-hidden page-break-inside-avoid">
+			<div className="bg-white rounded-[var(--radius)] shadow-sm border border-slate-200 overflow-hidden page-break-inside-avoid">
 				<div className="p-6 border-b border-slate-100 flex justify-between items-center">
 					<h3 className="font-bold flex items-center gap-2 text-slate-800">
 						<BarChart3 className="h-5 w-5 text-primary" />
@@ -299,7 +299,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 
 			{/* RÉCAPITULATIF FINANCIER */}
 			<div className="flex justify-end page-break-inside-avoid">
-				<div className="w-full md:w-64 space-y-2 bg-white p-4 rounded-md border border-slate-200 shadow-sm">
+				<div className="w-full md:w-64 space-y-2 bg-white p-4 rounded-[var(--radius)] border border-slate-200 shadow-sm">
 					<div className="flex justify-between text-sm">
 						<span className="text-slate-500">Total HT</span>
 						<span className="font-medium">
@@ -321,7 +321,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 
 			{/* SCÉNARIOS */}
 			{scenariosDecouverte.length > 0 && (
-				<div className="bg-amber-50 border border-amber-200 rounded-md p-6">
+				<div className="bg-amber-50 border border-amber-200 rounded-[var(--radius)] p-6">
 					<h3 className="font-bold flex items-center gap-2 text-amber-800 mb-4">
 						<AlertTriangle className="h-5 w-5" />
 						Aléas et Scénarios de découverte
@@ -330,7 +330,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 						{scenariosDecouverte.map((s, i) => (
 							<div
 								key={i}
-								className="bg-white rounded-md p-4 shadow-sm border border-amber-100"
+								className="bg-white rounded-[var(--radius)] p-4 shadow-sm border border-amber-100"
 							>
 								<div className="flex justify-between mb-2">
 									<span className="text-[10px] font-black uppercase text-amber-600 bg-amber-50 px-2 py-0.5 rounded">
@@ -354,7 +354,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 
 			{/* CONSEILS + MÉTRÉS */}
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6 page-break-inside-avoid">
-				<div className="bg-emerald-50 border border-emerald-100 rounded-md p-6">
+				<div className="bg-emerald-50 border border-emerald-100 rounded-[var(--radius)] p-6">
 					<h3 className="font-bold flex items-center gap-2 text-emerald-800 mb-4">
 						<Lightbulb className="h-5 w-5 text-emerald-500" />
 						Conseils de l'expert
@@ -378,7 +378,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 					)}
 				</div>
 
-				<div className="bg-slate-900 text-white rounded-md p-6 print:bg-none print:bg-white print:text-slate-900 print:shadow-none print:border print:border-slate-200">
+				<div className="bg-slate-900 text-white rounded-[var(--radius)] p-6 print:bg-none print:bg-white print:text-slate-900 print:shadow-none print:border print:border-slate-200">
 					<h3 className="font-bold flex items-center gap-2 text-primary mb-4">
 						<BarChart3 className="h-5 w-5" />
 						Métrés estimatifs (IA)
@@ -386,7 +386,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 
 					<div className="grid grid-cols-2 gap-4">
 						{metreEstime.surfaceM2 && (
-							<div className="bg-white/10 p-3 rounded-md">
+							<div className="bg-white/10 p-3 rounded-[var(--radius)]">
 								<p className="text-[10px] uppercase text-slate-400 font-bold">
 									Surface
 								</p>
@@ -395,7 +395,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 						)}
 
 						{metreEstime.lineaireMl && (
-							<div className="bg-white/10 p-3 rounded-md">
+							<div className="bg-white/10 p-3 rounded-[var(--radius)]">
 								<p className="text-[10px] uppercase text-slate-400 font-bold">
 									Linéaire
 								</p>
@@ -420,7 +420,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 			</div>
 
 			{/* RAPPORT */}
-			<div className="bg-white rounded-md p-8 border border-slate-200 shadow-sm page-break-inside-avoid">
+			<div className="bg-white rounded-[var(--radius)] p-8 border border-slate-200 shadow-sm page-break-inside-avoid">
 				<h3 className="font-bold flex items-center gap-2 text-slate-800 mb-6">
 					<FileText className="h-5 w-5 text-primary" />
 					Rapport de simulation détaillé
@@ -439,7 +439,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 
 			{/* FOOTER EXPERT */}
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-6 page-break-inside-avoid">
-				<div className="bg-slate-100 p-4 rounded-md border-l-4 border-slate-400">
+				<div className="bg-slate-100 p-4 rounded-[var(--radius)] border-l-4 border-slate-400">
 					<h4 className="text-xs font-black uppercase mb-2 flex items-center gap-2">
 						<ShieldCheck className="h-3 w-3" /> Exclusions types
 					</h4>
@@ -449,7 +449,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 						<li>• Frais de stationnement ou autorisations de voirie</li>
 					</ul>
 				</div>
-				<div className="bg-primary/5 p-4 rounded-md border-l-4 border-primary">
+				<div className="bg-primary/5 p-4 rounded-[var(--radius)] border-l-4 border-primary">
 					<h4 className="text-xs font-black uppercase mb-2">
 						Prochaines étapes
 					</h4>

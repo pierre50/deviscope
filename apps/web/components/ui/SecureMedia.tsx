@@ -55,7 +55,7 @@ export const SecureMedia = ({
 	if (status === "loading") {
 		return (
 			<div
-				className={`${className} flex items-center justify-center bg-slate-50 animate-pulse rounded-md`}
+				className={`${className} flex items-center justify-center bg-slate-50 animate-pulse rounded-[var(--radius)]`}
 			>
 				<Loader2 className="w-5 h-5 animate-spin text-slate-400" />
 			</div>
@@ -90,7 +90,7 @@ export const SecureMedia = ({
 			<button
 				aria-label="Voir le document PDF (ouvre un nouvel onglet)"
 				type="button"
-				className="group relative cursor-pointer w-full text-left focus:outline-none focus:ring-2 focus:ring-primary rounded-md"
+				className="group relative cursor-pointer w-full text-left focus:outline-none focus:ring-2 focus:ring-primary rounded-[var(--radius)]"
 				onClick={() => window.open(blobUrl, "_blank")}
 			>
 				<PdfPreview url={url} />
@@ -102,7 +102,7 @@ export const SecureMedia = ({
 		<img
 			src={blobUrl}
 			alt={alt || "Média sécurisé"}
-			className={`${className} object-cover rounded-md`}
+			className={`${className} object-cover rounded-[var(--radius)]`}
 		/>
 	);
 };

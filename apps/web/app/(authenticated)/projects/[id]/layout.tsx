@@ -16,8 +16,8 @@ function ProjectSkeleton() {
 		<div className="space-y-6 animate-pulse">
 			<div className="h-8 bg-slate-200 rounded w-1/4" />
 			<div className="grid grid-cols-12 gap-6">
-				<div className="col-span-8 h-[500px] bg-slate-200 rounded-md" />
-				<div className="col-span-4 h-[500px] bg-slate-200 rounded-md" />
+				<div className="col-span-8 h-[500px] bg-slate-200 rounded-[var(--radius)]" />
+				<div className="col-span-4 h-[500px] bg-slate-200 rounded-[var(--radius)]" />
 			</div>
 		</div>
 	);
@@ -128,7 +128,7 @@ function ProjectLayoutContent({
 				className={`flex-1 max-w-7xl w-full mx-auto p-6 ${isArchived ? "opacity-90" : ""}`}
 			>
 				{isArchived && (
-					<div className="mb-6 p-3 bg-amber-50 border border-amber-200 rounded-md flex items-center justify-between text-amber-800 text-sm">
+					<div className="mb-6 p-3 bg-amber-50 border border-amber-200 rounded-[var(--radius)] flex items-center justify-between text-amber-800 text-sm">
 						<div className="flex items-center gap-3">
 							<Archive className="h-4 w-4" />
 							Ce projet est archivé. Vous pouvez consulter les données mais les

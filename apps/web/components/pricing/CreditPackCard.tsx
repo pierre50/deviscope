@@ -28,7 +28,7 @@ export function CreditPackCard({
 	return (
 		<div
 			className={cn(
-				"group flex items-center justify-between p-5 rounded-md border transition-all duration-300",
+				"group flex items-center justify-between p-5 rounded-[var(--radius)] border transition-all duration-300",
 				isMarketing
 					? "bg-white/5 border-white/10 hover:bg-white/10"
 					: "bg-slate-50/50 border-slate-100 hover:border-primary/20",

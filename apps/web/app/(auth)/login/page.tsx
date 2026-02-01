@@ -12,7 +12,7 @@ function LoginContent() {
 	const mode = (searchParams.get("mode") as "login" | "signup") || "login";
 
 	return (
-		<div className="w-full max-w-md p-8 bg-white rounded-md border shadow-xl shadow-slate-200/50">
+		<div className="w-full max-w-md p-8 bg-white rounded-[var(--radius)] border shadow-xl shadow-slate-200/50">
 			<div className="flex flex-col items-center mb-8 space-y-2">
 				<Brand />
 				<p className="text-sm text-slate-500 font-medium">

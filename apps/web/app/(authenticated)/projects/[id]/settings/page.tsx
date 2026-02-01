@@ -77,7 +77,7 @@ export default function SettingsPage() {
 
 	return (
 		<div className="max-w-7xl mx-auto space-y-8">
-			<section className="p-6 border rounded-md bg-white shadow-sm">
+			<section className="p-6 border rounded-[var(--radius)] bg-white shadow-sm">
 				<FormField label="Nom du projet" className="max-w-2xl">
 					<div className="flex flex-col sm:flex-row gap-3">
 						<Input

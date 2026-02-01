@@ -16,7 +16,7 @@ export function SidebarCredits() {
 	const percentage = Math.min((credits / maxCredits) * 100, 100);
 
 	return (
-		<div className="mx-3 mt-4 p-4 rounded-md border border-slate-200 bg-white shadow-sm group-data-[state=collapsed]:hidden">
+		<div className="mx-3 mt-4 p-4 rounded-[var(--radius)] border border-slate-200 bg-white shadow-sm group-data-[state=collapsed]:hidden">
 			<div className="flex items-center justify-between mb-3">
 				<div className="flex items-center gap-2">
 					<Zap className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />
@@ -25,7 +25,7 @@ export function SidebarCredits() {
 					</span>
 				</div>
 				{isPro && (
-					<span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-medium border border-slate-200">
+					<span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-[var(--radius)] font-medium border border-slate-200">
 						PRO
 					</span>
 				)}
@@ -45,7 +45,7 @@ export function SidebarCredits() {
 
 				<Link
 					href="/settings/pricing"
-					className="flex items-center justify-center gap-2 w-full py-2 mt-2 text-[11px] font-semibold text-slate-600 border border-slate-200 rounded-md hover:bg-slate-50 hover:text-slate-900 transition-all shadow-sm"
+					className="flex items-center justify-center gap-2 w-full py-2 mt-2 text-[11px] font-semibold text-slate-600 border border-slate-200 rounded-[var(--radius)] hover:bg-slate-50 hover:text-slate-900 transition-all shadow-sm"
 				>
 					<PlusCircle className="h-3 w-3" />
 					Mettre à niveau

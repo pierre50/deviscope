@@ -1,6 +1,6 @@
 export function ChatLoading() {
 	return (
-		<div className="flex flex-col h-full w-full bg-slate-50 overflow-hidden border rounded-md shadow-xl">
+		<div className="flex flex-col h-full w-full bg-slate-50 overflow-hidden border rounded-[var(--radius)] shadow-xl">
 			{/* Header factice */}
 			<div className="p-4 border-b bg-white flex items-center gap-3">
 				<div className="w-8 h-8 rounded-full bg-slate-200 animate-pulse" />
@@ -42,7 +42,7 @@ export function ChatLoading() {
 
 			{/* Input factice */}
 			<div className="p-4 bg-white border-t">
-				<div className="h-10 w-full bg-slate-100 animate-pulse rounded-md" />
+				<div className="h-10 w-full bg-slate-100 animate-pulse rounded-[var(--radius)]" />
 			</div>
 		</div>
 	);

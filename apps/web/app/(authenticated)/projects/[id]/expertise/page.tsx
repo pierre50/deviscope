@@ -52,7 +52,7 @@ export default function ExpertisePage() {
 			{/* 1. SECTION SIMULATION (L'ESTIMATION IA) */}
 			{simulation ? (
 				<section
-					className={`relative overflow-hidden bg-primary rounded-md p-6 text-primary-foreground shadow-xl shadow-primary/20`}
+					className={`relative overflow-hidden bg-primary rounded-[var(--radius)] p-6 text-primary-foreground shadow-xl shadow-primary/20`}
 				>
 					{/* Header de la section - Plus "Audit" */}
 					<div className="flex items-start justify-between mb-6">
@@ -65,7 +65,7 @@ export default function ExpertisePage() {
 										"Analyse Technique"}
 								</Badge>
 
-								<span className="flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] font-bold bg-black/20 text-white border border-white/5">
+								<span className="flex items-center gap-1.5 px-2 py-1 rounded-[var(--radius)] text-[10px] font-bold bg-black/20 text-white border border-white/5">
 									<div
 										className={`h-1.5 w-1.5 rounded-full animate-pulse ${
 											confidence >= 0.7 ? "bg-emerald-400" : "bg-amber-400"
@@ -97,7 +97,7 @@ export default function ExpertisePage() {
 
 					<div className="grid grid-cols-1 md:grid-cols-4 gap-4">
 						{/* BUDGET - Glassmorphism */}
-						<div className="bg-white/10 backdrop-blur-md rounded-md p-4 border border-white/10 flex flex-col justify-center">
+						<div className="bg-white/10 backdrop-blur-md rounded-[var(--radius)] p-4 border border-white/10 flex flex-col justify-center">
 							<p className="text-[10px] font-bold text-white/60 uppercase mb-1 tracking-wider">
 								Budget Probable
 							</p>
@@ -120,7 +120,7 @@ export default function ExpertisePage() {
 						</div>
 
 						{/* MÉTRÉS */}
-						<div className="bg-white/10 backdrop-blur-md rounded-md p-4 border border-white/10 flex flex-col justify-center">
+						<div className="bg-white/10 backdrop-blur-md rounded-[var(--radius)] p-4 border border-white/10 flex flex-col justify-center">
 							<p className="text-[10px] font-bold text-white/60 uppercase mb-2 flex items-center gap-1 tracking-wider">
 								<BarChart3 className="h-3 w-3" /> Métrés (IA)
 							</p>
@@ -156,7 +156,7 @@ export default function ExpertisePage() {
 						</div>
 
 						{/* EXPERTISE - Bloc contrasté */}
-						<div className="md:col-span-2 bg-slate-50 text-slate-900 rounded-md p-4 flex items-center justify-between shadow-inner border border-white/20">
+						<div className="md:col-span-2 bg-slate-50 text-slate-900 rounded-[var(--radius)] p-4 flex items-center justify-between shadow-inner border border-white/20">
 							<div className="max-w-[65%]">
 								<p className="text-[10px] font-black uppercase mb-1 flex items-center gap-1 text-primary tracking-tighter">
 									<Info className="h-3 w-3" /> Synthèse Expertise
@@ -171,7 +171,7 @@ export default function ExpertisePage() {
 
 							<Sheet>
 								<SheetTrigger asChild>
-									<Button className="bg-primary hover:bg-primary/90 text-white shadow-lg rounded-md h-12 px-6 transition-transform active:scale-95 flex flex-col items-center justify-center">
+									<Button className="bg-primary hover:bg-primary/90 text-white shadow-lg rounded-[var(--radius)] h-12 px-6 transition-transform active:scale-95 flex flex-col items-center justify-center">
 										<span className="text-sm font-bold">Détails</span>
 										<span className="text-[9px] opacity-70 font-normal">
 											Rapport complet
@@ -198,7 +198,7 @@ export default function ExpertisePage() {
 					</div>
 				</section>
 			) : (
-				<div className="rounded-md border-2 border-dashed p-10 text-center text-slate-400 bg-slate-50/50">
+				<div className="rounded-[var(--radius)] border-2 border-dashed p-10 text-center text-slate-400 bg-slate-50/50">
 					<p className="text-sm font-medium">
 						Aucune simulation générée. Envoyez vos photos pour obtenir un
 						chiffrage.
@@ -210,10 +210,10 @@ export default function ExpertisePage() {
 			{comparison && (
 				<Sheet>
 					<SheetTrigger asChild>
-						<section className="group bg-emerald-50 border border-emerald-100 rounded-md p-6 cursor-pointer hover:border-emerald-300 hover:shadow-md transition-all">
+						<section className="group bg-emerald-50 border border-emerald-100 rounded-[var(--radius)] p-6 cursor-pointer hover:border-emerald-300 hover:shadow-md transition-all">
 							<div className="flex items-center justify-between">
 								<div className="flex items-center gap-4">
-									<div className="p-3 bg-emerald-500 rounded-md text-white group-hover:scale-105 transition-transform">
+									<div className="p-3 bg-emerald-500 rounded-[var(--radius)] text-white group-hover:scale-105 transition-transform">
 										<TrendingUp className="h-6 w-6" />
 									</div>
 
@@ -273,9 +273,9 @@ export default function ExpertisePage() {
 								return (
 									<Sheet key={qa.id}>
 										<SheetTrigger asChild>
-											<div className="group bg-white border border-slate-200 rounded-md p-5 hover:border-blue-300 hover:shadow-md transition-all flex items-center justify-between cursor-pointer">
+											<div className="group bg-white border border-slate-200 rounded-[var(--radius)] p-5 hover:border-blue-300 hover:shadow-md transition-all flex items-center justify-between cursor-pointer">
 												<div className="flex items-start gap-4">
-													<div className="h-12 w-12 bg-primary/10 rounded-md flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors flex-shrink-0">
+													<div className="h-12 w-12 bg-primary/10 rounded-[var(--radius)] flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors flex-shrink-0">
 														<LayoutGrid className="h-6 w-6" />
 													</div>
 
@@ -358,7 +358,7 @@ export default function ExpertisePage() {
 								);
 							})
 						) : (
-							<div className="text-center py-10 bg-slate-50 rounded-md border border-dashed text-slate-400 text-sm italic">
+							<div className="text-center py-10 bg-slate-50 rounded-[var(--radius)] border border-dashed text-slate-400 text-sm italic">
 								Envoyez vos devis reçus dans le chat pour les auditer.
 							</div>
 						)}
@@ -375,7 +375,7 @@ export default function ExpertisePage() {
 						</h3>
 					</div>
 
-					<div className="bg-white p-4 rounded-md border border-slate-100">
+					<div className="bg-white p-4 rounded-[var(--radius)] border border-slate-100">
 						{photos.length > 0 ? (
 							<DocumentGrid files={photos} />
 						) : (

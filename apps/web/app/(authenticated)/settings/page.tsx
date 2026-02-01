@@ -70,7 +70,7 @@ export default function ProfileSettingsPage() {
 	};
 
 	return (
-		<div className="bg-white border border-slate-100 rounded-md p-8 shadow-sm scroll-mt-40">
+		<div className="bg-white border border-slate-100 rounded-[var(--radius)] p-8 shadow-sm scroll-mt-40">
 			<form onSubmit={handleSave} className="space-y-8">
 				<div>
 					<h3 className="text-lg font-bold mb-1 text-slate-900">
@@ -88,7 +88,7 @@ export default function ProfileSettingsPage() {
 							<Input
 								value={formData.email}
 								readOnly
-								className="bg-slate-50 border-slate-200 text-slate-500 rounded-md cursor-not-allowed h-9"
+								className="bg-slate-50 border-slate-200 text-slate-500 rounded-[var(--radius)] cursor-not-allowed h-9"
 							/>
 							<p className="text-[11px] text-slate-400 italic mt-1">
 								L'email ne peut pas être modifié pour le moment.

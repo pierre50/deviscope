@@ -48,7 +48,7 @@ export default function LandingPage() {
 					</p>
 				</div>
 
-				<div className="w-full max-w-4xl aspect-[4/5] md:aspect-video max-h-[750px] bg-white rounded-md shadow-2xl shadow-primary/10 border border-slate-200 overflow-hidden relative">
+				<div className="w-full max-w-4xl aspect-[4/5] md:aspect-video max-h-[750px] bg-white rounded-[var(--radius)] shadow-2xl shadow-primary/10 border border-slate-200 overflow-hidden relative">
 					<ProjectProvider projectId={projectId}>
 						<ConversationalForm
 							preventStartAnalyze={() => setIsAuthModalOpen(true)}
@@ -133,7 +133,7 @@ export default function LandingPage() {
 						))}
 
 						{/* 3. Packs de Crédits (Tes recharges) */}
-						<div className="bg-slate-900 p-8 rounded-md text-white flex flex-col space-y-6 shadow-xl">
+						<div className="bg-slate-900 p-8 rounded-[var(--radius)] text-white flex flex-col space-y-6 shadow-xl">
 							<div>
 								<h3 className="font-bold text-xl">Besoin ponctuel ?</h3>
 								<p className="text-slate-400 text-sm mt-2 italic">

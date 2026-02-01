@@ -38,7 +38,7 @@ export function AuthModal({
 
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
-			<DialogContent className="sm:max-w-[420px] rounded-md p-8">
+			<DialogContent className="sm:max-w-[420px] rounded-[var(--radius)] p-8">
 				{!isAwaitingEmail ? (
 					<>
 						<DialogHeader className="space-y-3">
@@ -82,7 +82,7 @@ export function AuthModal({
 						</p>
 
 						<Button
-							className="w-full rounded-md py-6 font-bold"
+							className="w-full rounded-[var(--radius)] py-6 font-bold"
 							onClick={() => onOpenChange(false)}
 						>
 							Fermer

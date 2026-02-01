@@ -32,7 +32,7 @@ export function AuthForm({
 			<Button
 				variant="ghost"
 				onClick={() => setMode(mode === "login" ? "signup" : "login")}
-				className="w-full text-sm text-slate-500 rounded-md"
+				className="w-full text-sm text-slate-500 rounded-[var(--radius)]"
 			>
 				{mode === "login"
 					? "Pas encore de compte ? Inscrivez-vous"

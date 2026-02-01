@@ -125,7 +125,7 @@ export const ChatOptions = ({
 								type="button"
 								onClick={() => handleToggle(opt)}
 								className={cn(
-									"flex items-start gap-4 p-4 text-left border rounded-md bg-white transition-all duration-200 shadow-sm active:scale-[0.98]",
+									"flex items-start gap-4 p-4 text-left border rounded-[var(--radius)] bg-white transition-all duration-200 shadow-sm active:scale-[0.98]",
 									getColorClasses(opt.colorScheme, isSelected),
 								)}
 							>
@@ -133,7 +133,7 @@ export const ChatOptions = ({
 									{Icon && (
 										<div
 											className={cn(
-												"p-2 rounded-md shrink-0",
+												"p-2 rounded-[var(--radius)] shrink-0",
 												isSelected ? "bg-white" : "bg-gray-50",
 											)}
 										>
@@ -172,7 +172,7 @@ export const ChatOptions = ({
 							key={opt.value}
 							variant={isSelected ? "default" : "outline"}
 							className={cn(
-								"rounded-md shadow-sm transition-all active:scale-95",
+								"rounded-[var(--radius)] shadow-sm transition-all active:scale-95",
 								isSelected
 									? "bg-primary hover:bg-primary"
 									: "bg-white hover:bg-slate-50 border-slate-200",

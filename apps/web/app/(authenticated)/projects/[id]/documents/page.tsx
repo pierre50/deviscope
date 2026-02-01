@@ -34,23 +34,26 @@ export default function ProjectDocumentsPage() {
 	return (
 		<div className="max-w-7xl mx-auto space-y-8">
 			{/* BARRE D'OUTILS / FILTRES */}
-			<div className="flex flex-col md:flex-row gap-4 bg-white p-4 rounded-md shadow-sm border border-slate-100">
+			<div className="flex flex-col md:flex-row gap-4 bg-white p-4 rounded-[var(--radius)] shadow-sm border border-slate-100">
 				<div className="relative flex-1">
 					<Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
 					<Input
 						placeholder="Rechercher un document..."
-						className="pl-10 bg-slate-50 border-none rounded-md"
+						className="pl-10 bg-slate-50 border-none rounded-[var(--radius)]"
 						value={searchTerm}
 						onChange={(e) => setSearchTerm(e.target.value)}
 					/>
 				</div>
 				<div className="flex gap-2">
-					<Button variant="outline" className="rounded-md border-slate-200">
+					<Button
+						variant="outline"
+						className="rounded-[var(--radius)] border-slate-200"
+					>
 						<Filter className="h-4 w-4 mr-2" /> Type
 					</Button>
 					<Button
 						variant="outline"
-						className="rounded-md border-slate-200 text-slate-400"
+						className="rounded-[var(--radius)] border-slate-200 text-slate-400"
 					>
 						Date ↓
 					</Button>
@@ -67,7 +70,7 @@ export default function ProjectDocumentsPage() {
 					/>
 				</div>
 			) : (
-				<div className="text-center py-20 bg-slate-50 rounded-md border-2 border-dashed border-slate-200">
+				<div className="text-center py-20 bg-slate-50 rounded-[var(--radius)] border-2 border-dashed border-slate-200">
 					<div className="bg-white h-16 w-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
 						<FileText className="h-8 w-8 text-slate-300" />
 					</div>

@@ -33,7 +33,7 @@ export function SubscriptionPlanCard({
 	return (
 		<div
 			className={cn(
-				"bg-white p-8 rounded-md flex flex-col relative transition-all duration-300",
+				"bg-white p-8 rounded-[var(--radius)] flex flex-col relative transition-all duration-300",
 				highlighted
 					? "border-2 border-primary shadow-2xl shadow-primary/10 lg:scale-[1.02] z-10"
 					: "border border-slate-200 shadow-sm",

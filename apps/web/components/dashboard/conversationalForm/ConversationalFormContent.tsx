@@ -18,7 +18,7 @@ export const ConversationalFormContent = ({
 	useInitChat();
 
 	return (
-		<div className="flex flex-col h-full w-full bg-white overflow-hidden border rounded-md shadow-xl">
+		<div className="flex flex-col h-full w-full bg-white overflow-hidden border rounded-[var(--radius)] shadow-xl">
 			<ChatHeader />
 			<ChatContent />
 			<ChatInput />
