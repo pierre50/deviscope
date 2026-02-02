@@ -1,6 +1,5 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
@@ -20,21 +19,28 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
 	const [resetLoading, setResetLoading] = useState(false);
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
-
-	// État d'erreur global pour le login
 	const [authError, setAuthError] = useState(false);
+	const [emailError, setEmailError] = useState("");
 
 	const handleForgotPassword = async () => {
-		if (!email) {
-			toast.error("Veuillez entrer votre email.");
+		setEmailError(""); // Reset l'erreur
+
+		if (!email.trim()) {
+			setEmailError("Veuillez entrer votre email.");
 			return;
 		}
+
+		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+			setEmailError("Email invalide.");
+			return;
+		}
+
 		setResetLoading(true);
 		try {
 			await apiClient.post("/auth/forgot-password", { email });
 			toast.success("Lien de réinitialisation envoyé !");
 		} catch (error: any) {
-			toast.error("Erreur lors de l'envoi de l'email");
+			setEmailError("Erreur lors de l'envoi de l'email");
 		} finally {
 			setResetLoading(false);
 		}
@@ -43,7 +49,21 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 		setLoading(true);
-		setAuthError(false); // Reset l'erreur à chaque tentative
+		setAuthError(false);
+		setEmailError("");
+
+		// Validation manuelle avant d'envoyer
+		if (!email.trim()) {
+			setAuthError(true);
+			setLoading(false);
+			return;
+		}
+
+		if (!password.trim()) {
+			setAuthError(true);
+			setLoading(false);
+			return;
+		}
 
 		try {
 			const response = await apiClient.post("/auth/signin", {
@@ -71,16 +91,18 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
 	return (
 		<div className="w-full animate-in fade-in slide-in-from-bottom-4 duration-500">
 			<form onSubmit={handleSubmit} className="space-y-5">
-				<FormField label="Email professionnel" error={authError ? "" : null}>
+				<FormField
+					label="Email professionnel"
+					error={authError ? "Email requis" : null}
+				>
 					<Input
 						id="email"
 						type="email"
 						placeholder="expert@deviscope.com"
-						required
 						value={email}
 						error={authError}
 						onChange={(e) => setEmail(e.target.value)}
-						className="h-11" // h-11 est un bon compromis pour le style "large" sans être démesuré
+						className="h-11"
 					/>
 				</FormField>
 
@@ -92,15 +114,14 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
 						<button
 							type="button"
 							onClick={handleForgotPassword}
-							disabled={resetLoading}
-							className="text-[10px] font-medium text-primary hover:underline"
+							disabled={resetLoading || !email.trim()}
+							className="text-[10px] font-medium text-primary hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
 						>
 							{resetLoading ? "Envoi..." : "Mot de passe oublié ?"}
 						</button>
 					</div>
 					<PasswordInput
 						id="password"
-						required
 						value={password}
 						error={authError}
 						onChange={(e) => setPassword(e.target.value)}
@@ -108,8 +129,11 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
 					/>
 					{authError && (
 						<p className="text-[10px] text-red-500 font-medium">
-							Identifiants invalides.
+							Email ou mot de passe manquant.
 						</p>
+					)}
+					{emailError && (
+						<p className="text-[10px] text-red-500 font-medium">{emailError}</p>
 					)}
 				</div>
 
