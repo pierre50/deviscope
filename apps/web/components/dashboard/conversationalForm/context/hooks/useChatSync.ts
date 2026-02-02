@@ -1,4 +1,4 @@
-import type { SyncChatStateFn } from "@deviscope/shared";
+import { STORAGE_KEYS, type SyncChatStateFn } from "@deviscope/shared";
 import { useCallback } from "react";
 import { useCreateProject } from "@/components/dashboard/hooks/useCreateProject";
 import { useProjects } from "@/context/ProjectsContext";
@@ -41,7 +41,7 @@ export const useChatSync = () => {
 				const newProject = await createProject(payload);
 				setProject(newProject);
 				if (!profile) {
-					localStorage.setItem("temp_deviscope_project_id", newProject.id);
+					localStorage.setItem(STORAGE_KEYS.TEMP_PROJECT_ID, newProject.id);
 				}
 				return;
 			}

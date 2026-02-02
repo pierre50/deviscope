@@ -3,7 +3,6 @@
 import { ChevronRight, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
 import {
 	SidebarMenu,
 	SidebarMenuButton,
@@ -14,13 +13,7 @@ import { useProjects } from "@/context/ProjectsContext";
 export function ProjectList() {
 	const pathname = usePathname();
 
-	const { activeProjects, loading, refreshProjects } = useProjects();
-
-	useEffect(() => {
-		if (activeProjects.length === 0) {
-			refreshProjects();
-		}
-	}, [refreshProjects, activeProjects.length]);
+	const { activeProjects, loading } = useProjects();
 
 	if (loading) {
 		return (

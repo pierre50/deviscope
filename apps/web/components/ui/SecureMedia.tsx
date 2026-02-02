@@ -1,4 +1,4 @@
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle, ImageIcon, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { apiClient } from "@/lib/api-client";
 import { PdfPreview } from "./PdfPreview";
@@ -9,6 +9,27 @@ interface SecureMediaProps {
 	alt?: string;
 	className?: string;
 }
+
+const ImageGhost = ({ className }: { className?: string }) => (
+	<div
+		className={`${className} relative bg-slate-50 animate-pulse flex flex-col items-center justify-center overflow-hidden border border-slate-200 
+        min-h-[300px] w-full aspect-video rounded-[var(--radius)] p-12`}
+	>
+		{/* Le fond légèrement plus sombre pour faire ressortir le centre */}
+		<div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white/60 to-transparent" />
+
+		{/* Le contenu central */}
+		<div className="relative flex flex-col items-center">
+			<ImageIcon className="w-10 h-10 text-slate-300" />
+			<span className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.2em] pt-1">
+				Analyse du média...
+			</span>
+		</div>
+
+		{/* Le reflet (shimmer) */}
+		<div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full animate-[shimmer_2s_infinite]" />
+	</div>
+);
 
 export const SecureMedia = ({
 	url,
@@ -52,16 +73,6 @@ export const SecureMedia = ({
 		};
 	}, [url]);
 
-	if (status === "loading") {
-		return (
-			<div
-				className={`${className} flex items-center justify-center bg-slate-50 animate-pulse rounded-[var(--radius)]`}
-			>
-				<Loader2 className="w-5 h-5 animate-spin text-slate-400" />
-			</div>
-		);
-	}
-
 	if (status === "error") {
 		return (
 			<div
@@ -91,6 +102,10 @@ export const SecureMedia = ({
 				<PdfPreview url={url} />
 			</div>
 		);
+	}
+
+	if (status === "loading") {
+		return <ImageGhost className={className} />;
 	}
 
 	return (

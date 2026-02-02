@@ -24,7 +24,12 @@ function LoginContent() {
 
 			<AuthForm
 				defaultMode={mode}
-				onLoginSuccess={() => router.push("/dashboard")}
+				onLoginSuccess={(project) => {
+					debugger;
+					project
+						? router.push(`/projects/${project.id}`)
+						: router.push("/dashboard");
+				}}
 			/>
 		</div>
 	);

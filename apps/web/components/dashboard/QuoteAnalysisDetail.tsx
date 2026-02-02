@@ -15,12 +15,15 @@ import {
 	ShieldAlert,
 	ShieldCheck,
 } from "lucide-react";
+import { useProject } from "@/context/project/ProjectProvider";
 import { CircularGauge } from "../ui/CircularGauge";
 import { MarkdownRenderer } from "../ui/MarkdownRenderer";
 import { StatusBadge } from "../ui/StatusBadge";
+import { DocumentGrid } from "./DocumentGrid";
 
 interface QuoteAnalysisProps {
 	analysis?: {
+		groupId: string;
 		data?: {
 			category?: string;
 			devisInfo?: {
@@ -67,6 +70,7 @@ const safe = <T,>(v: T | undefined | null, fallback: T): T =>
 	v === undefined || v === null ? fallback : v;
 
 export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
+	const { files } = useProject();
 	const data = analysis?.data;
 
 	if (!data) {
@@ -92,6 +96,10 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 
 	const scoreColor =
 		globalScore >= 80 ? "emerald" : globalScore >= 60 ? "amber" : "red";
+
+	const relatedFiles = analysis?.groupId
+		? files.filter((file) => file.groupId === analysis.groupId)
+		: [];
 
 	return (
 		<div className="max-w-6xl mx-auto space-y-6 p-6 bg-slate-50">
@@ -352,6 +360,21 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 					)}
 				</div>
 			</div>
+
+			{relatedFiles && relatedFiles.length > 0 && (
+				<div className="space-y-4">
+					<div className="flex items-center gap-2 px-2">
+						<ListChecks className="h-5 w-5 text-slate-400" />
+						<h3 className="font-bold text-slate-800">Documents sources</h3>
+					</div>
+
+					{/* On réutilise ton composant existant */}
+					<DocumentGrid
+						files={relatedFiles}
+						// Tu peux ajouter des props si ton DocumentGrid en a (lecture seule ?)
+					/>
+				</div>
+			)}
 		</div>
 	);
 }

@@ -8,6 +8,7 @@ import {
 	type SetStateAction,
 	useCallback,
 	useContext,
+	useEffect,
 	useMemo, // ✅ Ajouté
 	useState,
 } from "react";
@@ -74,6 +75,11 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
 		}
 		return projects.length < plan.limits.maxProjects;
 	}, [projects, plan, profile]);
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll needs to trigger whenever messages array updates
+	useEffect(() => {
+		refreshProjects();
+	}, []);
 
 	return (
 		<ProjectsContext.Provider

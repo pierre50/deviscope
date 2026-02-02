@@ -1,5 +1,6 @@
 "use client";
 
+import { type Project, STORAGE_KEYS } from "@deviscope/shared";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
@@ -10,7 +11,7 @@ import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 
 interface LoginFormProps {
-	onSuccess: () => void;
+	onSuccess: (project?: Project) => void;
 }
 
 export function LoginForm({ onSuccess }: LoginFormProps) {
@@ -74,11 +75,32 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
 			const { session, profile } = response.data;
 
 			if (session?.accessToken) {
-				localStorage.setItem("supabase.access_token", session.accessToken);
-				localStorage.setItem("supabase.refresh_token", session.refreshToken);
+				localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, session.accessToken);
+				localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, session.refreshToken);
 				setProfile(profile);
-				toast.success("Content de vous revoir !");
-				onSuccess();
+
+				const projectId = localStorage.getItem(STORAGE_KEYS.TEMP_PROJECT_ID);
+
+				if (projectId) {
+					try {
+						const result = await apiClient.post(
+							"/projects/migrate-from-session",
+							{
+								projectId,
+							},
+						);
+						onSuccess(result.data);
+
+						toast.success("Vos projets ont été synchronisés");
+					} catch (err) {
+						console.warn("Migration failed:", err);
+					}
+
+					localStorage.removeItem(STORAGE_KEYS.TEMP_PROJECT_ID);
+				} else {
+					toast.success("Bienvenue !");
+					onSuccess();
+				}
 			}
 		} catch (error: any) {
 			setAuthError(true);

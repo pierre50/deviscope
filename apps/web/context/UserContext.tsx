@@ -1,7 +1,7 @@
 "use client";
 
 import type { UserProfile } from "@deviscope/shared";
-import { FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
+import { FREE_PLAN, STORAGE_KEYS, SUBSCRIPTION_PLANS } from "@deviscope/shared";
 import { useRouter } from "next/navigation";
 import {
 	createContext,
@@ -46,8 +46,8 @@ export function UserProvider({ children }: { children: ReactNode }) {
 	const isPro = useMemo(() => profile?.planType === "pro", [profile]);
 
 	const logout = useCallback(() => {
-		localStorage.removeItem("supabase.access_token");
-		localStorage.removeItem("supabase.refresh_token");
+		localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
+		localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
 		setProfile(null);
 		router.push("/");
 	}, [router]);
@@ -55,7 +55,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
 	const refreshProfile = useCallback(async () => {
 		const token =
 			typeof window !== "undefined"
-				? localStorage.getItem("supabase.access_token")
+				? localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN)
 				: null;
 
 		if (!token) {
@@ -95,9 +95,12 @@ export function UserProvider({ children }: { children: ReactNode }) {
 		if (!profile) safeRefresh();
 
 		const handleStorageChange = (e: StorageEvent) => {
-			if (e.key === "supabase.access_token") {
-				if (e.newValue) safeRefresh();
-				else setProfile(null);
+			if (e.key === STORAGE_KEYS.ACCESS_TOKEN) {
+				if (e.newValue) {
+					safeRefresh();
+				} else {
+					setProfile(null);
+				}
 			}
 		};
 

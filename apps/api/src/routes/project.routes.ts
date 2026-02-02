@@ -31,9 +31,17 @@ export async function projectRoutes(fastify: FastifyInstance) {
 	 * ✅ Disponible hors ligne (anonyme ou authentifié)
 	 */
 	fastify.post<{ Body: CreateProjectBody }>("/", async (request, reply) => {
-		await guardProjectLimit(request, reply, projectService, profileService);
-
 		const identifiers = getIdentifiers(request);
+
+		if (!identifiers.userId && identifiers.sessionId) {
+			try {
+				await projectService.deleteSessionProjects(identifiers.sessionId);
+			} catch (err) {
+				request.server.log.warn(err, "Failed to cleanup old session projects:");
+			}
+		}
+
+		await guardProjectLimit(request, reply, projectService, profileService);
 
 		try {
 			const newProject = await projectService.create({
@@ -171,6 +179,42 @@ export async function projectRoutes(fastify: FastifyInstance) {
 				const statusCode = error.statusCode || 500;
 				return reply.status(statusCode).send({
 					error: error.message || "Erreur lors de l'upload",
+				});
+			}
+		},
+	);
+
+	fastify.post<{ Body: { projectId: string } }>(
+		"/migrate-from-session",
+		async (request, reply) => {
+			await guardProjectLimit(request, reply, projectService, profileService);
+
+			if (!request.user?.id) {
+				return reply.status(401).send({ message: "Non authentifié" });
+			}
+
+			const { projectId } = request.body;
+			const sessionId = request.cookies.session_id;
+
+			if (!sessionId) {
+				return reply.status(401).send({ message: "Session ID requis" });
+			}
+
+			try {
+				const updatedProject = await projectService.migrateSessionToUser(
+					sessionId,
+					request.user.id,
+					projectId,
+				);
+
+				return reply.status(200).send({
+					success: true,
+					data: updatedProject,
+				});
+			} catch (error: any) {
+				fastify.log.error(error);
+				return reply.status(400).send({
+					message: "Erreur lors de la migration",
 				});
 			}
 		},

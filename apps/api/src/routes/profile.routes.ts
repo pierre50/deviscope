@@ -1,3 +1,4 @@
+import { STORAGE_KEYS } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import {
 	getAuthenticatedUser,
@@ -95,7 +96,7 @@ export async function profileRoutes(fastify: FastifyInstance) {
 			await authService.deleteUserFull(userId);
 
 			// ✅ Invalider la session
-			reply.clearCookie("session_id"); // Si utilisé
+			reply.clearCookie(STORAGE_KEYS.SESSION_ID);
 
 			return reply.status(204).send();
 		} catch (error: any) {
@@ -161,7 +162,7 @@ export async function profileRoutes(fastify: FastifyInstance) {
 				}
 
 				// ✅ Invalider la session (forcer re-login avec nouveau password)
-				reply.clearCookie("session_id");
+				reply.clearCookie(STORAGE_KEYS.SESSION_ID);
 
 				return {
 					success: true,

@@ -216,6 +216,32 @@ export class ProjectService {
 	}
 
 	/**
+	 * Supprimer tous les projets temporaires d'une session
+	 * Appelé quand l'utilisateur veut créer un nouveau projet en invité
+	 */
+	async deleteSessionProjects(sessionId: string) {
+		// Récupérer tous les projets de cette session
+		const { data: projects } = await this.fastify.supabase
+			.from("projects")
+			.select("id")
+			.eq("session_id", sessionId)
+			.is("user_id", null);
+
+		if (!projects?.length) return { deletedCount: 0 };
+
+		// Supprimer chaque projet
+		for (const project of projects) {
+			try {
+				await this.delete(project.id, null, sessionId);
+			} catch (err) {
+				this.fastify.log.error(err, `Failed to delete project ${project.id}`);
+			}
+		}
+
+		return { deletedCount: projects.length };
+	}
+
+	/**
 	 * Récupérer un fichier par ID
 	 * Utilisé par le guard guardFileOwnership
 	 */
@@ -398,6 +424,70 @@ export class ProjectService {
 		}
 
 		return count || 0;
+	}
+
+	async migrateSessionToUser(
+		sessionId: string,
+		userId: string,
+		projectId: string,
+	) {
+		// ✅ Vérifier que le projet appartient bien à cette session
+		const { data: project } = await this.fastify.supabase
+			.from("projects")
+			.select("id")
+			.eq("id", projectId)
+			.eq("session_id", sessionId)
+			.is("user_id", null)
+			.single();
+
+		if (!project) {
+			throw new Error("Projet non trouvé ou n'appartient pas à cette session");
+		}
+
+		// ✅ Mettre à jour UNIQUEMENT ce projet
+		await this.fastify.supabase
+			.from("projects")
+			.update({ user_id: userId })
+			.eq("id", project.id)
+			.eq("session_id", sessionId)
+			.is("user_id", null);
+
+		// ✅ Mettre à jour les fichiers de CE projet
+		const { data: files } = await this.fastify.supabase
+			.from("project_files")
+			.select("id, storage_path")
+			.eq("project_id", project.id)
+			.eq("session_id", sessionId)
+			.is("user_id", null);
+
+		if (files?.length) {
+			for (const file of files) {
+				const oldPath = file.storage_path;
+				const newPath = oldPath.replace(`sessions/${sessionId}/`, `${userId}/`);
+
+				// ✅ Copier le fichier en Storage
+				const { data: fileContent } = await this.fastify.supabase.storage
+					.from("projects")
+					.download(oldPath);
+
+				if (fileContent) {
+					await this.fastify.supabase.storage
+						.from("projects")
+						.upload(newPath, fileContent, { upsert: true });
+				}
+
+				// ✅ Mettre à jour la BD
+				await this.fastify.supabase
+					.from("project_files")
+					.update({ user_id: userId, session_id: null, storage_path: newPath })
+					.eq("id", file.id);
+
+				// ✅ Supprimer l'ancien fichier
+				await this.fastify.supabase.storage.from("projects").remove([oldPath]);
+			}
+		}
+
+		return mapToCamel<Project>({ ...project, user_id: userId });
 	}
 
 	async countBySession(sessionId: string): Promise<number> {

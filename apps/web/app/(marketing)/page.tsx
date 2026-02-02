@@ -1,6 +1,6 @@
 "use client";
 
-import { FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
+import { FREE_PLAN, STORAGE_KEYS, SUBSCRIPTION_PLANS } from "@deviscope/shared";
 import { BarChart3, Lock, Search, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AuthModal } from "@/components/auth/AuthModal";
@@ -16,7 +16,7 @@ export default function LandingPage() {
 	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
 	useEffect(() => {
-		const projectId = localStorage.getItem("temp_deviscope_project_id");
+		const projectId = localStorage.getItem(STORAGE_KEYS.TEMP_PROJECT_ID);
 		if (projectId) {
 			setProjectId(projectId);
 		}

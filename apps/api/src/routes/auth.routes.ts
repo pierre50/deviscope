@@ -63,6 +63,7 @@ export async function authRoutes(fastify: FastifyInstance) {
 				const { accessToken, refreshToken } =
 					await authService.exchangeCodeForSession(code);
 
+
 				const frontendUrl = new URL(
 					`${fastify.config.FRONTEND_URL}/auth/session`,
 				);

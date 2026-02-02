@@ -1,21 +1,44 @@
 "use client";
 
+import { STORAGE_KEYS } from "@deviscope/shared";
 import { useEffect } from "react";
+import { toast } from "sonner";
+import { apiClient } from "@/lib/api-client";
 
 export default function AuthSessionPage() {
 	useEffect(() => {
-		const params = new URLSearchParams(window.location.search);
-		const accessToken = params.get("access_token");
-		const refreshToken = params.get("refresh_token");
+		const handleAuthCallback = async () => {
+			const params = new URLSearchParams(window.location.search);
+			const accessToken = params.get("access_token");
+			const refreshToken = params.get("refresh_token");
 
-		if (accessToken && refreshToken) {
-			localStorage.setItem("supabase.access_token", accessToken);
-			localStorage.setItem("supabase.refresh_token", refreshToken);
+			if (!accessToken || !refreshToken) {
+				window.location.replace("/login?error=session_invalid");
+				return;
+			}
+
+			localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, accessToken);
+			localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, refreshToken);
+
+			const projectId = localStorage.getItem(STORAGE_KEYS.TEMP_PROJECT_ID);
+
+			if (projectId) {
+				try {
+					await apiClient.post("/projects/migrate-from-session", {
+						projectId,
+					});
+					toast.success("Vos projets ont été synchronisés");
+				} catch (error) {
+					console.warn("Migration failed:", error);
+				}
+
+				localStorage.removeItem(STORAGE_KEYS.TEMP_PROJECT_ID);
+			}
 
 			window.location.replace("/dashboard");
-		} else {
-			window.location.replace("/login?error=session_invalid");
-		}
+		};
+
+		handleAuthCallback();
 	}, []);
 
 	return (

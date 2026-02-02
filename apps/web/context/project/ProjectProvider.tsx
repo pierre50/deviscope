@@ -101,6 +101,8 @@ export function ProjectProvider({
 	useEffect(() => {
 		if (projectId) {
 			refreshProject();
+		} else {
+			setLoading(false);
 		}
 	}, [projectId, refreshProject]);
 

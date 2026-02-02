@@ -1,10 +1,12 @@
+import { STORAGE_KEYS } from "@deviscope/shared";
+
 const API_URL =
 	process.env.NEXT_PUBLIC_FASTIFY_API_URL || "http://localhost:3002/api";
 
 async function getAuthHeaders(isFormData = false, hasBody = false) {
 	const token =
 		typeof window !== "undefined"
-			? localStorage.getItem("supabase.access_token")
+			? localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN)
 			: null;
 	const headers: Record<string, string> = {};
 
@@ -19,7 +21,7 @@ async function handleResponse(res: Response) {
 		if (res.status === 401 && typeof window !== "undefined") {
 			const currentPath = window.location.pathname;
 			if (currentPath !== "/login") {
-				localStorage.removeItem("supabase.access_token");
+				localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
 				window.location.href = `/login?next=${encodeURIComponent(currentPath)}`;
 				return;
 			}

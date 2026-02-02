@@ -5,7 +5,6 @@ import Link from "next/link";
 import { NavUser } from "@/components/dashboard/NavUser";
 import { NewProjectButton } from "@/components/dashboard/NewProjectButton";
 import { ProjectList } from "@/components/dashboard/ProjectList";
-import { SidebarCredits } from "@/components/dashboard/SidebarCredits";
 import { Footer } from "@/components/public/Footer";
 import { Brand } from "@/components/ui/Brand";
 import {
