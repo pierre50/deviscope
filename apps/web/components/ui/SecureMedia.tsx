@@ -76,7 +76,7 @@ export const SecureMedia = ({
 	if (status === "error") {
 		return (
 			<div
-				className={`${className} flex flex-col items-center justify-center bg-slate-50 text-slate-400 min-h-[inherit] w-full p-4 text-center`}
+				className={`${className} flex flex-col items-center justify-center bg-slate-50 text-slate-400 min-h-[inherit] w-full p-4 text-center rounded-[var(--radius)]`}
 			>
 				{/* On utilise aspect-square ou une div flexible pour l'icône */}
 				<div className="flex flex-col items-center gap-3">
