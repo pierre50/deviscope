@@ -26,7 +26,7 @@ export type StepId =
 	| "IMMO"
 	| "AUTO"
 	| "DEVIS"
-	| "ANALYSE_CONFIRM"
+	| "ANALYZE_CONFIRM"
 	// === Project Details ===
 	| "REPARATION_DETAIL"
 	| "RENOVATION_DETAIL"
@@ -133,7 +133,7 @@ export type StepInputMode = "text-only" | "file-only" | "mixed" | "none";
 export type OptionsMode = "single" | "multiple";
 
 export type ActionStep =
-	| "START_ANALYSE"
+	| "START_ANALYZE"
 	| "ARCHIVE_AND_REDIRECT"
 	| "SEARCH_PRO";
 

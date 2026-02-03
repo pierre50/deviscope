@@ -112,7 +112,7 @@ export const SecureMedia = ({
 		<img
 			src={blobUrl}
 			alt={alt || "Média sécurisé"}
-			className={`${className} object-cover rounded-[var(--radius)]`}
+			className={`${className} object-cover`}
 		/>
 	);
 };

@@ -1,6 +1,9 @@
 "use client";
 
-import { validatePasswordFrontend } from "@deviscope/shared";
+import {
+	type InitialSignupValues,
+	validatePasswordFrontend,
+} from "@deviscope/shared";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
@@ -14,8 +17,10 @@ import { PasswordRequirements } from "./PasswordRequirement";
 
 export function SignUpForm({
 	onSuccess,
+	initialValues,
 }: {
 	onSuccess: (email: string) => void;
+	initialValues?: InitialSignupValues;
 }) {
 	const [loading, setLoading] = useState(false);
 	const [formData, setFormData] = useState({
@@ -23,11 +28,10 @@ export function SignUpForm({
 		password: "",
 		firstName: "",
 		lastName: "",
-		zipCode: "",
+		zipCode: initialValues?.zipCode || "",
 		region: "",
 	});
 
-	// ✅ Utilise juste validatePasswordFrontend de shared
 	const passwordValidation = validatePasswordFrontend(formData.password);
 	const passwordError =
 		formData.password.length > 0

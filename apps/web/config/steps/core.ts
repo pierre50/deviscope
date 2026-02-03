@@ -140,7 +140,7 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 			"Ajoutez des photos, des détails oubliés ou modifiez vos informations pour plus de précision.",
 		inputMode: "mixed",
 		actionLabel: "Enregistrer et continuer",
-		nextStep: "ANALYSE_CONFIRM",
+		nextStep: "ANALYZE_CONFIRM",
 	},
 
 	PRO_SEARCH_RADIUS: {
@@ -156,10 +156,10 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 		actionStep: "SEARCH_PRO",
 	},
 
-	ANALYSE_CONFIRM: {
+	ANALYZE_CONFIRM: {
 		question:
 			"Parfait, j'ai réuni toutes les informations nécessaires pour votre expertise. On lance l'analyse ?",
-		actionStep: "START_ANALYSE",
+		actionStep: "START_ANALYZE",
 		nextStep: "AFTER_ANALYSIS_HUB",
 	},
 

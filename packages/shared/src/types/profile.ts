@@ -19,3 +19,7 @@ export interface UserProfile {
 	stripeCustomerId?: string;
 	nextResetDate?: string;
 }
+
+export type InitialSignupValues = {
+	zipCode?: string;
+};

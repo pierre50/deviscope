@@ -51,7 +51,7 @@ export const immoSteps: Partial<Record<string, StepConfig>> = {
 		uploadSuccessMessage:
 			"Annonce reçue ! Je prépare l'estimation des travaux (Éco, Standard, Luxe) et le calcul du coût total.",
 		actionLabel: "Lancer l'expertise",
-		nextStep: "ANALYSE_CONFIRM",
+		nextStep: "ANALYZE_CONFIRM",
 	},
 };
 */

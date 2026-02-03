@@ -1,5 +1,6 @@
 "use client";
 
+import { STORAGE_KEYS } from "@deviscope/shared";
 import { RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -16,6 +17,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { useProject } from "@/context/project/ProjectProvider";
 import { useUser } from "@/context/UserContext";
+import { useCreateProject } from "../../hooks/useCreateProject";
 import { useConversationalForm } from "../context/ConversationalFormProvider";
 
 interface ChatHeaderProps {
@@ -24,27 +26,18 @@ interface ChatHeaderProps {
 
 export function ChatHeader({ projectId }: ChatHeaderProps) {
 	const { profile } = useUser();
-	const { project } = useProject();
-	const {
-		setCurrentStep,
-		setLoopIndexes,
-		setMessages,
-		setAnswers,
-		setPath,
-		messages,
-	} = useConversationalForm();
+	const { project, setProject } = useProject();
+	const { messages } = useConversationalForm();
+	const { createProject } = useCreateProject();
 
 	const messagesCount = messages.length;
 
-	const onReset = () => {
-		setMessages([]);
-		setAnswers({});
-		setPath([]);
-		setLoopIndexes({});
-
-		const startStep = "START";
-		setCurrentStep(startStep);
-
+	const onReset = async () => {
+		const newProject = await createProject();
+		setProject(newProject);
+		if (!profile) {
+			localStorage.setItem(STORAGE_KEYS.TEMP_PROJECT_ID, newProject.id);
+		}
 		toast.success("La session a été réinitialisée.");
 	};
 

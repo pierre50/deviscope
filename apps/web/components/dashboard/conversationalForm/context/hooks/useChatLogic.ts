@@ -4,6 +4,7 @@ import type {
 	HandleNextFn,
 	LoopIndexes,
 	Message,
+	ProjectAnswers,
 	ProjectCategory,
 	ProjectGroupAnswers,
 	StepConfig,
@@ -14,6 +15,14 @@ import { toast } from "sonner";
 import { PROJECT_TREE } from "@/config/steps";
 import { useUser } from "@/context/UserContext";
 import type { ConversationalFormContextType } from "../ConversationalFormContext";
+
+const hasLocationStep = (answers: ProjectAnswers) => {
+	return Object.values(answers).some(
+		(group: ProjectGroupAnswers) =>
+			Object.hasOwn(group, "LOCATION_CHECK") ||
+			Object.hasOwn(group, "LOCATION_UPDATE"),
+	);
+};
 
 type UseChatLogicProps = Pick<
 	ConversationalFormContextType,
@@ -73,8 +82,10 @@ export const useChatLogic = ({
 		const stepData = PROJECT_TREE[currentStepId];
 		if (!stepData) return null;
 
-		if (nextStep === "LOCATION_CHECK" && !profile) {
-			return "LOCATION_UPDATE";
+		if (nextStep === "LOCATION_CHECK") {
+			if (!profile) {
+				return "LOCATION_UPDATE";
+			}
 		}
 
 		if (stepData.loopConfig?.counterValueKey && stepData.loopConfig.loopId) {
@@ -192,7 +203,7 @@ export const useChatLogic = ({
 		if (
 			step.options &&
 			step.options.length > 0 &&
-			stepId !== "ANALYSE_CONFIRM"
+			stepId !== "ANALYZE_CONFIRM"
 		) {
 			newMessages = [
 				...newMessages,
@@ -237,8 +248,7 @@ export const useChatLogic = ({
 		if (currentStep === "CATEGORY_SELECTION") {
 			newCategory = finalValue as ProjectCategory;
 			setCategory(newCategory);
-		}
-		if (currentStep === "LOCATION_CHECK") {
+		} else if (currentStep === "LOCATION_CHECK") {
 			finalValue = profile?.zipCode;
 		}
 
@@ -322,7 +332,7 @@ export const useChatLogic = ({
 		}
 
 		if (!targetStep) {
-			targetStep = "ANALYSE_CONFIRM";
+			targetStep = "ANALYZE_CONFIRM";
 		}
 
 		const finalMessages = askStep(targetStep, messagesAfterUser, {

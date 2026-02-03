@@ -1,32 +1,24 @@
 "use client";
 
-import { FREE_PLAN, STORAGE_KEYS, SUBSCRIPTION_PLANS } from "@deviscope/shared";
+import { FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
 import { BarChart3, Lock, Search, ShieldCheck } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { ConversationalForm } from "@/components/dashboard/conversationalForm/ConversationalForm";
 import { FeatureCard } from "@/components/pricing/FeatureCard";
 import { SubscriptionPlanCard } from "@/components/pricing/SubscriptionPlanCard";
 import { Button } from "@/components/ui/Button";
-import { ProjectProvider } from "@/context/project/ProjectProvider";
+import { useProject } from "@/context/project/ProjectProvider";
 
 export default function LandingPage() {
-	const [projectId, setProjectId] = useState<string>();
-	const [isLoading, setIsLoading] = useState(true);
 	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-
-	useEffect(() => {
-		const projectId = localStorage.getItem(STORAGE_KEYS.TEMP_PROJECT_ID);
-		if (projectId) {
-			setProjectId(projectId);
-		}
-		setIsLoading(false);
-	}, []);
-
-	if (isLoading) return null;
+	const { project } = useProject();
+	const zipCode =
+		project?.chatState?.answers?.[project?.chatState?.activeGroupId]
+			?.LOCATION_UPDATE?.[0];
 
 	return (
-		<div className="flex flex-col w-full">
+		<div className="flex flex-col w-full scroll-mt-30">
 			{/* BLOCK 1 : HERO & CHAT */}
 			<section className="min-h-[80vh] flex items-center bg-gradient-to-b from-slate-50 to-white pt-10 pb-12 px-6">
 				<div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
@@ -59,11 +51,9 @@ export default function LandingPage() {
 
 					{/* COLONNE DROITE : Le Tchat */}
 					<div className="w-full h-[600px] md:h-[650px] bg-white rounded-[var(--radius)] shadow-2xl shadow-primary/10 border border-slate-200 overflow-hidden relative">
-						<ProjectProvider projectId={projectId}>
-							<ConversationalForm
-								preventStartAnalyze={() => setIsAuthModalOpen(true)}
-							/>
-						</ProjectProvider>
+						<ConversationalForm
+							preventStartAnalyze={() => setIsAuthModalOpen(true)}
+						/>
 					</div>
 				</div>
 			</section>
@@ -182,6 +172,9 @@ export default function LandingPage() {
 
 			<AuthModal
 				open={isAuthModalOpen}
+				initialSignupValues={{
+					zipCode,
+				}}
 				defaultMode="signup"
 				onOpenChange={setIsAuthModalOpen}
 			/>

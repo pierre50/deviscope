@@ -14,11 +14,13 @@ import { VerifyEmailMessage } from "./VerifyEmailMessage";
 export function AuthModal({
 	open,
 	defaultMode = "login",
+	initialSignupValues,
 	onOpenChange,
 }: {
 	open: boolean;
 	defaultMode?: "login" | "signup";
 	onOpenChange: (open: boolean) => void;
+	initialSignupValues: any;
 }) {
 	const [isAwaitingEmail, setIsAwaitingEmail] = useState(false);
 	const [userEmail, setUserEmail] = useState("");
@@ -52,6 +54,7 @@ export function AuthModal({
 
 						<AuthForm
 							defaultMode={defaultMode}
+							initialSignupValues={initialSignupValues}
 							onSignupSuccess={handleSignupSuccess}
 						/>
 					</>

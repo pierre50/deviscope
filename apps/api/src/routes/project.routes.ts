@@ -224,7 +224,6 @@ export async function projectRoutes(fastify: FastifyInstance) {
 	 * DELETE /:id/documents/:fileId - Supprimer un fichier
 	 * ✅ Disponible hors ligne
 	 * */
-
 	fastify.delete("/:id/documents/:fileId", async (request, reply) => {
 		const { id: projectId, fileId } = request.params as {
 			id: string;

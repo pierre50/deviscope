@@ -8,8 +8,6 @@ export const commonSteps: Partial<Record<string, StepConfig>> = {
 			"Plus j'ai de détails (dimensions, matériaux, état actuel), plus mon estimation sera juste.",
 		inputMode: "mixed",
 		allowedFileTypes: "all",
-		uploadSuccessMessage:
-			"Document bien reçu ! Vous pouvez en ajouter d'autres ou me donner plus de détails par écrit.",
 		actionLabel: "J'ai terminer",
 		nextStep: "LOCATION_CHECK",
 	},
@@ -38,7 +36,7 @@ export const commonSteps: Partial<Record<string, StepConfig>> = {
 			{
 				label: "Oui, c'est exact",
 				value: "CURRENT_LOCATION",
-				nextStep: "ANALYSE_CONFIRM",
+				nextStep: "ANALYZE_CONFIRM",
 			},
 			{
 				label: "Non, changer le lieu",
@@ -52,6 +50,6 @@ export const commonSteps: Partial<Record<string, StepConfig>> = {
 		question: "Quel est le code postal du projet ?",
 		inputMode: "text-only",
 		placeholder: "Ex: 33000",
-		nextStep: "ANALYSE_CONFIRM",
+		nextStep: "ANALYZE_CONFIRM",
 	},
 };

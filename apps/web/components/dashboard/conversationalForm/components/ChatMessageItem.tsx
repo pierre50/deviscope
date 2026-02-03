@@ -6,13 +6,13 @@ import type {
 	StepConfigOption,
 	StepId,
 } from "@deviscope/shared";
-import { Check, Pencil, PlusCircle, RefreshCcw, Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { Check, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
-import { Textarea } from "@/components/ui/Textarea";
+import { useProject } from "@/context/project/ProjectProvider";
 import { cn } from "@/lib/utils";
 import { FilePreview } from "../../FilePreview";
+import { useConversationalForm } from "../context/ConversationalFormProvider";
 import { ChatOptions } from "./ChatOptions";
 
 interface ChatMessageItemProps extends Message {
@@ -25,18 +25,16 @@ interface ChatMessageItemProps extends Message {
 		value: any,
 	) => void;
 	fromOptions?: boolean;
-	onSaveEdit?: (messageId: string, newContent: any, stepId: StepId) => void;
 	onDeleteMessage?: () => void;
 }
 
 export const ChatMessageItem = ({
-	id,
-	stepId,
 	role,
 	content,
 	description,
 	optionsMode,
 	type,
+	stepId,
 	options,
 	fileData,
 	fromOptions,
@@ -44,28 +42,16 @@ export const ChatMessageItem = ({
 	groupId,
 	onSelect,
 	onMultipleSelect,
-	onSaveEdit,
 	onDeleteMessage,
 }: ChatMessageItemProps) => {
-	const [isEditing, setIsEditing] = useState(false);
-	const [tempContent, setTempContent] = useState(content as string);
-	const fileInputRef = useRef<HTMLInputElement>(null);
+	const { isAnalyzing } = useProject();
+	const { currentStep } = useConversationalForm();
 
-	const hasFiles = type === "file" || !!fileData;
-	const isPureFile = fileData && !content && !isEditing;
-
-	const isCurrentGroup = groupId === activeGroupId;
-	const canEdit = role === "user" && isCurrentGroup && !fromOptions;
-
-	const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-		const file = e.target.files?.[0];
-		if (!file) return;
-	};
-
-	const handleSave = () => {
-		onSaveEdit?.(id, tempContent, stepId);
-		setIsEditing(false);
-	};
+	const isPureFile = fileData && !content;
+	const isCurrentGroupAndStep =
+		groupId === activeGroupId && currentStep === stepId;
+	const canDelete = role === "user" && isCurrentGroupAndStep;
+	!fromOptions && !isAnalyzing && onDeleteMessage;
 
 	if (role === "user" && fromOptions) {
 		return (
@@ -101,16 +87,8 @@ export const ChatMessageItem = ({
 						role === "user" ? "flex-row" : "flex-row-reverse",
 					)}
 				>
-					{canEdit && !isEditing && (
+					{canDelete && (
 						<div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-							<Button
-								variant="ghost"
-								size="icon"
-								className="h-8 w-8 rounded-full text-gray-400 hover:text-black hover:bg-gray-100"
-								onClick={() => setIsEditing(true)}
-							>
-								<Pencil size={14} />
-							</Button>
 							<Button
 								variant="ghost"
 								size="icon"
@@ -125,119 +103,38 @@ export const ChatMessageItem = ({
 					<div
 						className={cn(
 							"flex-1 rounded-[var(--radius)] text-sm transition-all duration-300",
-							isEditing
-								? "bg-white text-slate-900 shadow-2xl ring-1 ring-slate-200 scale-[1.01] border-l-4 border-l-primary"
-								: isPureFile
-									? "bg-transparent border-none shadow-none"
-									: role === "user"
-										? "bg-slate-700 text-white rounded-tr-none shadow-sm"
-										: "bg-white text-gray-800 border border-slate-200 rounded-tl-none shadow-sm",
+							isPureFile
+								? "bg-transparent border-none shadow-none"
+								: role === "user"
+									? "bg-slate-700 text-white rounded-tr-none shadow-sm"
+									: "bg-white text-gray-800 border border-slate-200 rounded-tl-none shadow-sm",
 						)}
 					>
-						{isEditing ? (
-							<div className="flex flex-col">
-								{hasFiles && (
-									<div className="p-4 bg-slate-50/50 border-b border-slate-100 space-y-3">
-										<div className="flex flex-wrap gap-2">
-											{fileData && (
-												<FilePreview fileData={fileData} showLabel={false} />
-											)}
-										</div>
-										<Button
-											variant="outline"
-											size="sm"
-											className="text-xs text-slate-500 hover:text-primary h-8 border-slate-200 bg-white"
-											onClick={() => fileInputRef.current?.click()}
-										>
-											<RefreshCcw size={12} className="mr-2" />
-											Remplacer le fichier
-										</Button>
+						{fileData && (
+							<div
+								className={cn(content ? "border-b border-slate-100/10" : "")}
+							>
+								<FilePreview fileData={fileData} showLabel={false} />
+							</div>
+						)}
+
+						{content && (
+							<div className="p-4">
+								{role === "bot" ? (
+									<div className="prose prose-sm text-left max-w-none wrap-break-words text-gray-800">
+										<MarkdownRenderer content={(content as string) || ""} />
+										{description && (
+											<p className="mt-2 text-xs text-gray-500 italic border-t pt-2 border-gray-100">
+												{description}
+											</p>
+										)}
 									</div>
-								)}
-
-								<div className="p-4 flex flex-col gap-3">
-									<Textarea
-										id={`edit-${id}`}
-										className="w-full bg-transparent text-slate-900 border-none focus-visible:ring-0 p-0 text-sm resize-none shadow-none min-h-[60px] placeholder:text-slate-400"
-										value={tempContent}
-										onChange={(e) => setTempContent(e.target.value)}
-										placeholder="Modifier votre message..."
-										autoFocus
-									/>
-
-									<input
-										aria-label="Sélectionner un fichier"
-										type="file"
-										ref={fileInputRef}
-										className="hidden"
-										onChange={handleFileChange}
-										accept="image/*,application/pdf"
-									/>
-
-									<div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
-										<Button
-											variant="ghost"
-											size="sm"
-											className="h-8 text-xs text-slate-500 hover:bg-slate-100"
-											onClick={() => setIsEditing(false)}
-										>
-											Annuler
-										</Button>
-										<Button
-											variant="default"
-											size="sm"
-											className="h-8 text-xs font-bold"
-											onClick={handleSave}
-										>
-											Enregistrer
-										</Button>
-									</div>
-								</div>
-
-								{!fileData && (
-									<div className="p-4 bg-slate-50/30 border-t border-slate-100">
-										<Button
-											variant="ghost"
-											className="text-xs text-slate-500 hover:text-primary h-8"
-											onClick={() => fileInputRef.current?.click()}
-										>
-											<PlusCircle size={12} className="mr-2" />
-											Ajouter un fichier
-										</Button>
+								) : (
+									<div className="prose prose-sm max-w-none wrap-break-words prose-invert text-white whitespace-pre-wrap">
+										{content as string}
 									</div>
 								)}
 							</div>
-						) : (
-							<>
-								{fileData && (
-									<div
-										className={cn(
-											content ? "border-b border-slate-100/10" : "",
-										)}
-									>
-										<FilePreview fileData={fileData} showLabel={false} />
-									</div>
-								)}
-
-								{content && (
-									<div className="p-4">
-										{role === "bot" ? (
-											<div className="prose prose-sm text-left max-w-none wrap-break-words text-gray-800">
-												<MarkdownRenderer content={(content as string) || ""} />
-												{description && (
-													<p className="mt-2 text-xs text-gray-500 italic border-t pt-2 border-gray-100">
-														{description}
-													</p>
-												)}
-											</div>
-										) : (
-											<div className="prose prose-sm max-w-none wrap-break-words prose-invert text-white whitespace-pre-wrap">
-												{content as string}
-											</div>
-										)}
-									</div>
-								)}
-							</>
 						)}
 					</div>
 				</div>

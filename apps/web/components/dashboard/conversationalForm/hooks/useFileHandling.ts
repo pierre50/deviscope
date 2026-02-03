@@ -3,7 +3,6 @@ import { validateProjectFile } from "@deviscope/shared";
 import { useProject } from "@/context/project/ProjectProvider";
 import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
-import { quickScanFile } from "@/lib/scan";
 import { useConversationalForm } from "../context/ConversationalFormProvider";
 
 export const useFileHandling = () => {
@@ -49,6 +48,7 @@ export const useFileHandling = () => {
 			groupId: activeGroupId,
 			stepId: currentStep,
 			fileData: {
+				id: file.id,
 				name: file.name,
 				size: file.size,
 				type: file.type,
@@ -56,17 +56,7 @@ export const useFileHandling = () => {
 			},
 		};
 
-		let finalMessages = [...cleanMessages, userFileMsg];
-
-		const botSuccessMsg: Message = {
-			id: crypto.randomUUID(),
-			groupId: activeGroupId,
-			role: "bot",
-			stepId: currentStep,
-			content: stepData?.uploadSuccessMessage || "Fichier bien reçu.",
-			type: "text",
-		};
-		finalMessages = [...finalMessages, botSuccessMsg];
+		const finalMessages = [...cleanMessages, userFileMsg];
 
 		setMessages(finalMessages);
 
@@ -89,8 +79,6 @@ export const useFileHandling = () => {
 			return;
 		}
 
-		const isPdf = file.type === "application/pdf";
-
 		const validation = validateProjectFile(file, files, {
 			allowedMode: stepData.allowedFileTypes,
 			activeGroupId,
@@ -100,25 +88,6 @@ export const useFileHandling = () => {
 		if (!validation.isValid) {
 			return addMessage("bot", { content: validation.error });
 		}
-
-		/*if (isPdf) {
-			try {
-				const scan = await quickScanFile(file);
-
-				if (scan.type !== "DEVIS") {
-					return addMessage("bot", {
-						content:
-							"Ce PDF ne ressemble pas à un devis. Vérifiez qu'il contient bien des prix et des prestations.",
-					});
-				}
-			} catch (error) {
-				console.error("Erreur lors du scan:", error);
-				return addMessage("bot", {
-					content:
-						"Désolé, je n'ai pas réussi à lire ce PDF. Assurez-vous qu'il n'est pas corrompu ou protégé.",
-				});
-			}
-		}*/
 
 		if (project?.id) {
 			try {

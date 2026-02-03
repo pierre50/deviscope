@@ -1,25 +1,20 @@
 "use client";
 
-import { FileText, Filter, Search } from "lucide-react";
+import { FileText, Search } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { DocumentGrid } from "@/components/dashboard/DocumentGrid";
-import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useProject } from "@/context/project/ProjectProvider";
-import { apiClient } from "@/lib/api-client";
 
 export default function ProjectDocumentsPage() {
-	const { project, files, setFiles, refreshFiles } = useProject();
+	const { files, refreshFiles, deleteFile } = useProject();
 
 	const [searchTerm, setSearchTerm] = useState("");
 
 	const handleDelete = async (fileId: string) => {
 		try {
-			await apiClient.delete(`/projects/${project?.id}/documents/${fileId}`);
-
-			setFiles((prev) => prev.filter((f) => f.id !== fileId));
-
+			await deleteFile(fileId);
 			toast.success("Document supprimé");
 		} catch (error) {
 			toast.error("Erreur lors de la suppression");

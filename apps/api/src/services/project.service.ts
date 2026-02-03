@@ -10,30 +10,23 @@ import type {
 	ProjectAnalysisType,
 	ProjectCategory,
 	ProjectFile,
+	ProjectJob,
 	ProjectListItem,
 	QuoteAnalysisContext,
 	SimulationContext,
-} from "@deviscope/shared";
-import {
-	calculateAnalysisCost,
-	type ProjectJob,
-	validateProjectFile,
 } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import { PDFParse } from "pdf-parse";
 import { fromBuffer } from "pdf2pic";
 import { optimizeImage } from "@/utils/image";
 import { mapToCamel } from "@/utils/mapping";
-import { CreditsService } from "./credits.service";
 import { enqueueAnalysis } from "./jobs/jobQueue";
 import { AIService } from "./openai.service";
 
 export class ProjectService {
-	private creditsService: CreditsService;
 	private aiService: AIService;
 
 	constructor(private fastify: FastifyInstance) {
-		this.creditsService = new CreditsService(fastify);
 		this.aiService = new AIService(fastify);
 	}
 
@@ -623,35 +616,13 @@ export class ProjectService {
 
 		const { chatState, type, category, onProgress } = context;
 
-		const cost = calculateAnalysisCost(chatState.messages, type);
-
 		if (!category) {
 			throw new Error("Erreur lors de l'analyse la categorie et manquante");
-		}
-
-		try {
-			await this.creditsService.useCredits(
-				userId,
-				cost,
-				`Analyse du projet: ${projectId}`,
-			);
-		} catch (error: any) {
-			if (error.message === "INSUFFICIENT_CREDITS") {
-				const creditError = new Error("Pas assez de crédits");
-				(creditError as any).statusCode = 402;
-				throw creditError;
-			}
-			throw error;
 		}
 
 		if (onProgress) {
 			await onProgress(20);
 		}
-
-		this.fastify.log.info(
-			{ projectId, userId },
-			"🚀 Crédit débité, début de l'analyse",
-		);
 
 		let aiResult: any;
 		switch (type) {
@@ -853,7 +824,6 @@ export class ProjectService {
 		messages: Message[],
 		activeGroupId: string,
 		projectId: string,
-		userId: string,
 	): Promise<ExtractedContent[]> => {
 		const files = messages.filter(
 			(m): m is Message & { fileData: { url: string; contentType: string } } =>
@@ -946,7 +916,6 @@ export class ProjectService {
 			chatState.messages,
 			chatState.activeGroupId,
 			projectId,
-			userId,
 		);
 
 		const pastAnalyses = await this.getProjectAnalyses(projectId, userId, {
@@ -982,7 +951,6 @@ export class ProjectService {
 			messages,
 			activeGroupId,
 			projectId,
-			userId,
 		);
 
 		return {

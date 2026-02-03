@@ -27,7 +27,9 @@ export function ProjectProvider({
 	const [loading, setLoading] = useState(true);
 	const [isUpdating, setIsUpdating] = useState(false);
 
-	const { files, setFiles, fetchFiles } = useProjectFiles(project?.id);
+	const { files, setFiles, fetchFiles, deleteFile } = useProjectFiles(
+		project?.id,
+	);
 	const { analyses, setAnalyses, fetchAnalyses } = useProjectAnalysis(
 		project?.id,
 	);
@@ -127,6 +129,7 @@ export function ProjectProvider({
 		refreshAnalyses: fetchAnalyses,
 		updateProject,
 		waitForAnalysis,
+		deleteFile,
 		completedResult,
 	};
 

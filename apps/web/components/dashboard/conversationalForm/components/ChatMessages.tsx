@@ -1,26 +1,31 @@
 "use client";
 
-import type { OptionsMode, StepConfigOption, StepId } from "@deviscope/shared";
+import type {
+	Message,
+	OptionsMode,
+	StepConfigOption,
+	StepId,
+} from "@deviscope/shared";
 import { useEffect, useRef } from "react";
 import { useConversationalForm } from "../context/ConversationalFormProvider";
 import { ChatMessageItem } from "./ChatMessageItem";
 
 interface ChatMessagesProps {
 	optionsMode?: OptionsMode;
-	onSaveEdit: (messageId: string, newContent: any, stepId: StepId) => void;
 	onSelect?: (option: StepConfigOption) => void;
 	onMultipleSelect?: (
 		nextStep: StepId | null,
 		label: string,
 		value: any,
 	) => void;
+	onDeleteMessage?: (message: Message) => void;
 }
 
 export const ChatMessages = ({
 	optionsMode,
 	onSelect,
-	onSaveEdit,
 	onMultipleSelect,
+	onDeleteMessage,
 }: ChatMessagesProps) => {
 	const { messages, activeGroupId } = useConversationalForm();
 
@@ -51,7 +56,7 @@ export const ChatMessages = ({
 						optionsMode={optionsMode}
 						activeGroupId={activeGroupId}
 						{...message}
-						onSaveEdit={onSaveEdit}
+						onDeleteMessage={() => onDeleteMessage?.(message)}
 						onSelect={onSelect}
 						onMultipleSelect={onMultipleSelect}
 					/>

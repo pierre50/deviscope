@@ -7,6 +7,7 @@ import type {
 	ProjectCategory,
 	StepConfig,
 	StepId,
+	StepInputMode,
 	SyncChatStateFn,
 } from "@deviscope/shared";
 import type React from "react";
@@ -16,6 +17,9 @@ import { createContext } from "react";
 export type ConversationalFormContextType = {
 	// Memo
 	stepData: StepConfig;
+	inputMode: StepInputMode;
+	isFileAllowed: boolean;
+	isTextAllowed: boolean;
 
 	// State
 	messages: Message[];
@@ -63,6 +67,9 @@ export const fallbackContext: ConversationalFormContextType = {
 	messages: [],
 	currentStep: "START",
 	answers: {},
+	inputMode: "none",
+	isFileAllowed: false,
+	isTextAllowed: false,
 	activeGroupId: "",
 	path: [],
 	loopIndexes: {},

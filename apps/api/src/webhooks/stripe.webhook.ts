@@ -1,10 +1,9 @@
+import { SUBSCRIPTION_PLANS } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import Stripe from "stripe";
-import { CreditsService } from "@/services/credits.service.js";
 
 export async function stripeWebhook(fastify: FastifyInstance) {
 	const stripe = new Stripe(fastify.config.STRIPE_SECRET_KEY);
-	const creditsService = new CreditsService(fastify);
 
 	fastify.addContentTypeParser(
 		"application/json",
@@ -37,40 +36,75 @@ export async function stripeWebhook(fastify: FastifyInstance) {
 		}
 
 		switch (event.type) {
-			case "checkout.session.completed": {
-				const session = event.data.object as Stripe.Checkout.Session;
+			// ✅ Abonnement créé ou mis à jour
+			case "customer.subscription.created":
+			case "customer.subscription.updated": {
+				const subscription = event.data.object as Stripe.Subscription;
+				const userId = subscription.metadata?.user_id;
 
-				const userId = session.metadata?.userId;
-				const creditsToUnlock = parseInt(
-					session.metadata?.creditsAmount || "0",
-				);
-
-				if (userId && creditsToUnlock > 0) {
-					try {
-						await creditsService.addCredits(
-							userId,
-							creditsToUnlock,
-							`Achat Stripe (Session ID: ${session.id})`,
-							"purchase",
-						);
-						fastify.log.info(
-							`✅ ${creditsToUnlock} crédits ajoutés pour l'utilisateur ${userId}`,
-						);
-					} catch (error) {
-						fastify.log.error(
-							`❌ Erreur lors de l'ajout des crédits en DB : ${error}`,
-						);
-						return reply.status(500).send("DB Error");
-					}
-				} else {
+				if (!userId) {
 					fastify.log.warn(
-						`⚠️ Métadonnées manquantes ou invalides dans la session ${session.id}`,
+						`⚠️ user_id manquant dans les métadonnées de l'abonnement ${subscription.id}`,
 					);
+					break;
+				}
+
+				try {
+					// ✅ Récupérer le priceId et trouver le plan correspondant
+					const priceId = subscription.items.data[0]?.price.id;
+
+					const proPlan = SUBSCRIPTION_PLANS.find(
+						(p) => p.stripePriceId === priceId,
+					);
+
+					const planType = proPlan ? "pro" : "free";
+
+					// ✅ Mettre à jour le plan
+					await fastify.supabase
+						.from("profiles")
+						.update({ plan_type: planType })
+						.eq("id", userId);
+
+					fastify.log.info(
+						`✅ Utilisateur ${userId} upgradé vers le plan ${planType}`,
+					);
+				} catch (error) {
+					fastify.log.error(
+						`❌ Erreur lors de la mise à jour du plan : ${error}`,
+					);
+					return reply.status(500).send("DB Error");
 				}
 				break;
 			}
 
-			case "invoice.paid": {
+			// ✅ Abonnement annulé
+			case "customer.subscription.deleted": {
+				const subscription = event.data.object as Stripe.Subscription;
+				const userId = subscription.metadata?.user_id;
+
+				if (!userId) {
+					fastify.log.warn(
+						`⚠️ user_id manquant dans les métadonnées de l'abonnement ${subscription.id}`,
+					);
+					break;
+				}
+
+				try {
+					// ✅ Revenir à free
+					await fastify.supabase
+						.from("profiles")
+						.update({ plan_type: "free" })
+						.eq("id", userId);
+
+					fastify.log.info(
+						`✅ Utilisateur ${userId} est revenu au plan gratuit`,
+					);
+				} catch (error) {
+					fastify.log.error(
+						`❌ Erreur lors de la mise à jour du plan : ${error}`,
+					);
+					return reply.status(500).send("DB Error");
+				}
 				break;
 			}
 

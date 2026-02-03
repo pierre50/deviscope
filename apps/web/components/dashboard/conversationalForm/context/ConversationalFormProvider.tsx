@@ -2,6 +2,7 @@
 
 import type {
 	Message,
+	Project,
 	ProjectAnswers,
 	ProjectCategory,
 	StepId,
@@ -9,6 +10,7 @@ import type {
 import type React from "react";
 import { useCallback, useContext, useState } from "react";
 import { PROJECT_TREE } from "@/config/steps";
+import { useProject } from "@/context/project/ProjectProvider";
 import {
 	ConversationalFormContext,
 	fallbackContext,
@@ -20,9 +22,11 @@ export function ConversationalFormProvider({
 	children,
 	initialData,
 }: {
+	ref?: string;
 	children: React.ReactNode;
-	initialData?: any;
+	initialData?: Project | null;
 }) {
+	const { isAnalyzing } = useProject();
 	const [messages, setMessages] = useState<Message[]>(
 		initialData?.chatState.messages || [],
 	);
@@ -49,6 +53,10 @@ export function ConversationalFormProvider({
 		allowedFileTypes: "all",
 		question: "",
 	};
+
+	const inputMode = isAnalyzing ? "none" : stepData?.inputMode || "none";
+	const isFileAllowed = inputMode === "mixed" || inputMode === "file-only";
+	const isTextAllowed = inputMode === "mixed" || inputMode === "text-only";
 
 	const { syncChatState } = useChatSync();
 
@@ -97,6 +105,9 @@ export function ConversationalFormProvider({
 	return (
 		<ConversationalFormContext.Provider
 			value={{
+				inputMode,
+				isFileAllowed,
+				isTextAllowed,
 				stepData,
 				messages,
 				currentStep,

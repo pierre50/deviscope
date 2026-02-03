@@ -1,5 +1,6 @@
 "use client";
 
+import type { InitialSignupValues } from "@deviscope/shared";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { LoginForm } from "./LoginForm";
@@ -8,9 +9,11 @@ import { SignUpForm } from "./SignupForm";
 interface AuthFormProps {
 	onSignupSuccess?: (email: string) => void;
 	defaultMode?: "login" | "signup";
+	initialSignupValues?: InitialSignupValues;
 }
 export function AuthForm({
 	onSignupSuccess,
+	initialSignupValues,
 	defaultMode = "login",
 }: AuthFormProps) {
 	const [mode, setMode] = useState<"login" | "signup">(defaultMode);
@@ -20,7 +23,10 @@ export function AuthForm({
 			{mode === "login" ? (
 				<LoginForm />
 			) : (
-				<SignUpForm onSuccess={(email) => onSignupSuccess?.(email)} />
+				<SignUpForm
+					initialValues={initialSignupValues}
+					onSuccess={(email) => onSignupSuccess?.(email)}
+				/>
 			)}
 
 			<div className="relative flex justify-center text-xs uppercase">

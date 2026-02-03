@@ -21,5 +21,23 @@ export const useProjectFiles = (projectId?: string) => {
 		}
 	}, [projectId, profile]);
 
-	return { files, setFiles, fetchFiles };
+	const deleteFile = useCallback(
+		async (fileId: string) => {
+			if (!projectId) return;
+
+			try {
+				await apiClient.delete(
+					`/projects/${projectId}/documents/${fileId}`,
+				);
+				setFiles((prev) => prev.filter((f) => f.id !== fileId));
+				return true;
+			} catch (error) {
+				console.error("Erreur suppression fichier:", error);
+				throw error;
+			}
+		},
+		[projectId],
+	);
+
+	return { files, setFiles, fetchFiles, deleteFile };
 };

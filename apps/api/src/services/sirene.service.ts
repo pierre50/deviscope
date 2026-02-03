@@ -21,8 +21,6 @@ export class SireneService {
 		const cleanSiret = siret.replace(/\s/g, "");
 
 		try {
-			// Note: Tu peux gérer ici la récupération du token ou utiliser un token fixe
-			// si tu as pris le jeton "personnel" longue durée.
 			const apikey = this.fastify.config.INSEE_API_KEY;
 
 			const response = await fetch(`${this.apiUrl}/siret/${cleanSiret}`, {

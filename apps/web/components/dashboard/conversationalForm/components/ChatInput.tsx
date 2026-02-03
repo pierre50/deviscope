@@ -24,7 +24,6 @@ export const ChatInput = () => {
 	const [inputValue, setInputValue] = useState("");
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
-	const { isAnalyzing } = useProject();
 	const {
 		currentStep,
 		stepData,
@@ -32,13 +31,13 @@ export const ChatInput = () => {
 		activeGroupId,
 		addMessage,
 		handleNext,
+		inputMode,
+		isFileAllowed,
+		isTextAllowed,
 	} = useConversationalForm();
 
-	const mode = isAnalyzing ? "none" : stepData.inputMode;
-	const isFileAllowed = mode === "mixed" || mode === "file-only";
-	const isTextAllowed = mode === "mixed" || mode === "text-only";
 	const placeholder = useMemo(() => {
-		if (currentStep === "ANALYSE_CONFIRM") {
+		if (currentStep === "ANALYZE_CONFIRM") {
 			return "Prêt pour l'expertise...";
 		}
 
@@ -49,7 +48,7 @@ export const ChatInput = () => {
 					? "un PDF"
 					: "un document";
 
-		switch (stepData.inputMode) {
+		switch (inputMode) {
 			case "file-only":
 				return `Cliquez sur le trombone pour joindre ${fileTypeLabel}...`;
 			case "text-only":
@@ -60,7 +59,7 @@ export const ChatInput = () => {
 			default:
 				return "Sélectionnez une option ci-dessus...";
 		}
-	}, [currentStep, stepData.inputMode, stepData.allowedFileTypes]);
+	}, [currentStep, inputMode, stepData.allowedFileTypes]);
 
 	const sendMessage = async (text: string) => {
 		const updateAnswers = (text: string) => {
@@ -101,7 +100,7 @@ export const ChatInput = () => {
 		<div
 			className={cn(
 				"p-4 border-t flex items-center gap-2",
-				mode === "none" && "bg-slate-50 opacity-60",
+				inputMode === "none" && "bg-slate-50 opacity-60",
 			)}
 		>
 			<input
@@ -109,7 +108,10 @@ export const ChatInput = () => {
 				type="file"
 				className="hidden"
 				ref={fileInputRef}
-				onChange={handleFileUpload}
+				onChange={async (evt) => {
+					await handleFileUpload(evt);
+					evt.target.value = "";
+				}}
 				accept={getAcceptAttribute(stepData.allowedFileTypes)}
 				disabled={!isFileAllowed}
 			/>

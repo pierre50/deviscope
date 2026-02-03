@@ -16,15 +16,21 @@ interface ChatContentFormProps {
 
 export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 	const router = useRouter();
-	const { updateProject } = useProject();
+	const { updateProject, deleteFile } = useProject();
 	const { setProjects } = useProjects();
 	const {
+		category,
+		path,
+		currentStep,
+		loopIndexes,
 		stepData,
 		messages,
 		activeGroupId,
+		answers,
 		setMessages,
 		setAnswers,
 		handleNext,
+		syncChatState,
 	} = useConversationalForm();
 
 	const executeAction = async (action: ActionStep) => {
@@ -56,46 +62,63 @@ export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 		}
 	};
 
-	const onSaveEdit = (messageId: string, newContent: any, stepId: StepId) => {
-		const editedMsg = messages.find((m) => m.id === messageId);
+	const onDeleteMessage = async (message: Message) => {
+		const editedMsg = messages.find((m) => m.id === message.id);
 		if (!editedMsg) return;
 
 		const targetGroupId = editedMsg.groupId || activeGroupId;
 
-		const nextMessages = messages.map((m) =>
-			m.id === messageId ? { ...m, content: newContent } : m,
-		);
+		if (message.type === "file" && message.fileData?.id) {
+			try {
+				await deleteFile(message.fileData.id);
+			} catch (error) {
+				console.error("Erreur suppression fichier:", error);
+				return;
+			}
+		}
+
+		const nextMessages = messages.filter((m) => m.id !== message.id);
 
 		const nextStepValues: string[] = nextMessages
 			.filter(
-				(message: Message) =>
-					message.groupId === targetGroupId &&
-					message.stepId === stepId &&
-					message.role === "user",
+				(m: Message) =>
+					m.groupId === targetGroupId &&
+					m.stepId === message.stepId &&
+					m.role === "user",
 			)
-			.map((message: Message) =>
-				message.type === "file" ? message.fileData?.url : message.content,
-			)
+			.map((m: Message) => (m.type === "file" ? m.fileData?.url : m.content))
 			.filter((value): value is string => value != null);
 
-		setMessages(nextMessages);
-
-		setAnswers((prev) => ({
-			...prev,
+		const nextAnswers = {
+			...answers,
 			[targetGroupId]: {
-				...(prev[targetGroupId] || {}),
-				[stepId]: nextStepValues,
+				...(answers[targetGroupId] || {}),
+				[message.stepId]: nextStepValues,
 			},
-		}));
+		};
 
-		// TODO: SYNC/SAVE avec le targetGroupId pour marquer le groupe comme "OUTDATED"
+		if (nextStepValues.length === 0) {
+			delete nextAnswers[targetGroupId]?.[message.stepId];
+		}
+
+		setMessages(nextMessages);
+		setAnswers(nextAnswers);
+
+		syncChatState({
+			category,
+			stepId: currentStep,
+			activeGroupId,
+			answers: nextAnswers,
+			messages: nextMessages,
+			path,
+			loopIndexes,
+		});
 	};
 
 	return (
 		<div className="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50/30">
 			<ChatMessages
 				optionsMode={stepData.optionsMode}
-				onSaveEdit={onSaveEdit}
 				onSelect={(option) => {
 					if (option.actionStep) {
 						executeAction(option.actionStep);
@@ -116,10 +139,11 @@ export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 						fromOptions: true,
 					});
 				}}
+				onDeleteMessage={onDeleteMessage}
 			/>
 
 			{stepData.actionLabel && <ActionButton />}
-			{stepData.actionStep === "START_ANALYSE" && (
+			{stepData.actionStep === "START_ANALYZE" && (
 				<AnalyzeButton preventStartAnalyze={preventStartAnalyze} />
 			)}
 		</div>

@@ -73,6 +73,7 @@ export interface ProjectAnswers {
 	[groupId: string]: ProjectGroupAnswers;
 }
 export interface FileData {
+	id: string;
 	name: string;
 	url: string;
 	type: string;

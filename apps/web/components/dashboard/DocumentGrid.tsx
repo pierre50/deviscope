@@ -23,6 +23,7 @@ export const DocumentGrid = ({
 				>
 					<FilePreview
 						fileData={{
+							id: file.id,
 							name: file.name,
 							url: file.url,
 							type: file.type,

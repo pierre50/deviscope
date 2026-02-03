@@ -29,7 +29,7 @@ export const useInitChat = () => {
 			if (
 				hasOptionsInConfig &&
 				!hasOptionsInMessages &&
-				currentStep !== "ANALYSE_CONFIRM"
+				currentStep !== "ANALYZE_CONFIRM"
 			) {
 				setMessages((prev) => [
 					...prev.filter((m) => m.type !== "options"),

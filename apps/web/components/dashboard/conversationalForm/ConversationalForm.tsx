@@ -17,7 +17,7 @@ export const ConversationalForm = ({
 		return <ChatLoading />;
 	}
 	return (
-		<ConversationalFormProvider initialData={project}>
+		<ConversationalFormProvider ref={project?.id} initialData={project}>
 			<ConversationalFormContent preventStartAnalyze={preventStartAnalyze} />
 		</ConversationalFormProvider>
 	);

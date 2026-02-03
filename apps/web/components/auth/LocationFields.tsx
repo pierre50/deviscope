@@ -1,10 +1,11 @@
+import { useEffect } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/Input";
 import { FormField } from "../ui/FormField";
 
 export const LocationFields = ({ formData, setFormData, errors }: any) => {
-	const handleZipChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-		const zip = e.target.value.replace(/\D/g, "").slice(0, 5);
+	const handleZipChange = async (value: string) => {
+		const zip = value.replace(/\D/g, "").slice(0, 5);
 		setFormData((prev: any) => ({ ...prev, zipCode: zip, region: "" })); // Reset région si zip change
 
 		if (zip.length === 5) {
@@ -27,6 +28,11 @@ export const LocationFields = ({ formData, setFormData, errors }: any) => {
 		}
 	};
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll needs to trigger whenever messages array updates
+	useEffect(() => {
+		handleZipChange(formData.zipCode);
+	}, []);
+
 	return (
 		<div className="grid grid-cols-2 gap-4">
 			<FormField label="Code Postal" error={errors?.zipCode}>
@@ -35,7 +41,9 @@ export const LocationFields = ({ formData, setFormData, errors }: any) => {
 					maxLength={5}
 					value={formData.zipCode}
 					error={!!errors?.zipCode}
-					onChange={handleZipChange}
+					onChange={(evt: React.ChangeEvent<HTMLInputElement>) =>
+						handleZipChange(evt.target.value)
+					}
 					className="h-9"
 				/>
 			</FormField>

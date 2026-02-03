@@ -58,6 +58,7 @@ function LoginContent() {
 					</p>
 					{error === "otp_expired" && (
 						<button
+							type="button"
 							onClick={() => router.push("?mode=login")}
 							className="mt-3 text-sm text-red-600 hover:text-red-700 underline"
 						>
