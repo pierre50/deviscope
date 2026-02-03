@@ -15,6 +15,7 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { toast } from "sonner";
 import { apiClient } from "@/lib/api-client";
 
 interface UserContextType {
@@ -24,6 +25,7 @@ interface UserContextType {
 	loading: boolean;
 	setProfile: Dispatch<SetStateAction<UserProfile | null>>;
 	refreshProfile: () => Promise<void>;
+	login: (accessToken: string, refreshToken: string) => Promise<void>;
 	logout: () => void;
 }
 
@@ -80,6 +82,51 @@ export function UserProvider({ children }: { children: ReactNode }) {
 		}
 	}, [logout]);
 
+	const login = useCallback(
+		async (accessToken: string, refreshToken: string) => {
+			try {
+				localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, accessToken);
+				localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, refreshToken);
+
+				const res = await apiClient.get("/profiles/me");
+				if (res?.data) {
+					setProfile(res.data);
+				} else {
+					throw new Error("Profil vide");
+				}
+
+				const projectId = localStorage.getItem(STORAGE_KEYS.TEMP_PROJECT_ID);
+				if (projectId) {
+					try {
+						const result = await apiClient.post(
+							"/projects/migrate-from-session",
+							{
+								projectId,
+							},
+						);
+						if (result.data.id) {
+							toast.success("Vos projets ont été synchronisés");
+							router.push(`/projects/${result.data.id}`);
+						} else {
+							router.push("/dashboard");
+						}
+					} catch (err) {
+						console.warn("Migration failed:", err);
+					}
+
+					localStorage.removeItem(STORAGE_KEYS.TEMP_PROJECT_ID);
+				} else {
+					router.push("/dashboard");
+				}
+			} catch (error: any) {
+				console.error("Login error:", error);
+				logout();
+				throw error;
+			}
+		},
+		[router, logout],
+	);
+
 	const safeRefresh = async () => {
 		if (isRefreshing.current) return;
 		isRefreshing.current = true;
@@ -117,6 +164,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
 				loading,
 				setProfile,
 				refreshProfile,
+				login,
 				logout,
 			}}
 		>

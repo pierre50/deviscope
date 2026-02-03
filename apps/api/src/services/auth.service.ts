@@ -12,7 +12,7 @@ export class AuthService {
 		const { email, password, firstName, lastName, country, region, zipCode } =
 			payload;
 
-		const redirectUrl = `${this.fastify.config.BACKEND_URL}/api/auth/callback`;
+		const redirectUrl = `${this.fastify.config.FRONTEND_URL}/auth/verify-email`;
 
 		const { data: authData, error: authError } =
 			await this.fastify.supabase.auth.signUp({
@@ -107,9 +107,23 @@ export class AuthService {
 		const { error } = await this.fastify.supabase.auth.resetPasswordForEmail(
 			email,
 			{
-				redirectTo: `${origin}/auth/reset-password`,
+				redirectTo: `${origin}/auth/verify-email`,
 			},
 		);
+
+		if (error) throw error;
+		return { success: true };
+	}
+
+	// Dans auth.service.ts
+
+	async sendVerificationEmail(email: string, origin: string) {
+		const { error } = await this.fastify.supabase.auth.signInWithOtp({
+			email,
+			options: {
+				emailRedirectTo: `${origin}/auth/verify-email`,
+			},
+		});
 
 		if (error) throw error;
 		return { success: true };

@@ -1,5 +1,6 @@
 "use client";
 
+import { validatePasswordFrontend } from "@deviscope/shared";
 import { Loader2, Lock } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -17,7 +18,7 @@ import { FormField } from "@/components/ui/FormField";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Separator } from "@/components/ui/Separator";
 import { apiClient } from "@/lib/api-client";
-import { PASSWORD_MIN_LENGTH, validatePassword } from "@/lib/auth-validation";
+import { PasswordRequirements } from "../auth/PasswordRequirement";
 
 export function ChangePasswordDialog() {
 	const [open, setOpen] = useState(false);
@@ -27,9 +28,15 @@ export function ChangePasswordDialog() {
 	const [newPassword, setNewPassword] = useState("");
 	const [confirmPassword, setConfirmPassword] = useState("");
 
-	// Logique de validation
+	// ✅ Validation détaillée du nouveau mot de passe
+	const passwordValidation = validatePasswordFrontend(newPassword);
 	const passwordError =
-		newPassword.length > 0 ? validatePassword(newPassword) : null;
+		newPassword.length > 0
+			? !passwordValidation.isValid
+				? "Le mot de passe ne respecte pas tous les critères"
+				: null
+			: null;
+
 	const passwordsMatch = newPassword === confirmPassword;
 	const confirmError =
 		confirmPassword.length > 0 && !passwordsMatch
@@ -38,8 +45,9 @@ export function ChangePasswordDialog() {
 
 	const canSubmit =
 		currentPassword.length > 0 &&
-		newPassword.length >= PASSWORD_MIN_LENGTH &&
-		passwordsMatch;
+		passwordValidation.isValid &&
+		passwordsMatch &&
+		!isLoading;
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -83,7 +91,7 @@ export function ChangePasswordDialog() {
 					</DialogHeader>
 
 					<div className="space-y-4 py-2">
-						{/* Champ Actuel - Pas d'erreur complexe ici */}
+						{/* Mot de passe actuel */}
 						<FormField label="Mot de passe actuel">
 							<PasswordInput
 								id="currentPassword"
@@ -97,7 +105,7 @@ export function ChangePasswordDialog() {
 						<Separator className="opacity-50" />
 
 						<div className="space-y-4">
-							{/* Nouveau MDP avec FormField générique */}
+							{/* Nouveau mot de passe */}
 							<FormField label="Nouveau mot de passe" error={passwordError}>
 								<PasswordInput
 									id="newPassword"
@@ -106,10 +114,16 @@ export function ChangePasswordDialog() {
 									onChange={(e) => setNewPassword(e.target.value)}
 									error={!!passwordError}
 									className="h-9"
+									placeholder="Au moins 8 caractères"
 								/>
+
+								{/* ✅ Afficher les critères du mot de passe */}
+								{newPassword && (
+									<PasswordRequirements validation={passwordValidation} />
+								)}
 							</FormField>
 
-							{/* Confirmation avec FormField générique */}
+							{/* Confirmation */}
 							<FormField label="Confirmation" error={confirmError}>
 								<PasswordInput
 									id="confirmPassword"
@@ -118,6 +132,7 @@ export function ChangePasswordDialog() {
 									onChange={(e) => setConfirmPassword(e.target.value)}
 									error={!!confirmError}
 									className="h-9"
+									placeholder="Retapez votre nouveau mot de passe"
 								/>
 							</FormField>
 						</div>
@@ -126,7 +141,7 @@ export function ChangePasswordDialog() {
 					<DialogFooter className="pt-2">
 						<Button
 							type="submit"
-							disabled={!canSubmit || isLoading}
+							disabled={!canSubmit}
 							className="w-full sm:w-auto font-bold"
 						>
 							{isLoading && <Loader2 className="h-4 w-4 animate-spin mr-2" />}

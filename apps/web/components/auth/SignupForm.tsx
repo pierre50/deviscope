@@ -1,17 +1,16 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import { validatePasswordFrontend } from "@deviscope/shared";
 import { useState } from "react";
 import { toast } from "sonner";
-
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { apiClient } from "@/lib/api-client";
-import { PASSWORD_MIN_LENGTH, validatePassword } from "@/lib/auth-validation";
 import { IdentityFields } from "./IdentifyFields";
 import { LocationFields } from "./LocationFields";
+import { PasswordRequirements } from "./PasswordRequirement";
 
 export function SignUpForm({
 	onSuccess,
@@ -28,15 +27,22 @@ export function SignUpForm({
 		region: "",
 	});
 
+	// ✅ Utilise juste validatePasswordFrontend de shared
+	const passwordValidation = validatePasswordFrontend(formData.password);
 	const passwordError =
-		formData.password.length > 0 ? validatePassword(formData.password) : null;
+		formData.password.length > 0
+			? !passwordValidation.isValid
+				? "Le mot de passe ne respecte pas tous les critères"
+				: null
+			: null;
+
 	const isEmailValid =
 		formData.email.includes("@") && formData.email.includes(".");
 
 	const canSubmit =
 		formData.email &&
 		isEmailValid &&
-		formData.password.length >= PASSWORD_MIN_LENGTH &&
+		passwordValidation.isValid &&
 		formData.region &&
 		formData.firstName &&
 		formData.lastName;
@@ -72,12 +78,11 @@ export function SignUpForm({
 			onSubmit={handleSubmit}
 			className="space-y-4 animate-in fade-in duration-500"
 		>
-			{/* Note: Pense à passer 'errors' à ces composants si tu veux du rouge dessus aussi */}
 			<IdentityFields formData={formData} setFormData={setFormData} />
 
 			<LocationFields formData={formData} setFormData={setFormData} />
 
-			{/* Email avec FormField */}
+			{/* Email */}
 			<FormField
 				label="Email professionnel"
 				error={
@@ -96,7 +101,7 @@ export function SignUpForm({
 				/>
 			</FormField>
 
-			{/* Password avec FormField + PasswordInput (Remplace PasswordField) */}
+			{/* Password */}
 			<FormField label="Mot de passe" error={passwordError}>
 				<PasswordInput
 					value={formData.password}
@@ -104,9 +109,14 @@ export function SignUpForm({
 						setFormData({ ...formData, password: e.target.value })
 					}
 					error={!!passwordError}
-					placeholder="6 caractères minimum"
+					placeholder="Au moins 8 caractères"
 					className="h-9"
 				/>
+
+				{/* ✅ Afficher les critères du mot de passe */}
+				{formData.password && (
+					<PasswordRequirements validation={passwordValidation} />
+				)}
 			</FormField>
 
 			<Button

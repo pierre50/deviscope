@@ -1,8 +1,6 @@
 "use client";
 
-import { MailCheck } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/Button";
 import {
 	Dialog,
 	DialogContent,
@@ -11,6 +9,7 @@ import {
 	DialogTitle,
 } from "@/components/ui/Dialog";
 import { AuthForm } from "./AuthForm";
+import { VerifyEmailMessage } from "./VerifyEmailMessage";
 
 export function AuthModal({
 	open,
@@ -53,41 +52,14 @@ export function AuthModal({
 
 						<AuthForm
 							defaultMode={defaultMode}
-							onLoginSuccess={() => onOpenChange(false)}
 							onSignupSuccess={handleSignupSuccess}
 						/>
 					</>
 				) : (
-					<div className="py-6 flex flex-col items-center text-center space-y-6">
-						<div className="bg-primary/10 p-4 rounded-full">
-							<MailCheck className="h-12 w-12 text-primary" />
-						</div>
-
-						<div className="space-y-2">
-							<h3 className="text-2xl font-bold tracking-tight">
-								Vérifiez vos emails
-							</h3>
-							<p className="text-slate-500 text-sm leading-relaxed">
-								Un lien de confirmation a été envoyé à <br />
-								<span className="font-semibold text-slate-900">
-									{userEmail}
-								</span>
-								.
-							</p>
-						</div>
-
-						<p className="text-xs text-slate-400 italic">
-							Le projet sera automatiquement créé dès que vous aurez cliqué sur
-							le lien.
-						</p>
-
-						<Button
-							className="w-full rounded-[var(--radius)] py-6 font-bold"
-							onClick={() => onOpenChange(false)}
-						>
-							Fermer
-						</Button>
-					</div>
+					<VerifyEmailMessage
+						email={userEmail}
+						onBack={() => onOpenChange(false)}
+					/>
 				)}
 			</DialogContent>
 		</Dialog>

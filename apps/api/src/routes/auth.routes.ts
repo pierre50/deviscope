@@ -1,19 +1,22 @@
+import {
+	PASSWORD_MIN_LENGTH,
+	PASSWORD_REGEX,
+	VALIDATION_MESSAGES,
+} from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { AuthService } from "@/services/auth.service";
 
-/**
- * Schémas de validation
- */
 const signUpSchema = z.object({
-	email: z.string().email("Email invalide"),
+	email: z.string().email(VALIDATION_MESSAGES.email.invalid),
 	password: z
 		.string()
-		.min(8, "Min 8 caractères")
-		.regex(
-			/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/,
-			"Min 1 majuscule, 1 minuscule, 1 chiffre",
-		),
+		.min(PASSWORD_MIN_LENGTH, VALIDATION_MESSAGES.password.minLength)
+		.regex(PASSWORD_REGEX, VALIDATION_MESSAGES.password.uppercase),
+	firstName: z.string().min(1, VALIDATION_MESSAGES.firstName.required),
+	lastName: z.string().min(1, VALIDATION_MESSAGES.lastName.required),
+	region: z.string().min(1, VALIDATION_MESSAGES.region.required),
+	zipCode: z.string().min(1, VALIDATION_MESSAGES.zipCode.required),
 });
 
 const signInSchema = z.object({
@@ -37,48 +40,6 @@ const forgotPasswordSchema = z.object({
 
 export async function authRoutes(fastify: FastifyInstance) {
 	const authService = new AuthService(fastify);
-
-	/**
-	 * GET /callback - OAuth callback
-	 */
-	fastify.get<{ Querystring: { code?: string; error?: string } }>(
-		"/callback",
-		async (request, reply) => {
-			const { code, error } = request.query;
-
-			// ✅ Vérifier les erreurs OAuth
-			if (error) {
-				return reply.redirect(
-					`${fastify.config.FRONTEND_URL}/login?error=${error}`,
-				);
-			}
-
-			if (!code) {
-				return reply.redirect(
-					`${fastify.config.FRONTEND_URL}/login?error=no_code`,
-				);
-			}
-
-			try {
-				const { accessToken, refreshToken } =
-					await authService.exchangeCodeForSession(code);
-
-
-				const frontendUrl = new URL(
-					`${fastify.config.FRONTEND_URL}/auth/session`,
-				);
-				frontendUrl.searchParams.set("access_token", accessToken);
-				frontendUrl.searchParams.set("refresh_token", refreshToken);
-
-				return reply.redirect(frontendUrl.toString());
-			} catch (error: any) {
-				fastify.log.error(error);
-				return reply.redirect(
-					`${fastify.config.FRONTEND_URL}/login?error=auth_failed`,
-				);
-			}
-		},
-	);
 
 	/**
 	 * POST /signup - Créer un compte
@@ -254,6 +215,41 @@ export async function authRoutes(fastify: FastifyInstance) {
 
 				return reply.status(400).send({
 					message: "Erreur lors de la mise à jour du mot de passe",
+				});
+			}
+		},
+	);
+
+	/**
+	 * POST /resend-verification-email - Renvoyer un lien de vérification
+	 * ✅ Pour les utilisateurs qui n'ont pas encore vérifié leur email
+	 */
+	fastify.post<{ Body: z.infer<typeof forgotPasswordSchema> }>(
+		"/resend-verification-email",
+		async (request, reply) => {
+			const validation = forgotPasswordSchema.safeParse(request.body);
+
+			if (!validation.success) {
+				return reply.status(400).send({
+					message: "Erreur de validation",
+					errors: validation.error.flatten().fieldErrors,
+				});
+			}
+
+			try {
+				const origin = request.headers.origin || fastify.config.FRONTEND_URL;
+
+				// ✅ Envoyer un lien de vérification (pas de reset password)
+				await authService.sendVerificationEmail(validation.data.email, origin);
+
+				return reply.status(200).send({
+					success: true,
+					message: "Lien de vérification envoyé",
+				});
+			} catch (error: any) {
+				fastify.log.error(error);
+				return reply.status(500).send({
+					message: "Erreur lors de l'envoi du lien",
 				});
 			}
 		},

@@ -1,18 +1,15 @@
 "use client";
 
-import type { Project } from "@deviscope/shared";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { LoginForm } from "./LoginForm";
 import { SignUpForm } from "./SignupForm";
 
 interface AuthFormProps {
-	onLoginSuccess?: (project?: Project) => void;
 	onSignupSuccess?: (email: string) => void;
 	defaultMode?: "login" | "signup";
 }
 export function AuthForm({
-	onLoginSuccess,
 	onSignupSuccess,
 	defaultMode = "login",
 }: AuthFormProps) {
@@ -21,7 +18,7 @@ export function AuthForm({
 	return (
 		<div className="space-y-6">
 			{mode === "login" ? (
-				<LoginForm onSuccess={(project) => onLoginSuccess?.(project)} />
+				<LoginForm />
 			) : (
 				<SignUpForm onSuccess={(email) => onSignupSuccess?.(email)} />
 			)}

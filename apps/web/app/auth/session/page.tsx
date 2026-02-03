@@ -8,7 +8,9 @@ import { apiClient } from "@/lib/api-client";
 export default function AuthSessionPage() {
 	useEffect(() => {
 		const handleAuthCallback = async () => {
-			const params = new URLSearchParams(window.location.search);
+			const hash = window.location.hash.substring(1);
+			const params = new URLSearchParams(hash);
+
 			const accessToken = params.get("access_token");
 			const refreshToken = params.get("refresh_token");
 
@@ -18,7 +20,7 @@ export default function AuthSessionPage() {
 			}
 
 			localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, accessToken);
-			localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, refreshToken);
+			localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, refreshToken); 
 
 			const projectId = localStorage.getItem(STORAGE_KEYS.TEMP_PROJECT_ID);
 
