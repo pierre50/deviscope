@@ -1,3 +1,4 @@
+import { APP_CONFIG } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import { Resend } from "resend";
 
@@ -18,7 +19,7 @@ export class MailService {
 
 		await this.resend.emails.send({
 			from: "Contact Deviscope <noreply@deviscope.fr>",
-			to: "contact@deviscope.fr",
+			to: APP_CONFIG.SUPPORT_EMAIL,
 			replyTo: email,
 			subject: `[Contact] ${subject}`,
 			html: `

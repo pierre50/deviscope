@@ -1,6 +1,6 @@
 "use client";
 
-import { FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
+import { APP_CONFIG, FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import {
@@ -99,8 +99,7 @@ const faqCategories = [
 			{
 				id: "change-email",
 				question: "Je peux changer mon email ?",
-				answer:
-					"Pour le moment, le changement d'email n'est pas disponible directement. Contactez-nous à contact@deviscope.fr si vous avez besoin de modifier votre adresse email associée au compte.",
+				answer: `Pour le moment, le changement d'email n'est pas disponible directement. Contactez-nous à ${APP_CONFIG.SUPPORT_EMAIL} si vous avez besoin de modifier votre adresse email associée au compte.`,
 			},
 			{
 				id: "delete-account",
@@ -162,8 +161,26 @@ const faqCategories = [
 			{
 				id: "contact-support",
 				question: "Comment contacter le support ?",
+				answer: `Vous pouvez nous écrire à ${APP_CONFIG.SUPPORT_EMAIL} ou utiliser le formulaire de contact dans l'app (Paramètres > Support). Nous répondons en 24-48h. Pour les urgences, mettez 'URGENT' en objet de votre email.`,
+			},
+		],
+	},
+	APP_CONFIG.IS_BETA && {
+		id: "beta-status",
+		title: "À propos",
+		icon: "ℹ️",
+		questions: [
+			{
+				id: "is-beta",
+				question: "Deviscope est-il en version stable ?",
 				answer:
-					"Vous pouvez nous écrire à contact@deviscope.fr ou utiliser le formulaire de contact dans l'app (Paramètres > Support). Nous répondons en 24-48h. Pour les urgences, mettez 'URGENT' en objet de votre email.",
+					"Non, Deviscope est actuellement en phase bêta/développement. Les fonctionnalités, les tarifs et l'interface peuvent changer à tout moment. Nous vous recommandons de ne pas dépendre entièrement de ce service pour des données critiques. Nous travaillons continuellement pour améliorer l'application.",
+			},
+			{
+				id: "data-loss",
+				question: "Mes données peuvent-elles être supprimées ?",
+				answer:
+					"En phase bêta, vos données peuvent être affectées lors de mises à jour majeures ou de changements d'infrastructure. Nous vous recommandons de télécharger régulièrement vos rapports PDF en cas de besoin de conservation à long terme.",
 			},
 		],
 	},
@@ -174,6 +191,7 @@ export default function FAQPage() {
 
 	// Filter based on search
 	const filteredCategories = faqCategories
+		.filter(Boolean)
 		.map((cat) => ({
 			...cat,
 			questions: cat.questions.filter(

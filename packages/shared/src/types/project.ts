@@ -195,6 +195,7 @@ export interface ProjectAnalysis {
 	type: ProjectAnalysisType;
 	data?: any;
 	metadata?: any;
+	groupId: string;
 	createdAt: string;
 }
 

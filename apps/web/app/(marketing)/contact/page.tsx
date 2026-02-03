@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_CONFIG } from "@deviscope/shared";
 import { CheckCircle2, Mail, MessageSquare } from "lucide-react";
 import { ContactForm } from "@/components/public/ContactForm";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -79,10 +80,10 @@ export default function ContactPage() {
 									<Mail size={18} />
 								</div>
 								<a
-									href="mailto:contact@deviscope.fr"
+									href={`mailto:${APP_CONFIG.SUPPORT_EMAIL}`}
 									className="text-sm hover:text-primary font-medium"
 								>
-									contact@deviscope.fr
+									{APP_CONFIG.SUPPORT_EMAIL}
 								</a>
 							</div>
 							<div className="flex items-center gap-4 text-slate-600">
@@ -110,10 +111,10 @@ export default function ContactPage() {
 								<p>
 									<strong>🚨 Urgent :</strong> Écrivez directement à{" "}
 									<a
-										href="mailto:contact@deviscope.fr?subject=URGENT"
+										href={`mailto:${APP_CONFIG.SUPPORT_EMAIL}?subject=URGENT`}
 										className="font-bold underline hover:no-underline"
 									>
-										contact@deviscope.fr
+										{APP_CONFIG.SUPPORT_EMAIL}
 									</a>{" "}
 									en mettant "URGENT" en objet.
 								</p>

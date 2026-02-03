@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_CONFIG } from "@deviscope/shared";
 import { Globe, Mail, User } from "lucide-react";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -47,7 +48,7 @@ export default function MentionsLegalesPage() {
 							<Mail className="mx-auto text-primary" size={24} />
 							<h3 className="font-bold text-sm">Contact</h3>
 							<p className="text-[10px] text-muted-foreground">
-								contact@deviscope.fr
+								{APP_CONFIG.SUPPORT_EMAIL}
 							</p>
 						</CardContent>
 					</Card>
@@ -65,7 +66,7 @@ export default function MentionsLegalesPage() {
 						</p>
 						<p>
 							<span className="font-semibold">Email :</span>{" "}
-							contact@deviscope.fr
+							{APP_CONFIG.SUPPORT_EMAIL}
 						</p>
 					</section>
 
@@ -175,7 +176,8 @@ export default function MentionsLegalesPage() {
 						<p>
 							Vous disposez d'un droit d'accès, de rectification et de
 							suppression de vos données conformément au RGPD. Pour exercer ces
-							droits, veuillez contacter <strong>contact@deviscope.fr</strong>.
+							droits, veuillez contacter{" "}
+							<strong>{APP_CONFIG.SUPPORT_EMAIL}</strong>.
 						</p>
 					</section>
 
@@ -214,8 +216,9 @@ export default function MentionsLegalesPage() {
 						</h2>
 						<p>
 							Si vous constatez un contenu illégal ou une violation des droits,
-							veuillez le signaler à <strong>contact@deviscope.fr</strong> au
-							plus tôt. Nous traiterons votre demande dans les meilleurs délais.
+							veuillez le signaler à <strong>{APP_CONFIG.SUPPORT_EMAIL}</strong>{" "}
+							au plus tôt. Nous traiterons votre demande dans les meilleurs
+							délais.
 						</p>
 					</section>
 				</div>

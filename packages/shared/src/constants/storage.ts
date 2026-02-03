@@ -4,3 +4,10 @@ export const STORAGE_KEYS = {
 	REFRESH_TOKEN: "supabase.refresh_token",
 	SESSION_ID: "session_id",
 } as const;
+
+export const APP_CONFIG = {
+	IS_BETA: true,
+	BETA_MESSAGE:
+		"Deviscope est en phase bêta. Les fonctionnalités et tarifs peuvent changer.",
+	SUPPORT_EMAIL: "contact@deviscope.fr",
+} as const;

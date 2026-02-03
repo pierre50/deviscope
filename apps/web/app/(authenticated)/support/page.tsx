@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_CONFIG } from "@deviscope/shared";
 import { HelpCircle, Mail, MessageSquare } from "lucide-react";
 import { ContactForm } from "@/components/public/ContactForm";
 import { Button } from "@/components/ui/Button";
@@ -41,7 +42,7 @@ export default function SupportPage() {
 					<InfoCard
 						icon={<Mail className="text-primary" size={20} />}
 						title="Email"
-						desc="contact@deviscope.fr"
+						desc={APP_CONFIG.SUPPORT_EMAIL}
 						bgColor="bg-primary/10"
 					/>
 					<InfoCard

@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_CONFIG } from "@deviscope/shared";
 import { LayoutDashboard, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { NavUser } from "@/components/dashboard/NavUser";
@@ -72,6 +73,20 @@ export default function AuthenticatedLayout({
 								<ProjectList />
 							</SidebarGroup>
 						</SidebarContent>
+						{APP_CONFIG.IS_BETA && (
+							<div className="px-4 py-3 border-t">
+								<a
+									href="/faq#is-beta"
+									className="flex items-center gap-2 px-3 py-2 text-xs text-amber-700 bg-amber-50 rounded-[var(--radius)] hover:bg-amber-100 transition-colors font-medium group-data-[collapsible=icon]:justify-center"
+								>
+									<span>🚧</span>
+									<span className="group-data-[collapsible=icon]:hidden">
+										Version Bêta
+									</span>
+								</a>
+							</div>
+						)}
+
 						<NavUser />
 					</Sidebar>
 					<div className="flex flex-col w-full min-h-screen">

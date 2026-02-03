@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_CONFIG } from "@deviscope/shared";
 import { EyeOff, Lock, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -252,7 +253,7 @@ export default function PrivacyPage() {
 						</ul>
 						<p className="text-sm mt-3">
 							Pour exercer ces droits, contactez-nous à{" "}
-							<strong>contact@deviscope.fr</strong>.
+							<strong>{APP_CONFIG.SUPPORT_EMAIL}</strong>.
 						</p>
 					</section>
 
