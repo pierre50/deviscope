@@ -73,7 +73,6 @@ export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 				await deleteFile(message.fileData.id);
 			} catch (error) {
 				console.error("Erreur suppression fichier:", error);
-				return;
 			}
 		}
 
