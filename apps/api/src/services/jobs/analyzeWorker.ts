@@ -453,7 +453,7 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 			const projectService = new ProjectService(fastify);
 
 			let result: any;
-			if (USE_FAKE) {
+			if (USE_FAKE && fastify.config.NODE_ENV !== "production") {
 				if (type === "simulation") {
 					result = {
 						analysis: { ...FAKE_SIMULATION, userId, projectId },
