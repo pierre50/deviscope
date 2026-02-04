@@ -41,6 +41,7 @@ export function ProjectProvider({
 		isWaiting,
 		fetchJobs,
 		completedResult,
+		setCompletedResult,
 	} = useProjectJobs(project, setAnalyses);
 
 	const canCreateAnalysis = useMemo(() => {
@@ -121,6 +122,7 @@ export function ProjectProvider({
 		setJobs,
 		setFiles,
 		setAnalyses,
+		setCompletedResult,
 		loading,
 		refreshProject,
 		refreshJobs: fetchJobs,

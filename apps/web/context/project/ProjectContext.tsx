@@ -23,6 +23,9 @@ export type ProjectContextType = {
 	setJobs: React.Dispatch<React.SetStateAction<ProjectJob[]>>;
 	setFiles: React.Dispatch<React.SetStateAction<ProjectFile[]>>;
 	setAnalyses: React.Dispatch<React.SetStateAction<ProjectAnalysis[]>>;
+	setCompletedResult: React.Dispatch<
+		React.SetStateAction<ProjectJobResult | null>
+	>;
 	loading: boolean;
 	canCreateAnalysis: boolean;
 	refreshProject: () => Promise<void>;
@@ -51,6 +54,7 @@ export const fallbackProjectContext: ProjectContextType = {
 	setJobs: () => {},
 	setFiles: () => {},
 	setAnalyses: () => {},
+	setCompletedResult: () => {},
 	loading: false,
 	canCreateAnalysis: true,
 	refreshProject: async () => {},
@@ -58,6 +62,7 @@ export const fallbackProjectContext: ProjectContextType = {
 	refreshFiles: async () => {},
 	refreshAnalyses: async () => {},
 	isUpdating: false,
+
 	updateProject: async () => {
 		throw new Error("ProjectProvider not found");
 	},

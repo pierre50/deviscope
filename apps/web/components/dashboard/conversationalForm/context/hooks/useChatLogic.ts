@@ -73,6 +73,7 @@ export const useChatLogic = ({
 
 	const resolveNextStep = (
 		currentStepId: StepId,
+		answers: ProjectAnswers,
 		groupAnswers: ProjectGroupAnswers,
 		path: StepId[],
 		value: any,
@@ -85,6 +86,8 @@ export const useChatLogic = ({
 		if (nextStep === "LOCATION_CHECK") {
 			if (!profile) {
 				return "LOCATION_UPDATE";
+			} else if (hasLocationStep(answers)) {
+				return "ANALYZE_CONFIRM";
 			}
 		}
 
@@ -311,6 +314,7 @@ export const useChatLogic = ({
 
 		let targetStep = resolveNextStep(
 			currentStep,
+			answers,
 			currentGroupAnswers,
 			path,
 			value,

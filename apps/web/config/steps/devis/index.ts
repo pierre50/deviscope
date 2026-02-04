@@ -7,6 +7,6 @@ export const devisSteps: Partial<Record<string, StepConfig>> = {
 			"Téléversez un ou plusieurs fichiers concernant ce devis : PDF du devis, photos du devis papier, photos des travaux ou documents annexes.",
 		inputMode: "file-only",
 		actionLabel: "J'ai terminer",
-		nextStep: "ANALYZE_CONFIRM",
+		nextStep: "LOCATION_CHECK",
 	},
 };

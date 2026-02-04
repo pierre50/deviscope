@@ -20,11 +20,6 @@ export const useProjectJobs = (
 	const analyzeJob = useMemo(() => jobs?.[0], [jobs]);
 	const isAnalyzing = !!analyzeJob;
 
-	// Store pending promises by job ID so we can resolve them even after remount
-	const pendingWaiters = useRef<
-		Map<string, ((value: ProjectJobResult) => void)[]>
-	>(new Map());
-
 	useJobsProgress({ jobs, setJobs, project });
 
 	const fetchJobs = useCallback(async () => {
@@ -56,19 +51,11 @@ export const useProjectJobs = (
 
 				const result: ProjectJobResult = { analysis, autoComparison };
 
-				// Store the result persistently
 				setCompletedResult(result);
 
 				setAnalyses((prev) =>
 					[analysis, autoComparison, ...prev].filter(Boolean),
 				);
-
-				// Resolve ALL pending waiters for this job
-				const waiters = pendingWaiters.current.get(job.id) || [];
-				waiters.forEach((resolve) => {
-					resolve(result);
-				});
-				pendingWaiters.current.delete(job.id);
 
 				setIsWaiting(false);
 				setJobs([]);
@@ -76,7 +63,6 @@ export const useProjectJobs = (
 				console.error("Error finalizing analysis:", err);
 				toast.error("Erreur lors de la finalisation");
 
-				pendingWaiters.current.delete(job.id);
 				setIsWaiting(false);
 			}
 		},
@@ -98,5 +84,6 @@ export const useProjectJobs = (
 		isWaiting,
 		fetchJobs,
 		completedResult,
+		setCompletedResult,
 	};
 };

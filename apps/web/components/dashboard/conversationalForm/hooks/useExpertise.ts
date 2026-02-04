@@ -18,6 +18,7 @@ export const useExpertise = () => {
 		project,
 		completedResult,
 		isAnalyzing,
+		setCompletedResult,
 	} = useProject();
 	const {
 		category,
@@ -100,7 +101,6 @@ export const useExpertise = () => {
 			value: "ANALYZE_DONE",
 			messages: newMessages,
 		});
-
 		toast.success("Expertise terminée !");
 	};
 
@@ -120,6 +120,7 @@ export const useExpertise = () => {
 	useEffect(() => {
 		if (completedResult && !isAnalyzing) {
 			handleCompleteAnalysis(completedResult);
+			setCompletedResult(null);
 		}
 	}, [completedResult, isAnalyzing]);
 
