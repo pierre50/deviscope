@@ -331,8 +331,8 @@ export class ProjectService {
 	async deleteProjectFile(
 		projectId: string,
 		fileId: string,
-		userId: string | null, // ✅ Peut être null
-		sessionId: string, // ✅ Pour vérification propriété
+		userId: string | null,
+		sessionId: string,
 	) {
 		let fileQuery = this.fastify.supabase
 			.from("project_files")

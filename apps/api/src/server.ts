@@ -41,8 +41,8 @@ const schema = {
 		"COOKIE_SECRET",
 	],
 	properties: {
-		BACKEND_URL: { type: "string", default: "http://localhost:3002" },
-		FRONTEND_URL: { type: "string", default: "http://localhost:3000" },
+		BACKEND_URL: { type: "string", default: "https://api.deviscope.fr" },
+		FRONTEND_URL: { type: "string", default: "https://www.deviscope.fr" },
 		SUPABASE_URL: { type: "string" },
 		SUPABASE_ANON_KEY: { type: "string" },
 		SUPABASE_SERVICE_ROLE_KEY: { type: "string" },
