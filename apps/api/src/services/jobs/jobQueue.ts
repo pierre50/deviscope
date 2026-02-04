@@ -11,18 +11,19 @@ export interface AnalyzeJobData {
 	projectId: string;
 	userId: string;
 	chatState: ChatState;
+	currentStep: string;
 	type: ProjectAnalysisType;
 	category: ProjectCategory;
 }
 
 export interface JobResult {
 	jobId: string;
-	status: "pending" | "processing" | "completed" | "failed";
+	status: string;
 	progress: number;
 	createdAt?: Date;
 	completedAt?: Date;
 	error?: any;
-	data?: any;
+	result?: any;
 }
 
 let fastifyInstance: FastifyInstance;
@@ -58,12 +59,12 @@ export async function getJobStatus(jobId: string): Promise<JobResult> {
 		const job = await analyzeQueue.getJob(Number(jobId));
 
 		if (job) {
-			const state = await job.getState();
+			const statusKey = job.data.currentStep || "START";
 			return {
 				jobId: job.id.toString(),
-				status: state as any,
+				status: statusKey as any,
 				progress: job.progress(),
-				data: job.returnvalue,
+				result: job.returnvalue,
 			};
 		}
 
@@ -86,6 +87,7 @@ export async function getJobStatus(jobId: string): Promise<JobResult> {
 			jobId,
 			progress: record.data.progress,
 			status: record.data.status,
+			result: record.data.result,
 		};
 	} catch (err) {
 		fastifyInstance.log.error({ err }, `getJobStatus error:`);

@@ -16,7 +16,6 @@ export const useExpertise = () => {
 	const {
 		refreshJobs,
 		project,
-		waitForAnalysis,
 		completedResult,
 		isAnalyzing,
 	} = useProject();
@@ -110,18 +109,7 @@ export const useExpertise = () => {
 
 		try {
 			toast.info("Analyse lancée...");
-
-			// 1. Create the job FIRST
-			const jobId = await createAnalysisJob();
-
-			// 2. THEN start waiting with the job ID
-			const analysisPromise = waitForAnalysis(jobId);
-
-			// 3. Wait for the job to complete
-			const result = await analysisPromise;
-
-			// 4. All done! Process the final result
-			handleCompleteAnalysis(result);
+			await createAnalysisJob();
 		} catch (err) {
 			console.error("Expertise error:", err);
 			toast.error("Impossible de lancer ou de terminer l'analyse");

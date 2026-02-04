@@ -46,7 +46,7 @@ export const useJobsProgress = ({
 				});
 
 				const allDone = results.every(
-					(r) => r.data.status === "completed" || r.data.status === "failed",
+					(r) => r.data.status === "COMPLETED" || r.data.status === "ERROR",
 				);
 
 				if (!allDone) {

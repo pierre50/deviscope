@@ -283,7 +283,6 @@ export class ProjectService {
 		fileName: string,
 		mimeType: string,
 		size: number,
-		baseUrl: string,
 		groupId: string | null,
 	) {
 		const fileId = crypto.randomUUID();
@@ -300,8 +299,7 @@ export class ProjectService {
 
 		if (uploadError) throw uploadError;
 
-		const cleanBaseUrl = baseUrl.replace(/\/$/, "");
-		const proxyUrl = `${cleanBaseUrl}/api/projects/${project.id}/files/${fileId}/view`;
+		const proxyUrl = `/projects/${project.id}/files/${fileId}/view`;
 
 		const { data: dbFile, error: dbError } = await this.fastify.supabase
 			.from("project_files")
@@ -424,7 +422,6 @@ export class ProjectService {
 		userId: string,
 		projectId: string,
 	) {
-		// ✅ Vérifier que le projet appartient bien à cette session
 		const { data: project } = await this.fastify.supabase
 			.from("projects")
 			.select("id")
@@ -437,7 +434,6 @@ export class ProjectService {
 			throw new Error("Projet non trouvé ou n'appartient pas à cette session");
 		}
 
-		// ✅ Mettre à jour UNIQUEMENT ce projet
 		await this.fastify.supabase
 			.from("projects")
 			.update({ user_id: userId })
@@ -445,7 +441,6 @@ export class ProjectService {
 			.eq("session_id", sessionId)
 			.is("user_id", null);
 
-		// ✅ Mettre à jour les fichiers de CE projet
 		const { data: files } = await this.fastify.supabase
 			.from("project_files")
 			.select("id, storage_path")
@@ -458,7 +453,6 @@ export class ProjectService {
 				const oldPath = file.storage_path;
 				const newPath = oldPath.replace(`sessions/${sessionId}/`, `${userId}/`);
 
-				// ✅ Copier le fichier en Storage
 				const { data: fileContent } = await this.fastify.supabase.storage
 					.from("projects")
 					.download(oldPath);
@@ -469,13 +463,11 @@ export class ProjectService {
 						.upload(newPath, fileContent, { upsert: true });
 				}
 
-				// ✅ Mettre à jour la BD
 				await this.fastify.supabase
 					.from("project_files")
 					.update({ user_id: userId, session_id: null, storage_path: newPath })
 					.eq("id", file.id);
 
-				// ✅ Supprimer l'ancien fichier
 				await this.fastify.supabase.storage.from("projects").remove([oldPath]);
 			}
 		}
@@ -521,7 +513,6 @@ export class ProjectService {
 			.select("*")
 			.eq("project_id", projectId)
 			.is("processed_at", null)
-			.in("status", ["pending", "processing", "completed"])
 			.order("created_at", { ascending: false });
 
 		if (error) throw error;
@@ -582,6 +573,7 @@ export class ProjectService {
 			chatState: context.chatState,
 			type: context.type,
 			category: context.category,
+			currentStep: "START",
 		});
 
 		const { data: jobRecord, error } = await this.fastify.supabase
@@ -589,7 +581,7 @@ export class ProjectService {
 			.insert({
 				project_id: id,
 				type: context.type,
-				status: "pending",
+				status: "START",
 				progress: 0,
 				job_id: job,
 			})
@@ -609,7 +601,7 @@ export class ProjectService {
 			chatState: ChatState;
 			type: ProjectAnalysisType;
 			category: ProjectCategory;
-			onProgress: (progress: number, status?: string) => Promise<void>;
+			onProgress: (status: string) => Promise<void>;
 		},
 	) {
 		await this.verifyProjectOwnership(projectId, userId);
@@ -620,45 +612,54 @@ export class ProjectService {
 			throw new Error("Erreur lors de l'analyse la categorie et manquante");
 		}
 
-		if (onProgress) {
-			await onProgress(20);
-		}
+		onProgress("DATA_FETCH");
+		const history = await this.extractChatHistory(chatState);
+		const files = await this.extractFileContent(
+			chatState.messages,
+			chatState.activeGroupId,
+			projectId,
+		);
+		const postalCode =
+			chatState.answers[chatState.activeGroupId]?.["LOCATION_UPDATE"]?.[0] ||
+			chatState.answers[chatState.activeGroupId]?.["LOCATION_CHECK"]?.[0];
 
 		let aiResult: any;
 		switch (type) {
 			case "simulation": {
-				const { history, fileContents, pastAnalyses, postalCode } =
-					await this.prepareSimulationContext(chatState, projectId, userId);
+				const { pastAnalyses } = await this.prepareSimulationContext(
+					chatState,
+					projectId,
+					userId,
+				);
 
-				aiResult = await this.aiService.generateSimulation({
-					category,
-					history,
-					files: fileContents,
-					pastAnalyses,
-					postalCode,
-				});
-
-				if (onProgress) {
-					await onProgress(60);
-				}
-
+				aiResult = await this.aiService.generateSimulation(
+					{
+						category,
+						history,
+						files,
+						pastAnalyses,
+						postalCode,
+					},
+					onProgress,
+				);
 				break;
 			}
 			case "quote_analysis": {
-				const { history, simulationResult, quoteFiles } =
-					await this.prepareQuoteAnalysisContext(chatState, projectId, userId);
+				const { simulationResult } = await this.prepareQuoteAnalysisContext(
+					chatState,
+					projectId,
+					userId,
+				);
 
-				aiResult = await this.aiService.generateQuoteAnalysis({
-					category,
-					history,
-					simulation: simulationResult,
-					files: quoteFiles,
-				});
-
-				if (onProgress) {
-					await onProgress(60);
-				}
-
+				aiResult = await this.aiService.generateQuoteAnalysis(
+					{
+						category,
+						history,
+						simulation: simulationResult,
+						files,
+					},
+					onProgress,
+				);
 				break;
 			}
 			default:
@@ -669,6 +670,7 @@ export class ProjectService {
 			throw new Error("Erreur lors de l'analyse problème avec l'IA");
 		}
 
+		onProgress("SAVE_ANALYSIS");
 		const { data: analysis, error: analysisError } = await this.fastify.supabase
 			.from("project_analyses")
 			.insert({
@@ -709,11 +711,13 @@ export class ProjectService {
 			);
 
 			try {
+				onProgress?.("Comparaison des analyses");
 				const autoComparison = await this.aiService.generateComparison({
 					category,
 					...comparisonContext,
 				});
 
+				onProgress("SAVE_COMPARISON");
 				const { data: newAnalysisComparison, error: analysisError } =
 					await this.fastify.supabase
 						.from("project_analyses")
@@ -906,26 +910,11 @@ export class ProjectService {
 		projectId: string,
 		userId: string,
 	): Promise<SimulationContext> => {
-		const { activeGroupId, answers } = chatState;
-		const postalCode =
-			answers[activeGroupId]?.["LOCATION_UPDATE"]?.[0] ||
-			answers[activeGroupId]?.["LOCATION_CHECK"]?.[0];
-		const history = this.extractChatHistory(chatState);
-
-		const fileContents = await this.extractFileContent(
-			chatState.messages,
-			chatState.activeGroupId,
-			projectId,
-		);
-
 		const pastAnalyses = await this.getProjectAnalyses(projectId, userId, {
 			type: "quote_analysis",
 		});
 
 		return {
-			postalCode,
-			history,
-			fileContents,
 			pastAnalyses,
 		};
 	};
@@ -935,9 +924,6 @@ export class ProjectService {
 		projectId: string,
 		userId: string,
 	): Promise<QuoteAnalysisContext> => {
-		const { messages, activeGroupId } = chatState;
-		const history = this.extractChatHistory(chatState);
-
 		const lastSimulationResults = await this.getProjectAnalyses(
 			projectId,
 			userId,
@@ -947,16 +933,8 @@ export class ProjectService {
 			},
 		);
 
-		const quoteFiles = await this.extractFileContent(
-			messages,
-			activeGroupId,
-			projectId,
-		);
-
 		return {
-			history,
 			simulationResult: lastSimulationResults?.[0] || null,
-			quoteFiles,
 		};
 	};
 

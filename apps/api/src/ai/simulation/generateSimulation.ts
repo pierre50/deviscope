@@ -8,6 +8,7 @@ import { analyzeVisualContext } from "./analyzeVisualContext";
 export async function generateSimulation(
 	context: AIContext,
 	apis: { openai: OpenAI },
+	onProgress: (status: string) => Promise<void>,
 ) {
 	const { openai } = apis;
 	// 1️⃣ Analyse visuelle si images présentes
@@ -27,6 +28,8 @@ export async function generateSimulation(
 	// 1️⃣ Analyse visuelle si images présentes + AVEC la description
 	let visualAnalysis = null;
 	if (images.length > 0) {
+		onProgress("FILE_ANALYSIS");
+
 		try {
 			visualAnalysis = await analyzeVisualContext(
 				images,
@@ -38,6 +41,8 @@ export async function generateSimulation(
 			console.warn("Analyse visuelle échouée, continue sans:", error);
 		}
 	}
+
+	onProgress("SIMULATION_GEN");
 
 	const textFromFiles = (context.files || [])
 		.filter((f) => f.type === "text")
@@ -86,6 +91,5 @@ INSTRUCTIONS :
 	if (!content) throw new Error("Simulation échouée");
 
 	const result = JSON.parse(content);
-
 	return normalizeSimulationResult(result, visualAnalysis, context);
 }

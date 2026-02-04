@@ -40,31 +40,6 @@ export const useProjectJobs = (
 		}
 	}, [project?.id, profile]);
 
-	const waitForAnalysis = useCallback(
-		(jobId?: string): Promise<ProjectJobResult> => {
-			return new Promise<ProjectJobResult>((resolve) => {
-				// If we already have a completed result, resolve immediately
-				if (completedResult) {
-					resolve(completedResult);
-					return;
-				}
-
-				// Otherwise, register this resolver to be called when job completes
-				const targetJobId = jobId || analyzeJob?.id;
-				if (!targetJobId) {
-					throw new Error("No active job to wait for");
-				}
-
-				if (!pendingWaiters.current.has(targetJobId)) {
-					pendingWaiters.current.set(targetJobId, []);
-				}
-				pendingWaiters.current.get(targetJobId)!.push(resolve);
-				setIsWaiting(true);
-			});
-		},
-		[completedResult, analyzeJob?.id],
-	);
-
 	const handleAnalysisComplete = useCallback(
 		async (job: ProjectJob) => {
 			if (!project?.id) return;
@@ -110,7 +85,7 @@ export const useProjectJobs = (
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll needs to trigger whenever messages array updates
 	useEffect(() => {
-		if (analyzeJob?.status === "completed") {
+		if (analyzeJob?.status === "COMPLETED") {
 			handleAnalysisComplete(analyzeJob);
 		}
 	}, [analyzeJob?.status, analyzeJob?.id]);
@@ -122,7 +97,6 @@ export const useProjectJobs = (
 		isAnalyzing,
 		isWaiting,
 		fetchJobs,
-		waitForAnalysis,
 		completedResult,
 	};
 };

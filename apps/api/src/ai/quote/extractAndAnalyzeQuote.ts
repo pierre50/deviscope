@@ -3,6 +3,10 @@ import type OpenAI from "openai";
 import { buildExpertSystemPrompt } from "../prompts/buildExpertPrompt";
 
 export async function extractAndAnalyzeQuote(ctx: AIContext, openai: OpenAI) {
+	if (!ctx.files?.length) {
+		throw Error("Fichier requis pour une analyse de devis");
+	}
+
 	const text = ctx.files
 		.filter((f) => f.type === "text")
 		.map((f) => f.value)

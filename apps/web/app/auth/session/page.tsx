@@ -2,7 +2,6 @@
 
 import { STORAGE_KEYS } from "@deviscope/shared";
 import { useEffect } from "react";
-import { toast } from "sonner";
 import { apiClient } from "@/lib/api-client";
 
 export default function AuthSessionPage() {
@@ -20,7 +19,7 @@ export default function AuthSessionPage() {
 			}
 
 			localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, accessToken);
-			localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, refreshToken); 
+			localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, refreshToken);
 
 			const projectId = localStorage.getItem(STORAGE_KEYS.TEMP_PROJECT_ID);
 
@@ -29,7 +28,6 @@ export default function AuthSessionPage() {
 					await apiClient.post("/projects/migrate-from-session", {
 						projectId,
 					});
-					toast.success("Vos projets ont été synchronisés");
 				} catch (error) {
 					console.warn("Migration failed:", error);
 				}

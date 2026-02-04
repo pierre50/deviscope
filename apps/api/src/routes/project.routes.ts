@@ -17,12 +17,9 @@ import { getJobStatus } from "@/services/jobs/jobQueue";
 import { ProfileService } from "@/services/profile.service";
 import { ProjectService } from "@/services/project.service";
 
-//import { ScraperService } from "@/services/scraper.service";
-
 export async function projectRoutes(fastify: FastifyInstance) {
 	const projectService = new ProjectService(fastify);
 	const profileService = new ProfileService(fastify);
-	//const scraperService = new ScraperService(fastify);
 
 	// ===== Routes publiques (pas d'authentification requise) =====
 
@@ -166,7 +163,6 @@ export async function projectRoutes(fastify: FastifyInstance) {
 					data.filename,
 					data.mimetype,
 					buffer.length,
-					fastify.config.BACKEND_URL,
 					groupId,
 				);
 
@@ -378,35 +374,10 @@ export async function projectRoutes(fastify: FastifyInstance) {
 			const { jobId } = request.params;
 
 			try {
-				const status = await getJobStatus(jobId);
-
-				const base = {
-					jobId: status.jobId,
-					progress: status.progress,
-				};
-
-				if (status.status === "completed") {
-					return reply.status(200).send({
-						data: {
-							...base,
-							status: "completed",
-							completedAt: status.completedAt,
-							result: status.data,
-						},
-					});
-				}
-
-				if (status.status === "failed") {
-					return reply.status(400).send({
-						data: {
-							...base,
-							status: "failed",
-						},
-					});
-				}
+				const jobStatus = await getJobStatus(jobId);
 
 				return reply.status(200).send({
-					data: base,
+					data: jobStatus,
 				});
 			} catch (error: any) {
 				return reply.status(404).send({ error: error.message });

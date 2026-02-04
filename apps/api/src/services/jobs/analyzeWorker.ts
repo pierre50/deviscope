@@ -418,26 +418,38 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 		const updateProgress = async (
 			progress: number,
 			status: string = "processing",
-			result?: {
-				analysis: ProjectAnalysis;
-				autoComparison: ProjectAnalysis | null;
+			payload?: {
+				result?: {
+					analysis: ProjectAnalysis;
+					autoComparison: ProjectAnalysis | null;
+				};
+				error?: any;
 			},
 		) => {
 			const updateData: any = { progress, status };
-			if (result) {
-				updateData.result = JSON.stringify(result);
+			if (payload?.result) {
+				updateData.result = payload.result;
+				updateData.error = null;
+			}
+
+			if (payload?.error) {
+				updateData.error = payload.error;
+				updateData.result = null;
 			}
 			await fastify.supabase
 				.from("project_jobs")
 				.update(updateData)
 				.eq("job_id", job.id);
 
+			await job.update({
+				...job.data,
+				currentStep: status,
+			});
+
 			await job.progress(progress);
 		};
 
 		try {
-			await updateProgress(10);
-
 			const projectService = new ProjectService(fastify);
 
 			let result: any;
@@ -458,13 +470,14 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 					chatState,
 					type,
 					category,
-					onProgress: updateProgress,
+					onProgress: (status: string) => updateProgress(50, status),
 				});
 			}
 
-			await updateProgress(100, "completed", result);
+			await updateProgress(100, "COMPLETED", { result });
 			return result;
 		} catch (error: any) {
+			await updateProgress(100, "ERROR", { error: error.message });
 			fastify.log.error(`Job ${job.id} failed:`, error);
 			throw error;
 		}

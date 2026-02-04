@@ -45,8 +45,6 @@ export const useCreateProject = () => {
 				createdAt: newProject.createdAt,
 			};
 
-			toast.success("Projet sauvegardé !");
-
 			if (profile) {
 				setProjects((prev) => [projectItem, ...prev]);
 				router.push(`/projects/${newProject.id}`);

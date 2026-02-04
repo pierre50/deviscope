@@ -32,7 +32,6 @@ export type ProjectContextType = {
 	isUpdating?: boolean;
 	updateProject: (payload: Partial<Project>) => Promise<Project>;
 	deleteFile: (fileId: string) => Promise<true | undefined>;
-	waitForAnalysis: (jobId?: string) => Promise<ProjectJobResult>;
 };
 
 export const ProjectContext = createContext<ProjectContextType | undefined>(
@@ -65,5 +64,4 @@ export const fallbackProjectContext: ProjectContextType = {
 	deleteFile: async () => {
 		return undefined;
 	},
-	waitForAnalysis: () => Promise.reject("ProjectProvider not found"),
 };

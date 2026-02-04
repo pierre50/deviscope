@@ -48,6 +48,7 @@ export const commonSteps: Partial<Record<string, StepConfig>> = {
 
 	LOCATION_UPDATE: {
 		question: "Quel est le code postal du projet ?",
+		description: "Cela me permet d'ajuster mes bases de prix au marché local.",
 		inputMode: "text-only",
 		placeholder: "Ex: 33000",
 		nextStep: "ANALYZE_CONFIRM",

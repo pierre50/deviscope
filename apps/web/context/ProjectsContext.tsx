@@ -79,7 +79,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
 	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll needs to trigger whenever messages array updates
 	useEffect(() => {
 		refreshProjects();
-	}, []);
+	}, [profile?.id]);
 
 	return (
 		<ProjectsContext.Provider

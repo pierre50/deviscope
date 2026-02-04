@@ -40,7 +40,6 @@ export function ProjectProvider({
 		isAnalyzing,
 		isWaiting,
 		fetchJobs,
-		waitForAnalysis,
 		completedResult,
 	} = useProjectJobs(project, setAnalyses);
 
@@ -128,7 +127,6 @@ export function ProjectProvider({
 		refreshFiles: fetchFiles,
 		refreshAnalyses: fetchAnalyses,
 		updateProject,
-		waitForAnalysis,
 		deleteFile,
 		completedResult,
 	};

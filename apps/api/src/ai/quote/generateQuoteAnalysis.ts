@@ -9,16 +9,19 @@ import { generateClientReport } from "./generateClientReport";
 export async function generateQuoteAnalysis(
 	ctx: AIContext,
 	apis: { openai: OpenAI; sirene: SireneService },
+	onProgress: (status: string) => Promise<void>,
 ) {
 	const { openai, sirene } = apis;
 
 	// 1️⃣ Extraction du devis
+	onProgress("FILE_ANALYSIS");
 	const extracted = await extractAndAnalyzeQuote(ctx, openai);
 
 	// 2️⃣ Vérification SIRET si présent
 	let companyInfo: SireneCompany | null = null;
 	if (extracted.extraction?.siret) {
 		try {
+			onProgress("SIRET_CHECK");
 			companyInfo = await sirene.getCompanyBySiret(extracted.extraction.siret);
 
 			// ✅ Enrichir l'extraction avec les données INSEE
@@ -60,6 +63,7 @@ export async function generateQuoteAnalysis(
 	}
 
 	// 3️⃣ Génération du rapport avec données enrichies
+	onProgress("QUOTE_ANALYSIS");
 	const reportMarkdown = await generateClientReport(
 		extracted,
 		openai,
