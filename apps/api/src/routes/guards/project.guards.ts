@@ -163,7 +163,7 @@ export async function guardProjectLimit(
 
 	// 2. Récupérer le profil pour identifier le plan (Utilisateurs connectés)
 	const profile = await profileService.getByUserId(identifiers.userId);
-	const userPlanId = profile?.plan || "free";
+	const userPlanId = profile?.planType || "free";
 
 	const planConfig =
 		userPlanId === "pro"
@@ -206,7 +206,7 @@ export async function guardAnalysisLimit(
 
 	if (identifiers.userId) {
 		const profile = await profileService.getByUserId(identifiers.userId);
-		const userPlanId = profile?.plan || "free";
+		const userPlanId = profile?.planType || "free";
 		const planConfig =
 			userPlanId === "pro"
 				? SUBSCRIPTION_PLANS.find((p) => p.id === "pro")
@@ -252,7 +252,7 @@ export async function guardProjectFileQuota(
 	let plan = FREE_PLAN;
 	if (identifiers.userId) {
 		const profile = await profileService.getByUserId(identifiers.userId);
-		if (profile?.plan === "pro") {
+		if (profile?.planType === "pro") {
 			plan = SUBSCRIPTION_PLANS.find((p) => p.id === "pro") || FREE_PLAN;
 		}
 	}

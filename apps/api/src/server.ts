@@ -183,11 +183,9 @@ const start = async (): Promise<void> => {
 			timestamp: new Date().toISOString(),
 		}));
 
-		// Webhooks Stripe
-		await fastify.register(stripeWebhook, { prefix: "/api/webhooks" });
-
 		// API routes
 		fastify.addHook("preHandler", sessionHook);
+		await fastify.register(stripeWebhook, { prefix: "/api/webhooks" });
 		await fastify.register(apiRoutes, { prefix: "/api" });
 
 		// ===== JOBS & WORKERS =====

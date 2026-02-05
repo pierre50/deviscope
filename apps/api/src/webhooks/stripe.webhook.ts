@@ -2,6 +2,8 @@ import { SUBSCRIPTION_PLANS } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import Stripe from "stripe";
 
+const FREE_PROJECT_LIMIT = 5;
+
 export async function stripeWebhook(fastify: FastifyInstance) {
 	const stripe = new Stripe(fastify.config.STRIPE_SECRET_KEY);
 
@@ -12,6 +14,51 @@ export async function stripeWebhook(fastify: FastifyInstance) {
 			done(null, body);
 		},
 	);
+
+	// ✅ Récupérer l'utilisateur par Customer ID
+	const getUserByCustomerId = async (
+		customerId: string | Stripe.Customer | Stripe.DeletedCustomer,
+	) => {
+		if (!customerId) return null;
+
+		const { data: profiles } = await fastify.supabase
+			.from("profiles")
+			.select("id")
+			.eq("stripe_customer_id", customerId);
+
+		return profiles?.[0]?.id ?? null;
+	};
+
+	// ✅ Mettre à jour le plan
+	const updatePlanType = async (userId: string, planType: "pro" | "free") => {
+		await fastify.supabase
+			.from("profiles")
+			.update({ plan_type: planType })
+			.eq("id", userId);
+
+		fastify.log.info(`✅ Utilisateur ${userId} plan: ${planType}`);
+	};
+
+	// ✅ Nettoyer les projets en trop
+	const deleteExcessProjects = async (userId: string) => {
+		const { data: projects } = await fastify.supabase
+			.from("projects")
+			.select("id")
+			.eq("user_id", userId)
+			.eq("status", "active")
+			.order("created_at", { ascending: false });
+
+		if (projects && projects.length > FREE_PROJECT_LIMIT) {
+			const projectsToDelete = projects.slice(FREE_PROJECT_LIMIT);
+			const idsToDelete = projectsToDelete.map((p) => p.id);
+
+			await fastify.supabase.from("projects").delete().in("id", idsToDelete);
+
+			fastify.log.info(
+				`🗑️ ${idsToDelete.length} projets supprimés pour ${userId}`,
+			);
+		}
+	};
 
 	fastify.post("/stripe", async (request, reply) => {
 		const sig = request.headers["stripe-signature"] as string;
@@ -35,81 +82,60 @@ export async function stripeWebhook(fastify: FastifyInstance) {
 			return reply.status(400).send(`Webhook Error: ${err.message}`);
 		}
 
-		switch (event.type) {
-			// ✅ Abonnement créé ou mis à jour
-			case "customer.subscription.created":
-			case "customer.subscription.updated": {
-				const subscription = event.data.object as Stripe.Subscription;
-				const userId = subscription.metadata?.user_id;
+		try {
+			switch (event.type) {
+				case "customer.subscription.created":
+				case "customer.subscription.updated": {
+					const subscription = event.data.object as Stripe.Subscription;
+					const userId = await getUserByCustomerId(subscription.customer);
 
-				if (!userId) {
-					fastify.log.warn(
-						`⚠️ user_id manquant dans les métadonnées de l'abonnement ${subscription.id}`,
-					);
-					break;
-				}
+					if (!userId) {
+						fastify.log.warn(
+							`⚠️ Customer Stripe ${subscription.customer} non trouvé`,
+						);
+						break;
+					}
 
-				try {
-					// ✅ Récupérer le priceId et trouver le plan correspondant
+					if (subscription.status === "canceled" || subscription.cancel_at) {
+						fastify.log.info(`📛 Subscription annulée pour ${userId}`);
+						await updatePlanType(userId, "free");
+						await deleteExcessProjects(userId);
+						break;
+					}
+
 					const priceId = subscription.items.data[0]?.price.id;
-
-					const proPlan = SUBSCRIPTION_PLANS.find(
+					const planType = SUBSCRIPTION_PLANS.some(
 						(p) => p.stripePriceId === priceId,
-					);
+					)
+						? "pro"
+						: "free";
 
-					const planType = proPlan ? "pro" : "free";
-
-					// ✅ Mettre à jour le plan
-					await fastify.supabase
-						.from("profiles")
-						.update({ plan_type: planType })
-						.eq("id", userId);
-
-					fastify.log.info(
-						`✅ Utilisateur ${userId} upgradé vers le plan ${planType}`,
-					);
-				} catch (error) {
-					fastify.log.error(
-						`❌ Erreur lors de la mise à jour du plan : ${error}`,
-					);
-					return reply.status(500).send("DB Error");
-				}
-				break;
-			}
-
-			// ✅ Abonnement annulé
-			case "customer.subscription.deleted": {
-				const subscription = event.data.object as Stripe.Subscription;
-				const userId = subscription.metadata?.user_id;
-
-				if (!userId) {
-					fastify.log.warn(
-						`⚠️ user_id manquant dans les métadonnées de l'abonnement ${subscription.id}`,
-					);
+					await updatePlanType(userId, planType);
 					break;
 				}
 
-				try {
-					// ✅ Revenir à free
-					await fastify.supabase
-						.from("profiles")
-						.update({ plan_type: "free" })
-						.eq("id", userId);
+				case "customer.subscription.deleted": {
+					const subscription = event.data.object as Stripe.Subscription;
+					const userId = await getUserByCustomerId(subscription.customer);
 
-					fastify.log.info(
-						`✅ Utilisateur ${userId} est revenu au plan gratuit`,
-					);
-				} catch (error) {
-					fastify.log.error(
-						`❌ Erreur lors de la mise à jour du plan : ${error}`,
-					);
-					return reply.status(500).send("DB Error");
+					if (!userId) {
+						fastify.log.warn(
+							`⚠️ Customer Stripe ${subscription.customer} non trouvé`,
+						);
+						break;
+					}
+
+					await updatePlanType(userId, "free");
+					await deleteExcessProjects(userId);
+					break;
 				}
-				break;
-			}
 
-			default:
-				fastify.log.info(`ℹ️ Événement Stripe reçu (non géré) : ${event.type}`);
+				default:
+					fastify.log.info(`ℹ️ Événement Stripe reçu: ${event.type}`);
+			}
+		} catch (error) {
+			fastify.log.error(`❌ Erreur webhook: ${error}`);
+			return reply.status(500).send("DB Error");
 		}
 
 		return reply.status(200).send({ received: true });

@@ -85,9 +85,22 @@ export async function billingRoutes(fastify: FastifyInstance) {
 				const { priceId } = validation.data;
 				const profile = await billingService.getProfile(userId);
 
+				// ✅ CONTRÔLE : Si déjà un Customer ID, l'utiliser
+				let customerId = profile.stripeCustomerId;
+
+				if (!customerId) {
+					// Créer un nouveau Customer Stripe
+					const customer = await stripe.customers.create({
+						email: userEmail,
+						metadata: {
+							user_id: userId,
+						},
+					});
+					customerId = customer.id;
+				}
+
 				const session = await stripe.checkout.sessions.create({
-					customer_email: profile.stripeCustomerId ? undefined : userEmail,
-					customer: profile.stripeCustomerId || undefined,
+					customer: customerId,
 					line_items: [{ price: priceId, quantity: 1 }],
 					mode: "subscription",
 					success_url: `${fastify.config.FRONTEND_URL}/settings/pricing?success=true`,
@@ -95,7 +108,24 @@ export async function billingRoutes(fastify: FastifyInstance) {
 					metadata: {
 						user_id: userId,
 					},
+					subscription_data: {
+						metadata: {
+							user_id: userId,
+						},
+					},
 				});
+
+				// ✅ Sauvegarder le Customer ID
+				if (!profile.stripeCustomerId) {
+					await fastify.supabase
+						.from("profiles")
+						.update({ stripe_customer_id: customerId })
+						.eq("id", userId);
+
+					fastify.log.info(
+						`✅ Customer Stripe ${customerId} créé pour ${userId}`,
+					);
+				}
 
 				return reply.status(201).send({
 					success: true,
