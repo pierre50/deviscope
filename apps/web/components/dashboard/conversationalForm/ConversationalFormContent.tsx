@@ -20,7 +20,7 @@ export const ConversationalFormContent = ({
 	useInitChat();
 
 	return (
-		<div className="flex flex-col h-full w-full bg-white overflow-hidden border rounded-[var(--radius)] shadow-xl">
+		<div className="flex flex-col w-full bg-white overflow-hidden border rounded-[var(--radius)] shadow-xl">
 			{!profile && <ChatHeader />}
 			<ChatContent preventStartAnalyze={preventStartAnalyze} />
 			<ChatInput />

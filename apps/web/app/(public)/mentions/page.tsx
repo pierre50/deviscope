@@ -77,7 +77,7 @@ export default function MentionsLegalesPage() {
 						<p>
 							Le site est hébergé et exploité par les prestataires suivants :
 						</p>
-						<div className="bg-slate-50 p-4 rounded-lg space-y-2 text-sm">
+						<div className="bg-slate-50 p-4 rounded-[var(--radius)] space-y-2 text-sm">
 							<p>
 								<span className="font-semibold">Frontend :</span> Vercel Inc,
 								340 S Lemon Ave, Walnut, CA 91789, USA

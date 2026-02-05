@@ -26,7 +26,7 @@ const PdfGhost = () => (
 			<div className="h-4 w-5/6 bg-slate-50 rounded" />
 		</div>
 		{/* Tableau ghost */}
-		<div className="border border-slate-50 rounded-lg p-4 mt-8">
+		<div className="border border-slate-50 rounded-[var(--radius)] p-4 mt-8">
 			<div className="h-4 w-full bg-slate-50 rounded mb-4" />
 			<div className="h-4 w-full bg-slate-100/50 rounded" />
 		</div>
@@ -116,7 +116,7 @@ export const PdfPreview = ({
 			{/* Toolbar de navigation */}
 			{numPages > 1 &&
 				!loading && ( // On cache la toolbar pendant le chargement pour plus de propreté
-					<div className="flex items-center gap-4 bg-white p-2 rounded-lg shadow-sm border animate-in fade-in duration-500">
+					<div className="flex items-center gap-4 bg-white p-2 rounded-[var(--radius)] shadow-sm border animate-in fade-in duration-500">
 						<Button
 							variant="outline"
 							size="icon"

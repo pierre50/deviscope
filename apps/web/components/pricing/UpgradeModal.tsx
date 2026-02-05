@@ -69,7 +69,7 @@ export function UpgradeModal({
 					{/* Section Gauche : Argumentaire */}
 					<div className="md:col-span-2 bg-slate-900 p-8 text-white flex flex-col justify-between">
 						<div>
-							<div className="w-12 h-12 bg-primary/20 rounded-xl flex items-center justify-center mb-6">
+							<div className="w-12 h-12 bg-primary/20 rounded-[var(--radius)] flex items-center justify-center mb-6">
 								<Rocket className="text-primary w-6 h-6" />
 							</div>
 							<h3 className="text-2xl font-black leading-tight mb-6">

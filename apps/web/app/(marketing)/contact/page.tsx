@@ -95,7 +95,7 @@ export default function ContactPage() {
 						</div>
 
 						<div className="space-y-4">
-							<div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-900">
+							<div className="bg-blue-50 border border-blue-200 rounded-[var(--radius)] p-4 text-sm text-blue-900">
 								<p>
 									<strong>💡 Astuce :</strong> Consultez notre{" "}
 									<a
@@ -107,7 +107,7 @@ export default function ContactPage() {
 									- vous y trouverez peut-être votre réponse instantanément.
 								</p>
 							</div>
-							<div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm text-amber-900">
+							<div className="bg-amber-50 border border-amber-200 rounded-[var(--radius)] p-4 text-sm text-amber-900">
 								<p>
 									<strong>🚨 Urgent :</strong> Écrivez directement à{" "}
 									<a

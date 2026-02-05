@@ -80,7 +80,7 @@ export default function TermsPage() {
 						<h2 className="text-2xl font-bold text-slate-900">
 							2. Plans et Limites
 						</h2>
-						<div className="bg-slate-50 p-6 rounded-lg space-y-4">
+						<div className="bg-slate-50 p-6 rounded-[var(--radius)] space-y-4">
 							{/* Plan Gratuit - Dynamique */}
 							<div>
 								<h3 className="font-bold text-slate-900 mb-3">

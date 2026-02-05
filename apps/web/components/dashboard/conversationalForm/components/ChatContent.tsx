@@ -1,7 +1,8 @@
 "use client";
 
-import type { ActionStep, Message, StepId } from "@deviscope/shared";
+import type { ActionStep, Message } from "@deviscope/shared";
 import { useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useProjects } from "@/context/ProjectsContext";
 import { useProject } from "@/context/project/ProjectProvider";
@@ -32,6 +33,9 @@ export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 		handleNext,
 		syncChatState,
 	} = useConversationalForm();
+
+	// ✅ Ref du container scroll
+	const scrollContainerRef = useRef<HTMLDivElement>(null);
 
 	const executeAction = async (action: ActionStep) => {
 		switch (action) {
@@ -114,8 +118,21 @@ export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 		});
 	};
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll needs to trigger whenever messages array updates
+	useEffect(() => {
+		if (scrollContainerRef.current) {
+			scrollContainerRef.current.scrollTo({
+				top: scrollContainerRef.current.scrollHeight,
+				behavior: "instant",
+			});
+		}
+	}, [messages]);
+
 	return (
-		<div className="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50/30">
+		<div
+			ref={scrollContainerRef}
+			className="flex-1 flex flex-col overflow-y-auto overflow-x-hidden bg-slate-50/30"
+		>
 			<ChatMessages
 				optionsMode={stepData.optionsMode}
 				onSelect={(option) => {
@@ -141,10 +158,13 @@ export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 				onDeleteMessage={onDeleteMessage}
 			/>
 
-			{stepData.actionLabel && <ActionButton />}
-			{stepData.actionStep === "START_ANALYZE" && (
-				<AnalyzeButton preventStartAnalyze={preventStartAnalyze} />
-			)}
+			{/* ✅ Sticky buttons avec gradient */}
+			<div className="sticky bottom-0 bg-gradient-to-t from-white via-white to-transparent p-6 space-y-4">
+				{stepData.actionLabel && <ActionButton />}
+				{stepData.actionStep === "START_ANALYZE" && (
+					<AnalyzeButton preventStartAnalyze={preventStartAnalyze} />
+				)}
+			</div>
 		</div>
 	);
 };

@@ -46,7 +46,7 @@ function LoginContent() {
 			</div>
 
 			{error && (
-				<div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+				<div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-[var(--radius)]">
 					<p className="text-sm text-red-700 font-medium">
 						{error === "otp_expired"
 							? "Le lien de vérification a expiré. Demandez un nouveau lien."

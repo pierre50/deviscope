@@ -41,15 +41,6 @@ export const ActionButton = () => {
 							label: stepData.actionLabel,
 							hideInChat: true,
 						});
-					} else {
-						console.warn("Not next step founded");
-						// TODO: handle that
-						/*handleNext(
-											stepData.nextStep,
-											stepData.actionLabel,
-											undefined,
-											false,
-										);*/
 					}
 				}}
 			>

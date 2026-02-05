@@ -11,7 +11,7 @@ export function PasswordRequirements({
 	validation,
 }: PasswordRequirementsProps) {
 	return (
-		<div className="mt-3 space-y-2 p-3 bg-slate-50 rounded-lg">
+		<div className="mt-3 space-y-2 p-3 bg-slate-50 rounded-[var(--radius)]">
 			<PasswordRequirement
 				met={validation.hasMinLength}
 				label="Au moins 8 caractères"

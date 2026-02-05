@@ -10,6 +10,7 @@ import {
 	Files,
 	Scale,
 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { ConversationalForm } from "@/components/dashboard/conversationalForm/ConversationalForm";
@@ -31,20 +32,34 @@ export default function ProjectPage() {
 	const router = useRouter();
 	const { project, files, analyses } = useProject();
 
-	const lastSimulation = useMemo(
-		() => analyses?.find((a) => a.type === "simulation")?.data,
-		[analyses],
-	);
+	// Regroupe tes sélections d'analyses pour ne boucler qu'une seule fois
+	const { lastSimulation, lastComparison, lastQuoteAnalysis } = useMemo(() => {
+		if (!analyses)
+			return {
+				lastSimulation: null,
+				lastComparison: null,
+				lastQuoteAnalysis: null,
+			};
 
-	const lastComparison = useMemo(
-		() => analyses?.find((a) => a.type === "comparison")?.data,
-		[analyses],
-	);
+		return {
+			lastSimulation: analyses.find((a) => a.type === "simulation")?.data,
+			lastComparison: analyses.find((a) => a.type === "comparison")?.data,
+			lastQuoteAnalysis: analyses.find((a) => a.type === "quote_analysis")
+				?.data,
+		};
+	}, [analyses]);
 
-	const lastQuoteAnalysis = useMemo(
-		() => analyses?.find((a) => a.type === "quote_analysis")?.data,
-		[analyses],
-	);
+	// Calcul du montant affiché
+	const displayAmount = useMemo(() => {
+		const amount =
+			lastComparison?.analyseParDevis?.[0]?.totalTtc ??
+			lastSimulation?.chiffrage?.totalTtcProbable ??
+			0;
+		return new Intl.NumberFormat("fr-FR", {
+			style: "currency",
+			currency: "EUR",
+		}).format(amount);
+	}, [lastComparison, lastSimulation]);
 
 	if (!project) {
 		return (
@@ -59,155 +74,172 @@ export default function ProjectPage() {
 	}
 
 	return (
-		<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-140px)]">
-			<div className="lg:col-span-8 flex flex-col min-h-0">
+		<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:h-[calc(100vh-140px)]">
+			{/* COLONNE GAUCHE : FORMULAIRE (Full width en mobile) */}
+			<div className="lg:col-span-8 flex flex-col min-h-0 lg:min-h-0 h-[calc(100vh-200px)] lg:h-auto order-first">
 				<ConversationalForm />
 			</div>
 
-			{/* COLONNE DROITE : EXPERTISE DYNAMIQUE */}
-			<div className="lg:col-span-4 flex flex-col gap-4 overflow-y-auto pr-2">
-				{/* 1. BOX PRINCIPALE : CHIFFRE CLÉ (Simulation ou Comparaison) */}
-				<Card className="border-primary/20 shadow-md bg-white overflow-hidden">
-					<div className="bg-primary p-1" />
+			<div className="lg:col-span-4 flex flex-col gap-4 lg:pr-2 order-last">
+				{/* 1. CHIFFRE CLÉ (Header de l'expertise) */}
+				<Card className="border-primary/20 shadow-md bg-white rounded-[var(--radius)] overflow-hidden">
+					<div className="bg-primary h-1.5" />
 					<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-						<CardTitle className="text-sm font-black uppercase tracking-wider text-slate-500">
+						<CardTitle className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-400">
 							{lastComparison ? "Meilleure Offre" : "Budget Estimé"}
 						</CardTitle>
-						<Calculator className="h-4 w-4 text-primary opacity-50" />
+						<Calculator className="h-4 w-4 text-primary opacity-40" />
 					</CardHeader>
 					<CardContent>
-						<div className="text-3xl font-black text-primary">
-							{lastComparison?.analyseParDevis?.[0]?.totalTtc?.toLocaleString() ||
-								lastSimulation?.chiffrage?.totalTtcProbable?.toLocaleString() ||
-								"0"}{" "}
-							€
+						<div className="text-3xl font-black text-primary tracking-tight">
+							{displayAmount}
 						</div>
-						<p className="text-[11px] font-bold text-slate-400 mt-1 uppercase">
+						<p className="text-[11px] font-bold text-slate-500 mt-1 uppercase tracking-wide">
 							{lastSimulation?.entete?.titreMetier || "Expertise en cours..."}
 						</p>
 
-						{/* Status d'alerte si comparaison existante */}
-						{lastComparison?.alertesCritiques &&
-							lastComparison.alertesCritiques.length > 0 && (
-								<div className="mt-3 flex items-center gap-2 text-rose-600 bg-rose-50 p-2 rounded border border-rose-100">
-									<AlertTriangle className="h-4 w-4 shrink-0" />
-									<span className="text-[10px] font-bold">
-										{lastComparison.alertesCritiques.length} alertes critiques
-										détectées
+						{lastComparison?.alertesCritiques?.length > 0 && (
+							<Link
+								href={`/projects/${project.id}/expertise`}
+								className="group mt-4 flex items-center justify-between gap-3 bg-rose-50 hover:bg-rose-100 border border-rose-100 p-2.5 rounded-[var(--radius)] transition-all"
+							>
+								<div className="flex items-center gap-2">
+									<div className="relative">
+										<AlertTriangle className="h-4 w-4 text-rose-600" />
+										<span className="absolute -top-1 -right-1 flex h-2 w-2">
+											<span className="animate-ping absolute h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+											<span className="relative rounded-full h-2 w-2 bg-rose-500"></span>
+										</span>
+									</div>
+									<span className="text-[10px] font-black text-rose-700 uppercase">
+										{lastComparison.alertesCritiques.length} points de vigilance
 									</span>
 								</div>
-							)}
+								<ArrowRight className="h-3 w-3 text-rose-400 group-hover:translate-x-0.5 transition-transform" />
+							</Link>
+						)}
 					</CardContent>
 				</Card>
 
-				{/* 2. BOX COMPARAISON (Si disponible) */}
+				{/* 2. VERDICT (Style Callout Emerald) */}
 				{lastComparison && (
-					<Card className="bg-emerald-50 border-emerald-100">
-						<CardHeader className="pb-2">
-							<CardTitle className="text-xs font-bold flex items-center gap-2 text-emerald-800">
-								<Scale className="h-4 w-4" /> Recommandation Expert
+					<Card className="relative overflow-hidden bg-white border-none shadow-sm ring-1 ring-slate-200">
+						<div className="absolute left-0 top-0 bottom-0 w-1 bg-emerald-500" />
+						<CardHeader className="pb-2 flex flex-row items-center justify-between">
+							<CardTitle className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2 text-emerald-700">
+								<Scale className="h-3.5 w-3.5" /> Verdict Expertise
 							</CardTitle>
+							<Badge className="bg-emerald-500 text-[8px] h-4 font-black uppercase tracking-tighter">
+								AI VALIDATED
+							</Badge>
 						</CardHeader>
 						<CardContent className="space-y-3">
-							<div className="text-xs font-medium text-emerald-900 leading-snug">
+							<p className="text-xs font-bold text-slate-700 leading-snug">
 								{lastComparison.recommandationFinale?.devisRecommande
-									? `Le devis de ${lastComparison.recommandationFinale.devisRecommande} est préconisé.`
+									? `L'offre de ${lastComparison.recommandationFinale.devisRecommande.toUpperCase()} est préconisée.`
 									: lastComparison.syntheseExecutive}
-							</div>
+							</p>
 							<Button
 								size="sm"
-								variant="outline"
-								className="w-full bg-white text-emerald-700 border-emerald-200 text-[10px] h-7"
+								variant="secondary"
+								className="w-full justify-between bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border-none text-[10px] h-8 font-black uppercase tracking-wide"
 								onClick={() => router.push(`/projects/${project.id}/expertise`)}
 							>
-								Voir le tableau comparatif{" "}
-								<ArrowRight className="ml-2 h-3 w-3" />
+								Comparer les devis <ArrowRight className="h-3 w-3" />
 							</Button>
 						</CardContent>
 					</Card>
 				)}
 
-				{/* 3. BOX POINTS FORTS/FAIBLES (Si analyse de devis unique) */}
+				{/* 3. POINTS FORTS (Style Callout Slate) */}
 				{lastQuoteAnalysis && !lastComparison && (
-					<Card className="border-slate-200">
+					<Card className="relative overflow-hidden bg-white border-none shadow-sm ring-1 ring-slate-200">
+						<div className="absolute left-0 top-0 bottom-0 w-1 bg-slate-400" />
 						<CardHeader className="pb-2">
-							<CardTitle className="text-xs font-bold uppercase text-slate-500">
-								Analyse du devis : {lastQuoteAnalysis.devisInfo?.entreprise}
+							<CardTitle className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+								{lastQuoteAnalysis.devisInfo?.entreprise}
 							</CardTitle>
 						</CardHeader>
-						<CardContent className="space-y-2">
-							<div className="flex flex-wrap gap-1">
+						<CardContent className="space-y-3">
+							<div className="flex flex-wrap gap-1.5">
 								{lastQuoteAnalysis.expertAnalysis?.strengths
 									?.slice(0, 2)
-									.map((strength: any, i: number) => (
+									.map((s: any, i: number) => (
 										<Badge
 											key={i}
-											variant="secondary"
-											className="bg-emerald-100 text-emerald-700 text-[9px]"
+											className="bg-slate-100 text-slate-600 border-none text-[9px] font-bold"
 										>
-											+ {strength}
+											+ {s}
 										</Badge>
 									))}
 							</div>
-							<p className="text-[11px] italic text-slate-600">
+							<p className="text-[11px] font-medium text-slate-600 italic leading-relaxed">
 								"{lastQuoteAnalysis.expertVerdict}"
 							</p>
 						</CardContent>
 					</Card>
 				)}
 
-				{/* 4. ACCÈS DOCUMENTS (Ton Sheet existant optimisé) */}
-				<Card className="bg-slate-50 border-dashed border-slate-300">
-					<CardContent className="pt-6 flex flex-col items-center text-center">
-						<Sheet>
-							<SheetTrigger asChild>
-								<Button
-									variant="outline"
-									size="sm"
-									className="w-full bg-white shadow-sm border-slate-300"
-								>
-									<Files className="h-4 w-4 mr-2 text-primary" />
-									Bibliothèque ({files.length} fichiers)
-								</Button>
-							</SheetTrigger>
-							<SheetContent className="sm:max-w-md overflow-y-auto">
-								<SheetHeader className="mb-6">
-									<SheetTitle className="flex items-center gap-2">
-										<Building2 className="h-5 w-5 text-primary" /> Documents
-									</SheetTitle>
-									<SheetDescription>
-										Accédez aux pièces justificatives du projet.
-									</SheetDescription>
-								</SheetHeader>
-								<DocumentGrid files={files} columns="grid-cols-1" />
-								<div className="mt-6 pt-6 border-t text-center">
-									<Button
-										variant="ghost"
-										size="sm"
-										className="text-slate-400 text-[10px]"
-										onClick={() =>
-											router.push(`/projects/${project.id}/documents`)
-										}
-									>
-										Gérer les fichiers sur la page dédiée →
-									</Button>
+				{/* 4. DOCUMENTS (Plus minimaliste) */}
+				<Sheet>
+					<SheetTrigger asChild>
+						<button
+							type="button"
+							className="flex items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-[var(--radius)] hover:bg-slate-100 transition-colors group"
+						>
+							<div className="flex items-center gap-3">
+								<div className="p-2 bg-white rounded-[var(--radius)] shadow-sm">
+									<Files className="h-4 w-4 text-slate-500" />
 								</div>
-							</SheetContent>
-						</Sheet>
-					</CardContent>
-				</Card>
+								<div className="text-left">
+									<p className="text-[11px] font-black uppercase tracking-wide text-slate-700">
+										Documents joints
+									</p>
+									<p className="text-[10px] font-bold text-slate-400">
+										{files.length} fichiers analysés
+									</p>
+								</div>
+							</div>
+							<ArrowRight className="h-4 w-4 text-slate-300 group-hover:translate-x-1 transition-transform" />
+						</button>
+					</SheetTrigger>
+					<SheetContent className="sm:max-w-md overflow-y-auto">
+						<SheetHeader className="mb-6">
+							<SheetTitle className="flex items-center gap-2">
+								<Building2 className="h-5 w-5 text-primary" /> Documents
+							</SheetTitle>
+							<SheetDescription>
+								Accédez aux pièces justificatives du projet.
+							</SheetDescription>
+						</SheetHeader>
+						<DocumentGrid files={files} columns="grid-cols-1" />
+						<div className="mt-6 pt-6 border-t text-center">
+							<Button
+								variant="ghost"
+								size="sm"
+								className="text-slate-400 text-[10px]"
+								onClick={() => router.push(`/projects/${project.id}/documents`)}
+							>
+								Gérer les fichiers sur la page dédiée →
+							</Button>
+						</div>
+					</SheetContent>
+				</Sheet>
 
-				{/* 5. CONSEIL IA (Ton bloc orange) */}
-				<Card className="bg-orange-50/50 border-orange-100">
+				{/* 5. CONSEIL IA (Style Callout Orange) */}
+				<Card className="relative overflow-hidden bg-orange-50/30 border-none ring-1 ring-orange-100">
+					<div className="absolute left-0 top-0 bottom-0 w-1 bg-orange-400" />
 					<CardContent className="pt-4 flex gap-3">
-						<CheckCircle2 className="h-4 w-4 text-orange-500 shrink-0" />
+						<div className="h-5 w-5 rounded-full bg-orange-100 flex items-center justify-center shrink-0">
+							<CheckCircle2 className="h-3 w-3 text-orange-600" />
+						</div>
 						<div className="space-y-1">
-							<p className="text-[11px] font-bold text-orange-900 uppercase">
-								Conseil du moment
+							<p className="text-[10px] font-black text-orange-800 uppercase tracking-widest">
+								Conseil Expert
 							</p>
-							<p className="text-[11px] text-orange-800 italic leading-tight">
+							<p className="text-[11px] text-orange-900/80 font-medium leading-snug">
 								{lastSimulation?.conseilsTechniques?.[0] ||
-									"Pensez à demander une attestation d'assurance décennale à votre artisan."}
+									"Vérifiez bien la date de validité de l'assurance."}
 							</p>
 						</div>
 					</CardContent>

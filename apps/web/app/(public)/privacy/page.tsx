@@ -98,7 +98,7 @@ export default function PrivacyPage() {
 						<h2 className="text-2xl font-bold text-slate-900">
 							3. Traitement des documents
 						</h2>
-						<div className="bg-slate-50 p-4 rounded-lg space-y-3">
+						<div className="bg-slate-50 p-4 rounded-[var(--radius)] space-y-3">
 							<div>
 								<h3 className="font-semibold text-slate-900 mb-2">
 									Extraction de données (OCR)
@@ -185,7 +185,7 @@ export default function PrivacyPage() {
 						<h2 className="text-2xl font-bold text-slate-900">
 							6. Durée de conservation
 						</h2>
-						<div className="bg-slate-50 p-4 rounded-lg space-y-2 text-sm">
+						<div className="bg-slate-50 p-4 rounded-[var(--radius)] space-y-2 text-sm">
 							<p>
 								<span className="font-semibold">Projets actifs :</span>{" "}
 								Conservés tant que votre compte est actif.
