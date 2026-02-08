@@ -103,6 +103,7 @@ export async function billingRoutes(fastify: FastifyInstance) {
 					customer: customerId,
 					line_items: [{ price: priceId, quantity: 1 }],
 					mode: "subscription",
+					allow_promotion_codes: true,
 					success_url: `${fastify.config.FRONTEND_URL}/settings/pricing?success=true`,
 					cancel_url: `${fastify.config.FRONTEND_URL}/settings/pricing?canceled=true`,
 					metadata: {
