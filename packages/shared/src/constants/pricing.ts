@@ -27,7 +27,7 @@ export const SUBSCRIPTION_PLANS = [
 		id: "pro",
 		title: "Expert Pro",
 		subtitle: "Pour les professionnels et investisseurs",
-		stripePriceId: "price_1SqMC5B86L3MFR9Xgyr0H3I4",
+		stripePriceId: "price_1SyNPBBEqMb6zoEN3lgerGZG", //"TESTprice_1SqMC5B86L3MFR9Xgyr0H3I4",
 		price: "29",
 		unit: "/mois",
 		limits: {
