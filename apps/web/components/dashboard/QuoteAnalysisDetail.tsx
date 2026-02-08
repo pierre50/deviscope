@@ -30,8 +30,14 @@ interface QuoteAnalysisProps {
 				totalTtc?: number;
 				totalHt?: number;
 				adresse?: string;
+				email?: string;
+				telephone?: string;
 				dateDevis?: string;
 				validite?: string;
+				numeroDevis?: string;
+				delaiExecution?: string;
+				conditionsPaiement?: string;
+				garanties?: string;
 				postes?: Array<{
 					label?: string;
 					quantite?: number;
@@ -47,8 +53,14 @@ interface QuoteAnalysisProps {
 				companyName?: string;
 				address?: string;
 				activityCode?: string;
+				creationDate?: string;
 				isClosed?: boolean;
 				lastProcedureType?: string;
+				historique?: Array<{
+					type: string;
+					date: string;
+					daysAgo: number;
+				}>;
 				insuranceMention?: boolean;
 				isRge?: boolean;
 				rgeMessage?: string;
@@ -58,10 +70,12 @@ interface QuoteAnalysisProps {
 					dateDebut: string;
 					dateFin: string;
 				}>;
+				missingLegalFields?: string[];
 			};
 			technicalAnalysis?: {
 				materialQuality?: string;
 				priceFeeling?: string;
+				visualSummary?: string;
 				strengths?: string[];
 				redFlags?: string[];
 				missingItems?: string[];
@@ -98,14 +112,8 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 
 	const isSiretValid = legalAudit.siretValid;
 	const isCritical = legalAudit.healthStatus === "CRITICAL";
-	const isUnknown = !isSiretValid; // Si le SIRET n'est pas valide, la santé est inconnue
-
-	const healthLabel = isCritical ? "DANGER" : isUnknown ? "INCONNU" : "SAIN";
-	const healthStatusColor = isCritical
-		? "red"
-		: isUnknown
-			? "amber"
-			: "emerald";
+	const isUnknown = !isSiretValid;
+	const hasRecidive = (legalAudit.historique?.length || 0) > 1;
 
 	const strengths = technicalAnalysis.strengths ?? [];
 	const redFlags = technicalAnalysis.redFlags ?? [];
@@ -120,6 +128,16 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 	const relatedFiles = analysis?.groupId
 		? files.filter((file) => file.groupId === analysis.groupId)
 		: [];
+
+	// Calcule ancienneté entreprise
+	const createdDate = legalAudit.creationDate
+		? new Date(legalAudit.creationDate)
+		: null;
+	const yearsInBusiness = createdDate
+		? Math.floor(
+				(Date.now() - createdDate.getTime()) / (365.25 * 24 * 60 * 60 * 1000),
+			)
+		: null;
 
 	return (
 		<div className="max-w-6xl mx-auto space-y-6 p-6 bg-slate-50">
@@ -205,7 +223,6 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 					<StatusBadge
 						status={!isCritical && !isUnknown}
 						label={isCritical ? "DANGER" : isUnknown ? "INCONNU" : "SAIN"}
-						// Note: Il faudra peut-être adapter ton composant StatusBadge pour gérer une couleur orange/amber
 					/>
 				</div>
 
@@ -281,6 +298,39 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 				)}
 			</div>
 
+			{/* HISTORIQUE BODACC */}
+			{legalAudit.historique && legalAudit.historique.length > 0 && (
+				<div className="bg-red-50 border-2 border-red-200 rounded-[var(--radius)] p-6">
+					<h3 className="font-bold flex items-center gap-2 text-red-800 mb-4">
+						<AlertCircle className="h-5 w-5" />
+						Historique BODACC ({legalAudit.historique.length} procédures)
+					</h3>
+					<div className="space-y-2">
+						{legalAudit.historique.map((proc, i) => (
+							<div
+								key={i}
+								className="flex items-start gap-3 bg-white/60 p-3 rounded-[var(--radius)]"
+							>
+								<AlertTriangle className="h-4 w-4 text-red-600 mt-0.5" />
+								<div className="text-sm text-red-900">
+									<p className="font-medium">{proc.type}</p>
+									<p className="text-xs text-red-700">
+										{proc.date} ({proc.daysAgo} jours)
+									</p>
+								</div>
+							</div>
+						))}
+					</div>
+					{hasRecidive && (
+						<div className="mt-4 p-3 bg-red-600 text-white text-xs font-bold rounded-md flex items-center gap-2">
+							<AlertCircle className="h-4 w-4" />
+							⚠️ RÉCIDIVE - L'entreprise a eu plusieurs procédures. Risque très
+							élevé.
+						</div>
+					)}
+				</div>
+			)}
+
 			{/* SECTION RGE */}
 			<div
 				className={`rounded-[var(--radius)] border-2 p-6 transition-all ${
@@ -307,8 +357,8 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 				{legalAudit.isRge ? (
 					<div className="space-y-4">
 						<p className="text-sm text-emerald-700 font-medium">
-							✅ Cet artisan est certifié. Les travaux peuvent être éligibles
-							aux aides de l'État (MaPrimeRénov', CEE).
+							✅ Cet artisan est certifié RGE. Les travaux sont éligibles aux
+							aides de l'État (MaPrimeRénov', CEE, éco-PTZ).
 						</p>
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
 							{legalAudit.certifications?.map((cert, i) => (
@@ -371,6 +421,11 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 										rawExtraction.entreprise ||
 										"Non renseigné"}
 								</p>
+								{yearsInBusiness !== null && (
+									<p className="text-xs text-slate-500 mt-1">
+										{yearsInBusiness} ans d'expérience
+									</p>
+								)}
 							</div>
 						</div>
 
@@ -417,7 +472,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 				<div className="bg-white rounded-[var(--radius)] p-6 shadow-sm border border-slate-200 space-y-4">
 					<h3 className="font-bold flex items-center gap-2 text-slate-800">
 						<Euro className="h-5 w-5 text-emerald-500" />
-						Montants
+						Montants & Conditions
 					</h3>
 
 					<div className="space-y-3">
@@ -435,25 +490,96 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 							</span>
 						</div>
 
-						<div className="grid grid-cols-2 gap-3 text-xs">
-							<div className="flex items-center gap-2 text-slate-600">
-								<Calendar className="h-3.5 w-3.5" />
-								{rawExtraction.dateDevis
-									? new Date(rawExtraction.dateDevis).toLocaleDateString(
+						<div className="space-y-2 text-xs">
+							{rawExtraction.dateDevis && (
+								<div className="flex items-center gap-2 text-slate-600">
+									<Calendar className="h-3.5 w-3.5" />
+									<span>
+										Devis du{" "}
+										{new Date(rawExtraction.dateDevis).toLocaleDateString(
 											"fr-FR",
-										)
-									: "Non renseigné"}
-							</div>
-							<div className="flex items-center gap-2 text-slate-600">
-								<Clock className="h-3.5 w-3.5" />
-								Valide {rawExtraction.validite || "Non précisée"}
-							</div>
+										)}
+									</span>
+								</div>
+							)}
+
+							{rawExtraction.numeroDevis && (
+								<div className="flex items-center gap-2 text-slate-600">
+									<FileText className="h-3.5 w-3.5" />
+									<span>N° {rawExtraction.numeroDevis}</span>
+								</div>
+							)}
+
+							{rawExtraction.delaiExecution && (
+								<div className="flex items-center gap-2 text-slate-600">
+									<Clock className="h-3.5 w-3.5" />
+									<span>{rawExtraction.delaiExecution}</span>
+								</div>
+							)}
+
+							{rawExtraction.validite && (
+								<div className="flex items-center gap-2 text-slate-600">
+									<AlertCircle className="h-3.5 w-3.5" />
+									<span>Valide {rawExtraction.validite}</span>
+								</div>
+							)}
 						</div>
+
+						{rawExtraction.conditionsPaiement && (
+							<div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900">
+								<p className="font-bold mb-1">Conditions de paiement:</p>
+								<p>{rawExtraction.conditionsPaiement}</p>
+							</div>
+						)}
 					</div>
 				</div>
 			</div>
 
+			{/* CONTACT */}
+			<div className="bg-white rounded-[var(--radius)] p-6 shadow-sm border border-slate-200">
+				<h3 className="font-bold flex items-center gap-2 text-slate-800 mb-4">
+					<Info className="h-5 w-5 text-primary" />
+					Contact & Informations
+				</h3>
+				<div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+					{rawExtraction.telephone && (
+						<div>
+							<p className="text-xs text-slate-500 font-medium">Téléphone</p>
+							<p className="text-slate-700 font-mono">
+								{rawExtraction.telephone}
+							</p>
+						</div>
+					)}
+					{rawExtraction.email && (
+						<div>
+							<p className="text-xs text-slate-500 font-medium">Email</p>
+							<p className="text-slate-700 font-mono break-all">
+								{rawExtraction.email}
+							</p>
+						</div>
+					)}
+					{rawExtraction.garanties && (
+						<div className="md:col-span-2">
+							<p className="text-xs text-slate-500 font-medium">Garanties</p>
+							<p className="text-slate-700">{rawExtraction.garanties}</p>
+						</div>
+					)}
+				</div>
+			</div>
+
 			{/* ANALYSE TECHNIQUE */}
+			{technicalAnalysis.visualSummary && (
+				<div className="bg-blue-50 border-2 border-blue-200 rounded-[var(--radius)] p-6">
+					<h3 className="font-bold flex items-center gap-2 text-blue-800 mb-4">
+						<Info className="h-5 w-5" />
+						Résumé technique
+					</h3>
+					<p className="text-sm text-blue-900 leading-relaxed">
+						{technicalAnalysis.visualSummary}
+					</p>
+				</div>
+			)}
+
 			{strengths.length > 0 && (
 				<div className="bg-emerald-50 border-2 border-emerald-200 rounded-[var(--radius)] p-6">
 					<h3 className="font-bold flex items-center gap-2 text-emerald-800 mb-4">

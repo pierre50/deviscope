@@ -1,7 +1,14 @@
 "use client";
 
 import { FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
-import { BarChart3, Lock, Search, ShieldCheck } from "lucide-react";
+import {
+	AlertCircle,
+	BarChart3,
+	CheckCircle2,
+	Lock,
+	Search,
+	ShieldCheck,
+} from "lucide-react";
 import { useState } from "react";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { ConversationalForm } from "@/components/dashboard/conversationalForm/ConversationalForm";
@@ -50,11 +57,9 @@ export default function LandingPage() {
 					</div>
 
 					{/* COLONNE DROITE : Le Tchat */}
-					<div className="w-full h-[600px] md:h-[650px] bg-white rounded-[var(--radius)] shadow-2xl shadow-primary/10 border border-slate-200 overflow-hidden relative">
-						<ConversationalForm
-							preventStartAnalyze={() => setIsAuthModalOpen(true)}
-						/>
-					</div>
+					<ConversationalForm
+						preventStartAnalyze={() => setIsAuthModalOpen(true)}
+					/>
 				</div>
 			</section>
 
@@ -86,6 +91,179 @@ export default function LandingPage() {
 							title="Détection d'Anomalies"
 							description="Frais cachés, TVA erronée ou mentions manquantes : rien ne nous échappe."
 						/>
+					</div>
+				</div>
+			</section>
+
+			{/* BLOCK 2.5 : DÉTAILS DES CONTRÔLES */}
+			<section className="py-24 bg-gradient-to-b from-blue-50 to-slate-50 px-6">
+				<div className="max-w-6xl mx-auto">
+					<div className="text-center mb-16 space-y-2">
+						<h2 className="text-3xl font-bold tracking-tight text-slate-900">
+							Contrôles automatisés de vos devis
+						</h2>
+						<p className="text-muted-foreground text-lg">
+							Chaque analyse inclut une batterie de 15+ vérifications pour
+							sécuriser votre achat.
+						</p>
+					</div>
+
+					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+						{/* SIREN/SIRET */}
+						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+							<div className="flex items-start gap-3 mb-3">
+								<CheckCircle2 className="h-5 w-5 text-emerald-500 mt-0.5 flex-shrink-0" />
+								<h3 className="font-bold text-slate-900">
+									Vérification SIREN/SIRET
+								</h3>
+							</div>
+							<p className="text-sm text-slate-600">
+								Confirmation de l'existence et de l'identité légale de
+								l'entreprise via INSEE.
+							</p>
+						</div>
+
+						{/* BODACC */}
+						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+							<div className="flex items-start gap-3 mb-3">
+								<AlertCircle className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
+								<h3 className="font-bold text-slate-900">
+									Santé Légale (BODACC)
+								</h3>
+							</div>
+							<p className="text-sm text-slate-600">
+								Détection des redressements, liquidations et procédures
+								collectives en cours.
+							</p>
+						</div>
+
+						{/* HISTORIQUE BODACC */}
+						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+							<div className="flex items-start gap-3 mb-3">
+								<AlertCircle className="h-5 w-5 text-orange-500 mt-0.5 flex-shrink-0" />
+								<h3 className="font-bold text-slate-900">Historique Légal</h3>
+							</div>
+							<p className="text-sm text-slate-600">
+								Analyse de l'historique complet : récidives, pattern de risque,
+								stabilité.
+							</p>
+						</div>
+
+						{/* RGE */}
+						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+							<div className="flex items-start gap-3 mb-3">
+								<CheckCircle2 className="h-5 w-5 text-emerald-500 mt-0.5 flex-shrink-0" />
+								<h3 className="font-bold text-slate-900">Certification RGE</h3>
+							</div>
+							<p className="text-sm text-slate-600">
+								Vérification de la certification environnementale pour les
+								rénovations énergétiques.
+							</p>
+						</div>
+
+						{/* ASSURANCE DÉCENNALE */}
+						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+							<div className="flex items-start gap-3 mb-3">
+								<ShieldCheck className="h-5 w-5 text-blue-500 mt-0.5 flex-shrink-0" />
+								<h3 className="font-bold text-slate-900">
+									Assurance Décennale
+								</h3>
+							</div>
+							<p className="text-sm text-slate-600">
+								Détection des mentions d'assurance professionnelle et couverture
+								légale.
+							</p>
+						</div>
+
+						{/* ANALYSE TECHNIQUE */}
+						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+							<div className="flex items-start gap-3 mb-3">
+								<BarChart3 className="h-5 w-5 text-emerald-600 mt-0.5 flex-shrink-0" />
+								<h3 className="font-bold text-slate-900">Analyse de Prix</h3>
+							</div>
+							<p className="text-sm text-slate-600">
+								Comparaison avec les prix du marché, détection des tarifs
+								anormaux ou suspects.
+							</p>
+						</div>
+
+						{/* POSTES DÉTAILLÉS */}
+						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+							<div className="flex items-start gap-3 mb-3">
+								<CheckCircle2 className="h-5 w-5 text-emerald-500 mt-0.5 flex-shrink-0" />
+								<h3 className="font-bold text-slate-900">Détail des Postes</h3>
+							</div>
+							<p className="text-sm text-slate-600">
+								Extraction et analyse ligne par ligne : matériaux, quantités,
+								prix unitaires.
+							</p>
+						</div>
+
+						{/* TVA & TAXES */}
+						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+							<div className="flex items-start gap-3 mb-3">
+								<AlertCircle className="h-5 w-5 text-orange-500 mt-0.5 flex-shrink-0" />
+								<h3 className="font-bold text-slate-900">Vérification TVA</h3>
+							</div>
+							<p className="text-sm text-slate-600">
+								Contrôle des taux TVA appliqués, détection des erreurs de
+								calcul.
+							</p>
+						</div>
+
+						{/* MENTIONS LÉGALES */}
+						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+							<div className="flex items-start gap-3 mb-3">
+								<AlertCircle className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
+								<h3 className="font-bold text-slate-900">Mentions Légales</h3>
+							</div>
+							<p className="text-sm text-slate-600">
+								Vérification des délais de rétractation, conditions de paiement
+								et garanties.
+							</p>
+						</div>
+
+						{/* QUALITÉ MATÉRIAUX */}
+						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+							<div className="flex items-start gap-3 mb-3">
+								<CheckCircle2 className="h-5 w-5 text-emerald-500 mt-0.5 flex-shrink-0" />
+								<h3 className="font-bold text-slate-900">
+									Qualité des Matériaux
+								</h3>
+							</div>
+							<p className="text-sm text-slate-600">
+								Évaluation de la gamme des matériaux : entrée, standard ou haut
+								de gamme.
+							</p>
+						</div>
+
+						{/* COMPARAISON SIMULATION */}
+						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+							<div className="flex items-start gap-3 mb-3">
+								<BarChart3 className="h-5 w-5 text-emerald-600 mt-0.5 flex-shrink-0" />
+								<h3 className="font-bold text-slate-900">
+									Comparaison Simulation
+								</h3>
+							</div>
+							<p className="text-sm text-slate-600">
+								Si simulation créée : vérification de la cohérence avec votre
+								projet initial.
+							</p>
+						</div>
+
+						{/* SCORE GLOBAL */}
+						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow lg:col-span-3 lg:max-w-sm lg:mx-auto">
+							<div className="flex items-start gap-3 mb-3">
+								<ShieldCheck className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+								<h3 className="font-bold text-slate-900">
+									Score Final (0-100)
+								</h3>
+							</div>
+							<p className="text-sm text-slate-600">
+								Synthèse de tous les contrôles en un score actionnable +
+								recommandation d'expert.
+							</p>
+						</div>
 					</div>
 				</div>
 			</section>

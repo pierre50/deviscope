@@ -15,18 +15,22 @@ export async function generateFinalAnalysisAndReport({
 		healthStatus: "OK" | "CRITICAL";
 		message: string;
 		lastProcedureType?: string;
+		historique?: Array<{
+			type: string;
+			date: string;
+			daysAgo: number;
+		}>;
 	};
 	simulation?: any;
 	rgeInfo?: { isRge: boolean; message: string; certifications: any[] };
-	ctx: any; // Ton contexte contenant la catégorie
+	ctx: any;
 }) {
-	// On passe l'objet complet au builder de prompt
 	const systemPrompt = buildCombinedPrompt({
 		technicalAnalysis,
 		healthInfo,
 		rgeInfo,
 		simulation,
-		category: ctx.category, // On injecte la catégorie ici
+		category: ctx.category,
 	});
 
 	const messages = [
@@ -105,6 +109,11 @@ export function buildCombinedPrompt({
 		healthStatus: "OK" | "CRITICAL";
 		message: string;
 		lastProcedureType?: string;
+		historique?: Array<{
+			type: string;
+			date: string;
+			daysAgo: number;
+		}>;
 	};
 	rgeInfo?: { isRge: boolean; message: string; certifications: any[] };
 	simulation?: any;
@@ -113,8 +122,21 @@ export function buildCombinedPrompt({
 	const isCritical = healthInfo?.healthStatus === "CRITICAL";
 	const noHealthCheck = !healthInfo || !healthInfo.siretValid;
 	const isRge = rgeInfo?.isRge || false;
+	const hasRecidive = (healthInfo?.historique?.length || 0) > 1;
 	const categoryRules =
 		CATEGORY_RULESETS[category] || "Ignore le statut RGE pour cette catégorie.";
+
+	let historiqueTxt = "";
+	if (healthInfo?.historique && healthInfo.historique.length > 0) {
+		historiqueTxt = `
+
+HISTORIQUE BODACC (${healthInfo.historique.length} procédures):
+${healthInfo.historique
+	.map((h) => `  - ${h.type} le ${h.date} (${h.daysAgo} jours)`)
+	.join("\n")}
+
+${hasRecidive ? "⚠️ RÉCIDIVE DÉTECTÉE - L'entreprise a eu PLUSIEURS procédures" : ""}`;
+	}
 
 	return `Tu es un expert qui finalise une analyse de devis pour la catégorie : ${category.toUpperCase()}.
 
@@ -128,6 +150,7 @@ ${
 - Santé légale : ${isCritical ? "🔴 CRITIQUE" : "✅ OK"}
 - Message : ${healthInfo.message}
 - Type de procédure : ${healthInfo.lastProcedureType || "Aucune"}
+${historiqueTxt}
 `
 		: "⚠️ Aucune vérification SIRET effectuée (SIRET absent ou invalide)"
 }
@@ -154,28 +177,44 @@ ${categoryRules}
 MISSION : Générer un SCORE GLOBAL et un VERDICT FINAL en prenant en compte :
 1. La qualité technique du devis (prix, matériaux, détails)
 2. La santé légale de l'entreprise (CRITICAL vs OK)
-3. Les comparaisons avec simulation si disponible
-4. Les risques identifiés
+3. L'historique BODACC (récidive = très risqué)
+4. Les certifications RGE si applicables
+5. Les comparaisons avec simulation si disponible
 
 RÈGLES DE SCORING :
 ${
-	isCritical
+	isCritical && hasRecidive
 		? `
-🚨 SANTÉ LÉGALE CRITIQUE :
+🚨 RÉCIDIVE + SANTÉ CRITIQUE :
+- globalScore = 0 OBLIGATOIREMENT
+- expertVerdict = alerte très sévère
+- L'entreprise a DÉJÀ eu des problèmes et EN A ACTUELLEMENT
+- Recommande de NE PAS SIGNER
+`
+		: isCritical
+			? `
+🔴 SANTÉ LÉGALE CRITIQUE :
 - globalScore = 0 OBLIGATOIREMENT
 - expertVerdict doit être une alerte forte
 - Recommande de NE PAS SIGNER
 - Explique le risque de perte financière
 `
-		: noHealthCheck
-			? `
+			: hasRecidive
+				? `
+⚠️ RÉCIDIVE DÉTECTÉE (mais santé OK maintenant):
+- Pénalise le score de 20-30 points
+- C'est un signal d'alerte majeur
+- La note ne peut pas dépasser 60/100
+`
+				: noHealthCheck
+					? `
 ⚠️ VÉRIFICATION LÉGALE IMPOSSIBLE :
 - Pénaliser le score de 10 à 20 points
 - Indiquer que la santé légale n'a pas pu être vérifiée
 - Recommander une vérification manuelle
 `
-			: `
-✅ SANTÉ LÉGALE OK :
+					: `
+✅ SANTÉ LÉGALE OK (pas de récidive):
 - Score basé UNIQUEMENT sur aspects techniques
 - 60-100 selon qualité, prix, détails
 - Verdict peut être positif si tout ok techniquement
@@ -191,20 +230,25 @@ FORMAT RÉPONSE JSON OBLIGATOIRE :
 
 EXEMPLES DE VERDICT :
 
-Si score = 0 (CRITICAL) :
+Si score = 0 (CRITICAL + RÉCIDIVE) :
+"🚨 DANGER EXTRÊME : Cette entreprise est en redressement judiciaire ET a déjà eu des procédures par le passé. NE PAS SIGNER - Risque de perte totale des fonds."
+
+Si score = 0 (CRITICAL seul) :
 "🚨 DANGER : Cette entreprise est en redressement judiciaire. Toute signature ou versement d'acompte présente un risque très élevé de perte totale des fonds. Nous déconseillons FORMELLEMENT ce devis."
 
-Si score = 0 (pas de vérif) :
-"⚠️ Le SIRET n'a pas pu être vérifié. Bien que le devis soit techniquement correct, il est recommandé de vérifier la validité de l'entreprise avant signature."
+Si score = 40 (RÉCIDIVE) :
+"⚠️ ATTENTION : L'entreprise a eu une ou plusieurs procédures légales par le passé. Bien que le devis soit techniquement correct, cette historique présente un risque. Exigez des garanties solides."
 
-Si score = 85 (OK légal, bon devis) :
-"Ce devis est de bonne qualité avec une entreprise vérifiée et en bonne santé. Vous pouvez signer en confiance."
+Si score = 85 (OK, RGE valide) :
+"Ce devis est de bonne qualité avec une entreprise vérifiée, en bonne santé, et certifiée RGE. Vous pouvez signer en confiance et bénéficier des aides (MaPrimeRénov, CEE)."
 
 Si score = 50 (OK légal, devis moyen) :
 "L'entreprise est sérieuse, mais le devis manque de détails et présente quelques alertes techniques. Demandez des précisions avant signature."
 
 RÈGLES CRITIQUES :
-- ⚠️ Si CRITICAL → score = 0, point final
+- ⚠️ Si CRITICAL → score = 0
+- ⚠️ Si RÉCIDIVE → score ≤ 60
+- ⚠️ Applique les malus RGE selon la catégorie
 - ⚠️ Le verdict doit être HONNÊTE et ACTIONNABLE
 - ⚠️ Ne cache jamais les risques
 - ⚠️ Réponds UNIQUEMENT en JSON valide

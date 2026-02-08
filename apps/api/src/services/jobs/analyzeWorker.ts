@@ -426,7 +426,16 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 				error?: any;
 			},
 		) => {
-			const updateData: any = { progress, status };
+			// ✅ Éviter les updates après completion
+			if (job.progress() >= 100) {
+				fastify.log.warn(`Job ${job.id} already completed, skipping update`);
+				return;
+			}
+
+			// ✅ Clamp progress entre 0 et 100
+			const safeProgress = Math.max(0, Math.min(progress, 100));
+
+			const updateData: any = { progress: safeProgress, status };
 			if (payload?.result) {
 				updateData.result = payload.result;
 				updateData.error = null;
@@ -436,17 +445,31 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 				updateData.error = payload.error;
 				updateData.result = null;
 			}
-			await fastify.supabase
-				.from("project_jobs")
-				.update(updateData)
-				.eq("job_id", job.id);
 
-			await job.update({
-				...job.data,
-				currentStep: status,
-			});
+			try {
+				// ✅ Update DB avec error handling
+				const { error: dbError } = await fastify.supabase
+					.from("project_jobs")
+					.update(updateData)
+					.eq("job_id", job.id);
 
-			await job.progress(progress);
+				if (dbError) {
+					fastify.log.error(`${dbError} DB update failed for job ${job.id}:`);
+				}
+
+				// ✅ Update Bull job
+				await job.update({
+					...job.data,
+					currentStep: status,
+				});
+
+				// ✅ Update progress (sauf si déjà 100)
+				if (safeProgress < 100) {
+					await job.progress(safeProgress);
+				}
+			} catch (err) {
+				fastify.log.error(`${err} Progress update failed for job ${job.id}:`);
+			}
 		};
 
 		try {

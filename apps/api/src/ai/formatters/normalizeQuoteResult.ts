@@ -39,6 +39,11 @@ export interface QuoteAnalysisResult {
 			creationDate: string | null;
 			isClosed: boolean;
 			lastProcedureType?: string;
+			historique?: Array<{
+				type: string;
+				date: string;
+				daysAgo: number;
+			}>;
 			insuranceMention: boolean;
 			missingLegalFields: string[];
 			isRge: boolean;
@@ -141,6 +146,7 @@ export function normalizeQuoteResult(
 				creationDate: companyInfo?.creationDate || null,
 				isClosed: companyInfo?.isClosed || false,
 				lastProcedureType: finalAnalysis.legalAudit?.lastProcedureType,
+				historique: finalAnalysis.legalAudit?.historique,
 				insuranceMention: finalAnalysis.legalAudit?.insuranceMention || false,
 				missingLegalFields: finalAnalysis.legalAudit?.missingLegalFields || [],
 				isRge: finalAnalysis.legalAudit?.isRge || false,
@@ -241,6 +247,18 @@ function calculateConfidence(finalAnalysis: any, companyInfo?: any): number {
 	if (finalAnalysis.legalAudit?.healthStatus === "CRITICAL") {
 		score -= 0.15;
 	}
+
+	// -10% si RÉCIDIVE (plusieurs procédures)
+	if ((finalAnalysis.legalAudit?.historique?.length || 0) > 1) {
+		score -= 0.1;
+	}
+
+	// -5% par procédure supplémentaire (au-delà de 2)
+	const extraProcedures = Math.max(
+		0,
+		(finalAnalysis.legalAudit?.historique?.length || 0) - 2,
+	);
+	score -= extraProcedures * 0.05;
 
 	return Math.max(0, Math.min(score, 1)); // Clamp 0-1
 }

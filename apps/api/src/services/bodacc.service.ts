@@ -5,6 +5,11 @@ export interface BodaccStatus {
 	lastProcedureType?: string;
 	lastProcedureDate?: string;
 	message: string;
+	historique?: Array<{
+		type: string;
+		date: string;
+		daysAgo: number;
+	}>;
 }
 
 export class BodaccService {
@@ -19,7 +24,7 @@ export class BodaccService {
 		try {
 			const params = new URLSearchParams({
 				where: `registre="${siren}" AND familleavis="collective"`,
-				limit: "1",
+				limit: "10", // ← Retourne les 10 dernières (était 1)
 				order_by: "dateparution DESC",
 			});
 
@@ -50,28 +55,49 @@ export class BodaccService {
 				};
 			}
 
-			const annonce = data.results[0];
-
-			let type = "Procédure collective";
-			if (annonce.jugement) {
-				try {
-					const jugement =
-						typeof annonce.jugement === "string"
-							? JSON.parse(annonce.jugement)
-							: annonce.jugement;
-					type = jugement.nature || "Jugement d'ouverture";
-				} catch {
-					type = "Procédure collective";
+			// Construit l'historique
+			const historique = data.results.map((annonce: any) => {
+				let type = "Procédure collective";
+				if (annonce.jugement) {
+					try {
+						const jugement =
+							typeof annonce.jugement === "string"
+								? JSON.parse(annonce.jugement)
+								: annonce.jugement;
+						type = jugement.nature || "Jugement d'ouverture";
+					} catch {
+						type = "Procédure collective";
+					}
+				} else {
+					type = annonce.familleavis_lib || "Procédure collective";
 				}
-			} else {
-				type = annonce.familleavis_lib || "Procédure collective";
+
+				const procedureDate = new Date(annonce.dateparution);
+				const daysAgo = Math.floor(
+					(Date.now() - procedureDate.getTime()) / (1000 * 60 * 60 * 24),
+				);
+
+				return {
+					type,
+					date: annonce.dateparution,
+					daysAgo,
+				};
+			});
+
+			const latest = historique[0];
+
+			// ⚠️ Alerte si récidive
+			let messageAlerte = `🔴 Alerte Santé : ${latest.type} (${latest.date})`;
+			if (historique.length > 1) {
+				messageAlerte += ` - ⚠️ RÉCIDIVE (${historique.length} procédures)`;
 			}
 
 			return {
 				hasProcedure: true,
-				lastProcedureType: type,
-				lastProcedureDate: annonce.dateparution,
-				message: `🔴 Alerte Santé : ${type} (BODACC du ${annonce.dateparution})`,
+				lastProcedureType: latest.type,
+				lastProcedureDate: latest.date,
+				historique,
+				message: messageAlerte,
 			};
 		} catch (error) {
 			this.fastify.log.error(error);

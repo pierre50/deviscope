@@ -25,7 +25,7 @@ export async function generateQuoteAnalysis(
 		// APPEL 1: EXTRACTION & ANALYSE TECHNIQUE
 		// ========================================
 
-		await onProgress("FILE_ANALYSIS");
+		onProgress("FILE_ANALYSIS");
 		const technicalAnalysis = await extractAndAnalyzeQuote(ctx, openai);
 
 		// ========================================
@@ -38,6 +38,11 @@ export async function generateQuoteAnalysis(
 			healthStatus: "OK" | "CRITICAL";
 			message: string;
 			lastProcedureType?: string;
+			historique?: Array<{
+				type: string;
+				date: string;
+				daysAgo: number;
+			}>;
 		} | null = null;
 		let rgeInfo: {
 			isRge: boolean;
@@ -47,19 +52,19 @@ export async function generateQuoteAnalysis(
 
 		if (technicalAnalysis.extraction?.siret) {
 			try {
-				await onProgress("SIRET_CHECK");
+				onProgress("SIRET_CHECK");
 				companyInfo = await sirene.getCompanyBySiret(
 					technicalAnalysis.extraction.siret,
 				);
 
 				if (companyInfo) {
-					await onProgress("BODACC_CHECK");
+					onProgress("BODACC_CHECK");
 					const health = await bodacc.checkHealth(companyInfo.siret);
 
 					const rgeCategories = ["building", "garden"];
 
 					if (rgeCategories.includes(category)) {
-						await onProgress("RGE_CHECK");
+						onProgress("RGE_CHECK");
 						const status = await rge.checkStatus(companyInfo.siret);
 						rgeInfo = {
 							isRge: status.isRge,
@@ -84,6 +89,7 @@ export async function generateQuoteAnalysis(
 									? health.message
 									: "✅ Entreprise active et en bonne santé",
 						lastProcedureType: health?.lastProcedureType,
+						historique: health?.historique,
 					};
 
 					// Enrichis les données extraction avec infos légales
@@ -97,6 +103,7 @@ export async function generateQuoteAnalysis(
 						creationDate: companyInfo.creationDate,
 						healthStatus: healthInfo.healthStatus,
 						lastProcedureType: healthInfo.lastProcedureType,
+						historique: healthInfo.historique,
 						isRge: rgeInfo?.isRge || false,
 						rgeMessage: rgeInfo?.message || "Non applicable",
 						certifications: rgeInfo?.certifications || [],
@@ -130,7 +137,7 @@ export async function generateQuoteAnalysis(
 		// APPEL 2: SCORE FINAL + VERDICT
 		// ========================================
 
-		await onProgress("FINAL_VERDICT");
+		onProgress("FINAL_VERDICT");
 		const finalAnalysis = await generateFinalAnalysisAndReport({
 			technicalAnalysis,
 			openai,
@@ -139,16 +146,19 @@ export async function generateQuoteAnalysis(
 			rgeInfo: rgeInfo || undefined,
 			ctx,
 		});
+
 		// ========================================
 		// NORMALISATION & RETOUR
 		// ========================================
 
+		onProgress("NORMALIZATION");
 		const result = normalizeQuoteResult(
-			ctx,
+			ctx.category,
 			finalAnalysis,
 			companyInfo,
 		);
 
+		onProgress("COMPLETED");
 		return result as any;
 	} catch (error) {
 		await onProgress("ERROR");
