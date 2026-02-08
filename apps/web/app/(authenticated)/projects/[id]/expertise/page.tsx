@@ -14,9 +14,9 @@ import {
 	ShieldCheck,
 	TrendingUp,
 } from "lucide-react";
-import { ComparisonDetail } from "@/components/dashboard/ComparisonDetail";
+import { ComparisonDetail } from "@/components/dashboard/ComparisonDetail/ComparisonDetail";
 import { DocumentGrid } from "@/components/dashboard/DocumentGrid";
-import { QuoteAnalysisDetail } from "@/components/dashboard/QuoteAnalysisDetail";
+import { QuoteAnalysisDetail } from "@/components/dashboard/QuoteAnalysisDetail/QuoteAnalysisDetail";
 import { SimulationDetail } from "@/components/dashboard/SimulationDetail";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -240,7 +240,6 @@ export default function ExpertisePage() {
 					<SheetContent className="sm:max-w-[900px] overflow-y-auto">
 						<SheetHeader className="mb-6">
 							<SheetTitle className="flex items-center gap-2">
-								<TrendingUp className="h-5 w-5 text-emerald-600" />
 								Tableau comparatif global
 							</SheetTitle>
 						</SheetHeader>

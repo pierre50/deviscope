@@ -1,5 +1,6 @@
 import type { AIContext, AIMessage, ProjectCategory } from "@deviscope/shared";
 import type OpenAI from "openai";
+import { getControlsForCategory } from "./categoryControls";
 import { getCategorySpecificGuidelines } from "./categoryGuidelines";
 
 export async function extractAndAnalyzeQuote(ctx: AIContext, openai: OpenAI) {
@@ -37,25 +38,29 @@ export async function extractAndAnalyzeQuote(ctx: AIContext, openai: OpenAI) {
 			content: [
 				{
 					type: "text",
-					text: text
-						? `${text ? `TEXTE OCR:\n${text}\n\n` : ""}Analyse ce devis et extrais les informations.
-
-⚠️ IMPORTANT: Le SIRET DOIT faire 14 chiffres exactement. Compte bien les chiffres avant de répondre.
-
-Réponds uniquement en JSON valide.`
-						: `Analyse cette photo de devis et extrais les informations.
+					text: `Analyse ce devis et extrais les informations.
 
 ⚠️ IMPORTANT: Le SIRET DOIT faire 14 chiffres exactement. Compte bien les chiffres avant de répondre.
 
 Réponds uniquement en JSON valide.`,
 				},
+				// ✅ TOUJOURS envoyer le texte OCR s'il existe
+				...(text
+					? [
+							{
+								type: "text" as const,
+								text: `TEXTE OCR EXTRAIT:\n${text}`,
+							},
+						]
+					: []),
+				// ✅ TOUJOURS envoyer les images
 				...images,
 			],
 		},
 	];
 
 	const res = await openai.chat.completions.create({
-		model: "gpt-4o",
+		model: "gpt-4o-mini",
 		messages,
 		response_format: { type: "json_object" },
 		temperature: 0.1,
@@ -96,7 +101,89 @@ Réponds uniquement en JSON valide.`,
 		}
 	}
 
+	// ✅ AJOUTER CONTRÔLES CATEGORY
+	const categoryControls = getControlsForCategory(ctx.category);
+	const extractedControls = extractCategoryControls(
+		parsed.extraction,
+		ctx.category,
+	);
+	const missingControls = findMissingControls(
+		categoryControls,
+		extractedControls,
+	);
+
+	parsed.categoryControls = {
+		category: ctx.category,
+		availableControls: categoryControls,
+		detected: extractedControls,
+		missing: missingControls,
+	};
+
 	return parsed;
+}
+
+/**
+ * Extrait les contrôles détectés dans le devis
+ */
+function extractCategoryControls(
+	extraction: any,
+	category: string,
+): Record<string, boolean> {
+	const controls = getControlsForCategory(category);
+	const extracted: Record<string, boolean> = {};
+
+	const text = JSON.stringify(extraction).toLowerCase();
+
+	// Mots-clés pour chaque contrôle
+	const keywords: Record<string, string[]> = {
+		rge: ["rge", "reconnu garant", "environnement"],
+		assuranceDecennale: [
+			"décennale",
+			"10 ans",
+			"assurance iard",
+			"assurance obligatoire",
+		],
+		assuranceResponsabiliteCivile: [
+			"responsabilité civile",
+			"rc civile",
+			"rc professionnelle",
+			"iard",
+		],
+		certificationMecanicien: ["mécanicien", "cap", "bts", "qualification"],
+		agrement: ["agrément", "agréé"],
+		garantiePieces: ["garantie pièces"],
+		garantieMainOeuvre: ["garantie main d'œuvre"],
+		slaGarantie: ["sla", "disponibilité garantie"],
+		supportMaintenance: ["support", "maintenance", "assistance"],
+		sauvegardeDonnees: ["sauvegarde", "backup"],
+		conformiteRGPD: ["rgpd", "données personnelles"],
+		transfertPropriaete: ["propriété intellectuelle", "code source"],
+		certificationPaysagiste: ["paysagiste", "fnpnl"],
+		garantieVegetaux: ["garantie végétaux"],
+		normesPiscine: ["piscine", "nf p90"],
+	};
+
+	Object.keys(controls).forEach((key) => {
+		const keywordsList = keywords[key] || [];
+		extracted[key] = keywordsList.some((keyword) => text.includes(keyword));
+	});
+
+	return extracted;
+}
+
+/**
+ * Trouve les contrôles obligatoires manquants
+ */
+function findMissingControls(
+	controls: Record<string, any>,
+	detected: Record<string, boolean>,
+): Array<{ label: string; obligatoire: boolean }> {
+	return Object.entries(controls)
+		.filter(([key]) => !detected[key])
+		.map(([, control]) => ({
+			label: control.label,
+			obligatoire: control.obligatoire,
+		}));
 }
 
 export function buildExpertSystemPrompt(
@@ -108,6 +195,8 @@ export function buildExpertSystemPrompt(
 	const historyText =
 		history?.map((h) => `Q: ${h.question}\nR: ${h.answer}`).join("\n\n") || "";
 
+	const categoryControlsPrompt = getCategoryControlsPrompt(category);
+
 	return `Tu es un expert technique en analyse de devis pour le secteur "${category}"${postalCode ? ` dans la région ${postalCode}` : ""}.
 
 MISSION : Analyser UNIQUEMENT les aspects techniques et tarifaires du devis.
@@ -117,6 +206,8 @@ MISSION : Analyser UNIQUEMENT les aspects techniques et tarifaires du devis.
 - N'inclus PAS de verdict final (santé légale à vérifier après)
 - N'inclus PAS de globalScore (dépendra de vérification légale)
 - Sois objectif sur prix, matériaux, conformité technique
+
+${categoryControlsPrompt}
 
 ${
 	simulation
@@ -213,18 +304,14 @@ FORMAT DE RÉPONSE OBLIGATOIRE (JSON strict) :
     `
 				: ""
 		}
-    "missingItems": [
-      "Frais de déplacement non mentionnés",
-      "Gestion des déchets non incluse"
+	"missingItems": [
+      "Uniquement des oublis TECHNIQUES (ex: Frais de décharge, protection des sols, échafaudage)"
     ],
     "redFlags": [
-      "Pas de détail sur la main d'œuvre",
-      "Assurance décennale non mentionnée"
+      "Uniquement des alertes MÉTIER (ex: Absence de détails sur la dépose, prix incohérent avec le marché)"
     ],
     "strengths": [
-      "Matériaux certifiés NF",
-      "Garantie étendue 10 ans",
-      "Devis très détaillé"
+      "Points forts TECHNIQUES (ex: Précision des cotes, qualité des vitrages, labels matériaux)"
     ]
   }
 }
@@ -249,5 +336,38 @@ RÈGLES CRITIQUES :
 ⚠️ NE METS PAS :
 - globalScore (sera calculé phase 2)
 - expertVerdict global (sera généré après vérification légale)
+`;
+}
+
+/**
+ * Génère le texte pour les contrôles category à ajouter au prompt
+ */
+function getCategoryControlsPrompt(category: string): string {
+	const controls = getControlsForCategory(category);
+
+	if (Object.keys(controls).length === 0) {
+		return "";
+	}
+
+	const mandatory = Object.entries(controls)
+		.filter(([, ctrl]: any) => ctrl.obligatoire)
+		.map(([, ctrl]: any) => `- ${ctrl.label}`)
+		.join("\n");
+
+	const optional = Object.entries(controls)
+		.filter(([, ctrl]: any) => !ctrl.obligatoire)
+		.map(([, ctrl]: any) => `- ${ctrl.label}`)
+		.join("\n");
+
+	return `
+📋 CONTRÔLES À VÉRIFIER POUR LA CATÉGORIE "${category.toUpperCase()}":
+
+Obligatoires:
+${mandatory || "Aucun"}
+
+Optionnels:
+${optional || "Aucun"}
+
+⚠️ Cherche ces mentions dans le devis et signale-les dans tes redFlags si absents.
 `;
 }

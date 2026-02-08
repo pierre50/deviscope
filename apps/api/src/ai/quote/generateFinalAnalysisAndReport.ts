@@ -126,6 +126,13 @@ export function buildCombinedPrompt({
 	const categoryRules =
 		CATEGORY_RULESETS[category] || "Ignore le statut RGE pour cette catégorie.";
 
+	// ✅ NOUVEAU: Récupérer les contrôles manquants
+	const missingMandatoryControls = (
+		technicalAnalysis.categoryControls?.missing || []
+	)
+		.filter((m: any) => m.obligatoire)
+		.map((m: any) => m.label);
+
 	let historiqueTxt = "";
 	if (healthInfo?.historique && healthInfo.historique.length > 0) {
 		historiqueTxt = `
@@ -136,6 +143,18 @@ ${healthInfo.historique
 	.join("\n")}
 
 ${hasRecidive ? "⚠️ RÉCIDIVE DÉTECTÉE - L'entreprise a eu PLUSIEURS procédures" : ""}`;
+	}
+
+	// ✅ NOUVEAU: Texte pour contrôles manquants
+	let controlsMissingTxt = "";
+	if (missingMandatoryControls.length > 0) {
+		controlsMissingTxt = `
+
+CONTRÔLES OBLIGATOIRES MANQUANTS :
+${missingMandatoryControls.map((c) => `  ⚠️ ${c}`).join("\n")}
+
+Ces contrôles sont LÉGALEMENT OBLIGATOIRES pour la catégorie "${category}".
+`;
 	}
 
 	return `Tu es un expert qui finalise une analyse de devis pour la catégorie : ${category.toUpperCase()}.
@@ -158,6 +177,8 @@ ${historiqueTxt}
 - Statut RGE : ${isRge ? "✅ OUI" : "❌ NON"}
 ${isRge ? `- Certifications : ${JSON.stringify(rgeInfo?.certifications)}` : ""}
 
+${controlsMissingTxt}
+
 ${
 	simulation
 		? `
@@ -178,8 +199,9 @@ MISSION : Générer un SCORE GLOBAL et un VERDICT FINAL en prenant en compte :
 1. La qualité technique du devis (prix, matériaux, détails)
 2. La santé légale de l'entreprise (CRITICAL vs OK)
 3. L'historique BODACC (récidive = très risqué)
-4. Les certifications RGE si applicables
-5. Les comparaisons avec simulation si disponible
+4. Les contrôles obligatoires manquants (RGE, assurance, etc)
+5. Les certifications RGE si applicables
+6. Les comparaisons avec simulation si disponible
 
 RÈGLES DE SCORING :
 ${
@@ -206,15 +228,26 @@ ${
 - C'est un signal d'alerte majeur
 - La note ne peut pas dépasser 60/100
 `
-				: noHealthCheck
+				: missingMandatoryControls.length > 0
 					? `
+⚠️ CONTRÔLES OBLIGATOIRES MANQUANTS (${missingMandatoryControls.join(", ")}):
+- Pénalise le score de 20-40 points selon le nombre et la criticité
+- Ces contrôles sont LÉGALEMENT OBLIGATOIRES
+- La note ne peut pas dépasser 65/100
+- Le verdict DOIT mentionner lesquels manquent et leur impact:
+  * RGE manquant → Inéligibilité aux aides publiques
+  * Assurance décennale manquante → Risque légal et financier
+  * Autres contrôles → Impact selon la catégorie
+`
+					: noHealthCheck
+						? `
 ⚠️ VÉRIFICATION LÉGALE IMPOSSIBLE :
 - Pénaliser le score de 10 à 20 points
 - Indiquer que la santé légale n'a pas pu être vérifiée
 - Recommander une vérification manuelle
 `
-					: `
-✅ SANTÉ LÉGALE OK (pas de récidive):
+						: `
+✅ SANTÉ LÉGALE OK (pas de récidive, tous les contrôles présents):
 - Score basé UNIQUEMENT sur aspects techniques
 - 60-100 selon qualité, prix, détails
 - Verdict peut être positif si tout ok techniquement
@@ -236,8 +269,11 @@ Si score = 0 (CRITICAL + RÉCIDIVE) :
 Si score = 0 (CRITICAL seul) :
 "🚨 DANGER : Cette entreprise est en redressement judiciaire. Toute signature ou versement d'acompte présente un risque très élevé de perte totale des fonds. Nous déconseillons FORMELLEMENT ce devis."
 
-Si score = 40 (RÉCIDIVE) :
-"⚠️ ATTENTION : L'entreprise a eu une ou plusieurs procédures légales par le passé. Bien que le devis soit techniquement correct, cette historique présente un risque. Exigez des garanties solides."
+Si score = 40 (CONTRÔLES MANQUANTS) :
+"⚠️ ATTENTION : Le devis présente plusieurs manques légaux obligatoires pour la catégorie. Notamment l'absence de certification RGE rend le projet inéligible aux aides publiques, et l'absence d'assurance décennale pose un risque légal. Exigez ces garanties avant de signer."
+
+Si score = 40 (RÉCIDIVE sans santé critique) :
+"⚠️ ATTENTION : L'entreprise a eu une ou plusieurs procédures légales par le passé. Bien que le devis soit techniquement correct, cet historique présente un risque. Exigez des garanties solides."
 
 Si score = 85 (OK, RGE valide) :
 "Ce devis est de bonne qualité avec une entreprise vérifiée, en bonne santé, et certifiée RGE. Vous pouvez signer en confiance et bénéficier des aides (MaPrimeRénov, CEE)."
@@ -248,9 +284,11 @@ Si score = 50 (OK légal, devis moyen) :
 RÈGLES CRITIQUES :
 - ⚠️ Si CRITICAL → score = 0
 - ⚠️ Si RÉCIDIVE → score ≤ 60
+- ⚠️ Si contrôles obligatoires manquants → score ≤ 65
 - ⚠️ Applique les malus RGE selon la catégorie
 - ⚠️ Le verdict doit être HONNÊTE et ACTIONNABLE
 - ⚠️ Ne cache jamais les risques
+- ⚠️ Mentionne TOUJOURS les contrôles manquants dans le verdict
 - ⚠️ Réponds UNIQUEMENT en JSON valide
 `;
 }

@@ -62,6 +62,7 @@ export interface QuoteAnalysisResult {
 			visualSummary: string;
 			strengths: string[];
 			redFlags: string[];
+
 			missingItems: string[];
 			comparisonWithSimulation?: {
 				totalDiff: number;
@@ -77,6 +78,13 @@ export interface QuoteAnalysisResult {
 				missingInQuote?: string[];
 				extraInQuote?: string[];
 			};
+		};
+
+		categoryControls?: {
+			category: string;
+			availableControls: Record<string, any>;
+			detected: Record<string, boolean>;
+			missing: Array<{ label: string; obligatoire: boolean }>;
 		};
 
 		verdict: {
@@ -174,6 +182,7 @@ export function normalizeQuoteResult(
 				globalScore: finalAnalysis.expertAnalysis?.globalScore || 0,
 				expertVerdict: finalAnalysis.expertVerdict || "Analyse non disponible",
 			},
+			categoryControls: finalAnalysis.categoryControls || undefined,
 		},
 		// Métadonnées
 		metadata: {

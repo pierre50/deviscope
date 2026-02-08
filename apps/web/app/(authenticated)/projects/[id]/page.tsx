@@ -41,24 +41,57 @@ export default function ProjectPage() {
 				lastQuoteAnalysis: null,
 			};
 
+		// 1. On récupère la toute dernière simulation
+		const simulation = analyses
+			.filter((a) => a.type === "simulation")
+			.sort(
+				(a, b) =>
+					new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+			)[0]?.data;
+
+		// 2. On récupère la comparaison (souvent unique par projet, mais on prend la plus récente)
+		const comparison = analyses
+			.filter((a) => a.type === "comparison")
+			.sort(
+				(a, b) =>
+					new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+			)[0]?.data;
+
+		// 3. On récupère l'analyse de devis qui a le MEILLEUR SCORE (globalScore)
+		// C'est ça qui garantit que "Meilleure Offre" ne montre pas "la pire"
+		const quoteAnalysis = analyses
+			.filter((a) => a.type === "quote_analysis")
+			.sort((a, b) => {
+				const scoreA = a.data?.verdict?.globalScore ?? 0;
+				const scoreB = b.data?.verdict?.globalScore ?? 0;
+				return scoreB - scoreA; // Tri décroissant : le meilleur score en premier
+			})[0];
+
 		return {
-			lastSimulation: analyses.find((a) => a.type === "simulation")?.data,
-			lastComparison: analyses.find((a) => a.type === "comparison")?.data,
-			lastQuoteAnalysis: analyses.find((a) => a.type === "quote_analysis"),
+			lastSimulation: simulation,
+			lastComparison: comparison,
+			lastQuoteAnalysis: quoteAnalysis,
 		};
 	}, [analyses]);
 
-	// Calcul du montant affiché
 	const displayAmount = useMemo(() => {
+		const topDevisName = lastComparison?.classementFinal?.[0]?.devis;
+		const topDevisData = lastComparison?.analyseParDevis?.find(
+			(d: any) => d.entreprise === topDevisName,
+		);
+
 		const amount =
+			topDevisData?.totalTtc ??
 			lastComparison?.analyseParDevis?.[0]?.totalTtc ??
+			lastQuoteAnalysis?.data?.rawExtraction?.montantTtc ??
 			lastSimulation?.chiffrage?.totalTtcProbable ??
 			0;
+
 		return new Intl.NumberFormat("fr-FR", {
 			style: "currency",
 			currency: "EUR",
 		}).format(amount);
-	}, [lastComparison, lastSimulation]);
+	}, [lastComparison, lastQuoteAnalysis, lastSimulation]);
 
 	if (!project) {
 		return (

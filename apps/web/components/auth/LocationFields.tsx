@@ -31,7 +31,7 @@ export const LocationFields = ({ formData, setFormData, errors }: any) => {
 	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll needs to trigger whenever messages array updates
 	useEffect(() => {
 		handleZipChange(formData.zipCode);
-	}, []);
+	}, [formData.zipCode]);
 
 	return (
 		<div className="grid grid-cols-2 gap-4">

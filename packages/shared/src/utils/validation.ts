@@ -8,6 +8,9 @@ export const ALLOWED_MIME_TYPES = [
 	"image/webp",
 ];
 
+export const safe = <T>(v: T | undefined | null, fallback: T): T =>
+	v === undefined || v === null ? fallback : v;
+
 export interface ValidationResult {
 	isValid: boolean;
 	error?: string;
