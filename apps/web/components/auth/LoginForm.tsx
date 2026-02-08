@@ -84,7 +84,7 @@ export function LoginForm() {
 		<div className="w-full animate-in fade-in slide-in-from-bottom-4 duration-500">
 			<form onSubmit={handleSubmit} className="space-y-5">
 				<FormField
-					label="Email professionnel"
+					label="Email"
 					error={authError ? "Email requis" : null}
 				>
 					<Input

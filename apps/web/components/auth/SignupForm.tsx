@@ -88,7 +88,7 @@ export function SignUpForm({
 
 			{/* Email */}
 			<FormField
-				label="Email professionnel"
+				label="Email"
 				error={
 					formData.email.length > 5 && !isEmailValid ? "Email invalide" : null
 				}

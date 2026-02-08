@@ -55,7 +55,7 @@ Réponds uniquement en JSON valide.`,
 	];
 
 	const res = await openai.chat.completions.create({
-		model: "gpt-4o-mini",
+		model: "gpt-4o",
 		messages,
 		response_format: { type: "json_object" },
 		temperature: 0.1,

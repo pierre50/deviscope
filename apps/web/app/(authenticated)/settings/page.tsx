@@ -84,7 +84,7 @@ export default function ProfileSettingsPage() {
 						<IdentityFields formData={formData} setFormData={setFormData} />
 						<LocationFields formData={formData} setFormData={setFormData} />
 
-						<FormField label="Email professionnel">
+						<FormField label="Email">
 							<Input
 								value={formData.email}
 								readOnly

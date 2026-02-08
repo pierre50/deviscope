@@ -74,7 +74,7 @@ export function ContactForm({ defaultValues }: ContactFormProps) {
 					/>
 				</FormField>
 
-				<FormField label="Email professionnel">
+				<FormField label="Email">
 					<Input
 						id="email"
 						name="email"

@@ -130,7 +130,7 @@ Extrais toutes les informations techniques observables au format JSON demandé.`
 	const messages: AIMessage[] = [systemMessage, userMessage];
 
 	const response = await openai.chat.completions.create({
-		model: "gpt-4o-mini",
+		model: "gpt-4o",
 		messages: messages as any,
 		response_format: { type: "json_object" },
 		temperature: 0.1,

@@ -40,7 +40,7 @@ ${synthese} à **${lieu}**.
 			// Dans ton JSON, l'objet racine a une propriété "data"
 			// qui contient directement legalAudit, rawExtraction, etc.
 			const { rawExtraction, legalAudit, technicalAnalysis, verdict } =
-				data.data || {};
+				data || {};
 
 			// Sécurisation des valeurs (ton JSON a [Nom de l'entreprise] ou null)
 			const entreprise =

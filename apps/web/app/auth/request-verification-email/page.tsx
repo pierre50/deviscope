@@ -71,7 +71,7 @@ function RequestVerificationEmailContent() {
 			)}
 
 			<form onSubmit={handleSubmit} className="space-y-5">
-				<FormField label="Email professionnel" error={emailError}>
+				<FormField label="Email" error={emailError}>
 					<Input
 						id="email"
 						type="email"

@@ -93,9 +93,11 @@ export default function ProjectPage() {
 						<div className="text-3xl font-black text-primary tracking-tight">
 							{displayAmount}
 						</div>
-						<p className="text-[11px] font-bold text-slate-500 mt-1 uppercase tracking-wide">
-							{lastSimulation?.entete?.titreMetier || "Expertise en cours..."}
-						</p>
+						{lastSimulation?.entete?.titreMetier && (
+							<p className="text-[11px] font-bold text-slate-500 mt-1 uppercase tracking-wide">
+								{lastSimulation?.entete?.titreMetier}
+							</p>
+						)}
 
 						{lastComparison?.alertesCritiques?.length > 0 && (
 							<Link
