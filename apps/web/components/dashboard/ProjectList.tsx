@@ -25,8 +25,8 @@ export function ProjectList() {
 
 	if (activeProjects.length === 0) {
 		return (
-			<div className="px-4 py-2 text-[10px] text-muted-foreground italic">
-				Aucun projet récent
+			<div className="px-4 py-2 text-[10px] text-muted-foreground italic group-data-[collapsible=icon]:hidden">
+				<span className="whitespace-nowrap">Aucun projet récent</span>
 			</div>
 		);
 	}
