@@ -41,6 +41,7 @@ export function ProjectProvider({
 		isWaiting,
 		fetchJobs,
 		completedResult,
+		resetJobs,
 		setCompletedResult,
 	} = useProjectJobs(project, setAnalyses);
 
@@ -131,6 +132,7 @@ export function ProjectProvider({
 		updateProject,
 		deleteFile,
 		completedResult,
+		resetJobs,
 	};
 
 	return (

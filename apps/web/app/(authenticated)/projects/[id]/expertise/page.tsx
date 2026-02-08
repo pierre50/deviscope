@@ -1,7 +1,7 @@
 "use client";
 
 import {
-	AlertTriangle,
+	AlertCircle,
 	ArrowRight,
 	BarChart3,
 	Calculator,
@@ -11,6 +11,7 @@ import {
 	LayoutGrid,
 	Loader2,
 	MapPin,
+	ShieldCheck,
 	TrendingUp,
 } from "lucide-react";
 import { ComparisonDetail } from "@/components/dashboard/ComparisonDetail";
@@ -265,10 +266,20 @@ export default function ExpertisePage() {
 					<div className="grid grid-cols-1 gap-4">
 						{quoteAnalyses.length > 0 ? (
 							quoteAnalyses.map((qa) => {
-								const score = qa.data?.expertAnalysis?.globalScore || 0;
-								const total = qa.data?.chiffrage?.totalTtcProbable;
-								const range = qa.data?.chiffrage?.fourchetteEstimation;
-								const risques = qa.data?.scenariosDecouverte?.length || 0;
+								// 1. On récupère les données selon ta nouvelle structure normalisée
+								const score = qa.data?.verdict?.globalScore || 0;
+								const extraction = qa.data?.rawExtraction;
+								const technical = qa.data?.technicalAnalysis;
+								const legal = qa.data?.legalAudit;
+
+								// Pour le prix, on utilise le totalTtc extrait
+								const total = extraction?.totalTtc;
+
+								// Pour la fourchette, on va chercher dans la comparaison technique
+								const range = technical?.comparisonWithSimulation;
+
+								// Pour les risques, on compte les redFlags
+								const risques = technical?.redFlags?.length || 0;
 
 								return (
 									<Sheet key={qa.id}>
@@ -281,12 +292,12 @@ export default function ExpertisePage() {
 
 													<div className="space-y-1">
 														<p className="font-bold text-slate-900 leading-tight">
-															{qa.data?.devisInfo?.entreprise ||
+															{extraction?.entreprise ||
 																qa.metadata?.fileName ||
 																"Analyse Devis"}
 														</p>
 
-														{/* SCORE + FIABILITÉ */}
+														{/* SCORE + INFOS LÉGALES */}
 														<div className="flex items-center gap-3 text-[11px]">
 															<div className="flex items-center gap-1">
 																<span className="font-bold text-slate-400 uppercase">
@@ -305,35 +316,44 @@ export default function ExpertisePage() {
 																</span>
 															</div>
 
-															{qa.data?.devisInfo?.materielIdentifie && (
+															{legal?.isRge && (
 																<>
 																	<span className="text-slate-300">•</span>
-																	<span className="text-slate-500 font-medium">
-																		{qa.data.devisInfo.materielIdentifie}
+																	<span className="text-emerald-600 font-bold flex items-center gap-1">
+																		<ShieldCheck className="h-3 w-3" /> RGE
 																	</span>
 																</>
 															)}
 														</div>
 
-														{/* PRIX + FOURCHETTE */}
-														{total && range && (
-															<div className="flex items-center gap-3 text-xs">
+														{/* PRIX + COMPARAISON (SI DISPO) */}
+														<div className="flex items-center gap-3 text-xs">
+															{total ? (
 																<span className="font-black text-slate-800">
 																	{total.toLocaleString("fr-FR")} €
 																</span>
-																<span className="text-slate-400">•</span>
-																<span className="text-slate-500">
-																	{range.min.toLocaleString("fr-FR")} →{" "}
-																	{range.max.toLocaleString("fr-FR")} €
+															) : (
+																<span className="text-slate-400 italic">
+																	Prix non extrait
 																</span>
-															</div>
-														)}
+															)}
 
-														{/* RISQUES */}
+															{range?.itemsComparison && (
+																<>
+																	<span className="text-slate-400">•</span>
+																	<span className="text-slate-500">
+																		Simulation : {range.verdict}
+																	</span>
+																</>
+															)}
+														</div>
+
+														{/* ALERTES / RED FLAGS */}
 														{risques > 0 && (
-															<div className="flex items-center gap-1 text-[11px] font-semibold text-amber-600">
-																<AlertTriangle className="h-3 w-3" />
-																{risques} aléas détectés
+															<div className="flex items-center gap-1 text-[11px] font-semibold text-rose-600">
+																<AlertCircle className="h-3 w-3" />
+																{risques} point{risques > 1 ? "s" : ""}{" "}
+																d'attention
 															</div>
 														)}
 													</div>
@@ -347,8 +367,7 @@ export default function ExpertisePage() {
 											<SheetHeader className="mb-4">
 												<SheetTitle className="flex items-center gap-2">
 													Audit :{" "}
-													{qa.data?.devisInfo?.entreprise ||
-														"Analyse détaillée"}
+													{extraction?.entreprise || "Analyse détaillée"}
 												</SheetTitle>
 											</SheetHeader>
 

@@ -45,7 +45,7 @@ export function ConversationalFormProvider({
 	);
 	const [name, setName] = useState<string>(initialData?.name || "");
 	const [category, setCategory] = useState<ProjectCategory>(
-		initialData?.category || "other",
+		initialData?.category || "building",
 	);
 
 	const stepData = PROJECT_TREE[currentStep] || {

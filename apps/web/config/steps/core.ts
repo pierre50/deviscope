@@ -14,8 +14,7 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 				description: "Vérifier les prix ou comparer plusieurs offres reçues.",
 				iconName: "FileSearch",
 				colorScheme: "emerald",
-				tag: "analyse",
-				nextStep: "DEVIS_START",
+				tag: "analyse de devis",
 			},
 			{
 				value: "SIMULATION",
@@ -45,7 +44,6 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 		description:
 			"Sélectionnez une catégorie pour obtenir une expertise adaptée.",
 		addToTitle: true,
-		nextStep: "GLOBAL_COLLECT",
 		options: [
 			{
 				value: "building",
@@ -80,6 +78,14 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 				description: "Développement, consulting, design...",
 			},
 		],
+		conditionalNextSteps: [
+			{
+				sourceStep: "START",
+				value: "HAS_DOCS",
+				nextStep: "DEVIS_START",
+			},
+		],
+		nextStep: "GLOBAL_COLLECT",
 	},
 
 	AFTER_ANALYSIS_HUB: {
@@ -88,12 +94,12 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 			{
 				// TODO si simulation existe déjà change le text en refaireSimulation
 				label: "Obtenir mon estimation IA",
-				value: "CATEGORY_SELECTION",
+				value: "NEW_SIMULATION",
 				iconName: "Sparkles",
 				colorScheme: "blue",
 				description:
 					"Je vais chiffrer moi-même les réparations pour voir si elles correspondent à votre budget ou vos devis.",
-				nextStep: "CATEGORY_SELECTION",
+				nextStep: "GLOBAL_COLLECT",
 			},
 			{
 				label: "Comparer avec un ou plusieurs devis",

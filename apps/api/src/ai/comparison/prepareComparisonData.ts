@@ -15,7 +15,6 @@ export interface ComparisonTableRow {
 	poste: string;
 	[key: string]: string | number;
 	ecartMax: string;
-	alerte?: string;
 }
 
 /**
@@ -27,11 +26,11 @@ export function prepareQuotesForComparison(
 	return quotes.map((q) => ({
 		entreprise:
 			q.data.legalAudit?.companyName ||
-			q.data.devisInfo?.entreprise ||
+			q.data.rawExtraction?.entreprise ||
 			"Non renseigné",
-		totalHt: q.data.devisInfo?.totalHt || 0,
-		totalTtc: q.data.devisInfo?.totalTtc || 0,
-		postes: (q.data.devisInfo?.postes || []).map((p) => ({
+		totalHt: q.data.rawExtraction?.totalHt || 0,
+		totalTtc: q.data.rawExtraction?.totalTtc || 0,
+		postes: (q.data.rawExtraction?.postes || []).map((p) => ({
 			label: p.label,
 			totalHt: p.totalHt || 0,
 			totalTtc: p.totalTtc || 0,
@@ -123,263 +122,125 @@ export function buildComparisonTable(
 }
 
 /**
- * Pré-génère les données comparatives avant d'envoyer à l'IA
+ * Pré-génère les données comparatives en utilisant les VRAIS scores issus des analyses individuelles
  */
-export function preGenerateComparisonData(
-	quotes: ProjectAnalysis[],
-	simulation?: ProjectAnalysis | null,
-) {
+export function preGenerateComparisonData(quotes: ProjectAnalysis[]) {
 	if (quotes.length === 0) {
 		return {
 			classementFinal: [],
 			analyseParDevis: [],
 			alertesCritiques: [],
 			syntheseExecutive: "",
-			ecartVsSimulation: null,
 		};
 	}
 
-	// Trier par prix TTC (moins cher en premier = meilleur)
+	// 1. Tri par prix TTC (pour les calculs d'écarts)
 	const sortedByPrice = [...quotes].sort(
 		(a, b) =>
-			(a.data.devisInfo?.totalTtc || 0) - (b.data.devisInfo?.totalTtc || 0),
+			(a.data.rawExtraction?.totalTtc || 0) -
+			(b.data.rawExtraction?.totalTtc || 0),
 	);
 
-	// Calculer les écarts
-	const minPrice = sortedByPrice[0]!.data.devisInfo?.totalTtc || 0;
+	const minPrice = sortedByPrice[0]!.data.rawExtraction?.totalTtc || 0;
 	const maxPrice =
-		sortedByPrice[quotes.length - 1]!.data.devisInfo?.totalTtc || 0;
-	const ecartTotal = ((maxPrice - minPrice) / minPrice) * 100;
+		sortedByPrice[quotes.length - 1]!.data.rawExtraction?.totalTtc || 0;
+	const ecartTotal =
+		minPrice > 0 ? ((maxPrice - minPrice) / minPrice) * 100 : 0;
 
-	// 1. CLASSEMENT FINAL (basé sur le prix + expertise)
-	const classementFinal = sortedByPrice.map((q, idx) => {
-		const devisInfo = q.data.devisInfo;
-		const expertise = q.data.expertAnalysis;
+	// 2. CLASSEMENT FINAL : On utilise ton VERDICT global déjà calculé
+	const classementFinal = [...quotes]
+		.sort(
+			(a, b) =>
+				(b.data.verdict?.globalScore || 0) - (a.data.verdict?.globalScore || 0),
+		)
+		.map((q, idx) => {
+			const extraction = q.data.rawExtraction;
+			const score = q.data.verdict?.globalScore || 0;
 
-		// Note = prix + qualité experte
-		const noteExpertise = expertise?.globalScore || 75;
-		const noteBase = 10 - idx * 0.5; // Bonus au moins cher
-		const note = Math.min(10, (noteExpertise / 10 + noteBase) / 2);
+			return {
+				rang: idx + 1,
+				devis: extraction?.entreprise || `Devis ${idx + 1}`,
+				note: parseFloat((score / 10).toFixed(1)), // On remet sur 10
+				justification: q.data.verdict?.expertVerdict?.substring(0, 150) + "...",
+			};
+		});
 
-		let justification = "";
-		if (idx === 0) {
-			justification = `Meilleur prix (${(devisInfo?.totalTtc || 0).toFixed(2)} €). ${expertise?.strengths?.[0] || "Conforme"}`;
-		} else {
-			const ecartPct = (
-				(((devisInfo?.totalTtc || 0) - minPrice) / minPrice) *
-				100
-			).toFixed(0);
-			justification = `Prix ${ecartPct}% plus élevé que le moins cher. ${expertise?.strengths?.[0] || ""}`;
-		}
-
-		return {
-			rang: idx + 1,
-			devis: devisInfo?.entreprise || `Devis ${idx + 1}`,
-			note: parseFloat(note.toFixed(1)),
-			justification,
-		};
-	});
-
-	// 2. ANALYSE PAR DEVIS (utilise les données d'expertise)
+	// 3. ANALYSE PAR DEVIS : Mapping direct de tes nouvelles interfaces
 	const analyseParDevis = quotes.map((q, idx) => {
-		const devisInfo = q.data.devisInfo;
-		const expertise = q.data.expertAnalysis;
-		const legalAudit = q.data.legalAudit;
-
-		// Combine les points forts/faibles d'expertise + analyse
-		const pointsForts = [
-			...(expertise?.strengths || []),
-			...(legalAudit?.siretValid ? ["SIRET vérifié"] : []),
-		];
-
-		const pointsFaibles = [
-			...(expertise?.missingItems || []),
-			...(expertise?.redFlags || []),
-			...(legalAudit?.missingLegalFields || []),
-		];
+		const raw = q.data.rawExtraction;
+		const tech = q.data.technicalAnalysis;
+		const legal = q.data.legalAudit;
+		const score = q.data.verdict?.globalScore || 0;
 
 		return {
 			devisId: `Devis ${idx + 1}`,
-			entreprise: devisInfo?.entreprise || `Devis ${idx + 1}`,
-			totalHt: devisInfo?.totalHt || 0,
-			totalTtc: devisInfo?.totalTtc || 0,
-			noteGlobale: expertise?.globalScore ? expertise.globalScore / 10 : 7,
+			entreprise: raw?.entreprise || `Devis ${idx + 1}`,
+			totalHt: raw?.totalHt || 0,
+			totalTtc: raw?.totalTtc || 0,
+			noteGlobale: parseFloat((score / 10).toFixed(1)),
 			conformite: {
-				mentionsLegales: legalAudit?.conformite?.includes("✅") || false,
-				assurances: devisInfo?.garanties ? true : false,
-				garanties: devisInfo?.garanties ? true : false,
-				delais: devisInfo?.delaiExecution
-					? !devisInfo.delaiExecution.includes("Non")
-					: false,
+				// On utilise tes nouveaux booléens camelCase
+				mentionsLegales: legal?.missingLegalFields?.length === 0,
+				assurances: legal?.insuranceMention || false,
+				garanties: !!raw?.garanties,
+				isRge: legal?.isRge || false,
+				santeOk: legal?.healthStatus === "OK",
 			},
-			pointsForts: [...new Set(pointsForts)], // Remove duplicates
-			pointsFaibles: [...new Set(pointsFaibles)],
+			pointsForts: [
+				...new Set([
+					...(tech?.strengths || []),
+					...(legal?.isRge ? ["RGE certifié"] : []),
+				]),
+			],
+			pointsFaibles: [
+				...new Set([...(tech?.redFlags || []), ...(tech?.missingItems || [])]),
+			],
 		};
 	});
 
-	// 3. ALERTES CRITIQUES
+	// 4. ALERTES CRITIQUES (Ton moteur de règles métier)
 	const alertesCritiques: any[] = [];
 
-	// Alerte prix
 	if (ecartTotal > 30) {
-		const devisCheMoinsCher = sortedByPrice[0]!.data.devisInfo?.entreprise;
-		const devisLePlusCher =
-			sortedByPrice[quotes.length - 1]!.data.devisInfo?.entreprise;
-
 		alertesCritiques.push({
 			type: "prix_anormal",
-			gravite: "haute" as const,
-			devisConcerne: devisLePlusCher || "",
-			description: `Écart de ${ecartTotal.toFixed(0)}% avec ${devisCheMoinsCher}. Vérifier la complétude et la qualité.`,
-			montantImpacte: `${(maxPrice - minPrice).toFixed(2)} €`,
-			recommandation: `Demander justification des surcoûts avant de choisir`,
+			gravite: "haute",
+			devisConcerne:
+				sortedByPrice[quotes.length - 1]!.data.rawExtraction?.entreprise || "",
+			description: `Écart de ${ecartTotal.toFixed(0)}% détecté.`,
+			recommandation: `Vérifier la cohérence des prestations.`,
 		});
 	}
 
-	// Alertes conformité
 	quotes.forEach((q) => {
-		const legalAudit = q.data.legalAudit;
-		const devisInfo = q.data.devisInfo;
+		const legal = q.data.legalAudit;
+		const name = q.data.rawExtraction?.entreprise || "Inconnu";
 
-		if (legalAudit?.missingLegalFields?.length > 0) {
+		if (legal?.healthStatus === "CRITICAL") {
 			alertesCritiques.push({
 				type: "conformite",
-				gravite: "moyenne" as const,
-				devisConcerne: devisInfo?.entreprise || "",
-				description: `Champs manquants: ${legalAudit.missingLegalFields.join(", ")}`,
-				montantImpacte: "",
-				recommandation: "Demander les informations manquantes",
+				gravite: "haute",
+				devisConcerne: name,
+				description: `⚠️ SANTÉ LÉGALE CRITIQUE : ${legal.lastProcedureType || "Problème BODACC"}`,
+				recommandation: "❌ À ÉVITER - Risque de défaillance entreprise.",
 			});
 		}
 
-		if (!legalAudit?.siretValid) {
+		if (!legal?.isRge && q.metadata?.domain === "building") {
 			alertesCritiques.push({
 				type: "conformite",
-				gravite: "moyenne" as const,
-				devisConcerne: devisInfo?.entreprise || "",
-				description: "SIRET non vérifié ou invalide - Entreprise non trouvée",
-				montantImpacte: "",
-				recommandation: "Vérifier l'identité de l'entreprise",
+				gravite: "moyenne",
+				devisConcerne: name,
+				description: "Non certifié RGE.",
+				recommandation: "Attention : Inéligible aux aides MaPrimeRénov'.",
 			});
 		}
 	});
-
-	// Alertes red flags
-	quotes.forEach((q) => {
-		const expertise = q.data.expertAnalysis;
-		const devisInfo = q.data.devisInfo;
-
-		if (expertise?.redFlags?.length > 0) {
-			expertise.redFlags.forEach((flag) => {
-				alertesCritiques.push({
-					type: "incoherence",
-					gravite: "faible" as const,
-					devisConcerne: devisInfo?.entreprise || "",
-					description: flag,
-					montantImpacte: "",
-					recommandation: "À clarifier avec l'entreprise",
-				});
-			});
-		}
-	});
-
-	// 4. COMPARAISON AVEC SIMULATION (si disponible)
-	let ecartVsSimulation: any = null;
-	if (simulation) {
-		const simulationPrice = simulation.data?.chiffrage?.totalTtcProbable || 0;
-		const simulationMin =
-			simulation.data?.chiffrage?.fourchetteEstimation?.min || 0;
-		const simulationMax =
-			simulation.data?.chiffrage?.fourchetteEstimation?.max || 0;
-
-		const devisConformes: any[] = [];
-		const devisDivergents: any[] = [];
-
-		sortedByPrice.forEach((q) => {
-			const devisPrice = q.data.devisInfo?.totalTtc || 0;
-			const ecart = ((devisPrice - simulationPrice) / simulationPrice) * 100;
-
-			if (Math.abs(ecart) <= 20) {
-				devisConformes.push({
-					entreprise: q.data.devisInfo?.entreprise || "",
-					ecart: ecart.toFixed(0),
-					justification:
-						ecart >= 0
-							? `Prix ${ecart.toFixed(0)}% au-dessus de la simulation (acceptable)`
-							: `Prix ${Math.abs(parseFloat(ecart)).toFixed(0)}% en dessous (bon marché)`,
-				});
-			} else {
-				devisDivergents.push({
-					entreprise: q.data.devisInfo?.entreprise || "",
-					ecart: ecart.toFixed(0),
-					raison:
-						ecart > 0
-							? `Surcoût de ${ecart.toFixed(0)}% - Probable: prestations supplémentaires`
-							: `Prix anormalement bas - À clarifier`,
-					alerte: ecart > 50,
-				});
-			}
-		});
-
-		// Détecter le devis le plus proche
-		const devisLesPlusProches = sortedByPrice.map((q) => ({
-			entreprise: q.data.devisInfo?.entreprise || "",
-			ecart: Math.abs(
-				((q.data.devisInfo?.totalTtc || 0) - simulationPrice) / simulationPrice,
-			),
-		}));
-		const devisLePlusProche = devisLesPlusProches.sort(
-			(a, b) => a.ecart - b.ecart,
-		)[0];
-
-		ecartVsSimulation = {
-			devisLePlusProche: devisLePlusProche?.entreprise || "",
-			simulationEstimee: simulationPrice.toFixed(2),
-			fourchetteSimulation: `${simulationMin.toFixed(2)} € - ${simulationMax.toFixed(2)} €`,
-			ecartMoyen: (
-				(sortedByPrice.reduce(
-					(acc, q) =>
-						acc +
-						Math.abs(
-							((q.data.devisInfo?.totalTtc || 0) - simulationPrice) /
-								simulationPrice,
-						),
-					0,
-				) /
-					sortedByPrice.length) *
-				100
-			).toFixed(0),
-			devisConformes,
-			devisDivergents,
-		};
-
-		// Ajouter alertes si écarts importants vs simulation
-		devisDivergents.forEach((d: any) => {
-			if (d.alerte) {
-				alertesCritiques.push({
-					type: "prix_anormal",
-					gravite: "haute" as const,
-					devisConcerne: d.entreprise,
-					description: `${d.raison} - Écart de ${d.ecart}% vs simulation estimée`,
-					montantImpacte: "",
-					recommandation: "Demander justification avant de procéder",
-				});
-			}
-		});
-	}
-
-	// 5. SYNTHÈSE EXÉCUTIVE
-	let syntheseExecutive = `${quotes.length} devis analysés pour ${minPrice.toFixed(2)} € à ${maxPrice.toFixed(2)} € (écart ${ecartTotal.toFixed(0)}%). ${sortedByPrice[0]!.data.devisInfo?.entreprise} propose le meilleur prix. Tous les devis présentent une bonne qualité mais avec des différences d'exhaustivité.`;
-
-	if (simulation && ecartVsSimulation) {
-		syntheseExecutive += ` La simulation estimait ${ecartVsSimulation.simulationEstimee} €. Le devis le plus proche est ${ecartVsSimulation.devisLePlusProche}.`;
-	}
 
 	return {
 		classementFinal,
 		analyseParDevis,
 		alertesCritiques,
-		syntheseExecutive,
-		ecartVsSimulation,
+		syntheseExecutive: `Analyse de ${quotes.length} devis complétée. Écart de prix : ${ecartTotal.toFixed(0)}%.`,
 	};
 }

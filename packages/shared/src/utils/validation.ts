@@ -32,13 +32,15 @@ export function validateProjectFile(
 		const filesInGroup = existingFiles.filter(
 			(f) => f.groupId === constraints.activeGroupId,
 		);
-		if (filesInGroup.length >= constraints.planLimits.maxFilesPerAnalysis) {
+		const maxFiles = constraints.planLimits.maxFilesPerAnalysis;
+		if (maxFiles !== -1 && filesInGroup.length >= maxFiles) {
 			return {
 				isValid: false,
-				error: `Limite de ${constraints.planLimits.maxFilesPerAnalysis} fichiers atteinte pour cette analyse.`,
+				error: `Limite de ${maxFiles} fichiers atteinte pour cette analyse.`,
 			};
 		}
 	}
+
 	const isDuplicate = existingFiles.some(
 		(f) => f.name === file.name && f.size === file.size,
 	);

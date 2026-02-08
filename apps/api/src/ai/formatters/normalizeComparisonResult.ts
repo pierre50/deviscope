@@ -51,7 +51,7 @@ export function normalizeComparisonResult(rawData: any): any {
 	const recommandationFinale = {
 		devisRecommande:
 			rawData.recommandationFinale?.devisRecommande ||
-			rawData.recommandation_finale?.devis_recommande ||
+			rawData.recommandationFinale?.devis_recommande ||
 			classementFinal[0]?.devis ||
 			"",
 		raisons: Array.isArray(rawData.recommandationFinale?.raisons)
@@ -62,7 +62,7 @@ export function normalizeComparisonResult(rawData: any): any {
 			: [],
 		alternatives: String(
 			rawData.recommandationFinale?.alternatives ||
-				rawData.recommandation_finale?.alternatives ||
+				rawData.recommandationFinale?.alternatives ||
 				"",
 		),
 	};
@@ -75,8 +75,8 @@ export function normalizeComparisonResult(rawData: any): any {
 		...(Array.isArray(rawData.prochainesEtapes)
 			? rawData.prochainesEtapes.map(String)
 			: []),
-		...(Array.isArray(rawData.prochaines_etapes)
-			? rawData.prochaines_etapes.map(String)
+		...(Array.isArray(rawData.prochainesEtapes)
+			? rawData.prochainesEtapes.map(String)
 			: []),
 	];
 

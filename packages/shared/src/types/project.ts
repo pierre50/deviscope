@@ -2,13 +2,7 @@ import type { StepConfigOption, StepId } from "./steps";
 
 export type MessageRole = "user" | "bot" | "assistant";
 
-export type ProjectCategory =
-	| "building"
-	| "auto"
-	| "health"
-	| "garden"
-	| "it"
-	| "other";
+export type ProjectCategory = "building" | "auto" | "garden" | "it";
 
 export type ProjectAnalysisType =
 	| "initial"
@@ -47,6 +41,7 @@ export type AddMessagePayload = {
 };
 
 export interface SyncChatStateParams {
+	zipCode?: string;
 	stepId: StepId;
 	answers: ProjectAnswers;
 	messages: Message[];
@@ -161,6 +156,7 @@ export type ProjectJob = {
 
 export interface UpdateProjectBody {
 	name?: string;
+	zipCode?: string;
 	category?: ProjectCategory;
 	chatState?: ChatState;
 	status?: "pending" | "archived";
@@ -184,6 +180,7 @@ export interface Project {
 	chatState: ChatState;
 	status?: "pending" | "archived";
 	activeJobs?: ProjectJob[];
+	zipCode?: string;
 }
 
 export type ProjectListItem = Pick<
@@ -220,20 +217,14 @@ export type ExtractedImage = {
 export type ExtractedContent = ExtractedImage | ExtractedText;
 
 export interface SimulationContext {
-	postalCode?: string;
-	history: AIHistoryItem[];
-	fileContents: ExtractedContent[];
 	pastAnalyses: ProjectAnalysis[];
 }
 
 export interface QuoteAnalysisContext {
-	history: AIHistoryItem[];
 	simulationResult: ProjectAnalysis | null;
-	quoteFiles: ExtractedContent[];
 }
 
 export interface ComparisonContext {
-	simulation: ProjectAnalysis | null;
 	quotes: ProjectAnalysis[];
 }
 

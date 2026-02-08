@@ -1,6 +1,6 @@
 "use client";
 
-import { Crown, Loader2, Rocket, Sparkles } from "lucide-react";
+import { AlertCircle, Crown, Loader2, RefreshCw, Rocket } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { UpgradeModal } from "@/components/pricing/UpgradeModal";
@@ -15,9 +15,12 @@ interface AnalyzeButtonProps {
 }
 
 export const ANALYSIS_STEP_LABELS: Record<string, string> = {
+	TECHNICAL_ANALYSIS: "Analyse technique et tarifaire...",
+	SIRET_CHECK: "Vérification du SIRET et de l'entreprise...",
+	BODACC_CHECK: "Vérification de la santé légale (BODACC)...",
+	FINAL_VERDICT: "Génération du score final et verdict...",
 	START: "Initialisation de l'IA...",
 	QUOTE_ANALYSIS: "Analyse détaillée du devis...",
-	SIRET_CHECK: "Vérification de l'entreprise (SIRET)...",
 	FILE_ANALYSIS: "Lecture des documents joints...",
 	SIMULATION_GEN: "Calcul de la simulation...",
 	DATA_FETCH: "Récupération des données d'expertise...",
@@ -28,12 +31,25 @@ export const ANALYSIS_STEP_LABELS: Record<string, string> = {
 
 export const AnalyzeButton = ({ preventStartAnalyze }: AnalyzeButtonProps) => {
 	const router = useRouter();
-	const { analyzeJob, isAnalyzing, canCreateAnalysis } = useProject();
+	// On récupère resetJobs depuis ton context/hook pour nettoyer l'erreur au clic
+	const { analyzeJob, isAnalyzing, canCreateAnalysis, resetJobs } =
+		useProject();
 	const { profile } = useUser();
 	const { handleStartExpertise } = useExpertise();
 	const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
 
+	const statusKey = analyzeJob?.status || "START";
+	const isError = statusKey === "ERROR";
+
+	const currentStatusLabel =
+		ANALYSIS_STEP_LABELS[statusKey] || "Expertise en cours...";
+
 	const onFinalClick = async () => {
+		// Si on est en erreur, on reset l'état des jobs avant de recommencer
+		if (isError && resetJobs) {
+			resetJobs();
+		}
+
 		if (!profile) {
 			preventStartAnalyze ? preventStartAnalyze() : router.push("/login");
 			return;
@@ -45,10 +61,6 @@ export const AnalyzeButton = ({ preventStartAnalyze }: AnalyzeButtonProps) => {
 		await handleStartExpertise();
 	};
 
-	const statusKey = analyzeJob?.status || "START";
-	const currentStatusLabel =
-		ANALYSIS_STEP_LABELS[statusKey] || "Expertise en cours...";
-
 	return (
 		<div className="flex flex-col items-center gap-4 pt-4 w-full px-4 sm:px-0">
 			<Button
@@ -57,35 +69,45 @@ export const AnalyzeButton = ({ preventStartAnalyze }: AnalyzeButtonProps) => {
 					"bg-primary hover:bg-primary/90 text-primary-foreground rounded-[var(--radius)]",
 					"shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)]",
 					"active:scale-[0.98]",
-					isAnalyzing && "opacity-90 cursor-wait",
+					// Si analyse en cours (hors erreur), on montre l'état wait
+					isAnalyzing && !isError && "opacity-90 cursor-wait",
+					// Style spécifique si Erreur
+					isError && "bg-rose-600 hover:bg-rose-700 shadow-rose-900/20",
+					// Style si limite atteinte
 					!isAnalyzing &&
 						!canCreateAnalysis &&
 						"bg-amber-600 hover:bg-amber-700",
 				)}
 				onClick={onFinalClick}
-				disabled={isAnalyzing}
+				// On ne désactive le bouton que si on analyse VRAIMENT (pas en erreur)
+				disabled={isAnalyzing && !isError}
 			>
-				{isAnalyzing && (
+				{isAnalyzing && !isError && (
 					<div className="absolute inset-0 bg-white/10 animate-pulse" />
 				)}
 
 				<div className="relative z-10 flex items-center justify-center sm:justify-start gap-3 sm:gap-4 w-full">
-					{/* Partie Gauche : Icône + Texte Principal */}
 					<div className="flex items-center gap-2.5">
-						{isAnalyzing ? (
+						{isError ? (
+							<RefreshCw className="h-5 w-5 animate-in spin-in-90 duration-500" />
+						) : isAnalyzing ? (
 							<Loader2 className="h-5 w-5 animate-spin" />
 						) : !canCreateAnalysis ? (
 							<Crown className="h-5 w-5 text-amber-200" />
 						) : (
 							<Rocket className="h-5 w-5" />
 						)}
+
 						<span className="font-black uppercase tracking-tight text-sm sm:text-base whitespace-nowrap">
-							{isAnalyzing ? "Analyse en cours" : "Lancer l'expertise"}
+							{isError
+								? "Réessayer l'analyse"
+								: isAnalyzing
+									? "Analyse en cours"
+									: "Lancer l'expertise"}
 						</span>
 					</div>
 
-					{/* Séparateur et Badge : Cachés ou simplifiés sur mobile */}
-					{!isAnalyzing && (
+					{!isAnalyzing && !isError && (
 						<>
 							<div className="h-5 w-[1px] bg-primary-foreground/20 hidden sm:block" />
 							<div className="hidden sm:flex flex-col items-start leading-none">
@@ -108,9 +130,16 @@ export const AnalyzeButton = ({ preventStartAnalyze }: AnalyzeButtonProps) => {
 				</div>
 			</Button>
 
-			{/* Zone de message dynamique : Texte plus petit sur mobile */}
+			{/* Zone de message dynamique */}
 			<div className="min-h-[16px]">
-				{isAnalyzing ? (
+				{isError ? (
+					<div className="flex items-center gap-2 text-rose-600 animate-in fade-in slide-in-from-top-1">
+						<AlertCircle className="h-3 w-3" />
+						<p className="text-[9px] sm:text-[10px] uppercase font-black tracking-widest text-center">
+							L'analyse a échoué. Veuillez réessayer.
+						</p>
+					</div>
+				) : isAnalyzing ? (
 					<div className="flex items-center gap-2 animate-in fade-in slide-in-from-bottom-1">
 						<span className="flex h-1 w-1 rounded-full bg-blue-500 animate-pulse" />
 						<p className="text-[9px] sm:text-[10px] text-blue-600 uppercase font-black tracking-[0.1em] sm:tracking-widest text-center">

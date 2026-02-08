@@ -11,6 +11,8 @@ export function getCategoryComparisonContext(
 - Délai de rétractation 14 jours (consommateur)
 - Garantie de parfait achèvement (1 an)
 - Détail métré et fournitures
+- RGE certifié (pour aides énergétiques)
+- Santé légale OK (vérifier BODACC - pas de procédures)
 `,
 		auto: `
 🚗 CRITÈRES AUTO/MOTO :
@@ -18,14 +20,7 @@ export function getCategoryComparisonContext(
 - Temps de main d'œuvre cohérent avec barème
 - Garantie pièces minimum 1 an
 - Mention contrôle technique si applicable
-`,
-		health: `
-🦷 CRITÈRES SANTÉ :
-- Devis détaillé OBLIGATOIRE par la loi
-- Base Sécurité Sociale si applicable
-- Matériel certifié CE médical
-- Garantie prothèse minimum 2 ans
-- Délai de rétractation 7 jours si > 1500 €
+- Santé légale OK (BODACC)
 `,
 		garden: `
 🌳 CRITÈRES JARDIN/PAYSAGISME :
@@ -33,6 +28,7 @@ export function getCategoryComparisonContext(
 - Évacuation déchets verts incluse ou non
 - Entretien post-intervention
 - Délais selon saisons de plantation
+- Santé légale OK (BODACC)
 `,
 		it: `
 💻 CRITÈRES INFORMATIQUE :
@@ -41,16 +37,9 @@ export function getCategoryComparisonContext(
 - Maintenance et support (durée, modalités)
 - Garantie matériel (3-5 ans standard)
 - Sauvegardes, sécurité, RGPD
-`,
-		other: `
-🔧 CRITÈRES GÉNÉRAUX :
-- Assurance RC professionnelle
-- Mentions légales (SIRET, TVA)
-- Garantie sur prestation
-- Conditions de paiement claires
-- Délais d'intervention précis
+- Santé légale OK (BODACC)
 `,
 	};
 
-	return contexts[category] || contexts.other;
+	return contexts[category];
 }

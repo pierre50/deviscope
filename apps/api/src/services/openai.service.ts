@@ -3,17 +3,23 @@ import OpenAI from "openai";
 import { generateComparison } from "@/ai/comparison/generateComparison";
 import { generateQuoteAnalysis } from "@/ai/quote/generateQuoteAnalysis";
 import { generateSimulation } from "@/ai/simulation/generateSimulation";
+import { BodaccService } from "./bodacc.service";
+import { RgeService } from "./rge.services";
 import { SireneService } from "./sirene.service";
 
 export class AIService {
 	private openai: OpenAI;
 	private sirene: SireneService;
+	private bodacc: BodaccService;
+	private rge: RgeService;
 
 	constructor(private fastify: any) {
 		this.openai = new OpenAI({
 			apiKey: fastify.config.OPENAI_API_KEY,
 		});
 		this.sirene = new SireneService(fastify);
+		this.bodacc = new BodaccService(fastify);
+		this.rge = new RgeService(fastify);
 	}
 
 	async generateSimulation(
@@ -36,6 +42,8 @@ export class AIService {
 			{
 				openai: this.openai,
 				sirene: this.sirene,
+				bodacc: this.bodacc,
+				rge: this.rge,
 			},
 			onProgress,
 		);

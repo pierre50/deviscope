@@ -13,6 +13,7 @@ export const useChatSync = () => {
 
 	const syncChatState: SyncChatStateFn = useCallback(
 		async ({
+			zipCode,
 			stepId,
 			answers,
 			messages,
@@ -33,6 +34,7 @@ export const useChatSync = () => {
 
 			const payload = {
 				category,
+				zipCode,
 				name: name && name.charAt(0).toUpperCase() + name.slice(1),
 				chatState,
 			};

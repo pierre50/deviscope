@@ -16,12 +16,10 @@ export interface ComparisonTableRow {
 	poste: string;
 	[key: string]: string | number;
 	ecartMax: string;
-	alerte?: string;
 }
 
 export function buildComparisonPrompt(
 	category: ProjectCategory,
-	simulation: any | null,
 	preparedQuotes: PreparedQuoteData[],
 	tableauComparatif: ComparisonTableRow[],
 ): string {
@@ -44,19 +42,6 @@ ${i + 1}. **${q.entreprise}**
 `,
 	)
 	.join("\n")}
-
-${
-	simulation
-		? `
-🔮 SIMULATION DE RÉFÉRENCE :
-   - Total estimé: ${simulation.data?.chiffrage?.totalTtcProbable || "N/A"} €
-   - Fourchette: ${simulation.data?.chiffrage?.fourchetteEstimation?.min || "N/A"} € - ${simulation.data?.chiffrage?.fourchetteEstimation?.max || "N/A"} €
-`
-		: `
-⚠️ PAS DE SIMULATION DE RÉFÉRENCE
-Tu compareras uniquement les devis entre eux.
-`
-}
 
 📋 TABLEAU COMPARATIF SYNTHÉTIQUE :
 ${JSON.stringify(tableauComparatif, null, 2)}
@@ -96,23 +81,23 @@ Total: ${q.totalHt.toFixed(2)} € HT / ${q.totalTtc.toFixed(2)} € TTC
    - Contrôler les garanties et assurances
    - Valider les délais et conditions de paiement
    - Signaler les manques
+   - ⚠️ Vérifier la santé légale (BODACC) - alerte si CRITICAL
+   - Vérifier certification RGE (si applicable au secteur)
+
 
 4. **SCORING & RECOMMANDATION** :
-   ${
-			simulation
-				? "- Comparer chaque devis avec la simulation de référence"
-				: "- Identifier le meilleur rapport qualité/prix"
-		}
+   - Identifier le meilleur rapport qualité/prix
    - Noter chaque devis (0-10)
    - Classer objectivement
    - Justifier chaque note
+   - ❌ Pénaliser fortement un devis avec santé légale CRITICAL
 
 FORMAT JSON STRICT (respecte exactement cette structure) :
 
 {
-  "synthese_executive": "Résumé en 2-3 phrases comparant les devis, les écarts de prix et les différences clés",
+  "syntheseExecutive": "Résumé en 2-3 phrases comparant les devis, les écarts de prix et les différences clés",
   
-  "analyse_par_devis": [
+  "analyseParDevis": [
     {
       "rang": 1,
       "entreprise": "Nom exact de l'entreprise",
@@ -136,7 +121,7 @@ FORMAT JSON STRICT (respecte exactement cette structure) :
     }
   ],
   
-  "alertes_critiques": [
+  "alertesCritiques": [
     {
       "type": "prix_anormal" | "conformite" | "incoherence" | "manque_critique",
       "entreprise": "Nom entreprise",
@@ -147,33 +132,7 @@ FORMAT JSON STRICT (respecte exactement cette structure) :
     }
   ],
   
-  ${
-		simulation
-			? `
-  "ecart_vs_simulation": {
-    "devisLePlusProche": "Nom entreprise",
-    "ecartMoyen": "+12%",
-    "devisConformes": [
-      {
-        "entreprise": "Nom",
-        "ecart": "+8%",
-        "justification": "Écart justifié par..."
-      }
-    ],
-    "devisDivergents": [
-      {
-        "entreprise": "Nom",
-        "ecart": "+45%",
-        "raison": "Probable: surcoût sur main d'œuvre",
-        "alerte": true
-      }
-    ]
-  },
-  `
-			: ""
-	}
-  
-  "classement_final": [
+  "classementFinal": [
     {
       "rang": 1,
       "entreprise": "Nom entreprise",
@@ -190,7 +149,7 @@ FORMAT JSON STRICT (respecte exactement cette structure) :
     }
   ],
   
-  "recommandation_finale": {
+  "recommandationFinale": {
     "devisRecommande": "Nom entreprise",
     "raisons": [
       "Raison 1",
@@ -201,11 +160,10 @@ FORMAT JSON STRICT (respecte exactement cette structure) :
       "Condition 1 à vérifier",
       "Condition 2"
     ],
-    "alternatives": "Si budget limité, considérez [Entreprise 2] en négociant sur [détail]",
     "scoreGlobal": 8.5
   },
   
-  "prochaines_etapes": [
+  "prochainesEtapes": [
     "Contacter l'entreprise recommandée sous 48h",
     "Vérifier les assurances via INSEE/organismes officiels",
     "Prévoir visite technique avant signature"
@@ -216,6 +174,7 @@ FORMAT JSON STRICT (respecte exactement cette structure) :
 - Reste OBJECTIF et FACTUEL (critères mesurables uniquement)
 - Base-toi sur les DONNÉES FOURNIES (prix, postes, conformité)
 - Signale SYSTÉMATIQUEMENT les mentions légales manquantes
+- ❌ Ne recommande JAMAIS un devis avec santé légale CRITICAL
 - Ne recommande JAMAIS un devis non conforme (sauf si justifié en alerte)
 - Quantifie tous les écarts en € et %
 - Si tous les devis ont des problèmes, dis-le clairement

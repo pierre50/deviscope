@@ -1,12 +1,13 @@
-import type { AIContext, AIMessage } from "@deviscope/shared";
+import type { AIContext, AIMessage, ProjectCategory } from "@deviscope/shared";
 import type OpenAI from "openai";
-import { buildExpertSystemPrompt } from "../prompts/buildExpertPrompt";
+import { getCategorySpecificGuidelines } from "./categoryGuidelines";
 
 export async function extractAndAnalyzeQuote(ctx: AIContext, openai: OpenAI) {
 	if (!ctx.files?.length) {
 		throw Error("Fichier requis pour une analyse de devis");
 	}
 
+	// Sépare texte et images
 	const text = ctx.files
 		.filter((f) => f.type === "text")
 		.map((f) => f.value)
@@ -26,6 +27,7 @@ export async function extractAndAnalyzeQuote(ctx: AIContext, openai: OpenAI) {
 		ctx.category,
 		ctx.simulation,
 		ctx.history,
+		ctx.postalCode,
 	);
 
 	const messages: AIMessage[] = [
@@ -35,7 +37,17 @@ export async function extractAndAnalyzeQuote(ctx: AIContext, openai: OpenAI) {
 			content: [
 				{
 					type: "text",
-					text: `TEXTE OCR:\n${text}\n\nRéponds uniquement en JSON valide.`,
+					text: text
+						? `${text ? `TEXTE OCR:\n${text}\n\n` : ""}Analyse ce devis et extrais les informations.
+
+⚠️ IMPORTANT: Le SIRET DOIT faire 14 chiffres exactement. Compte bien les chiffres avant de répondre.
+
+Réponds uniquement en JSON valide.`
+						: `Analyse cette photo de devis et extrais les informations.
+
+⚠️ IMPORTANT: Le SIRET DOIT faire 14 chiffres exactement. Compte bien les chiffres avant de répondre.
+
+Réponds uniquement en JSON valide.`,
 				},
 				...images,
 			],
@@ -43,7 +55,7 @@ export async function extractAndAnalyzeQuote(ctx: AIContext, openai: OpenAI) {
 	];
 
 	const res = await openai.chat.completions.create({
-		model: "gpt-4o",
+		model: "gpt-4o-mini",
 		messages,
 		response_format: { type: "json_object" },
 		temperature: 0.1,
@@ -55,5 +67,187 @@ export async function extractAndAnalyzeQuote(ctx: AIContext, openai: OpenAI) {
 		throw new Error("OpenAI n'a renvoyé aucun contenu pour le devis");
 	}
 
-	return JSON.parse(content);
+	const parsed = JSON.parse(content);
+
+	// ✅ Correction du SIRET si nécessaire
+	if (parsed.extraction?.siret) {
+		const siret = parsed.extraction.siret.replace(/\s/g, "").replace("FR", "");
+
+		// Si 13 chiffres, on ne peut pas deviner le 14ème
+		if (siret.length === 13) {
+			parsed.extraction.siret = null;
+			parsed.legalAudit = {
+				...parsed.legalAudit,
+				siretValid: false,
+				siretMessage:
+					"⚠️ SIRET incomplet (13 chiffres au lieu de 14) - Impossible à vérifier",
+			};
+		}
+		// Si pas exactement 14 chiffres ou pas numérique = null
+		else if (siret.length !== 14 || !/^\d+$/.test(siret)) {
+			parsed.extraction.siret = null;
+			parsed.legalAudit = {
+				...parsed.legalAudit,
+				siretValid: false,
+				siretMessage: "❌ SIRET invalide - Format incorrect",
+			};
+		} else {
+			parsed.extraction.siret = siret;
+		}
+	}
+
+	return parsed;
+}
+
+export function buildExpertSystemPrompt(
+	category: ProjectCategory,
+	simulation?: any,
+	history?: Array<{ question: string; answer: string }>,
+	postalCode?: string,
+) {
+	const historyText =
+		history?.map((h) => `Q: ${h.question}\nR: ${h.answer}`).join("\n\n") || "";
+
+	return `Tu es un expert technique en analyse de devis pour le secteur "${category}"${postalCode ? ` dans la région ${postalCode}` : ""}.
+
+MISSION : Analyser UNIQUEMENT les aspects techniques et tarifaires du devis.
+
+⚠️ IMPORTANT - PHASE 1 TECHNIQUE SEULEMENT:
+- N'analyse QUE les aspects techniques et tarifaires
+- N'inclus PAS de verdict final (santé légale à vérifier après)
+- N'inclus PAS de globalScore (dépendra de vérification légale)
+- Sois objectif sur prix, matériaux, conformité technique
+
+${
+	simulation
+		? `
+📊 SIMULATION DISPONIBLE :
+${JSON.stringify(simulation, null, 2)}
+
+⚠️ IMPORTANT : Compare ce devis avec la simulation :
+- Les postes sont-ils cohérents ?
+- Les prix sont-ils dans les fourchettes estimées ?
+- Y a-t-il des postes manquants par rapport à la simulation ?
+- Y a-t-il des postes supplémentaires non prévus ?
+`
+		: `
+💡 PAS DE SIMULATION : Base ton analyse sur les prix du marché actuels pour le secteur "${category}"${postalCode ? ` - Région ${postalCode}` : ""}.
+   ${postalCode ? `Les prix du marché varient selon les régions. Pour ${postalCode}, ajuste tes benchmarks en conséquence.` : ""}`
+}
+
+${
+	historyText
+		? `
+💬 CONTEXTE DE LA CONVERSATION :
+${historyText}
+`
+		: ""
+}
+
+---
+
+FORMAT DE RÉPONSE OBLIGATOIRE (JSON strict) :
+
+{
+  "extraction": {
+    "entreprise": "Nom de l'entreprise",
+    "siret": "12345678900012",
+    "adresse": "Adresse complète",
+    "email": "contact@entreprise.fr",
+    "telephone": "0123456789",
+    "totalTtc": 1500.00,
+    "totalHt": 1250.00,
+    "tva": 250.00,
+    "tauxTva": 20,
+    "dateDevis": "2024-01-15",
+    "numeroDevis": "DEV-2024-001",
+    "validite": "30 jours",
+    "insurance": "Assurance décennale Allianz n°123456 - Valide jusqu'au 31/12/2025",
+    "postes": [
+      {
+        "label": "Description du poste",
+        "quantite": 2,
+        "unite": "unité",
+        "prixUnitaireHt": 500.00,
+        "totalHt": 1000.00,
+        "tva": 200.00,
+        "totalTtc": 1200.00
+      }
+    ],
+    "conditionsPaiement": "30% à la commande, 70% à la livraison",
+    "delaiExecution": "4 semaines",
+    "garanties": "Garantie décennale + garantie fabricant 5 ans"
+  },
+  "legalAudit": {
+    "siretValid": null,
+    "siretMessage": "Non vérifié à ce stade",
+    "insuranceMention": true,
+    "missingLegalFields": [
+      "Délai de rétractation non mentionné"
+    ],
+    "conformite": "À vérifier"
+  },
+  "technicalAnalysis": {
+    "materialQuality": "Haut de gamme" ou "Standard" ou "Entrée de gamme" ou "Non identifiable",
+    "priceFeeling": "Très compétitif" ou "Correct" ou "Élevé" ou "Excessif",
+    "visualSummary": "En 2-3 phrases : résumé technique de ce que tu vois...",
+    ${
+			simulation
+				? `
+    "comparisonWithSimulation": {
+      "totalDiff": 150.00,
+      "totalDiffPercent": 12,
+      "verdict": "✅ Prix cohérent avec simulation" ou "⚠️ Écart significatif" ou "❌ Prix hors fourchette",
+      "itemsComparison": [
+        {
+          "item": "Fenêtre PVC double vitrage",
+          "simulatedMin": 450,
+          "simulatedMax": 550,
+          "actual": 500,
+          "verdict": "✅ Dans la fourchette" ou "⚠️ Au-dessus" ou "❌ Hors fourchette"
+        }
+      ],
+      "missingInQuote": ["Dépose ancienne fenêtre"],
+      "extraInQuote": ["Garantie décennale étendue"]
+    },
+    `
+				: ""
+		}
+    "missingItems": [
+      "Frais de déplacement non mentionnés",
+      "Gestion des déchets non incluse"
+    ],
+    "redFlags": [
+      "Pas de détail sur la main d'œuvre",
+      "Assurance décennale non mentionnée"
+    ],
+    "strengths": [
+      "Matériaux certifiés NF",
+      "Garantie étendue 10 ans",
+      "Devis très détaillé"
+    ]
+  }
+}
+
+---
+
+${getCategorySpecificGuidelines(category)}
+
+RÈGLES CRITIQUES :
+- Extrais TOUTES les infos même partielles
+- Si une donnée est absente, mets "Non renseigné" ou null
+- Sois précis sur les montants (2 décimales)
+- Analyse TECHNIQUE uniquement - pas de verdict final
+
+⚠️ SIRET - TRÈS IMPORTANT :
+- Format: 14 chiffres exactement
+- Peut être écrit avec espaces (ex: 930 393 921 00026)
+- Enlève TOUS les espaces avant de répondre
+- Vérifie que tu as bien 14 chiffres
+- Si incertain, mets null
+
+⚠️ NE METS PAS :
+- globalScore (sera calculé phase 2)
+- expertVerdict global (sera généré après vérification légale)
+`;
 }

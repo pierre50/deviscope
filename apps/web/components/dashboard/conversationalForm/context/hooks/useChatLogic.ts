@@ -242,17 +242,20 @@ export const useChatLogic = ({
 
 	const handleNext: HandleNextFn = async (nextStep, params = {}) => {
 		const { label, value } = params;
-		let finalValue = value;
+		const finalValue = value;
 		const cleanMessages = (params?.messages || messages).filter(
 			(m) => m.type !== "options",
 		);
 
+		let zipCode: string | undefined;
 		let newCategory = category;
 		if (currentStep === "CATEGORY_SELECTION") {
 			newCategory = finalValue as ProjectCategory;
 			setCategory(newCategory);
 		} else if (currentStep === "LOCATION_CHECK") {
-			finalValue = profile?.zipCode;
+			zipCode = profile?.zipCode;
+		} else if (currentStep === "LOCATION_UPDATE") {
+			zipCode = value;
 		}
 
 		let nextActiveGroupId = activeGroupId;
@@ -303,9 +306,7 @@ export const useChatLogic = ({
 		if (value !== undefined && value !== null) {
 			const existing = currentGroupAnswers[currentStep] || [];
 			const currentArray = Array.isArray(existing) ? existing : [existing];
-			const incomingValues = Array.isArray(finalValue)
-				? finalValue
-				: [finalValue];
+			const incomingValues = Array.isArray(value) ? value : [value];
 
 			currentGroupAnswers[currentStep] = Array.from(
 				new Set([...currentArray, ...incomingValues]),
@@ -353,6 +354,7 @@ export const useChatLogic = ({
 		try {
 			const options = {
 				category: newCategory,
+				zipCode,
 				stepId: targetStep,
 				name: newName,
 				answers: newAnswers,

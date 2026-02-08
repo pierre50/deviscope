@@ -32,6 +32,7 @@ export type ProjectContextType = {
 	refreshJobs: () => Promise<void>;
 	refreshFiles: () => Promise<void>;
 	refreshAnalyses: () => Promise<void>;
+	resetJobs: () => Promise<void>;
 	isUpdating?: boolean;
 	updateProject: (payload: Partial<Project>) => Promise<Project>;
 	deleteFile: (fileId: string) => Promise<true | undefined>;
@@ -61,6 +62,7 @@ export const fallbackProjectContext: ProjectContextType = {
 	refreshJobs: async () => {},
 	refreshFiles: async () => {},
 	refreshAnalyses: async () => {},
+	resetJobs: async () => {},
 	isUpdating: false,
 
 	updateProject: async () => {

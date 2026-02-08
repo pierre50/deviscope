@@ -96,6 +96,7 @@ export async function projectRoutes(fastify: FastifyInstance) {
 					userId,
 					sessionId,
 					{
+						zipCode: request.body.zipCode,
 						category: request.body.category,
 						name: request.body.name,
 						chatState: request.body.chatState,

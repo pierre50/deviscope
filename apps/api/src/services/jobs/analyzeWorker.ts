@@ -3,7 +3,7 @@ import type { FastifyInstance } from "fastify";
 import { ProjectService } from "../project.service";
 import { getQueue } from "./jobQueue";
 
-const USE_FAKE = true;
+const USE_FAKE = false;
 const FAKE_SIMULATION = {
 	id: "0c57480c-5bf7-4c13-a915-cbddf702a8e5",
 	data: {

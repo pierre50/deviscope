@@ -6,25 +6,25 @@ import type {
 import type OpenAI from "openai";
 
 interface VisualAnalysisResult {
-	technical_observations: {
+	technicalObservations: {
 		materials: string[];
-		dimensions_estimated: {
+		dimensionsEstimated: {
 			length?: string;
 			width?: string;
 			height?: string;
 			surface?: string;
 		};
-		current_state: string;
-		defects_visible: string[];
-		access_constraints: string[];
+		currentState: string;
+		defectsVisible: string[];
+		accessConstraints: string[];
 	};
-	environmental_context: {
-		location_type: string;
-		weather_exposure: string;
+	environmentalContext: {
+		locationType: string;
+		weatherExposure: string;
 		accessibility: string;
 	};
-	not_visible_but_critical?: string[];
-	confidence_visual: number;
+	notVisibleButCritical?: string[];
+	confidenceVisual: number;
 }
 
 export async function analyzeVisualContext(
@@ -52,12 +52,6 @@ export async function analyzeVisualContext(
 - Gravité des dégâts (superficiel/structurel)
 - Pièces visibles à remplacer
 `,
-		health: `
-🦷 ANALYSE VISUELLE SANTÉ :
-- Type d'acte (prothèse, implant, soin)
-- État dentaire visible
-- Complexité apparente du cas
-`,
 		garden: `
 🌳 ANALYSE VISUELLE JARDIN :
 - Surface estimée (m²)
@@ -73,18 +67,6 @@ export async function analyzeVisualContext(
 - Nombre d'équipements
 - Configuration visible
 `,
-		other: `
-🔧 ANALYSE VISUELLE GÉNÉRALE :
-- Type d'objet/situation visible
-- État général (neuf/usagé/endommagé/défectueux)
-- Matériaux ou composants identifiables
-- Dimensions approximatives si mesurables
-- Signes d'usure, de défaillance ou de dysfonctionnement
-- Environnement d'utilisation (intérieur/extérieur, domestique/professionnel)
-- Contraintes d'accès ou de manipulation
-- Éléments de marque, modèle ou référence visibles
-- Complexité apparente de l'intervention requise
-`,
 	};
 
 	const systemMessage: AIMessage = {
@@ -94,57 +76,39 @@ export async function analyzeVisualContext(
 MISSION : Analyser les photos pour extraire UNIQUEMENT des données techniques observables.
 CONTEXTE UTILISATEUR : "${userDescription || "Non fourni"}"
 
-${categoryGuidelines[category] || categoryGuidelines.other}
+${categoryGuidelines[category]}
 
 INSTRUCTIONS CRITIQUES :
-- Utilise la description utilisateur pour CONTEXTUALISER l'analyse (ex: "garage" vs "sous-sol")
-- Si la description contient des dimensions ou spécifications, compare avec ce que tu vois
-- Priorise les observations qui CORRESPONDENT à la description de l'utilisateur
-- Signale les CONTRADICTIONS entre description et image
-
-INTERDICTIONS :
-- Ne chiffre RIEN (pas de prix)
-- Ne propose RIEN (pas de solution)
-- Ne conclus RIEN (pas de verdict)
-
-OBLIGATIONS :
-- Être factuel et descriptif
-- Classer chaque observation : CERTAIN / PROBABLE / SUPPOSÉ
-- Signaler ce qui n'est PAS visible mais important
-- Estimer les dimensions avec marge d'erreur
-- Tirer profit du contexte utilisateur pour une meilleure analyse
+- Utilise la description utilisateur pour CONTEXTUALISER l'analyse
+- Respecte strictement le format CamelCase pour les clés JSON.
 
 FORMAT JSON STRICT :
 {
-  "technical_observations": {
+  "technicalObservations": {
     "materials": ["Béton", "Carrelage"],
-    "dimensions_estimated": {
+    "dimensionsEstimated": {
       "length": "3.5m ± 0.3m",
       "width": "2.2m ± 0.2m",
       "height": "2.5m ± 0.2m",
       "surface": "~7.7 m²"
     },
-    "current_state": "État général moyen, fissures visibles angle nord-est",
-    "defects_visible": [
-      "Fissure 2mm sur 40cm",
-      "Trace d'humidité sous fenêtre"
+    "currentState": "État général moyen, fissures visibles",
+    "defectsVisible": [
+      "Fissure 2mm sur 40cm"
     ],
-    "access_constraints": [
-      "Accès nécessite échelle 4m",
-      "Parking rue étroite (camion impossible)"
+    "accessConstraints": [
+      "Accès nécessite échelle 4m"
     ]
   },
-  "environmental_context": {
-    "location_type": "Intérieur - Garage - Zone d'ouverture large",
-    "weather_exposure": "Non exposé (intérieur)",
-    "accessibility": "Facile - accès direct au sol"
+  "environmentalContext": {
+    "locationType": "Intérieur - Garage",
+    "weatherExposure": "Non exposé",
+    "accessibility": "Facile"
   },
-  "not_visible_but_critical": [
-    "Isolation derrière le mur",
-    "Câblage électrique existant",
-    "Support structural de l'ouverture"
+  "notVisibleButCritical": [
+    "Isolation derrière le mur"
   ],
-  "confidence_visual": 0.85
+  "confidenceVisual": 0.85
 }
 `,
 	};
@@ -155,9 +119,9 @@ FORMAT JSON STRICT :
 			{
 				type: "text",
 				text: `Analyse ces photos pour un projet de type "${category}".
-${userDescription ? `\n📝 DESCRIPTION UTILISATEUR:\n${userDescription}\n\nUtilise cette description pour contextualiser ton analyse. Vérifie si ce que tu vois correspond à la description.` : ""}
+${userDescription ? `\n📝 DESCRIPTION UTILISATEUR:\n${userDescription}\n\nUtilise cette description pour contextualiser ton analyse.` : ""}
 
-Extrais toutes les informations techniques observables.`,
+Extrais toutes les informations techniques observables au format JSON demandé.`,
 			},
 			...images,
 		],

@@ -1,121 +1,194 @@
-import type { ProjectCategory, SireneCompany } from "@deviscope/shared";
+import type { ProjectCategory } from "@deviscope/shared";
 
-export function normalizeQuoteResult(
-	category: ProjectCategory,
-	extracted: any,
-	reportMarkdown?: string,
-	companyInfo?: SireneCompany | null,
-) {
-	// 🔧 Formater les postes pour le tableau front
-	const detailsGeneraux = (extracted.extraction?.postes || []).map(
-		(poste: any) => ({
-			item: poste.label || "Poste non identifié",
-			remarque: poste.description || poste.details || "—",
-			estimationPaliers: poste.total_ttc
-				? `${poste.total_ttc.toLocaleString("fr-FR")} €`
-				: poste.prix_unitaire_ht
-					? `${poste.prix_unitaire_ht.toLocaleString("fr-FR")} € × ${poste.quantite || 1}`
-					: "Non chiffré",
-		}),
-	);
+export interface QuoteAnalysisResult {
+	data: {
+		rawExtraction: {
+			entreprise: string;
+			siret: string;
+			adresse: string;
+			email: string | null;
+			telephone: string | null;
+			totalTtc: number;
+			totalHt: number;
+			tva: number;
+			tauxTva: number | null;
+			dateDevis: string | null;
+			numeroDevis: string | null;
+			validite: string;
+			postes: Array<{
+				label: string;
+				quantite: number;
+				unite: string;
+				prixUnitaireHt: number;
+				totalHt: number;
+				tva: number;
+				totalTtc: number;
+			}>;
+			conditionsPaiement: string | null;
+			delaiExecution: string | null;
+			garanties: string | null;
+		};
 
-	// 📊 Calculer l'indice de confiance
-	const confidenceIndex = calculateConfidence(extracted, companyInfo);
-
-	// 🗄️ Données brutes pour la DB (optionnel mais utile)
-	const rawAnalysis = {
-		devisInfo: {
-			entreprise: extracted.extraction?.entreprise || "Non renseigné",
-			siret: extracted.extraction?.siret || "Non renseigné",
-			adresse: extracted.extraction?.adresse || "Non renseigné",
-			email: extracted.extraction?.email || null,
-			telephone: extracted.extraction?.telephone || null,
-			totalTtc: extracted.extraction?.total_ttc || 0,
-			totalHt: extracted.extraction?.total_ht || 0,
-			tva: extracted.extraction?.tva || 0,
-			tauxTva: extracted.extraction?.taux_tva || null,
-			dateDevis: extracted.extraction?.date_devis || null,
-			numeroDevis: extracted.extraction?.numero_devis || null,
-			validite: extracted.extraction?.validite || "Non précisé",
-			postes: extracted.extraction?.postes || [],
-			conditionsPaiement: extracted.extraction?.conditions_paiement || null,
-			delaiExecution: extracted.extraction?.delai_execution || null,
-			garanties: extracted.extraction?.garanties || null,
-		},
 		legalAudit: {
-			siretValid: extracted.legalAudit?.siretValid || false,
-			siretMessage: extracted.legalAudit?.siretMessage || "Non vérifié",
-			insuranceMention: extracted.legalAudit?.insuranceMention || false,
-			missingLegalFields: extracted.legalAudit?.missingLegalFields || [],
-			conformite: extracted.legalAudit?.conformite || "Non évalué",
-			companyName: extracted.legalAudit?.companyName || null,
-			address: extracted.legalAudit?.address || null,
-			activityCode: extracted.legalAudit?.activityCode || null,
-			creationDate: extracted.legalAudit?.creationDate || null,
-		},
-		expertAnalysis: {
-			globalScore: extracted.expertAnalysis?.globalScore || 0,
-			materialQuality:
-				extracted.expertAnalysis?.materialQuality || "Non évalué",
-			priceFeeling: extracted.expertAnalysis?.priceFeeling || "Non évalué",
-			visualSummary: extracted.expertAnalysis?.visualSummary || null,
-			priceRange: extracted.expertAnalysis?.priceRange || null,
-			comparisonWithSimulation:
-				extracted.expertAnalysis?.comparisonWithSimulation || null,
-			missingItems: extracted.expertAnalysis?.missingItems || [],
-			redFlags: extracted.expertAnalysis?.redFlags || [],
-			strengths: extracted.expertAnalysis?.strengths || [],
-			advices: extracted.expertAnalysis?.advices || [],
-		},
-		expertVerdict: extracted.expertVerdict || "Analyse non disponible",
+			healthStatus: "OK" | "CRITICAL";
+			siretValid: boolean;
+			siretMessage: string;
+			companyName: string | null;
+			address: string | null;
+			activityCode: string | null;
+			creationDate: string | null;
+			isClosed: boolean;
+			lastProcedureType?: string;
+			insuranceMention: boolean;
+			missingLegalFields: string[];
+			isRge: boolean;
+			rgeMessage: string | null;
+			certifications: Array<{
+				qualification: string;
+				organisme: string;
+				dateDebut: string;
+				dateFin: string;
+			}>;
+		};
+
+		technicalAnalysis: {
+			materialQuality: string;
+			priceFeeling: string;
+			visualSummary: string;
+			strengths: string[];
+			redFlags: string[];
+			missingItems: string[];
+			comparisonWithSimulation?: {
+				totalDiff: number;
+				totalDiffPercent: number;
+				verdict: string;
+				itemsComparison?: Array<{
+					item: string;
+					simulatedMin?: number;
+					simulatedMax?: number;
+					actual: number;
+					verdict: string;
+				}>;
+				missingInQuote?: string[];
+				extraInQuote?: string[];
+			};
+		};
+
+		verdict: {
+			globalScore: number;
+			expertVerdict: string;
+		};
 	};
 
-	// 📦 Structure pour le front (ExpertiseDetail)
-	const data = {
-		category,
-		devisInfo: rawAnalysis.devisInfo,
-		legalAudit: rawAnalysis.legalAudit,
-		expertAnalysis: rawAnalysis.expertAnalysis,
-		expertVerdict: rawAnalysis.expertVerdict,
-		reportMarkdown: reportMarkdown || "Rapport non généré",
-
-		expertiseVisuelle: extracted.expertAnalysis?.visualSummary || "",
-		devisMarkdown: reportMarkdown || "Rapport non généré",
-		conseilsTechniques: extracted.expertAnalysis?.advices || [],
-		chiffrage: {
-			totalTtcProbable: extracted.extraction?.total_ttc || 0,
-			fourchetteEstimation: extracted.expertAnalysis?.priceRange || {
-				min: extracted.extraction?.total_ttc || 0,
-				max: extracted.extraction?.total_ttc || 0,
-			},
-			detailsGeneraux,
-		},
-	};
-
-	const metadata = {
-		domain: category,
-		location: extracted.extraction?.postalCode || "Non renseigné",
-		analyzedAt: new Date().toISOString(),
-		confidenceIndex,
-	};
-	return {
-		data,
-		metadata,
-		category,
-		rawAnalysis,
+	metadata: {
+		domain: ProjectCategory;
+		location: string;
+		analyzedAt: string;
+		confidenceIndex: number;
 	};
 }
 
-// 📊 Fonction utilitaire : calculer l'indice de confiance
-function calculateConfidence(
-	extracted: any,
-	companyInfo?: SireneCompany | null,
-): number {
+export function normalizeQuoteResult(
+	context: any,
+	finalAnalysis: any,
+	companyInfo?: any,
+): QuoteAnalysisResult {
+	const { category, postalCode } = context;
+	const now = new Date().toISOString();
+	const confidenceIndex = calculateConfidence(finalAnalysis, companyInfo);
+
+	return {
+		// 1️⃣ DONNÉES BRUTES
+		data: {
+			rawExtraction: {
+				entreprise: finalAnalysis.extraction?.entreprise || "Non renseigné",
+				siret: finalAnalysis.extraction?.siret || "Non renseigné",
+				adresse: finalAnalysis.extraction?.adresse || "Non renseigné",
+				email: finalAnalysis.extraction?.email || null,
+				telephone: finalAnalysis.extraction?.telephone || null,
+				totalTtc: finalAnalysis.extraction?.totalTtc || 0,
+				totalHt: finalAnalysis.extraction?.totalHt || 0,
+				tva: finalAnalysis.extraction?.tva || 0,
+				tauxTva: finalAnalysis.extraction?.tauxTva || null,
+				dateDevis: finalAnalysis.extraction?.dateDevis || null,
+				numeroDevis: finalAnalysis.extraction?.numeroDevis || null,
+				validite: finalAnalysis.extraction?.validite || "Non précisé",
+				postes: (finalAnalysis.extraction?.postes || []).map((p: any) => ({
+					label: p.label || "Poste non identifié",
+					quantite: p.quantite || 1,
+					unite: p.unite || "unité",
+					prixUnitaireHt: p.prixUnitaireHt || 0,
+					totalHt: p.totalHt || 0,
+					tva: p.tva || 0,
+					totalTtc: p.totalTtc || 0,
+				})),
+				conditionsPaiement:
+					finalAnalysis.extraction?.conditionsPaiement || null,
+				delaiExecution: finalAnalysis.extraction?.delaiExecution || null,
+				garanties: finalAnalysis.extraction?.garanties || null,
+			},
+
+			// 2️⃣ DONNÉES LÉGALES VÉRIFIÉES
+			legalAudit: {
+				healthStatus: finalAnalysis.legalAudit?.healthStatus || "OK",
+				siretValid: finalAnalysis.legalAudit?.siretValid || false,
+				siretMessage: finalAnalysis.legalAudit?.siretMessage || "Non vérifié",
+				companyName:
+					finalAnalysis.legalAudit?.companyName || companyInfo?.name || null,
+				address:
+					finalAnalysis.legalAudit?.address || companyInfo?.fullAddress || null,
+				activityCode: companyInfo?.activityCode || null,
+				creationDate: companyInfo?.creationDate || null,
+				isClosed: companyInfo?.isClosed || false,
+				lastProcedureType: finalAnalysis.legalAudit?.lastProcedureType,
+				insuranceMention: finalAnalysis.legalAudit?.insuranceMention || false,
+				missingLegalFields: finalAnalysis.legalAudit?.missingLegalFields || [],
+				isRge: finalAnalysis.legalAudit?.isRge || false,
+				rgeMessage: finalAnalysis.legalAudit?.rgeMessage || null,
+				certifications: finalAnalysis.legalAudit?.certifications || [],
+			},
+
+			// 3️⃣ ANALYSE TECHNIQUE DÉTAILLÉE
+			technicalAnalysis: {
+				materialQuality:
+					finalAnalysis.technicalAnalysis?.materialQuality ||
+					"Non identifiable",
+				priceFeeling:
+					finalAnalysis.technicalAnalysis?.priceFeeling || "Non évalué",
+				visualSummary: finalAnalysis.technicalAnalysis?.visualSummary || "",
+				strengths: finalAnalysis.technicalAnalysis?.strengths || [],
+				redFlags: finalAnalysis.technicalAnalysis?.redFlags || [],
+				missingItems: finalAnalysis.technicalAnalysis?.missingItems || [],
+				comparisonWithSimulation:
+					finalAnalysis.technicalAnalysis?.comparisonWithSimulation,
+			},
+
+			// 4️⃣ VERDICT FINAL
+			verdict: {
+				globalScore: finalAnalysis.expertAnalysis?.globalScore || 0,
+				expertVerdict: finalAnalysis.expertVerdict || "Analyse non disponible",
+			},
+		},
+		// Métadonnées
+		metadata: {
+			domain: category,
+			location: postalCode || "Non renseigné",
+			analyzedAt: now,
+			confidenceIndex,
+		},
+	};
+}
+
+/**
+ * Calcule l'indice de confiance (0-1)
+ * Utilisé pour indiquer la fiabilité de l'analyse
+ */
+function calculateConfidence(finalAnalysis: any, companyInfo?: any): number {
 	let score = 0.5; // Base 50%
 
 	// +15% si SIRET valide ET entreprise active
 	if (
-		extracted.legalAudit?.siretValid &&
+		finalAnalysis.legalAudit?.siretValid &&
 		companyInfo &&
 		!companyInfo.isClosed
 	) {
@@ -123,46 +196,51 @@ function calculateConfidence(
 	}
 
 	// +10% si assurance mentionnée
-	if (extracted.legalAudit?.insuranceMention) {
+	if (finalAnalysis.legalAudit?.insuranceMention) {
 		score += 0.1;
 	}
 
 	// +10% si devis détaillé (≥ 3 postes)
-	if ((extracted.extraction?.postes?.length || 0) >= 3) {
+	if ((finalAnalysis.extraction?.postes?.length || 0) >= 3) {
 		score += 0.1;
 	}
 
 	// +10% si simulation existe et prix cohérent
-	if (extracted.expertAnalysis?.comparisonWithSimulation) {
+	if (finalAnalysis.technicalAnalysis?.comparisonWithSimulation) {
 		const diff = Math.abs(
-			extracted.expertAnalysis.comparisonWithSimulation.totalDiffPercent || 100,
+			finalAnalysis.technicalAnalysis.comparisonWithSimulation
+				.totalDiffPercent || 100,
 		);
-		if (diff < 15)
-			score += 0.1; // Écart < 15%
-		else if (diff < 30) score += 0.05; // Écart 15-30%
+		if (diff < 15) score += 0.1;
+		else if (diff < 30) score += 0.05;
 	}
 
 	// +5% si peu de red flags (≤ 1)
-	if ((extracted.expertAnalysis?.redFlags?.length || 0) <= 1) {
+	if ((finalAnalysis.technicalAnalysis?.redFlags?.length || 0) <= 1) {
 		score += 0.05;
 	}
 
-	// -20% si entreprise cessée (pénalité lourde)
+	// -20% si entreprise cessée
 	if (companyInfo?.isClosed) {
 		score -= 0.2;
 	}
 
-	// -10% si SIRET invalide ou absent
-	if (!extracted.legalAudit?.siretValid) {
+	// -10% si SIRET invalide
+	if (!finalAnalysis.legalAudit?.siretValid) {
 		score -= 0.1;
 	}
 
 	// -5% par red flag au-delà de 2
 	const extraRedFlags = Math.max(
 		0,
-		(extracted.expertAnalysis?.redFlags?.length || 0) - 2,
+		(finalAnalysis.technicalAnalysis?.redFlags?.length || 0) - 2,
 	);
 	score -= extraRedFlags * 0.05;
 
-	return Math.max(0, Math.min(score, 1)); // Clamp entre 0 et 1
+	// -15% si santé légale CRITICAL
+	if (finalAnalysis.legalAudit?.healthStatus === "CRITICAL") {
+		score -= 0.15;
+	}
+
+	return Math.max(0, Math.min(score, 1)); // Clamp 0-1
 }

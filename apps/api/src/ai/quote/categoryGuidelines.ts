@@ -16,13 +16,6 @@ export const categoryGuidelines = {
 - Garantie pièces + main d'œuvre (durée et conditions)
 - Mention contrôle technique si applicable
 `,
-	health: `
-🦷 SPÉCIFICITÉS SANTÉ :
-- Devis détaillé OBLIGATOIRE avant tout acte (loi)
-- Remboursement Sécu + mutuelle si mentionné
-- Matériel certifié CE médical
-- Possibilité tiers payant ?
-`,
 	garden: `
 🌳 SPÉCIFICITÉS JARDIN / PAYSAGISME :
 - Garantie végétaux (généralement 1 an)
@@ -36,19 +29,6 @@ export const categoryGuidelines = {
 - SLA : temps de réponse, disponibilité garantie
 - Maintenance et support inclus (durée, modalités)
 - Sauvegardes, sécurité, RGPD si applicable
-`,
-	other: `
-🔧 SPÉCIFICITÉS SERVICES GÉNÉRAUX :
-- Identifier le type exact de prestation et compétences requises
-- Vérifier assurance responsabilité civile professionnelle
-- Conditions de garantie sur travail effectué (durée, étendue)
-- Modalités de paiement et d'annulation clairement définies
-- Délai d'intervention et de réalisation précisé
-- Frais annexes (déplacement, parking, péage) détaillés
-- Pour montants >500€, exiger devis écrit signé avant intervention
-- Vérifier certifications/qualifications professionnelles si applicable
-- Clause de révision prix si prestation longue durée
-- Pénalités de retard si délai contractuel
 `,
 };
 

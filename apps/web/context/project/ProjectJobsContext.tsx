@@ -1,7 +1,7 @@
 "use client";
 
 import type { Project, ProjectJob, ProjectJobResult } from "@deviscope/shared";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api-client";
 import { useUser } from "../UserContext";
@@ -34,6 +34,23 @@ export const useProjectJobs = (
 			console.error("Erreur chargement jobs:", error);
 		}
 	}, [project?.id, profile]);
+
+	const resetJobs = useCallback(async () => {
+		if (analyzeJob?.id && analyzeJob.status === "ERROR") {
+			try {
+				await apiClient.patch(
+					`/projects/${project?.id}/jobs/${analyzeJob.id}`,
+					{
+						processedAt: new Date().toISOString(),
+					},
+				);
+				setJobs([]);
+				setIsWaiting(false);
+			} catch (err) {
+				console.error("Erreur lors du marquage du job:", err);
+			}
+		}
+	}, [analyzeJob, project?.id]);
 
 	const handleAnalysisComplete = useCallback(
 		async (job: ProjectJob) => {
@@ -83,6 +100,7 @@ export const useProjectJobs = (
 		isAnalyzing,
 		isWaiting,
 		fetchJobs,
+		resetJobs,
 		completedResult,
 		setCompletedResult,
 	};

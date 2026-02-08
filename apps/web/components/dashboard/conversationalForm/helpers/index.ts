@@ -37,30 +37,50 @@ ${synthese} à **${lieu}**.
 👉 Cliquez sur le bouton **"Détails"** à droite pour consulter le rapport complet et les scénarios de risques.`;
 		}
 		case "quote_analysis": {
-			const { devisInfo, legalAudit, expertAnalysis, expertVerdict } =
-				data || {};
-			// Sécurisation des valeurs
-			const entreprise = devisInfo?.entreprise || "Entreprise non identifiée";
-			const score = expertAnalysis?.globalScore || 0;
-			const priceFeeling = expertAnalysis?.priceFeeling || "Non évalué";
+			// Dans ton JSON, l'objet racine a une propriété "data"
+			// qui contient directement legalAudit, rawExtraction, etc.
+			const { rawExtraction, legalAudit, technicalAnalysis, verdict } =
+				data.data || {};
 
-			// Formatage du prix total du devis
-			const totalDevis = devisInfo?.totalTtc
+			// Sécurisation des valeurs (ton JSON a [Nom de l'entreprise] ou null)
+			const entreprise =
+				legalAudit?.companyName ||
+				rawExtraction?.entreprise ||
+				"Entreprise non identifiée";
+			const score = verdict?.globalScore ?? 0;
+			const priceFeeling = technicalAnalysis?.priceFeeling || "Non évalué";
+
+			// Formatage du prix total (1881 dans ton JSON)
+			const totalDevis = rawExtraction?.totalTtc
 				? new Intl.NumberFormat("fr-FR", {
 						style: "currency",
 						currency: "EUR",
-					}).format(devisInfo.totalTtc)
+					}).format(rawExtraction.totalTtc)
 				: "Montant non extrait";
 
-			// Gestion du statut légal (Siret, etc.)
-			const isLegalOk = legalAudit?.siretValid && legalAudit?.insuranceMention;
-			const legalStatus = isLegalOk
-				? "✅ Entreprise vérifiée"
-				: "⚠️ Points de vigilance légale";
+			// Logique de statut basée sur ton JSON
+			// Ici : siretValid est false, insuranceMention est false
+			const hasCriticalHealth = legalAudit?.healthStatus === "CRITICAL";
+			const isRgeOk = legalAudit?.isRge || false;
+			const isSiretOk = legalAudit?.siretValid || false;
+			const hasInsurance = legalAudit?.insuranceMention || false;
 
-			// Récupération du point fort principal
+			let legalStatus = "";
+			if (hasCriticalHealth) {
+				legalStatus = "🚨 **ALERTE CRITIQUE** - Santé légale (BODACC)";
+			} else if (isSiretOk && hasInsurance) {
+				legalStatus = isRgeOk
+					? "✅ **Entreprise vérifiée & RGE**"
+					: "✅ **Entreprise vérifiée**";
+			} else {
+				// Dans ton exemple, on va tomber ici car siretValid: false
+				legalStatus = "⚠️ **Points de vigilance légale**";
+			}
+
 			const pointFort =
-				expertAnalysis?.strengths?.[0] || "Détails techniques complets";
+				technicalAnalysis?.strengths?.[0] || "Analyse disponible";
+			const avisExpert = verdict?.expertVerdict || "Aucun avis disponible.";
+
 			return `### 📄 Analyse de devis : **${entreprise}**
 
 ${legalStatus}. Le montant total est de **${totalDevis}**.
@@ -70,7 +90,7 @@ ${legalStatus}. Le montant total est de **${totalDevis}**.
 * **Estimation tarifaire :** **${priceFeeling}**
 * **Point fort :** ${pointFort}
 
-> ⚖️ **L'avis de l'IA :** ${expertVerdict?.slice(0, 150)}${expertVerdict?.length > 150 ? "..." : ""}
+> ⚖️ **L'avis de l'IA :** ${avisExpert.slice(0, 160)}${avisExpert.length > 160 ? "..." : ""}
 
 ---
 👉 Cliquez sur le bouton **"Détails"** à droite pour voir l'audit légal complet et les éléments manquants.`;

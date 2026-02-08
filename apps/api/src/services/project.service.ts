@@ -95,9 +95,10 @@ export class ProjectService {
 	 */
 	async update(
 		id: string,
-		userId: string | null, // ✅ Peut être null
-		sessionId: string, // ✅ Pour vérification propriété
+		userId: string | null,
+		sessionId: string,
 		payload: {
+			zipCode?: string;
 			isManualName?: boolean;
 			name?: string;
 			category?: ProjectCategory;
@@ -105,7 +106,8 @@ export class ProjectService {
 			status?: string;
 		},
 	) {
-		const { name, chatState, isManualName, status, category } = payload;
+		const { name, chatState, isManualName, status, category, zipCode } =
+			payload;
 
 		const { data: currentProject, error: fetchError } =
 			await this.fastify.supabase
@@ -126,6 +128,7 @@ export class ProjectService {
 		if (chatState !== undefined) updateData.chat_state = chatState;
 		if (status !== undefined) updateData.status = status;
 		if (category !== undefined) updateData.category = category;
+		if (zipCode !== undefined) updateData.zip_code = zipCode;
 
 		if (Object.keys(updateData).length === 0) return null;
 
@@ -604,7 +607,11 @@ export class ProjectService {
 			onProgress: (status: string) => Promise<void>;
 		},
 	) {
-		await this.verifyProjectOwnership(projectId, userId);
+		const project = await this.verifyProjectOwnership(
+			projectId,
+			userId,
+			"id, zip_code",
+		);
 
 		const { chatState, type, category, onProgress } = context;
 
@@ -619,10 +626,7 @@ export class ProjectService {
 			chatState.activeGroupId,
 			projectId,
 		);
-		const postalCode =
-			chatState.answers[chatState.activeGroupId]?.["LOCATION_UPDATE"]?.[0] ||
-			chatState.answers[chatState.activeGroupId]?.["LOCATION_CHECK"]?.[0];
-
+		const postalCode = project.zipCode;
 		let aiResult: any;
 		switch (type) {
 			case "simulation": {
@@ -657,6 +661,7 @@ export class ProjectService {
 						history,
 						simulation: simulationResult,
 						files,
+						postalCode,
 					},
 					onProgress,
 				);
@@ -942,31 +947,19 @@ export class ProjectService {
 		projectId: string,
 		userId: string,
 	): Promise<ComparisonContext | null> => {
-		const simulations = await this.getProjectAnalyses(projectId, userId, {
-			type: "simulation",
-			limit: 1,
-		});
-
 		const quotesToCompare = await this.getProjectAnalyses(projectId, userId, {
 			type: "quote_analysis",
 		});
 
-		// Retourner null si pas assez de données pour comparer
 		if (quotesToCompare.length === 0) return null;
 
 		return {
-			simulation: simulations?.[0] || null,
 			quotes: quotesToCompare,
 		};
 	};
 
 	private shouldTriggerAutoComparison(context: ComparisonContext): boolean {
-		const { simulation, quotes } = context;
-
-		// Cas 1 : 1 simulation + au moins 1 devis
-		if (simulation && quotes.length >= 1) {
-			return true;
-		}
+		const { quotes } = context;
 
 		// Cas 2 : Au moins 2 devis (même sans simulation)
 		if (quotes.length >= 2) {
@@ -977,16 +970,17 @@ export class ProjectService {
 	}
 
 	/**
-	 * Vérifier que l'utilisateur possède le projet
+	 * Vérifier que l'utilisateur possède le projet et le retourner
 	 * Utilisé par les routes authentifiées seulement
 	 */
 	private async verifyProjectOwnership(
 		projectId: string,
 		userId: string,
-	): Promise<void> {
+		select: string = "id",
+	): Promise<Project> {
 		const { data, error } = await this.fastify.supabase
 			.from("projects")
-			.select("id")
+			.select(select)
 			.eq("id", projectId)
 			.eq("user_id", userId)
 			.single();
@@ -994,5 +988,7 @@ export class ProjectService {
 		if (error || !data) {
 			throw new Error("Project not found or unauthorized");
 		}
+
+		return mapToCamel<Project>(data);
 	}
 }

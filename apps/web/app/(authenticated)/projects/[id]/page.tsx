@@ -44,8 +44,7 @@ export default function ProjectPage() {
 		return {
 			lastSimulation: analyses.find((a) => a.type === "simulation")?.data,
 			lastComparison: analyses.find((a) => a.type === "comparison")?.data,
-			lastQuoteAnalysis: analyses.find((a) => a.type === "quote_analysis")
-				?.data,
+			lastQuoteAnalysis: analyses.find((a) => a.type === "quote_analysis"),
 		};
 	}, [analyses]);
 
@@ -155,16 +154,24 @@ export default function ProjectPage() {
 				{lastQuoteAnalysis && !lastComparison && (
 					<Card className="relative overflow-hidden bg-white border-none shadow-sm ring-1 ring-slate-200">
 						<div className="absolute left-0 top-0 bottom-0 w-1 bg-slate-400" />
-						<CardHeader className="pb-2">
+						<CardHeader className="pb-2 flex flex-row items-center justify-between">
 							<CardTitle className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-								{lastQuoteAnalysis.devisInfo?.entreprise}
+								{lastQuoteAnalysis.data?.rawExtraction?.entreprise ||
+									"Analyse Devis"}
 							</CardTitle>
+							{/* Petit indicateur RGE discret en haut à droite */}
+							{lastQuoteAnalysis.data?.legalAudit?.isRge && (
+								<span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
+									RGE
+								</span>
+							)}
 						</CardHeader>
 						<CardContent className="space-y-3">
 							<div className="flex flex-wrap gap-1.5">
-								{lastQuoteAnalysis.expertAnalysis?.strengths
+								{/* On va chercher dans data.technicalAnalysis.strengths */}
+								{lastQuoteAnalysis.data?.technicalAnalysis?.strengths
 									?.slice(0, 2)
-									.map((s: any, i: number) => (
+									.map((s: string, i: number) => (
 										<Badge
 											key={i}
 											className="bg-slate-100 text-slate-600 border-none text-[9px] font-bold"
@@ -173,13 +180,12 @@ export default function ProjectPage() {
 										</Badge>
 									))}
 							</div>
-							<p className="text-[11px] font-medium text-slate-600 italic leading-relaxed">
-								"{lastQuoteAnalysis.expertVerdict}"
+							<p className="text-[11px] font-medium text-slate-600 italic leading-relaxed line-clamp-3">
+								"{lastQuoteAnalysis.data?.verdict?.expertVerdict}"
 							</p>
 						</CardContent>
 					</Card>
 				)}
-
 				{/* 4. DOCUMENTS (Plus minimaliste) */}
 				<Sheet>
 					<SheetTrigger asChild>

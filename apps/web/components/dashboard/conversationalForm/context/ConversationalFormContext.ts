@@ -74,7 +74,7 @@ export const fallbackContext: ConversationalFormContextType = {
 	path: [],
 	loopIndexes: {},
 	name: "",
-	category: "other",
+	category: "building",
 	setMessages: () => {},
 	setCurrentStep: () => {},
 	setAnswers: () => {},
@@ -84,7 +84,7 @@ export const fallbackContext: ConversationalFormContextType = {
 	setName: () => {},
 	setCategory: () => {},
 	getChatState: () => ({
-		category: "other",
+		category: "building",
 		stepId: "START",
 		activeGroupId: "",
 		answers: {},

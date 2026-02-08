@@ -1,7 +1,7 @@
 import type { AIContext, AIMessage } from "@deviscope/shared";
 import type OpenAI from "openai";
 import { normalizeComparisonResult } from "../formatters/normalizeComparisonResult";
-import { buildComparisonPrompt } from "../prompts/buildComparisonPrompt";
+import { buildComparisonPrompt } from "./buildComparisonPrompt";
 import {
 	buildComparisonTable,
 	preGenerateComparisonData,
@@ -17,14 +17,14 @@ export async function generateComparison(
 	rawAnalysis: string;
 }> {
 	const { openai } = apis;
-	const { category, simulation, quotes } = context;
+	const { category, quotes } = context;
 
 	if (!quotes || quotes.length === 0) {
 		throw new Error("Au moins un devis est requis pour la comparaison");
 	}
 
 	// 1. Pré-génère TOUT (classement, analyse, alertes, synthèse)
-	const preGeneratedData = preGenerateComparisonData(quotes, simulation);
+	const preGeneratedData = preGenerateComparisonData(quotes);
 
 	// 2. Prépare les quotes pour le tableau
 	const preparedQuotes = prepareQuotesForComparison(quotes);
@@ -33,7 +33,6 @@ export async function generateComparison(
 	// 3. Construit le prompt avec les données préparées
 	const prompt = buildComparisonPrompt(
 		category,
-		simulation || null,
 		preparedQuotes,
 		tableauComparatif,
 	);
@@ -51,10 +50,10 @@ ${JSON.stringify(preGeneratedData, null, 2)}
 
 Améliore et enrichis UNIQUEMENT les champs suivants:
 1. syntheseExecutive: Rends plus détaillée et professionnelle
-2. classement_final[].justification: Explique POURQUOI ce classement (prix, qualité, conformité)
-3. recommandation_finale.raisons: Donne 3-4 raisons solides (pas juste "meilleur prix")
-4. recommandation_finale.conditions: Quelles conditions vérifier avant signature
-5. prochaines_etapes: Rends plus actionnable
+2. classementFinal[].justification: Explique POURQUOI ce classement (prix, qualité, conformité)
+3. recommandationFinale.raisons: Donne 3-4 raisons solides (pas juste "meilleur prix")
+4. recommandationFinale.conditions: Quelles conditions vérifier avant signature
+5. prochainesEtapes: Rends plus actionnable
 
 NE CHANGE PAS les rangs, notes, ou alertesCritiques.
 Retourne le JSON complet avec toutes les données.`,
@@ -62,7 +61,7 @@ Retourne le JSON complet avec toutes les données.`,
 	];
 
 	const response = await openai.chat.completions.create({
-		model: "gpt-4o",
+		model: "gpt-4o-mini",
 		messages: messages as AIMessage[],
 		response_format: { type: "json_object" },
 		temperature: 0.3,
@@ -103,11 +102,10 @@ Retourne le JSON complet avec toutes les données.`,
 	return {
 		data: normalizeComparisonResult(finalData),
 		metadata: {
-			model: "gpt-4o",
+			model: "gpt-4o-mini",
 			tokens: response.usage?.total_tokens || 0,
 			prompt_tokens: response.usage?.prompt_tokens || 0,
 			completion_tokens: response.usage?.completion_tokens || 0,
-			has_simulation: !!simulation,
 			quotes_count: quotes.length,
 		},
 		rawAnalysis: rawContent,

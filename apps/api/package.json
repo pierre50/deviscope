@@ -7,7 +7,8 @@
 		"dev": "tsx watch src/server.ts",
 		"build": "tsup src/server.ts --format esm --clean",
 		"start": "node dist/server.js",
-		"lint": "eslint src/**/*.ts"
+		"lint": "eslint src/**/*.ts",
+		"seed:rge": "tsx scripts/seed-rge.ts"
 	},
 	"dependencies": {
 		"@deviscope/shared": "workspace:*",
@@ -23,6 +24,8 @@
 		"camelcase-keys": "^10.0.2",
 		"cheerio": "^1.2.0",
 		"cors": "^2.8.6",
+		"csv-parser": "^3.2.0",
+		"dotenv": "^17.2.4",
 		"fastify": "^5.7.2",
 		"fastify-plugin": "^5.1.0",
 		"ioredis": "^5.9.2",
