@@ -17,9 +17,10 @@ import {
 import { ComparisonDetail } from "@/components/dashboard/ComparisonDetail/ComparisonDetail";
 import { DocumentGrid } from "@/components/dashboard/DocumentGrid";
 import { QuoteAnalysisDetail } from "@/components/dashboard/QuoteAnalysisDetail/QuoteAnalysisDetail";
-import { SimulationDetail } from "@/components/dashboard/SimulationDetail";
+import { SimulationDetail } from "@/components/dashboard/SimulationDetail/SimulationDetail";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { ConfidenceBadge } from "@/components/ui/ConfidenceBadge";
 import {
 	Sheet,
 	SheetContent,
@@ -66,20 +67,7 @@ export default function ExpertisePage() {
 										"Analyse Technique"}
 								</Badge>
 
-								<span className="flex items-center gap-1.5 px-2 py-1 rounded-[var(--radius)] text-[10px] font-bold bg-black/20 text-white border border-white/5">
-									<div
-										className={`h-1.5 w-1.5 rounded-full animate-pulse ${
-											confidence >= 0.7 ? "bg-emerald-400" : "bg-amber-400"
-										}`}
-									/>
-									{/* On affiche le label qu'on a défini ensemble */}
-									{confidence >= 0.8
-										? "Haute Précision"
-										: confidence >= 0.5
-											? "Indicatif"
-											: "Exploratoire"}{" "}
-									({(confidence * 100).toFixed(0)}%)
-								</span>
+								<ConfidenceBadge confidence={confidence} />
 							</div>
 							{/* Titre dynamique basé sur la synthèse de l'IA */}
 							<h2 className="text-xl font-bold tracking-tight">
@@ -179,20 +167,11 @@ export default function ExpertisePage() {
 										</span>
 									</Button>
 								</SheetTrigger>
-								<SheetContent className="sm:max-w-[850px] overflow-y-auto bg-slate-50 p-0 border-none">
-									<div className="sticky top-0 z-10 bg-white border-b px-6 py-4">
-										<SheetTitle className="text-2xl font-black flex items-center gap-2">
-											<BarChart3 className="text-primary" /> Expertise Détaillée
-										</SheetTitle>
-										<SheetDescription>
-											Analyse pour :{" "}
-											{simulation.data?.entete?.syntheseProjet ||
-												"Projet technique"}
-										</SheetDescription>
-									</div>
-									<div className="p-2">
-										<SimulationDetail analysis={simulation} />
-									</div>
+								<SheetContent className="sm:max-w-[900px] overflow-y-auto">
+									<SheetHeader className="mb-6">
+										<SheetTitle>Expertise Détaillée</SheetTitle>
+									</SheetHeader>
+									<SimulationDetail analysis={simulation} />
 								</SheetContent>
 							</Sheet>
 						</div>
@@ -239,9 +218,7 @@ export default function ExpertisePage() {
 
 					<SheetContent className="sm:max-w-[900px] overflow-y-auto">
 						<SheetHeader className="mb-6">
-							<SheetTitle className="flex items-center gap-2">
-								Tableau comparatif global
-							</SheetTitle>
+							<SheetTitle>Tableau comparatif global</SheetTitle>
 						</SheetHeader>
 
 						<ComparisonDetail analysis={comparison} />
@@ -363,8 +340,8 @@ export default function ExpertisePage() {
 										</SheetTrigger>
 
 										<SheetContent className="sm:max-w-[750px] overflow-y-auto">
-											<SheetHeader className="mb-4">
-												<SheetTitle className="flex items-center gap-2">
+											<SheetHeader className="mb-6">
+												<SheetTitle>
 													Audit :{" "}
 													{extraction?.entreprise || "Analyse détaillée"}
 												</SheetTitle>

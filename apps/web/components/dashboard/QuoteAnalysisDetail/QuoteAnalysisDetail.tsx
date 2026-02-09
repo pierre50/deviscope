@@ -1,13 +1,7 @@
 "use client";
 
-import {
-	AlertCircle,
-	AlertTriangle,
-	CheckCircle2,
-	Info,
-	ListChecks,
-	ShieldAlert,
-} from "lucide-react";
+import { AlertTriangle, ShieldCheck } from "lucide-react";
+import { AnalysisActionCard } from "../AnalysisActionCard";
 import { QuoteAnalysisDetailAmount } from "./components/QuoteAnalysisDetailAmount";
 import { QuoteAnalysisDetailBodacc } from "./components/QuoteAnalysisDetailBodacc";
 import { QuoteAnalysisDetailCompany } from "./components/QuoteAnalysisDetailCompany";
@@ -47,10 +41,6 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 	const isUnknown = !isSiretValid;
 	const hasRecidive = (legalAudit.historique?.length || 0) > 1;
 
-	const strengths = technicalAnalysis.strengths ?? [];
-	const redFlags = technicalAnalysis.redFlags ?? [];
-	const missingItems = technicalAnalysis.missingItems ?? [];
-
 	const globalScore = safe(verdict.globalScore, 0);
 
 	const scoreColor =
@@ -69,22 +59,20 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 			{/* VERDICT */}
 			<QuoteAnalysisDetailVerdict scoreColor={scoreColor} verdict={verdict} />
 
-			<div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-				{/* En-tête de section unique */}
-				<div className="p-4 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
-					<h2 className="font-bold text-slate-800 flex items-center gap-2">
-						Audit de conformité & Garanties
-					</h2>
-				</div>
-
-				{/* HISTORIQUE BODACC */}
+			<AnalysisActionCard
+				title="Audit de conformité & Garanties"
+				icon={<ShieldCheck className="h-5 w-5 text-slate-400" />}
+				variant="neutral"
+				noPadding
+			>
+				{/* 1. BODACC : Il "colle" aux bords grâce au noPadding du parent */}
 				<QuoteAnalysisDetailBodacc
 					legalAudit={legalAudit}
 					hasRecidive={hasRecidive}
 				/>
 
-				{/* Zone Santé : En pleine largeur mais discrète */}
-				<div className="p-6 border-b border-slate-100 bg-slate-50/20">
+				{/* 2. SANTÉ : On l'enveloppe dans un div avec un fond léger pour séparer */}
+				<div className="p-6 border-b border-slate-100 bg-slate-50/30">
 					<QuoteAnalysisDetailHealth
 						legalAudit={legalAudit}
 						isCritical={isCritical}
@@ -92,14 +80,14 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 					/>
 				</div>
 
-				{/* Zone Contrôles : Grille de cartes */}
+				{/* 3. CONTRÔLES : On finit par la grille de cartes sur fond blanc */}
 				<div className="p-6 bg-white">
 					<QuoteAnalysisDetailControls
 						categoryControls={categoryControls}
 						legalAudit={legalAudit}
 					/>
 				</div>
-			</div>
+			</AnalysisActionCard>
 
 			<QuoteAnalysisDetailTechnical technicalAnalysis={technicalAnalysis} />
 

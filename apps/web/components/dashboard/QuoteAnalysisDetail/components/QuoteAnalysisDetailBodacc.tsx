@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertCircle, AlertTriangle } from "lucide-react";
-
+import { Badge } from "@/components/ui/Badge";
 import type { LegalAudit } from "../QuoteAnalysisDetail.types";
 
 export interface QuoteAnalysisDetailBodaccProps {
@@ -25,9 +25,13 @@ export function QuoteAnalysisDetailBodacc({
 						Antécédents légaux ({historique.length})
 					</h3>
 					{hasRecidive && (
-						<span className="px-2 py-0.5 bg-red-600 text-white text-[10px] font-black uppercase rounded tracking-wider animate-pulse">
+						<Badge
+							variant="destructive"
+							size="xs"
+							className="animate-pulse shadow-sm shadow-red-500/20"
+						>
 							Risque Critique
-						</span>
+						</Badge>
 					)}
 				</div>
 

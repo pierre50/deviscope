@@ -1,8 +1,8 @@
 "use client";
 
 import { CircularGauge } from "components/ui/CircularGauge";
-import { StatusBadge } from "components/ui/StatusBadge";
-import { Check, X } from "lucide-react";
+import { Building2, Check, Trophy, X } from "lucide-react";
+import { Badge } from "@/components/ui/Badge";
 import type {
 	DevisDetailedAnalysis,
 	FinalRanking,
@@ -19,16 +19,25 @@ export function ComparisonDetailAnalysePerDevis({
 }: ComparisonDetailAnalysePerDevisProps) {
 	if (!analyseParDevis.length) return null;
 
+	// 1. TRI : On trie par le rang du classement final
+	const sortedDevis = [...analyseParDevis].sort((a, b) => {
+		const rankA =
+			classementFinal.find((c) => c.devis === (a.entreprise || a.devisId))
+				?.rang || 99;
+		const rankB =
+			classementFinal.find((c) => c.devis === (b.entreprise || b.devisId))
+				?.rang || 99;
+		return rankA - rankB;
+	});
+
 	return (
-		<div className="space-y-4">
-			{/* Header "Data Style" : Gris, petit, pro */}
-			<h3 className="text-[11px] font-bold text-slate-500 uppercase tracking-widest px-1">
-				Analyse détaillée par entreprise
+		<div className="space-y-6">
+			<h3 className="text-[11px] font-black text-slate-500 uppercase tracking-[0.2em] px-1">
+				Analyse comparative par entreprise
 			</h3>
-			<div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
-				{" "}
-				{/* Gap réduit de 6 à 4 */}
-				{analyseParDevis.map((devis) => {
+
+			<div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5">
+				{sortedDevis.map((devis) => {
 					const ranking = classementFinal.find(
 						(c) => c.devis === (devis.entreprise || devis.devisId),
 					);
@@ -37,124 +46,123 @@ export function ComparisonDetailAnalysePerDevis({
 					return (
 						<div
 							key={devis.devisId}
-							className={`flex flex-col bg-white rounded-xl border transition-all ${
+							className={`flex flex-col bg-white rounded-2xl border transition-all duration-300 ${
 								isFirst
-									? "border-indigo-200 shadow-sm ring-1 ring-indigo-50"
+									? "border-primary/40 shadow-lg shadow-primary/5 ring-1 ring-primary/10"
 									: "border-slate-200 shadow-sm"
 							}`}
 						>
-							{/* TOP: IDENTITÉ - Padding réduit à p-4 */}
-							<div className="p-4 border-b border-slate-50">
+							{/* HEADER : Identité & Score */}
+							<div
+								className={`p-5 border-b ${isFirst ? "bg-primary/5" : "bg-slate-50/30"}`}
+							>
 								<div className="flex justify-between items-start gap-3">
 									<div className="min-w-0 flex-1">
-										<div className="flex items-start gap-2 mb-0.5">
-											<div className="flex-1 flex items-center h-[2rem] min-w-0">
-												{" "}
-												{/* Hauteur réduite de 2.5 à 2 */}
-												<h4 className="font-bold text-slate-900 leading-tight line-clamp-2 text-sm">
-													{devis.entreprise || "Entreprise inconnue"}
-												</h4>
-											</div>
-											{ranking && (
-												<span
-													className={`shrink-0 px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider ${
-														isFirst
-															? "bg-indigo-600 text-white"
-															: "bg-slate-100 text-slate-500"
-													}`}
+										<div className="flex items-center gap-2 mb-2">
+											{isFirst ? (
+												<Badge
+													variant="primaryGlass"
+													size="xs"
+													className="animate-pulse"
 												>
-													#{ranking.rang}
-												</span>
+													<Trophy className="h-3 w-3 mr-1" /> Gagnant
+												</Badge>
+											) : (
+												<Badge
+													variant="outline"
+													size="xs"
+													className="font-black"
+												>
+													Rang #{ranking?.rang}
+												</Badge>
 											)}
 										</div>
-										<p className="text-[9px] text-slate-400 font-mono">
-											ID: {devis.devisId.split("-")[0]}
+										<h4 className="font-black text-slate-900 leading-tight text-base line-clamp-1">
+											{devis.entreprise || "Entreprise inconnue"}
+										</h4>
+										<p className="text-[10px] text-slate-400 font-mono mt-1">
+											Réf:{" "}
+											{devis.devisId?.split("-")[0]?.toUpperCase() ?? "N/A"}
 										</p>
 									</div>
-									<div className="shrink-0 scale-75 origin-top-right -mr-2">
-										{" "}
-										{/* Scale réduit à 0.75 */}
-										<CircularGauge score={devis.noteGlobale * 10} size="sm" />
-									</div>
 								</div>
 							</div>
 
-							{/* MIDDLE: MONTANTS - Padding réduit et texte plus compact */}
-							<div className="px-4 py-2 bg-slate-50/50 grid grid-cols-2 gap-2 border-b border-slate-100">
-								<div className="text-center">
-									<p className="text-[9px] text-slate-400 font-bold uppercase tracking-tight">
-										HT
+							{/* MONTANTS : Style ValueBox */}
+							<div className="grid grid-cols-2 divide-x divide-slate-100 border-b border-slate-100">
+								<div className="px-5 py-3">
+									<p className="text-[9px] text-slate-400 font-black uppercase tracking-widest mb-0.5">
+										Total HT
 									</p>
 									<p className="text-sm font-bold text-slate-700">
-										{devis.totalHt.toLocaleString("fr-FR")}€
+										{devis.totalHt.toLocaleString("fr-FR")} €
 									</p>
 								</div>
-								<div className="text-center border-l border-slate-200">
-									<p className="text-[9px] text-indigo-400 font-bold uppercase tracking-tight">
-										TTC
+								<div className="px-5 py-3 bg-slate-50/30">
+									<p className="text-[9px] text-primary font-black uppercase tracking-widest mb-0.5">
+										Total TTC
 									</p>
-									<p className="text-sm font-bold text-indigo-600">
-										{devis.totalTtc.toLocaleString("fr-FR")}€
+									<p className="text-base font-black text-primary">
+										{devis.totalTtc.toLocaleString("fr-FR")} €
 									</p>
 								</div>
 							</div>
 
-							{/* BOTTOM: ANALYSE - Padding réduit à p-4 et gap réduit */}
-							<div className="p-4 space-y-3 flex-1">
+							{/* ANALYSE : Points clés */}
+							<div className="p-5 space-y-5 flex-1">
+								{/* Conformité via tes nouveaux Badges */}
 								{devis.conformite && (
-									<div className="flex flex-wrap gap-1">
+									<div className="flex flex-wrap gap-1.5">
 										{Object.entries(devis.conformite).map(([key, val]) => (
-											<StatusBadge
+											<Badge
 												key={key}
-												status={val}
-												label={key.replace(/([A-Z])/g, " $1")}
-											/>
+												variant={
+													val === true ? "successGlass" : "destructiveGlass"
+												}
+												size="xs"
+												className="capitalize py-1"
+											>
+												{key.replace(/([A-Z])/g, " $1")}
+											</Badge>
 										))}
 									</div>
 								)}
 
-								<div className="space-y-2.5">
-									{devis.pointsForts && (
-										<div className="space-y-1">
-											<p className="text-[9px] font-black text-emerald-600 uppercase tracking-widest">
-												Points forts
-											</p>
-											<ul className="space-y-0.5">
-												{devis.pointsForts.slice(0, 2).map(
-													(
-														point,
-														i, // Limité à 2 points pour la densité
-													) => (
-														<li
-															key={i}
-															className="flex items-start gap-1.5 text-[11px] text-slate-600"
-														>
-															<Check className="h-3 w-3 text-emerald-500 mt-0.5 shrink-0" />
-															<span className="line-clamp-1">{point}</span>
-														</li>
-													),
-												)}
-											</ul>
-										</div>
-									)}
-									{devis.pointsFaibles && (
-										<div className="space-y-1 border-t border-slate-50 pt-2">
-											<p className="text-[9px] font-black text-red-500 uppercase tracking-widest">
-												Points faibles
-											</p>
-											<ul className="space-y-0.5">
-												{devis.pointsFaibles.slice(0, 2).map((point, i) => (
+								{/* Points Forts / Faibles épurés */}
+								<div className="space-y-4">
+									<div className="space-y-2">
+										<p className="text-[10px] font-black text-emerald-600 uppercase tracking-[0.15em] flex items-center gap-1.5">
+											<Check className="h-3 w-3" /> Points forts
+										</p>
+										<ul className="space-y-1.5 pl-1">
+											{(devis.pointsForts || []).slice(0, 2).map((point, i) => (
+												<li
+													key={i}
+													className="text-[11px] text-slate-600 leading-tight font-medium"
+												>
+													• {point}
+												</li>
+											))}
+										</ul>
+									</div>
+
+									<div className="space-y-2">
+										<p className="text-[10px] font-black text-red-500 uppercase tracking-[0.15em] flex items-center gap-1.5">
+											<X className="h-3 w-3" /> Vigilances
+										</p>
+										<ul className="space-y-1.5 pl-1">
+											{(devis.pointsFaibles || [])
+												.slice(0, 2)
+												.map((point, i) => (
 													<li
 														key={i}
-														className="flex items-start gap-1.5 text-[11px] text-slate-600"
+														className="text-[11px] text-slate-500 leading-tight"
 													>
-														<X className="h-3 w-3 text-red-400 mt-0.5 shrink-0" />
-														<span className="line-clamp-1">{point}</span>
+														• {point}
 													</li>
 												))}
-											</ul>
-										</div>
-									)}
+										</ul>
+									</div>
 								</div>
 							</div>
 						</div>

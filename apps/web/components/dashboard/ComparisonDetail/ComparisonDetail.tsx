@@ -101,7 +101,7 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 	}
 
 	return (
-		<div className="max-w-6xl mx-auto space-y-8 pb-12">
+		<div className="max-w-6xl mx-auto space-y-6 ">
 			{/* 1. HEADER & CONTEXTE */}
 			<ComparisonDetailHeader
 				classementFinal={classementFinal}

@@ -2,6 +2,9 @@
 
 import { safe } from "@deviscope/shared";
 import { AlertCircle, Calendar, Clock, Euro, FileText } from "lucide-react";
+import { Badge } from "@/components/ui/Badge";
+import { DataPoint } from "@/components/ui/DataPoint";
+import { AnalysisActionCard } from "../../AnalysisActionCard";
 import type { RawExtraction } from "../QuoteAnalysisDetail.types";
 
 export interface QuoteAnalysisDetailAmountProps {
@@ -12,101 +15,77 @@ export function QuoteAnalysisDetailAmount({
 	rawExtraction,
 }: QuoteAnalysisDetailAmountProps) {
 	return (
-		<div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-			{/* Header cohérent avec le bloc Entreprise */}
-			<div className="p-4 border-b border-slate-50 bg-slate-50/50">
-				<h3 className="font-bold text-[11px] text-slate-500 uppercase tracking-widest flex items-center gap-2">
-					<Euro className="h-3.5 w-3.5" />
-					Conditions Financières
-				</h3>
-			</div>
-
-			<div className="p-5 space-y-4">
-				{/* Section Prix */}
+		<AnalysisActionCard
+			title="Conditions Financières"
+			icon={<Euro className="h-5 w-5 text-slate-400" />}
+			variant="neutral"
+		>
+			<div className="space-y-5">
+				{/* Section Prix : On garde ton design contrasté qui est top */}
 				<div className="space-y-2">
 					<div className="flex justify-between items-center px-4 py-3 bg-slate-50 rounded-lg border border-slate-100">
-						<span className="text-xs font-semibold text-slate-500 uppercase">
+						<span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
 							Total HT
 						</span>
-						<span className="text-lg font-bold text-slate-800">
+						<span className="text-lg font-bold text-slate-700">
 							{safe(rawExtraction.totalHt, 0).toLocaleString("fr-FR")} €
 						</span>
 					</div>
 
-					<div className="flex justify-between items-center px-4 py-4 bg-slate-900 rounded-lg text-white shadow-inner">
-						<span className="text-xs font-bold uppercase opacity-70 tracking-wider">
+					<div className="flex justify-between items-center px-4 py-4 bg-slate-900 rounded-xl text-white shadow-lg shadow-slate-200">
+						<span className="text-[10px] font-black uppercase opacity-60 tracking-[0.2em]">
 							Total TTC
 						</span>
-						<span className="text-2xl font-black">
+						<span className="text-2xl font-black italic-none">
 							{safe(rawExtraction.totalTtc, 0).toLocaleString("fr-FR")} €
 						</span>
 					</div>
 				</div>
 
-				{/* Grille de métadonnées discrète */}
-				<div className="grid grid-cols-2 gap-3 pt-2">
-					<MetaItem
+				{/* Métadonnées : On affine la grille */}
+				<div className="grid grid-cols-2 gap-y-4 gap-x-2 pt-2">
+					<DataPoint
 						icon={Calendar}
-						label="Date"
+						label="Date du devis"
 						value={
 							rawExtraction.dateDevis
 								? new Date(rawExtraction.dateDevis).toLocaleDateString("fr-FR")
-								: null
+								: "Non précisée"
 						}
 					/>
-					<MetaItem
+					<DataPoint
 						icon={FileText}
 						label="N° Devis"
 						value={rawExtraction.numeroDevis}
 					/>
-					<MetaItem
+					<DataPoint
 						icon={Clock}
-						label="Délai"
+						label="Délai d'exécution"
 						value={rawExtraction.delaiExecution}
 					/>
-					<MetaItem
+					<DataPoint
 						icon={AlertCircle}
-						label="Validité"
+						label="Délai de validité"
 						value={rawExtraction.validite}
 					/>
 				</div>
 
-				{/* Conditions de paiement : On garde l'alerte si elle existe car c'est important */}
+				{/* Conditions de paiement */}
 				{rawExtraction.conditionsPaiement && (
-					<div className="mt-2 p-3 bg-amber-50/50 border border-amber-100 rounded-lg">
-						<p className="text-[10px] font-black text-amber-800 uppercase mb-1">
-							Paiement
-						</p>
-						<p className="text-[11px] text-amber-900 leading-snug">
+					<div className="mt-2 p-3 bg-slate-50 border border-slate-100 rounded-xl">
+						{/* On utilise ici le Badge variant="primaryGlass" pour le label du bloc */}
+						<div className="mb-2">
+							<Badge variant="primaryGlass" size="xs" className="px-1.5 py-0">
+								Paiement
+							</Badge>
+						</div>
+
+						<p className="text-[11px] text-slate-600 leading-relaxed font-medium">
 							{rawExtraction.conditionsPaiement}
 						</p>
 					</div>
 				)}
 			</div>
-		</div>
-	);
-}
-
-// Petit helper pour les icônes de métadonnées
-function MetaItem({
-	icon: Icon,
-	label,
-	value,
-}: {
-	icon: any;
-	label: string;
-	value?: string | null;
-}) {
-	if (!value) return null;
-	return (
-		<div className="flex items-center gap-2">
-			<Icon className="h-3.5 w-3.5 text-slate-300" />
-			<div className="min-w-0">
-				<p className="text-[10px] text-slate-400 font-medium leading-none mb-0.5">
-					{label}
-				</p>
-				<p className="text-xs text-slate-600 font-bold truncate">{value}</p>
-			</div>
-		</div>
+		</AnalysisActionCard>
 	);
 }
