@@ -40,7 +40,7 @@ export function SimulationDetailFooter({
 				</div>
 
 				{/* Bloc Recommandation métier */}
-				<div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+				<div className="bg-slate-50 p-4 rounded-[var(--radius)] border border-slate-100">
 					<h4 className="text-[10px] font-black uppercase text-slate-900 tracking-widest mb-2 flex items-center gap-2">
 						<ClipboardCheck className="h-3.5 w-3.5 text-primary" />
 						Conseil Deviscope

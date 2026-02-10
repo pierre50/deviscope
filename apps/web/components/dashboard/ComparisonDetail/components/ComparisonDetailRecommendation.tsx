@@ -51,7 +51,7 @@ export function ComparisonDetailRecommendation({
 				<h3 className="text-[11px] font-bold text-amber-600 uppercase tracking-widest">
 					Précautions à prendre
 				</h3>
-				<div className="bg-amber-50/50 border border-amber-100 p-4 rounded-lg">
+				<div className="bg-amber-50/50 border border-amber-100 p-4 rounded-[var(--radius)]">
 					<ul className="space-y-3">
 						{recommandationFinale.conditions?.map((condition, i) => (
 							<li

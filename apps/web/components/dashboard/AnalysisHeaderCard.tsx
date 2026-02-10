@@ -28,8 +28,7 @@ export function AnalysisHeaderCard({
 		variant === "primary" ? "bg-primary/10" : "bg-indigo-500/10";
 
 	return (
-		<div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-8 text-white shadow-xl relative overflow-hidden">
-			{/* Effet de lumière premium */}
+		<div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-[var(--radius)] p-8 text-white shadow-xl relative overflow-hidden">
 			<div
 				className={`absolute top-0 right-0 w-64 h-64 ${glowColor} rounded-full blur-3xl -mr-32 -mt-32`}
 			/>

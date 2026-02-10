@@ -3,13 +3,11 @@
 import { Eye, EyeOff } from "lucide-react";
 import * as React from "react";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { Input, type InputProps } from "@/components/ui/Input"; // On importe tes propres InputProps
 import { cn } from "@/lib/utils";
 
-export interface PasswordInputProps
-	extends React.InputHTMLAttributes<HTMLInputElement> {
-	error?: boolean;
-}
+// On hérite de TES props, pas de React.InputHTMLAttributes
+export interface PasswordInputProps extends InputProps {}
 
 const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
 	({ className, error, ...props }, ref) => {
@@ -19,7 +17,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
 			<div className="relative">
 				<Input
 					type={showPassword ? "text" : "password"}
-					className={cn("pr-10", className)}
+					className={cn(className)}
 					error={error}
 					ref={ref}
 					{...props}
@@ -29,7 +27,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
 					variant="ghost"
 					size="sm"
 					className={cn(
-						"absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent transition-colors",
+						"absolute right-0 top-1/2 -translate-y-1/2 h-8 px-3 hover:bg-transparent transition-colors",
 						error ? "text-red-500" : "text-muted-foreground",
 					)}
 					onClick={() => setShowPassword((prev) => !prev)}

@@ -48,7 +48,6 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 		<div ref={printRef} className="max-w-6xl mx-auto space-y-6 ">
 			<SimulationDetailHeader data={data} metadata={metadata} />
 
-			{/* TOTALS GRID */}
 			<div className="grid grid-cols-1 md:grid-cols-3 gap-4 page-break-inside-avoid">
 				<div className="bg-white rounded-[var(--radius)] p-6 shadow-sm border-b-4 border-primary">
 					<p className="text-xs font-bold text-slate-400 uppercase mb-1">
@@ -93,7 +92,6 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 
 			<SimulationDetailTechnical details={details} />
 
-			{/* RÉCAPITULATIF FINANCIER */}
 			<div className="flex justify-end page-break-inside-avoid">
 				<div className="w-full md:w-64 space-y-2 bg-white p-4 rounded-[var(--radius)] border border-slate-200 shadow-sm">
 					<div className="flex justify-between text-sm">
@@ -117,7 +115,6 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 
 			<SimulationDetailScenarios scenarios={scenariosDecouverte} />
 
-			{/* CONSEILS + MÉTRÉS */}
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6 page-break-inside-avoid">
 				<SimulationDetailAdvice conseils={conseilsTechniques} />
 				<SimulationDetailMetrics metrics={metreEstime} />
@@ -127,7 +124,6 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 
 			<SimulationDetailFooter reliability={reliability} />
 
-			{/* ACTIONS */}
 			<div className="flex justify-center gap-4 py-4 border-tprint:hidden">
 				<Button
 					variant="outline"

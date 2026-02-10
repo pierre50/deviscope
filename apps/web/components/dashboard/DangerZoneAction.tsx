@@ -73,8 +73,8 @@ export function DangerZoneAction({
 							<p className="text-sm text-slate-600">{dialogDescription}</p>
 
 							<div className="bg-amber-50 border border-amber-200 p-3 rounded-[var(--radius)] text-amber-800 text-xs leading-relaxed">
-								Pour confirmer, veuillez saisir :{" "}
-								<span className="font-mono font-bold select-all bg-white px-1 rounded border border-amber-300">
+								Pour confirmer, veuillez saisir{" "}
+								<span className="inline-flex items-center rounded-[var(--radius)] border border-amber-300 bg-amber-100 px-1.5 py-0.5 font-mono font-semibold text-amber-900 select-all">
 									{confirmationValue}
 								</span>
 							</div>
@@ -89,7 +89,6 @@ export function DangerZoneAction({
 									onChange={(e) => setInputValue(e.target.value)}
 									placeholder={confirmationValue}
 									error={isError}
-									className="bg-white h-10"
 									autoComplete="off"
 								/>
 							</FormField>

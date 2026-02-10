@@ -48,7 +48,7 @@ export function QuoteAnalysisDetailControls({
 					return (
 						<div
 							key={i}
-							className={`p-4 rounded-xl border transition-all ${
+							className={`p-4 rounded-[var(--radius)] border transition-all ${
 								!control.isOk
 									? "bg-red-50/50 border-red-100 shadow-sm"
 									: "bg-white border-slate-200 shadow-sm"
@@ -57,11 +57,11 @@ export function QuoteAnalysisDetailControls({
 							<div className="flex justify-between items-center">
 								<div className="flex items-center gap-3">
 									{control.isOk ? (
-										<div className="bg-emerald-100 p-1.5 rounded-lg">
+										<div className="bg-emerald-100 p-1.5 rounded-[var(--radius)]">
 											<CheckCircle2 className="h-4 w-4 text-emerald-600" />
 										</div>
 									) : (
-										<div className="bg-red-100 p-1.5 rounded-lg">
+										<div className="bg-red-100 p-1.5 rounded-[var(--radius)]">
 											<ShieldAlert className="h-4 w-4 text-red-600" />
 										</div>
 									)}
@@ -75,7 +75,6 @@ export function QuoteAnalysisDetailControls({
 									</div>
 								</div>
 
-								{/* UTILISATION DU BADGE UNIFIÉ */}
 								{!control.isOk && (
 									<Badge variant="destructive" size="xs">
 										Manquant
@@ -83,7 +82,6 @@ export function QuoteAnalysisDetailControls({
 								)}
 							</div>
 
-							{/* RGE ENRICHI */}
 							{isRge && control.isOk && (
 								<div className="mt-4 pt-3 border-t border-slate-50 grid grid-cols-1 gap-2">
 									{legalAudit.certifications?.map((cert, j) => (
@@ -114,7 +112,7 @@ export function QuoteAnalysisDetailControls({
 							)}
 
 							{!control.isOk && (
-								<div className="mt-3 text-[11px] text-red-700 leading-relaxed bg-white/60 p-3 rounded-lg border border-red-100/50 font-medium">
+								<div className="mt-3 text-[11px] text-red-700 leading-relaxed bg-white/60 p-3 rounded-[var(--radius)] border border-red-100/50 font-medium">
 									{isRge ? legalAudit.rgeMessage : control.description}
 								</div>
 							)}
@@ -123,7 +121,6 @@ export function QuoteAnalysisDetailControls({
 				})}
 			</div>
 
-			{/* SECONDAIRES : Utilisation des badges glass pour la propreté */}
 			{secondary.length > 0 && (
 				<div className="flex flex-wrap gap-2 px-1">
 					{secondary.map((s, i) => (

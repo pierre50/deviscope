@@ -39,7 +39,7 @@ export function QuoteAnalysisDetailBodacc({
 					{historique.map((proc, i) => (
 						<div
 							key={i}
-							className="flex items-start gap-3 bg-white border border-red-100 p-3 rounded-lg shadow-sm"
+							className="flex items-start gap-3 bg-white border border-red-100 p-3 rounded-[var(--radius)] shadow-sm"
 						>
 							<AlertTriangle className="h-4 w-4 text-red-500 mt-0.5 shrink-0" />
 							<div>
@@ -55,7 +55,7 @@ export function QuoteAnalysisDetailBodacc({
 				</div>
 
 				{hasRecidive && (
-					<div className="mt-4 p-4 bg-red-900 rounded-lg text-red-50 flex items-start gap-3 border border-red-950">
+					<div className="mt-4 p-4 bg-red-900 rounded-[var(--radius)] text-red-50 flex items-start gap-3 border border-red-950">
 						<AlertCircle className="h-5 w-5 shrink-0 text-red-400" />
 						<div>
 							<p className="font-bold text-sm">Vigilance : Récidive détectée</p>

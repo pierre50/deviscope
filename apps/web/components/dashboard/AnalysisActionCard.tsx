@@ -36,7 +36,7 @@ const headerVariants = cva("p-4 border-b flex items-center justify-between", {
 });
 
 const iconWrapperVariants = cva(
-	"flex items-center justify-center p-2 rounded-lg backdrop-blur-md border transition-all duration-300",
+	"flex items-center justify-center p-2 rounded-[var(--radius)] backdrop-blur-md border transition-all duration-300",
 	{
 		variants: {
 			variant: {
@@ -57,7 +57,7 @@ const iconWrapperVariants = cva(
 
 interface AnalysisActionCardProps extends VariantProps<typeof cardVariants> {
 	title: string;
-	icon?: ElementType; // On passe la réf de l'icône, pas du JSX
+	icon?: ElementType;
 	columns?: 1 | 2;
 	children: ReactNode;
 	footer?: ReactNode;
@@ -75,7 +75,6 @@ export function AnalysisActionCard({
 }: AnalysisActionCardProps) {
 	return (
 		<div className={cn(cardVariants({ variant }))}>
-			{/* Header Lucid-Dream */}
 			<div className={cn(headerVariants({ variant }))}>
 				<div className="flex items-center gap-3">
 					{Icon && (
@@ -87,7 +86,6 @@ export function AnalysisActionCard({
 				</div>
 			</div>
 
-			{/* Content Area */}
 			<div className={cn(noPadding ? "" : "p-6")}>
 				<div
 					className={cn(
@@ -99,7 +97,6 @@ export function AnalysisActionCard({
 				</div>
 			</div>
 
-			{/* Footer intelligent */}
 			{footer && (
 				<div
 					className={cn(

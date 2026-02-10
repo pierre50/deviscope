@@ -1,6 +1,5 @@
 "use client";
 
-import { CircularGauge } from "components/ui/CircularGauge";
 import { StatusBadge } from "components/ui/StatusBadge";
 import { Badge } from "@/components/ui/Badge";
 import { AnalysisHeaderCard } from "../../AnalysisHeaderCard";

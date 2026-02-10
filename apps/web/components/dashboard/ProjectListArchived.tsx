@@ -1,5 +1,6 @@
 "use client";
 
+import { ArchiveIcon } from "lucide-react";
 import {
 	Card,
 	CardContent,
@@ -8,6 +9,7 @@ import {
 	CardTitle,
 } from "@/components/ui/Card";
 import { useProjects } from "@/context/ProjectsContext";
+import { EmptyState } from "../ui/EmptyState";
 import { ProjectItem } from "./ProjectItem";
 
 export function ProjectListArchived() {
@@ -31,9 +33,11 @@ export function ProjectListArchived() {
 						))}
 					</div>
 				) : (
-					<div className="py-12 text-center text-muted-foreground text-sm italic">
-						Aucun projet dans les archives.
-					</div>
+					<EmptyState
+						title="Archives vides"
+						description="Vous n'avez aucun projet archivé pour le moment."
+						icon={ArchiveIcon} // Ou ton icône préférée
+					/>
 				)}
 			</CardContent>
 		</Card>

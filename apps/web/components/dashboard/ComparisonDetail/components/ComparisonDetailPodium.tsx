@@ -89,7 +89,7 @@ export function ComparisonDetailPodium({
 								<div className="flex flex-col gap-4 pl-12 border-l-2 border-slate-100">
 									{/* Montants */}
 									<div className="grid grid-cols-2 gap-4">
-										<div className="bg-white/50 p-3 rounded-lg border border-slate-100">
+										<div className="bg-white/50 p-3 rounded-[var(--radius)] border border-slate-100">
 											<p className="text-[9px] text-slate-400 font-black uppercase tracking-widest mb-1">
 												Total HT
 											</p>
@@ -98,7 +98,7 @@ export function ComparisonDetailPodium({
 											</p>
 										</div>
 										<div
-											className={`p-3 rounded-lg border ${
+											className={`p-3 rounded-[var(--radius)] border ${
 												isWinner
 													? "bg-primary/5 border-primary/20"
 													: "bg-slate-50 border-slate-200"

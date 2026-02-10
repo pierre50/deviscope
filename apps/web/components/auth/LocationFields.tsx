@@ -44,7 +44,6 @@ export const LocationFields = ({ formData, setFormData, errors }: any) => {
 					onChange={(evt: React.ChangeEvent<HTMLInputElement>) =>
 						handleZipChange(evt.target.value)
 					}
-					className="h-9"
 				/>
 			</FormField>
 
@@ -53,7 +52,6 @@ export const LocationFields = ({ formData, setFormData, errors }: any) => {
 					readOnly
 					placeholder="Auto-complété"
 					value={formData.region}
-					className="bg-slate-50 border-slate-100 text-slate-500 h-9 cursor-not-allowed"
 				/>
 			</FormField>
 		</div>

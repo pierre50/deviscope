@@ -15,7 +15,6 @@ export function AnalysisTableTemplate({
 }: AnalysisTableTemplateProps) {
 	return (
 		<div className={horizontalScroll ? "overflow-x-auto -mx-6" : ""}>
-			{/* Le -mx-6 permet à la table de toucher les bords de la Card sur mobile */}
 			<table className="w-full text-sm border-collapse">
 				<thead>
 					<tr className="bg-slate-50/30 border-b border-slate-100">

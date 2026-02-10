@@ -371,9 +371,7 @@ export default function ExpertisePage() {
 					</div>
 
 					{photos.length > 0 ? (
-						<div className="bg-white p-4 rounded-[var(--radius)] border border-slate-100">
-							<DocumentGrid files={photos} />
-						</div>
+						<DocumentGrid files={photos} />
 					) : (
 						<EmptyState
 							title="Galerie vide"

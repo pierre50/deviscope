@@ -21,7 +21,6 @@ export function QuoteAnalysisDetailTechnical({
 	return (
 		<AnalysisActionCard title="Analyse technique du devis">
 			<div className="space-y-10">
-				{/* 1. Résumé (Update de la barre avec ta couleur Primary) */}
 				{technicalAnalysis.visualSummary && (
 					<div className="relative pl-6 before:absolute before:left-0 before:top-0 before:bottom-0 before:w-1 before:bg-primary before:rounded-full">
 						<p className="text-sm text-slate-600 leading-relaxed italic">
@@ -31,7 +30,6 @@ export function QuoteAnalysisDetailTechnical({
 				)}
 
 				<div className="grid grid-cols-1 gap-10">
-					{/* 2. Points forts (Utilisation de successGlass) */}
 					{strengths.length > 0 && (
 						<div>
 							<div className="mb-4">
@@ -43,7 +41,7 @@ export function QuoteAnalysisDetailTechnical({
 								{strengths.map((item, i) => (
 									<div
 										key={i}
-										className="bg-emerald-50/30 border border-emerald-100/50 px-3 py-2 rounded-xl text-[13px] font-medium text-emerald-900 flex items-center gap-2"
+										className="bg-emerald-50/30 border border-emerald-100/50 px-3 py-2 rounded-[var(--radius)] text-[13px] font-medium text-emerald-900 flex items-center gap-2"
 									>
 										<div className="w-1 h-1 rounded-full bg-emerald-400" />
 										{item}
@@ -53,7 +51,6 @@ export function QuoteAnalysisDetailTechnical({
 						</div>
 					)}
 
-					{/* 3. Alertes (Utilisation de destructiveGlass ou destructive) */}
 					{redFlags.length > 0 && (
 						<div>
 							<div className="mb-4">
@@ -65,7 +62,7 @@ export function QuoteAnalysisDetailTechnical({
 								{redFlags.map((item, i) => (
 									<div
 										key={i}
-										className="bg-red-50/50 border border-red-100/60 px-4 py-3 rounded-xl flex gap-3 items-center"
+										className="bg-red-50/50 border border-red-100/60 px-4 py-3 rounded-[var(--radius)] flex gap-3 items-center"
 									>
 										<ShieldAlert className="h-4 w-4 text-red-500 shrink-0" />
 										<span className="text-[13px] text-red-950 font-bold leading-tight">
@@ -77,7 +74,6 @@ export function QuoteAnalysisDetailTechnical({
 						</div>
 					)}
 
-					{/* 4. À clarifier (Utilisation de primaryGlass pour la cohérence) */}
 					{missingItems.length > 0 && (
 						<div className="bg-slate-50/50 border border-slate-100 rounded-2xl p-6">
 							<div className="mb-5">

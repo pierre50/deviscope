@@ -7,7 +7,7 @@ export type VerdictVariant = "emerald" | "amber" | "red" | "indigo";
 
 interface AnalysisVerdictCardProps {
 	title: string;
-	subtitle: string; // La phrase pédagogique (les 3 piliers)
+	subtitle: string;
 	content: string | ReactNode;
 	variant?: VerdictVariant;
 	icon?: LucideIcon;
@@ -31,16 +31,14 @@ export function AnalysisVerdictCard({
 	const currentStyle = styles[variant];
 
 	return (
-		<div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200 relative overflow-hidden group">
-			{/* Décoration subtile en arrière-plan */}
+		<div className="bg-white rounded-[var(--radius)] p-6 shadow-sm border border-slate-200 relative overflow-hidden group">
 			<div
 				className={`absolute top-0 right-0 w-32 h-32 opacity-5 rounded-full -mr-16 -mt-16 transition-transform group-hover:scale-110 duration-500 ${currentStyle.split(" ")[0]}`}
 			/>
 
 			<div className="flex items-start gap-5 relative z-10">
-				{/* Icône Container */}
 				<div
-					className={`p-3 rounded-xl border shadow-sm shrink-0 ${currentStyle}`}
+					className={`p-3 rounded-[var(--radius)] border shadow-sm shrink-0 ${currentStyle}`}
 				>
 					<Icon className="h-6 w-6" />
 				</div>
@@ -50,12 +48,10 @@ export function AnalysisVerdictCard({
 						{title}
 					</h2>
 
-					{/* Phrase Pédagogique */}
 					<p className="text-[10px] text-slate-400 font-black uppercase tracking-widest mt-1.5 mb-3 flex items-center gap-2">
 						{subtitle}
 					</p>
 
-					{/* Contenu */}
 					<div className="text-slate-600 leading-relaxed text-sm font-medium">
 						{content}
 					</div>

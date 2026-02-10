@@ -1,5 +1,6 @@
 "use client";
 
+import { safe } from "@deviscope/shared";
 import { AlertTriangle, ShieldCheck } from "lucide-react";
 import { AnalysisActionCard } from "../AnalysisActionCard";
 import { QuoteAnalysisDetailAmount } from "./components/QuoteAnalysisDetailAmount";
@@ -13,9 +14,6 @@ import { QuoteAnalysisDetailPostes } from "./components/QuoteAnalysisDetailPoste
 import { QuoteAnalysisDetailTechnical } from "./components/QuoteAnalysisDetailTechnical";
 import { QuoteAnalysisDetailVerdict } from "./components/QuoteAnalysisDetailVerdict";
 import type { QuoteAnalysisProps } from "./QuoteAnalysisDetail.types";
-
-const safe = <T,>(v: T | undefined | null, fallback: T): T =>
-	v === undefined || v === null ? fallback : v;
 
 export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 	const data = analysis?.data;

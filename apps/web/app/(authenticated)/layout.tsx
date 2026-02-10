@@ -7,6 +7,7 @@ import { NavUser } from "@/components/dashboard/NavUser";
 import { NewProjectButton } from "@/components/dashboard/NewProjectButton";
 import { ProjectList } from "@/components/dashboard/ProjectList";
 import { Footer } from "@/components/public/Footer";
+import { Badge } from "@/components/ui/Badge";
 import { Brand } from "@/components/ui/Brand";
 import {
 	Sidebar,
@@ -74,16 +75,22 @@ export default function AuthenticatedLayout({
 							</SidebarGroup>
 						</SidebarContent>
 						{APP_CONFIG.IS_BETA && (
-							<div className="px-4 py-3 border-t">
-								<a
-									href="/faq#is-beta"
-									className="flex items-center gap-2 px-3 py-2 text-xs text-amber-700 bg-amber-50 rounded-[var(--radius)] hover:bg-amber-100 transition-colors font-medium group-data-[collapsible=icon]:justify-center"
-								>
-									<span>🚧</span>
-									<span className="group-data-[collapsible=icon]:hidden">
-										Version Bêta
-									</span>
-								</a>
+							<div className="hidden md:block px-4 py-3 border-t border-slate-100">
+								<Link href="/faq#is-beta" className="block">
+									<Badge
+										variant="warningGlass"
+										size="xs"
+										fullWidth
+										className="justify-center gap-2 py-1.5 cursor-pointer border hover:bg-amber-500/20 transition-all group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:border-none"
+									>
+										{/* Petit point pulsant pour le côté "Live Beta" */}
+										<span className="flex h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500 animate-pulse" />
+
+										<span className="group-data-[collapsible=icon]:hidden">
+											Version Bêta
+										</span>
+									</Badge>
+								</Link>
 							</div>
 						)}
 

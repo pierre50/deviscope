@@ -101,7 +101,6 @@ export function SignUpForm({
 					value={formData.email}
 					error={formData.email.length > 5 && !isEmailValid}
 					onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-					className="h-9"
 				/>
 			</FormField>
 

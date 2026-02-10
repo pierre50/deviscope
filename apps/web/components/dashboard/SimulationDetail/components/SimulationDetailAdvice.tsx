@@ -20,7 +20,7 @@ export function SimulationDetailAdvice({
 				<ul className="space-y-4">
 					{conseils.map((c, i) => (
 						<li key={i} className="flex gap-4 items-start group">
-							<span className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 text-[11px] font-black border border-emerald-200 group-hover:bg-emerald-200 transition-colors">
+							<span className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-[var(--radius)] bg-emerald-100 text-emerald-700 text-[11px] font-black border border-emerald-200 group-hover:bg-emerald-200 transition-colors">
 								{i + 1}
 							</span>
 							<p className="text-sm text-emerald-900 leading-relaxed font-medium pt-0.5">

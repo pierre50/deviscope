@@ -25,9 +25,9 @@ export function ComparisonDetailNextSteps({
 			{nextSteps.map((step, i) => (
 				<div
 					key={i}
-					className="group flex items-start gap-4 rounded-lg transition-colors hover:bg-slate-50"
+					className="group flex items-start gap-4 rounded-[var(--radius)] transition-colors hover:bg-slate-50"
 				>
-					<div className="flex-shrink-0 w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center">
+					<div className="flex-shrink-0 w-8 h-8 rounded-[var(--radius)] bg-indigo-50 border border-indigo-100 flex items-center justify-center">
 						<span className="text-xs font-black text-primary">0{i + 1}</span>
 					</div>
 					<div className="flex-1">

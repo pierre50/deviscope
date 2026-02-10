@@ -19,12 +19,9 @@ export function QuoteAnalysisDetailDocuments({ groupId }: { groupId: string }) {
 			title={`Documents analysés (${relatedFiles.length})`}
 			icon={ListChecks}
 			variant="neutral"
-			noPadding // On veut que la zone grise du DocumentGrid soit flush
+			noPadding
 		>
 			<div className="p-4 bg-slate-50/30">
-				{/* Le scale 0.98 est une bonne idée pour éviter que les cartes 
-                  de documents ne paraissent trop "massives" dans le rapport d'expertise 
-                */}
 				<div className="scale-[0.98] origin-top">
 					<DocumentGrid files={relatedFiles} />
 				</div>

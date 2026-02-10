@@ -21,9 +21,8 @@ export function QuoteAnalysisDetailAmount({
 			variant="neutral"
 		>
 			<div className="space-y-5">
-				{/* Section Prix : On garde ton design contrasté qui est top */}
 				<div className="space-y-2">
-					<div className="flex justify-between items-center px-4 py-3 bg-slate-50 rounded-lg border border-slate-100">
+					<div className="flex justify-between items-center px-4 py-3 bg-slate-50 rounded-[var(--radius)] border border-slate-100">
 						<span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
 							Total HT
 						</span>
@@ -32,7 +31,7 @@ export function QuoteAnalysisDetailAmount({
 						</span>
 					</div>
 
-					<div className="flex justify-between items-center px-4 py-4 bg-slate-900 rounded-xl text-white shadow-lg shadow-slate-200">
+					<div className="flex justify-between items-center px-4 py-4 bg-slate-900 rounded-[var(--radius)] text-white shadow-lg shadow-slate-200">
 						<span className="text-[10px] font-black uppercase opacity-60 tracking-[0.2em]">
 							Total TTC
 						</span>
@@ -72,7 +71,7 @@ export function QuoteAnalysisDetailAmount({
 
 				{/* Conditions de paiement */}
 				{rawExtraction.conditionsPaiement && (
-					<div className="mt-2 p-3 bg-slate-50 border border-slate-100 rounded-xl">
+					<div className="mt-2 p-3 bg-slate-50 border border-slate-100 rounded-[var(--radius)]">
 						{/* On utilise ici le Badge variant="primaryGlass" pour le label du bloc */}
 						<div className="mb-2">
 							<Badge variant="primaryGlass" size="xs" className="px-1.5 py-0">

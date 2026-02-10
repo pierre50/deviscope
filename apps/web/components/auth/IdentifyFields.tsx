@@ -11,7 +11,6 @@ export const IdentityFields = ({ formData, setFormData, errors }: any) => (
 				onChange={(e) =>
 					setFormData({ ...formData, firstName: e.target.value })
 				}
-				className="h-9"
 			/>
 		</FormField>
 
@@ -21,7 +20,6 @@ export const IdentityFields = ({ formData, setFormData, errors }: any) => (
 				value={formData.lastName}
 				error={!!errors?.lastName}
 				onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-				className="h-9"
 			/>
 		</FormField>
 	</div>

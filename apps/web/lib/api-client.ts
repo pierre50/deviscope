@@ -19,14 +19,17 @@ async function getAuthHeaders(isFormData = false, hasBody = false) {
 async function handleResponse(res: Response) {
 	if (!res.ok) {
 		if (res.status === 401 && typeof window !== "undefined") {
-			const currentPath = window.location.pathname;
-			if (currentPath !== "/login") {
+			const { pathname } = window.location;
+
+			if (pathname === "/" || pathname === "/login") {
 				localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
-				window.location.href = `/login?next=${encodeURIComponent(currentPath)}`;
 				return;
 			}
-		}
 
+			localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
+			window.location.href = `/login?next=${encodeURIComponent(pathname)}`;
+			return;
+		}
 		let errorMessage = "Une erreur est survenue";
 		try {
 			const errorData = await res.json();

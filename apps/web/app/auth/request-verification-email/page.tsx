@@ -79,7 +79,6 @@ function RequestVerificationEmailContent() {
 						placeholder="expert@deviscope.com"
 						value={email}
 						onChange={(e) => setEmail(e.target.value)}
-						className="h-11"
 						error={!!emailError}
 					/>
 				</FormField>

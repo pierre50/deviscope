@@ -1,13 +1,7 @@
 "use client";
 
 import { StatusBadge } from "components/ui/StatusBadge";
-import {
-	AlertCircle,
-	AlertTriangle,
-	Info,
-	ShieldAlert,
-	ShieldCheck,
-} from "lucide-react";
+import { AlertTriangle, ShieldAlert, ShieldCheck } from "lucide-react";
 import type { LegalAudit } from "../QuoteAnalysisDetail.types";
 
 export interface QuoteAnalysisDetailHealthProps {
@@ -60,9 +54,8 @@ export function QuoteAnalysisDetailHealth({
 			</div>
 
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-				{/* Bloc procédures - On explique le BODACC implicitement */}
 				<div
-					className={`p-4 rounded-xl border ${
+					className={`p-4 rounded-[var(--radius)] border ${
 						isCritical
 							? "bg-red-50 border-red-100"
 							: isUnknown
@@ -91,9 +84,8 @@ export function QuoteAnalysisDetailHealth({
 					</p>
 				</div>
 
-				{/* Bloc confiance - On explique le risque de signature */}
 				<div
-					className={`p-4 rounded-xl border ${
+					className={`p-4 rounded-[var(--radius)] border ${
 						isCritical
 							? "bg-red-50 border-red-100"
 							: isUnknown

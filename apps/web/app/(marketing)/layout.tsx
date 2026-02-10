@@ -77,7 +77,7 @@ export default function RootLayout({
 					<div className="bg-amber-50 border-b border-amber-200">
 						<div className="max-w-6xl mx-auto px-6 py-3">
 							<p className="text-sm text-amber-800 text-center">
-								<strong>🚧 {APP_CONFIG.BETA_MESSAGE}</strong>{" "}
+								<strong>{APP_CONFIG.BETA_MESSAGE}</strong>{" "}
 								<a
 									href="/faq#is-beta"
 									className="underline font-medium hover:text-amber-900"

@@ -68,7 +68,7 @@ export interface SimulationItem {
 }
 
 export interface ReliabilityInfo {
-	indice?: number; // Score de 0 à 10 ou 0 à 100
+	indice?: number;
 	facteursLimitants?: string[];
 }
 

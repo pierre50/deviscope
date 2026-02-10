@@ -32,7 +32,6 @@ export function QuoteAnalysisDetailCompany({
 	return (
 		<AnalysisActionCard title="L'entreprise" icon={Building2} variant="neutral">
 			<div className="space-y-6">
-				{/* En-tête : Nom et Badge Expérience */}
 				<div>
 					<h4 className="font-black text-xl text-slate-900 leading-tight tracking-tight">
 						{legalAudit.companyName || rawExtraction.entreprise}

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Loader2 } from "lucide-react";
+import { ChevronRight, FolderPlus, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -9,6 +9,7 @@ import {
 	SidebarMenuItem,
 } from "@/components/ui/Sidebar";
 import { useProjects } from "@/context/ProjectsContext";
+import { EmptyState } from "../ui/EmptyState";
 
 export function ProjectList() {
 	const pathname = usePathname();
@@ -25,8 +26,13 @@ export function ProjectList() {
 
 	if (activeProjects.length === 0) {
 		return (
-			<div className="px-4 py-2 text-[10px] text-muted-foreground italic group-data-[collapsible=icon]:hidden">
-				<span className="whitespace-nowrap">Aucun projet récent</span>
+			<div className="group-data-[collapsible=icon]:hidden">
+				<EmptyState
+					title="Aucun projet"
+					icon={FolderPlus}
+					description="Créez votre premier projet pour commencer."
+					className="py-4 px-2"
+				/>
 			</div>
 		);
 	}

@@ -98,7 +98,6 @@ export function ChangePasswordDialog() {
 								required
 								value={currentPassword}
 								onChange={(e) => setCurrentPassword(e.target.value)}
-								className="h-9"
 							/>
 						</FormField>
 
@@ -113,7 +112,6 @@ export function ChangePasswordDialog() {
 									value={newPassword}
 									onChange={(e) => setNewPassword(e.target.value)}
 									error={!!passwordError}
-									className="h-9"
 									placeholder="Au moins 8 caractères"
 								/>
 
@@ -131,7 +129,6 @@ export function ChangePasswordDialog() {
 									value={confirmPassword}
 									onChange={(e) => setConfirmPassword(e.target.value)}
 									error={!!confirmError}
-									className="h-9"
 									placeholder="Retapez votre nouveau mot de passe"
 								/>
 							</FormField>

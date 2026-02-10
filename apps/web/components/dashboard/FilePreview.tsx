@@ -1,7 +1,7 @@
 "use client";
 
 import type { FileData } from "@deviscope/shared";
-import { Download, Eye, Trash2 } from "lucide-react"; // Ajout de Trash2
+import { Download, Eye, Trash2 } from "lucide-react";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -48,14 +48,12 @@ export const FilePreview = ({
 
 	return (
 		<div className="flex flex-col gap-2 w-full max-w-[240px] group">
-			{/* Ajout de 'group' ici */}
 			{showLabel && (
 				<p className="text-[10px] uppercase font-bold opacity-60 tracking-wider">
 					{isBot ? "Document IA" : "Votre document"}
 				</p>
 			)}
 			<div className="relative rounded-[var(--radius)] border bg-white shadow-sm overflow-hidden border-slate-200 hover:border-primary transition-colors">
-				{/* BOUTON SUPPRIMER (Affiche au survol de la card) */}
 				{onDelete && (
 					<AlertDialog>
 						<AlertDialogTrigger asChild>

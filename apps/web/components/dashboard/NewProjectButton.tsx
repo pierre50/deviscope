@@ -75,7 +75,6 @@ export function NewProjectButton({
 				</Button>
 			)}
 
-			{/* ✅ Modal d'upgrade intégrée */}
 			<UpgradeModal
 				isOpen={isUpgradeModalOpen}
 				onClose={() => setIsUpgradeModalOpen(false)}

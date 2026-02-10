@@ -91,7 +91,6 @@ export function LoginForm() {
 						value={email}
 						error={authError}
 						onChange={(e) => setEmail(e.target.value)}
-						className="h-11"
 					/>
 				</FormField>
 

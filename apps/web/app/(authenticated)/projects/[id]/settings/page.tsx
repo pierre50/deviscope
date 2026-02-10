@@ -69,7 +69,7 @@ export default function SettingsPage() {
 
 	return (
 		<div className="max-w-3xl mx-auto">
-			<section className="p-8 border rounded-xl bg-white shadow-sm space-y-8">
+			<section className="p-8 border rounded-[var(--radius)] bg-white shadow-sm space-y-8">
 				<div className="space-y-1">
 					<h2 className="text-lg font-bold text-slate-900">
 						Paramètres du projet
@@ -88,7 +88,6 @@ export default function SettingsPage() {
 								setFormData((prev) => ({ ...prev, name: e.target.value }))
 							}
 							placeholder="Ex: Rénovation Cuisine Lyon"
-							className="h-10"
 						/>
 					</FormField>
 
@@ -105,10 +104,7 @@ export default function SettingsPage() {
 						L'IA ne renommera plus ce projet automatiquement après
 						enregistrement.
 					</p>
-					<Button
-						disabled={isUpdating}
-						onClick={handleUpdate}
-					>
+					<Button disabled={isUpdating} onClick={handleUpdate}>
 						{isUpdating ? (
 							<Loader2 className="mr-2 h-4 w-4 animate-spin" />
 						) : (

@@ -38,7 +38,7 @@ export function SimulationDetailTechnical({
 									{row.item || "—"}
 								</div>
 								<div className="text-[10px] text-slate-400 mt-1 flex items-center gap-2 font-medium">
-									<span className="bg-slate-100 px-1.5 py-0.5 rounded-md italic">
+									<span className="bg-slate-100 px-1.5 py-0.5 rounded-[var(--radius)] italic">
 										Qté: {row.quantite || "—"}
 									</span>
 									{row.remarque && (

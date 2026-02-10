@@ -63,7 +63,7 @@ export function ComparisonDetailAlerts({
 							</p>
 
 							{alerte.recommandation && (
-								<div className="mt-3 flex items-start gap-2 text-[12px] text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+								<div className="mt-3 flex items-start gap-2 text-[12px] text-slate-500 bg-slate-50 p-2.5 rounded-[var(--radius)] border border-slate-100">
 									<ArrowRight className="h-3.5 w-3.5 text-primary mt-0.5 shrink-0" />
 									<p className="italic">
 										<span className="font-bold text-slate-700 not-italic">

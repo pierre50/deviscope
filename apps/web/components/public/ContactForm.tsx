@@ -69,7 +69,6 @@ export function ContactForm({ defaultValues }: ContactFormProps) {
 						defaultValue={defaultValues?.name}
 						placeholder="Jean Dupont"
 						required
-						className="h-10"
 					/>
 				</FormField>
 
@@ -81,7 +80,6 @@ export function ContactForm({ defaultValues }: ContactFormProps) {
 						defaultValue={defaultValues?.email}
 						placeholder="jean@entreprise.fr"
 						required
-						className="h-10"
 					/>
 				</FormField>
 			</div>
@@ -93,7 +91,6 @@ export function ContactForm({ defaultValues }: ContactFormProps) {
 					defaultValue={defaultValues?.subject}
 					placeholder="Comment puis-je..."
 					required
-					className="h-10"
 				/>
 			</FormField>
 

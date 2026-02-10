@@ -28,7 +28,7 @@ export function DataPoint({
 			className={cn("flex items-center gap-3 group transition-all", className)}
 		>
 			{/* Conteneur d'icône aux couleurs de ta marque (Primary) */}
-			<div className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-primary/5 rounded-lg border border-primary/10 group-hover:bg-primary/10 group-hover:border-primary/20 transition-colors">
+			<div className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-primary/5 rounded-[var(--radius)] border border-primary/10 group-hover:bg-primary/10 group-hover:border-primary/20 transition-colors">
 				<Icon className="h-4 w-4 text-primary/80" />
 			</div>
 

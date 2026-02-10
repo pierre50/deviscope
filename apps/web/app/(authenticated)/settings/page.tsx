@@ -85,11 +85,7 @@ export default function ProfileSettingsPage() {
 						<LocationFields formData={formData} setFormData={setFormData} />
 
 						<FormField label="Email">
-							<Input
-								value={formData.email}
-								readOnly
-								className="bg-slate-50 border-slate-200 text-slate-500 rounded-[var(--radius)] cursor-not-allowed h-9"
-							/>
+							<Input value={formData.email} readOnly />
 							<p className="text-[11px] text-slate-400 italic mt-1">
 								L'email ne peut pas être modifié pour le moment.
 							</p>

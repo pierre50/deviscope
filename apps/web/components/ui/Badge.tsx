@@ -36,11 +36,16 @@ const badgeVariants = cva(
 				default: "px-2.5 py-0.5 text-xs font-semibold",
 				xs: "text-[9px] px-1.5 py-0.5 font-black tracking-tighter",
 			},
+			fullWidth: {
+				true: "w-full justify-center",
+				false: "w-fit",
+			},
 		},
 		defaultVariants: {
 			variant: "default",
 			size: "default",
 			shape: "default",
+			fullWidth: false,
 		},
 	},
 );
@@ -49,10 +54,20 @@ export interface BadgeProps
 	extends React.HTMLAttributes<HTMLDivElement>,
 		VariantProps<typeof badgeVariants> {}
 
-function Badge({ className, variant, shape, size, ...props }: BadgeProps) {
+function Badge({
+	className,
+	variant,
+	shape,
+	size,
+	fullWidth,
+	...props
+}: BadgeProps) {
 	return (
 		<div
-			className={cn(badgeVariants({ variant, size, shape }), className)}
+			className={cn(
+				badgeVariants({ variant, size, shape, fullWidth }),
+				className,
+			)}
 			{...props}
 		/>
 	);
