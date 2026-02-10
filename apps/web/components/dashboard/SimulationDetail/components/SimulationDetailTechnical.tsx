@@ -15,7 +15,7 @@ export function SimulationDetailTechnical({
 	return (
 		<AnalysisActionCard
 			title="Décomposition des postes techniques"
-			icon={<BarChart3 className="h-5 w-5 text-primary" />}
+			icon={BarChart3}
 			variant="neutral"
 			noPadding
 		>

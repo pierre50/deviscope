@@ -4,6 +4,7 @@ import { FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
 import { Check, Rocket, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import {
 	Dialog,
@@ -108,9 +109,9 @@ export function UpgradeModal({
 					<div className="md:col-span-3 bg-white p-8 flex flex-col justify-center">
 						<div className="mb-6">
 							{reason === "limit_reached" && (
-								<span className="bg-amber-100 text-amber-700 text-[10px] font-black px-2 py-1 rounded uppercase mb-2 inline-block">
+								<Badge variant="warningGlass" size="xs" className="mb-2">
 									{getLimitMessage()}
-								</span>
+								</Badge>
 							)}
 							<h2 className="text-2xl font-black text-slate-900">
 								Passez au Pro
@@ -139,18 +140,17 @@ export function UpgradeModal({
 
 						<div className="space-y-3">
 							<Button
+								variant="default"
+								loading={isLoading}
+								fullWidth
 								onClick={handleUpgrade}
-								disabled={isLoading}
-								className="w-full h-14 rounded-[var(--radius)] text-base font-black uppercase tracking-tight gap-2 shadow-xl shadow-primary/20"
 							>
-								{isLoading ? "Redirection..." : "Devenir Pro maintenant"}
-								<Sparkles className="w-4 h-4 fill-current" />
+								Devenir Pro maintenant
+								<Sparkles className="fill-current" />
 							</Button>
-							<Button
-								variant="ghost"
-								onClick={onClose}
-								className="w-full text-xs text-slate-400 font-bold hover:text-slate-600 hover:bg-transparent transition-colors"
-							>
+
+							{/* Bouton Gratuit : Discret et sans fioritures */}
+							<Button variant="ghost" size="sm" onClick={onClose} fullWidth>
 								Continuer en gratuit
 							</Button>
 						</div>

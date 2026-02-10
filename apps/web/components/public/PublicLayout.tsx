@@ -50,12 +50,8 @@ export function PublicLayout({
 			{showBackButton && (
 				<header className={cn("py-6", paddingClass)}>
 					<Link href={backButtonHref}>
-						<Button
-							variant="ghost"
-							size="sm"
-							className="gap-2 text-slate-500 hover:text-slate-900 transition-colors"
-						>
-							<ArrowLeft size={16} />
+						<Button variant="ghost" size="sm">
+							<ArrowLeft />
 							{backButtonText}
 						</Button>
 					</Link>

@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
 import { Brand } from "@/components/ui/Brand";
+import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { apiClient } from "@/lib/api-client";
@@ -83,13 +84,15 @@ function RequestVerificationEmailContent() {
 					/>
 				</FormField>
 
-				<button
+				<Button
 					type="submit"
-					disabled={isLoading}
-					className="w-full py-6 bg-primary hover:bg-primary/90 text-white font-bold text-base rounded-[var(--radius)] shadow-lg transition-all disabled:opacity-50"
+					variant="default"
+					size="lg"
+					loading={isLoading}
+					fullWidth
 				>
-					{isLoading ? "Envoi..." : "Renvoyer le lien"}
-				</button>
+					Renvoyer le lien
+				</Button>
 			</form>
 
 			<p className="text-center text-sm text-slate-500 mt-6">

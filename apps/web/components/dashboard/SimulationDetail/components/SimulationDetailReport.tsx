@@ -15,7 +15,7 @@ export function SimulationDetailReport({ data }: SimulationDetailReportProps) {
 	return (
 		<AnalysisActionCard
 			title="Rapport d'expertise détaillé"
-			icon={<FileText className="h-5 w-5 text-slate-400" />}
+			icon={FileText}
 			variant="neutral"
 		>
 			<div className="relative">

@@ -17,49 +17,59 @@ export function ComparisonDetailAlerts({
 	return (
 		<AnalysisActionCard
 			title={`Points de vigilance critiques (${alertesCritiques.length})`}
-			icon={<ShieldAlert className="h-5 w-5 text-amber-600" />}
-			variant="amber"
+			icon={ShieldAlert}
+			variant="neutral"
+			noPadding
 		>
-			<div className="space-y-4">
+			<div className="divide-y divide-slate-100">
 				{alertesCritiques.map((alerte, i) => (
 					<div
 						key={i}
-						className="flex items-start gap-4 bg-red-50/50 border border-red-100 p-4 rounded-xl transition-all hover:bg-red-50"
+						className="group relative flex items-start gap-5 p-5 hover:bg-red-50/30 transition-colors"
 					>
-						<AlertCircle className="h-5 w-5 text-red-600 mt-1 shrink-0" />
+						{/* Barre d'accentuation rouge à gauche pour le côté "Critique" */}
+						{alerte.gravite === "haute" && (
+							<div className="absolute left-0 top-0 bottom-0 w-1 bg-red-500" />
+						)}
+
+						<div className="mt-1 shrink-0">
+							<div className="h-8 w-8 rounded-full bg-red-100 flex items-center justify-center">
+								<AlertCircle className="h-5 w-5 text-red-600" />
+							</div>
+						</div>
 
 						<div className="flex-1 min-w-0">
-							<div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-2">
-								<span className="text-sm text-red-900 font-black uppercase tracking-tight">
+							<div className="flex items-center justify-between gap-3 mb-1">
+								<span className="text-xs font-black text-red-600 uppercase tracking-widest">
 									{alerte.devisConcerne}
 								</span>
-
-								{/* Utilisation du Badge unifié pour la Gravité */}
 								<Badge
 									variant={
-										alerte.gravite === "haute" ? "destructive" : "secondary"
+										alerte.gravite === "haute" ? "destructive" : "outline"
 									}
 									size="xs"
-									className="w-fit"
 								>
-									Gravité {alerte.gravite}
+									{alerte.gravite === "haute" ? "CRITIQUE" : "MODÉRÉ"}
 								</Badge>
 							</div>
 
-							<p className="text-sm text-red-900 leading-relaxed mb-3 font-medium">
+							<p className="text-sm text-slate-700 leading-relaxed font-semibold">
 								{alerte.description}
 								{alerte.montantImpacte && (
-									<Badge variant="destructiveGlass" size="xs" className="ml-2">
-										Impact : {alerte.montantImpacte}
-									</Badge>
+									<span className="ml-2 inline-flex items-center text-red-600 font-mono text-[13px] font-black">
+										[{alerte.montantImpacte}]
+									</span>
 								)}
 							</p>
 
 							{alerte.recommandation && (
-								<div className="flex items-center gap-2 pt-3 border-t border-red-200/50">
-									<ArrowRight className="h-3.5 w-3.5 text-red-500" />
-									<p className="text-xs text-red-700 italic font-bold">
-										Conseil : {alerte.recommandation}
+								<div className="mt-3 flex items-start gap-2 text-[12px] text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+									<ArrowRight className="h-3.5 w-3.5 text-primary mt-0.5 shrink-0" />
+									<p className="italic">
+										<span className="font-bold text-slate-700 not-italic">
+											Conseil expert :
+										</span>{" "}
+										{alerte.recommandation}
 									</p>
 								</div>
 							)}

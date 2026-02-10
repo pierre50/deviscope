@@ -52,7 +52,6 @@ export function ContactForm({ defaultValues }: ContactFormProps) {
 				<Button
 					variant="outline"
 					onClick={() => setIsSent(false)}
-					className="mt-4"
 				>
 					Envoyer un autre message
 				</Button>
@@ -110,15 +109,13 @@ export function ContactForm({ defaultValues }: ContactFormProps) {
 
 			<Button
 				type="submit"
-				className="w-full sm:w-auto gap-2 font-bold px-8 py-6"
-				disabled={isSubmitting}
+				variant="default"
+				size="lg"
+				loading={isSubmitting}
+				fullWidth
 			>
-				{isSubmitting ? (
-					<Loader2 size={18} className="animate-spin" />
-				) : (
-					<Send size={18} />
-				)}
-				{isSubmitting ? "Envoi en cours..." : "Envoyer mon message"}
+				<Send />
+				Envoyer mon message
 			</Button>
 		</form>
 	);

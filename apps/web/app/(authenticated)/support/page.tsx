@@ -90,12 +90,7 @@ export default function SupportPage() {
 							Consultez notre FAQ pour trouver des réponses instantanées à vos
 							questions.
 						</p>
-						<Button
-							variant="outline"
-							size="sm"
-							className="border-blue-300 text-blue-700 hover:bg-blue-100"
-							asChild
-						>
+						<Button variant="primaryGlass" size="sm" asChild>
 							<a href="/faq">Accéder à la FAQ</a>
 						</Button>
 					</div>
@@ -131,12 +126,7 @@ function InfoCard({
 					</div>
 				</div>
 				{actionLink && actionLabel && (
-					<Button
-						variant="ghost"
-						size="sm"
-						className="w-full text-xs justify-start pl-0 hover:bg-transparent text-primary hover:underline"
-						asChild
-					>
+					<Button variant="link" size="sm" asChild>
 						<a href={actionLink}>{actionLabel}</a>
 					</Button>
 				)}

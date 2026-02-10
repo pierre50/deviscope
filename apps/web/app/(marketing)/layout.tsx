@@ -62,14 +62,13 @@ export default function RootLayout({
 
 					<div className="flex items-center gap-3">
 						<Link href="/login">
-							<Button variant="ghost" className="hidden sm:flex font-bold">
+							<Button variant="ghost" className="hidden sm:flex">
 								Connexion
 							</Button>
 						</Link>
+
 						<Link href="/login?mode=signup">
-							<Button className="rounded-[var(--radius)] font-bold px-6 shadow-lg shadow-primary/20">
-								Démarrer gratuitement
-							</Button>
+							<Button>Démarrer gratuitement</Button>
 						</Link>
 					</div>
 				</header>

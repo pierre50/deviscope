@@ -163,7 +163,7 @@ export default function ProjectPage() {
 							<CardTitle className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2 text-emerald-700">
 								<Scale className="h-3.5 w-3.5" /> Verdict Expertise
 							</CardTitle>
-							<Badge className="bg-emerald-500 text-[8px] h-4 font-black uppercase tracking-tighter">
+							<Badge variant="success" size="xs">
 								AI VALIDATED
 							</Badge>
 						</CardHeader>
@@ -175,11 +175,11 @@ export default function ProjectPage() {
 							</p>
 							<Button
 								size="sm"
-								variant="secondary"
-								className="w-full justify-between bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border-none text-[10px] h-8 font-black uppercase tracking-wide"
+								variant="successGlass"
 								onClick={() => router.push(`/projects/${project.id}/expertise`)}
 							>
-								Comparer les devis <ArrowRight className="h-3 w-3" />
+								Comparer les devis
+								<ArrowRight className="h-3 w-3" />
 							</Button>
 						</CardContent>
 					</Card>
@@ -207,10 +207,7 @@ export default function ProjectPage() {
 								{lastQuoteAnalysis.data?.technicalAnalysis?.strengths
 									?.slice(0, 2)
 									.map((s: string, i: number) => (
-										<Badge
-											key={i}
-											className="bg-slate-100 text-slate-600 border-none text-[9px] font-bold"
-										>
+										<Badge key={i} variant="secondary" size="xs">
 											+ {s}
 										</Badge>
 									))}
@@ -258,10 +255,10 @@ export default function ProjectPage() {
 							<Button
 								variant="ghost"
 								size="sm"
-								className="text-slate-400 text-[10px]"
 								onClick={() => router.push(`/projects/${project.id}/documents`)}
 							>
-								Gérer les fichiers sur la page dédiée →
+								Gérer les fichiers sur la page dédiée
+								<ArrowRight />
 							</Button>
 						</div>
 					</SheetContent>

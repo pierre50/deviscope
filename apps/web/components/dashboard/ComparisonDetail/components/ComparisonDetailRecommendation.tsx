@@ -17,7 +17,7 @@ export function ComparisonDetailRecommendation({
 			title={`Notre recommandation : ${recommandationFinale.devisRecommande}`}
 			variant="emerald"
 			columns={2}
-			icon={<CheckCircle2 className="h-5 w-5" />}
+			icon={CheckCircle2}
 			footer={
 				recommandationFinale.alternatives && (
 					<p className="text-xs text-slate-500">

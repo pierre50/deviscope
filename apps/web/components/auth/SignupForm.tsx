@@ -125,8 +125,9 @@ export function SignUpForm({
 
 			<Button
 				type="submit"
+				size="lg"
+				fullWidth
 				loading={loading}
-				className="w-full py-7 font-bold text-lg shadow-xl"
 				disabled={!canSubmit}
 			>
 				Créer mon compte

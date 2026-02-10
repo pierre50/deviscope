@@ -18,7 +18,7 @@ export function SimulationDetailMetrics({
 	return (
 		<AnalysisActionCard
 			title="Métrés estimatifs (IA)"
-			icon={<BarChart3 className="h-5 w-5 text-slate-400" />}
+			icon={BarChart3}
 			variant="neutral"
 		>
 			<div className="space-y-6">

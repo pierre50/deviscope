@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Zap } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
 import { AnalysisTableTemplate } from "../../AnalysisTableTemplate"; // Ton template
@@ -51,7 +51,7 @@ export function SimulationDetailScenarios({
 		<AnalysisActionCard
 			noPadding
 			title="Aléas et Scénarios de découverte"
-			icon={<AlertTriangle className="h-5 w-5 text-amber-500" />}
+			icon={AlertTriangle}
 			variant="amber"
 		>
 			{/* On enlève le -mb-6 ici pour ne pas manger le footer */}

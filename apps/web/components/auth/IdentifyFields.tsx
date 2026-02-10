@@ -1,5 +1,5 @@
+import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
-import { FormField } from "../ui/FormField";
 
 export const IdentityFields = ({ formData, setFormData, errors }: any) => (
 	<div className="grid grid-cols-2 gap-4">

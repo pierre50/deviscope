@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
+import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
-import { FormField } from "../ui/FormField";
 
 export const LocationFields = ({ formData, setFormData, errors }: any) => {
 	const handleZipChange = async (value: string) => {

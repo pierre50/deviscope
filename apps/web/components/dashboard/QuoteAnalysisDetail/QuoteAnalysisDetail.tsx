@@ -61,7 +61,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 
 			<AnalysisActionCard
 				title="Audit de conformité & Garanties"
-				icon={<ShieldCheck className="h-5 w-5 text-slate-400" />}
+				icon={ShieldCheck}
 				variant="neutral"
 				noPadding
 			>
@@ -91,16 +91,14 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 
 			<QuoteAnalysisDetailTechnical technicalAnalysis={technicalAnalysis} />
 
-			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-				{/* INFOS ENTREPRISE */}
-				<QuoteAnalysisDetailCompany
-					rawExtraction={rawExtraction}
-					legalAudit={legalAudit}
-				/>
+			{/* INFOS ENTREPRISE */}
+			<QuoteAnalysisDetailCompany
+				rawExtraction={rawExtraction}
+				legalAudit={legalAudit}
+			/>
 
-				{/* MONTANTS */}
-				<QuoteAnalysisDetailAmount rawExtraction={rawExtraction} />
-			</div>
+			{/* MONTANTS */}
+			<QuoteAnalysisDetailAmount rawExtraction={rawExtraction} />
 
 			{/* POSTES */}
 			<QuoteAnalysisDetailPostes rawExtraction={rawExtraction} />

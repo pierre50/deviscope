@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { SubscriptionPlanCard } from "@/components/pricing/SubscriptionPlanCard";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Progress } from "@/components/ui/Progress";
 import { useProjects } from "@/context/ProjectsContext";
@@ -82,9 +83,9 @@ export default function PricingSettings() {
 						</p>
 					</div>
 					{isPro && (
-						<div className="bg-primary text-primary-foreground text-[10px] font-black px-3 py-1 rounded-full shadow-lg shadow-primary/20 uppercase tracking-widest">
+						<Badge variant="primaryGlass" className="animate-pulse py-1 px-3">
 							Membre Pro
-						</div>
+						</Badge>
 					)}
 				</div>
 
@@ -177,14 +178,11 @@ export default function PricingSettings() {
 					<Button
 						onClick={handleOpenPortal}
 						variant="outline"
-						disabled={!!loadingId}
-						className="font-bold bg-white border-slate-200 rounded-[var(--radius)] hover:bg-slate-50"
+						loading={loadingId === "portal"}
+						disabled={!!loadingId && loadingId !== "portal"}
+						size="default"
 					>
-						{loadingId === "portal" ? (
-							<Loader2 className="animate-spin" />
-						) : (
-							"Gérer sur Stripe"
-						)}
+						Gérer sur Stripe
 					</Button>
 				</div>
 			)}

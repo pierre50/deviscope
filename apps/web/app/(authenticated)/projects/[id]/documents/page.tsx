@@ -4,6 +4,7 @@ import { FileText, Search } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { DocumentGrid } from "@/components/dashboard/DocumentGrid";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Input } from "@/components/ui/Input";
 import { useProject } from "@/context/project/ProjectProvider";
 
@@ -51,17 +52,16 @@ export default function ProjectDocumentsPage() {
 					/>
 				</div>
 			) : (
-				<div className="text-center py-20 bg-slate-50 rounded-[var(--radius)] border-2 border-dashed border-slate-200">
-					<div className="bg-white h-16 w-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
-						<FileText className="h-8 w-8 text-slate-300" />
-					</div>
-					<h3 className="font-bold text-slate-800">Aucun document trouvé</h3>
-					<p className="text-sm text-slate-500 mt-1">
-						{searchTerm
-							? "Essayez une autre recherche"
-							: "Commencez par ajouter vos premières photos ou devis."}
-					</p>
-				</div>
+				<EmptyState
+					title={searchTerm ? "Aucun résultat" : "Coffre-fort vide"}
+					description={
+						searchTerm
+							? `Aucun document ne correspond à "${searchTerm}".`
+							: "Vous n'avez pas encore ajouté de documents ou de photos à ce projet."
+					}
+					icon={searchTerm ? Search : FileText}
+					className="py-24"
+				/>
 			)}
 		</div>
 	);

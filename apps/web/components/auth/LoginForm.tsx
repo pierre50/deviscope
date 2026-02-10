@@ -83,10 +83,7 @@ export function LoginForm() {
 	return (
 		<div className="w-full animate-in fade-in slide-in-from-bottom-4 duration-500">
 			<form onSubmit={handleSubmit} className="space-y-5">
-				<FormField
-					label="Email"
-					error={authError ? "Email requis" : null}
-				>
+				<FormField label="Email" error={authError ? "Email requis" : null}>
 					<Input
 						id="email"
 						type="email"
@@ -129,11 +126,7 @@ export function LoginForm() {
 					)}
 				</div>
 
-				<Button
-					type="submit"
-					className="w-full py-6 bg-primary hover:bg-primary/90 text-white font-bold text-base rounded-[var(--radius)] shadow-lg transition-all"
-					loading={loading}
-				>
+				<Button type="submit" size="lg" fullWidth loading={loading}>
 					Se connecter
 				</Button>
 			</form>

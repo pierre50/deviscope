@@ -100,9 +100,7 @@ export default function ProfileSettingsPage() {
 				<div className="flex justify-end pt-4 border-t border-slate-50">
 					<Button
 						type="submit"
-						// Désactivé si : chargement en cours OU formulaire invalide OU aucune modif
 						disabled={isSaving || !isFormValid || !hasChanged}
-						className="font-bold px-6"
 					>
 						{isSaving ? (
 							<Loader2 className="mr-2 h-4 w-4 animate-spin" />

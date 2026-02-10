@@ -17,7 +17,7 @@ export function QuoteAnalysisDetailDocuments({ groupId }: { groupId: string }) {
 	return (
 		<AnalysisActionCard
 			title={`Documents analysés (${relatedFiles.length})`}
-			icon={<ListChecks className="h-5 w-5 text-slate-400" />}
+			icon={ListChecks}
 			variant="neutral"
 			noPadding // On veut que la zone grise du DocumentGrid soit flush
 		>

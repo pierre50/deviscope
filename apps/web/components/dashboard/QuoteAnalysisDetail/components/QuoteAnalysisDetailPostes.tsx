@@ -20,7 +20,7 @@ export function QuoteAnalysisDetailPostes({
 		<AnalysisActionCard
 			noPadding
 			title={`Détail des postes (${postes.length})`}
-			icon={<FileText className="h-5 w-5 text-slate-400" />}
+			icon={FileText}
 		>
 			<AnalysisTableTemplate
 				headers={["Désignation", "Qté", "P.U. HT", "Total TTC"]}

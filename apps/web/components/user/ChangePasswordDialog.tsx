@@ -141,10 +141,10 @@ export function ChangePasswordDialog() {
 					<DialogFooter className="pt-2">
 						<Button
 							type="submit"
+							loading={isLoading}
 							disabled={!canSubmit}
-							className="w-full sm:w-auto font-bold"
+							className="w-full sm:w-auto"
 						>
-							{isLoading && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
 							Sauvegarder
 						</Button>
 					</DialogFooter>

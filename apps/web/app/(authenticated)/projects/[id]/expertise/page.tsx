@@ -21,10 +21,10 @@ import { SimulationDetail } from "@/components/dashboard/SimulationDetail/Simula
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ConfidenceBadge } from "@/components/ui/ConfidenceBadge";
+import { EmptyState } from "@/components/ui/EmptyState";
 import {
 	Sheet,
 	SheetContent,
-	SheetDescription,
 	SheetHeader,
 	SheetTitle,
 	SheetTrigger,
@@ -60,8 +60,7 @@ export default function ExpertisePage() {
 					<div className="flex items-start justify-between mb-6">
 						<div>
 							<div className="flex items-center gap-2 mb-2">
-								<Badge className="bg-white/10 hover:bg-white/20 border-white/20 text-white font-medium">
-									{/* On utilise le domaine ou le métier stylisé */}
+								<Badge variant="glass">
 									{simulation.data?.entete?.titreMetier ||
 										simulation.metadata?.domain ||
 										"Analyse Technique"}
@@ -160,7 +159,7 @@ export default function ExpertisePage() {
 
 							<Sheet>
 								<SheetTrigger asChild>
-									<Button className="bg-primary hover:bg-primary/90 text-white shadow-lg rounded-[var(--radius)] h-12 px-6 transition-transform active:scale-95 flex flex-col items-center justify-center">
+									<Button>
 										<span className="text-sm font-bold">Détails</span>
 										<span className="text-[9px] opacity-70 font-normal">
 											Rapport complet
@@ -178,12 +177,11 @@ export default function ExpertisePage() {
 					</div>
 				</section>
 			) : (
-				<div className="rounded-[var(--radius)] border-2 border-dashed p-10 text-center text-slate-400 bg-slate-50/50">
-					<p className="text-sm font-medium">
-						Aucune simulation générée. Envoyez vos photos pour obtenir un
-						chiffrage.
-					</p>
-				</div>
+				<EmptyState
+					title="Aucune simulation"
+					description="Envoyez vos photos dans le chat pour que l'IA puisse générer un chiffrage de référence."
+					icon={Calculator}
+				/>
 			)}
 
 			{/* 2. SECTION COMPARAISON (S'IL Y A PLUSIEURS DEVIS) */}
@@ -353,14 +351,16 @@ export default function ExpertisePage() {
 								);
 							})
 						) : (
-							<div className="text-center py-10 bg-slate-50 rounded-[var(--radius)] border border-dashed text-slate-400 text-sm italic">
-								Envoyez vos devis reçus dans le chat pour les auditer.
-							</div>
+							<EmptyState
+								title="Aucun devis audité"
+								description="Envoyez les devis de vos artisans pour comparer les prix et détecter les risques."
+								icon={FileSearch}
+								className="py-16" // Un peu plus haut pour équilibrer la colonne
+							/>
 						)}
 					</div>
 				</div>
 
-				{/* GALERIE PHOTOS */}
 				{/* GALERIE PHOTOS */}
 				<div className="space-y-6">
 					<div className="flex items-center gap-2">
@@ -370,23 +370,17 @@ export default function ExpertisePage() {
 						</h3>
 					</div>
 
-					<div className="bg-white p-4 rounded-[var(--radius)] border border-slate-100">
-						{photos.length > 0 ? (
+					{photos.length > 0 ? (
+						<div className="bg-white p-4 rounded-[var(--radius)] border border-slate-100">
 							<DocumentGrid files={photos} />
-						) : (
-							<div className="flex flex-col items-center justify-center py-12 px-4 text-center">
-								<div className="bg-slate-50 p-3 rounded-full mb-3">
-									<ImageIcon className="h-6 w-6 text-slate-300" />
-								</div>
-								<p className="text-sm font-medium text-slate-500">
-									Aucune photo pour le moment
-								</p>
-								<p className="text-[11px] text-slate-400 mt-1 max-w-[180px]">
-									Ajoutez des photos via le chat pour enrichir l'expertise.
-								</p>
-							</div>
-						)}
-					</div>
+						</div>
+					) : (
+						<EmptyState
+							title="Galerie vide"
+							description="Ajoutez des photos du chantier pour enrichir l'expertise technique de l'IA."
+							icon={ImageIcon}
+						/>
+					)}
 				</div>
 			</div>
 		</div>

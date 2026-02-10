@@ -17,7 +17,7 @@ export function SimulationDetailFooter({
 	return (
 		<AnalysisActionCard
 			title="Note de l'expert AI"
-			icon={<Target className="h-5 w-5 text-slate-400" />}
+			icon={Target}
 			variant="neutral"
 		>
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-8">

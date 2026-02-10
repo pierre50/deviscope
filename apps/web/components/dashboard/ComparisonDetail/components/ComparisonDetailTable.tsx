@@ -21,7 +21,7 @@ export function ComparisonDetailTable({
 		<AnalysisActionCard
 			noPadding
 			title="Tableau comparatif détaillé"
-			icon={<BarChart3 className="h-5 w-5 text-slate-400" />}
+			icon={BarChart3}
 			footer={
 				<p className="text-[10px] text-slate-400 italic text-center leading-relaxed">
 					Les montants sont exprimés en Euros HT. Les écarts sont calculés par

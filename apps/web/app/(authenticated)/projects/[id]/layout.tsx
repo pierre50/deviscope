@@ -90,10 +90,7 @@ function ProjectLayoutContent({
 					<div className="flex items-center gap-2">
 						{project?.name || "Nouveau Projet"}
 						{isArchived && (
-							<Badge
-								variant="secondary"
-								className="gap-1 bg-amber-100 text-amber-700 hover:bg-amber-100 border-amber-200"
-							>
+							<Badge variant="warningGlass" className="gap-1">
 								<Archive className="h-3 w-3" />
 								Archivé
 							</Badge>

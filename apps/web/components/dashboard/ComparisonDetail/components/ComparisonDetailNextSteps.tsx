@@ -17,7 +17,7 @@ export function ComparisonDetailNextSteps({
 			title="Plan d'action conseillé"
 			footer={
 				<p className="text-[10px] text-primary font-bold uppercase tracking-widest flex items-center gap-2">
-					<span className="w-1 h-1 rounded-full bg-indigo-400" />
+					<span className="w-1 h-1 rounded-full bg-primary" />
 					Accompagnement Deviscope activé
 				</p>
 			}

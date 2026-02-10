@@ -8,35 +8,39 @@ const badgeVariants = cva(
 	{
 		variants: {
 			variant: {
-				// Style standard Shadcn (rempli)
+				// Solid - Couleurs franches
 				default:
-					"rounded-full border-transparent bg-primary text-primary-foreground hover:bg-primary/80",
-				secondary:
-					"rounded-full border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
-				destructive:
-					"rounded-full border-transparent bg-red-600 text-white hover:bg-red-700 uppercase",
-				outline: "rounded-full text-foreground border-slate-200",
+					"border-transparent bg-primary text-primary-foreground shadow-sm",
+				secondary: "border-transparent bg-slate-100 text-slate-900",
+				destructive: "border-transparent bg-red-500 text-white",
+				success: "border-transparent bg-emerald-500 text-white",
+				outline: "border-slate-200 text-slate-600 bg-transparent",
 
-				// Ton style "Expertise" (Glassmorphism)
-				glass:
-					"rounded-lg bg-white/10 border-white/10 text-slate-300 backdrop-blur-md border",
+				// Glass - Couleurs douces / Expertise
 				primaryGlass:
-					"rounded-lg bg-primary/20 border-primary/30 text-primary border font-black tracking-wider uppercase",
-				warningGlass:
-					"rounded-lg bg-amber-500/10 border-amber-500/20 text-amber-600 border font-black tracking-wider uppercase",
+					"bg-primary/10 border-primary/20 text-primary font-bold uppercase",
 				successGlass:
-					"rounded-lg bg-emerald-500/20 border-emerald-500/30 text-emerald-400 border font-black tracking-wider uppercase",
+					"bg-emerald-500/10 border-emerald-500/20 text-emerald-600 font-bold uppercase",
+				warningGlass:
+					"bg-amber-500/10 border-amber-500/20 text-amber-700 font-bold uppercase",
 				destructiveGlass:
-					"rounded-lg bg-red-500/10 border-red-500/20 text-red-600 border font-black tracking-tighter uppercase",
+					"bg-red-500/10 border-red-500/20 text-red-600 font-bold uppercase",
+				glass: "bg-white/10 border-white/20 text-slate-300 backdrop-blur-md",
+			},
+			shape: {
+				default: "rounded-[var(--radius)]", // Aligné sur tes boutons
+				pill: "rounded-full",
+				square: "rounded-none",
 			},
 			size: {
 				default: "px-2.5 py-0.5 text-xs font-semibold",
-				xs: "text-[9px] px-1.5 py-0.5 font-black tracking-tighter", // Pour ton badge "Anomalie"
+				xs: "text-[9px] px-1.5 py-0.5 font-black tracking-tighter",
 			},
 		},
 		defaultVariants: {
 			variant: "default",
 			size: "default",
+			shape: "default",
 		},
 	},
 );
@@ -45,9 +49,12 @@ export interface BadgeProps
 	extends React.HTMLAttributes<HTMLDivElement>,
 		VariantProps<typeof badgeVariants> {}
 
-function Badge({ className, variant, ...props }: BadgeProps) {
+function Badge({ className, variant, shape, size, ...props }: BadgeProps) {
 	return (
-		<div className={cn(badgeVariants({ variant }), className)} {...props} />
+		<div
+			className={cn(badgeVariants({ variant, size, shape }), className)}
+			{...props}
+		/>
 	);
 }
 

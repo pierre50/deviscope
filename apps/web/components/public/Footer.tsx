@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { Brand } from "@/components/ui/Brand";
 import { cn } from "@/lib/utils";
-import { Brand } from "../ui/Brand";
 
 interface FooterLink {
 	label: string;

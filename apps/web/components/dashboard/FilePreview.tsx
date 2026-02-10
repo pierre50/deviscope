@@ -21,7 +21,7 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@/components/ui/Dialog";
-import { SecureMedia } from "../ui/SecureMedia";
+import { SecureMedia } from "@/components/ui/SecureMedia";
 
 interface FilePreviewProps {
 	fileData: FileData;
@@ -77,12 +77,13 @@ export const FilePreview = ({
 								</AlertDialogDescription>
 							</AlertDialogHeader>
 							<AlertDialogFooter>
-								<AlertDialogCancel>Annuler</AlertDialogCancel>
-								<AlertDialogAction
-									onClick={onDelete}
-									className="bg-red-600 hover:bg-red-700"
-								>
-									Supprimer
+								<AlertDialogCancel asChild>
+									<Button variant="ghost">Annuler</Button>
+								</AlertDialogCancel>
+								<AlertDialogAction asChild>
+									<Button variant="destructive" onClick={onDelete}>
+										Supprimer
+									</Button>
 								</AlertDialogAction>
 							</AlertDialogFooter>
 						</AlertDialogContent>
@@ -114,7 +115,6 @@ export const FilePreview = ({
 									{fileData.name}
 								</DialogTitle>
 								<div className="flex items-center gap-2 mr-8">
-									{/* On peut aussi mettre le delete ici dans le modal si on veut */}
 									<Button
 										size="sm"
 										variant="outline"
@@ -150,11 +150,11 @@ export const FilePreview = ({
 					</div>
 					<Button
 						variant="outline"
+						shape="pill"
 						size="icon"
 						onClick={handleDownload}
-						className="h-7 w-7 min-w-7 shrink-0 aspect-square bg-white hover:bg-slate-50 border-slate-200 shadow-sm flex items-center justify-center p-0"
 					>
-						<Download className="h-3.5 w-3.5 text-slate-600" />
+						<Download />
 					</Button>
 				</div>
 			</div>

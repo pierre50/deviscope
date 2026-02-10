@@ -30,11 +30,7 @@ export function QuoteAnalysisDetailCompany({
 		: null;
 
 	return (
-		<AnalysisActionCard
-			title="L'entreprise"
-			icon={<Building2 className="h-5 w-5 text-slate-400" />}
-			variant="neutral"
-		>
+		<AnalysisActionCard title="L'entreprise" icon={Building2} variant="neutral">
 			<div className="space-y-6">
 				{/* En-tête : Nom et Badge Expérience */}
 				<div>

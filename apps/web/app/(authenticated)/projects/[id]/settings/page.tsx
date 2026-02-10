@@ -108,7 +108,6 @@ export default function SettingsPage() {
 					<Button
 						disabled={isUpdating}
 						onClick={handleUpdate}
-						className="min-w-[140px] font-bold"
 					>
 						{isUpdating ? (
 							<Loader2 className="mr-2 h-4 w-4 animate-spin" />

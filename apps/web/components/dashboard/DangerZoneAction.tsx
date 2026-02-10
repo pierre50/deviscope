@@ -59,7 +59,7 @@ export function DangerZoneAction({
 
 			<AlertDialog>
 				<AlertDialogTrigger asChild>
-					<Button variant="destructive" className="gap-2 shrink-0 font-bold">
+					<Button variant="destructive">
 						<Trash2 size={16} />
 						{buttonText}
 					</Button>
@@ -102,13 +102,15 @@ export function DangerZoneAction({
 						>
 							Annuler
 						</AlertDialogCancel>
-						<AlertDialogAction
-							disabled={inputValue !== confirmationValue || isLoading}
-							onClick={handleConfirm}
-							className="bg-red-600 hover:bg-red-700 text-white font-bold"
-						>
-							{isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-							Confirmer la suppression
+						<AlertDialogAction asChild>
+							<Button
+								variant="destructive"
+								loading={isLoading}
+								disabled={inputValue !== confirmationValue || isLoading}
+								onClick={handleConfirm}
+							>
+								Confirmer la suppression
+							</Button>
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>

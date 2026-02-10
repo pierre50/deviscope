@@ -1,18 +1,7 @@
 "use client";
 
-import {
-	AlertTriangle,
-	Award,
-	FileText,
-	ListChecks,
-	ShieldAlert,
-	ShieldCheck,
-	TrendingUp,
-} from "lucide-react";
-import { CircularGauge } from "../../ui/CircularGauge";
-import { StatusBadge } from "../../ui/StatusBadge";
+import { AlertTriangle } from "lucide-react";
 import { ComparisonDetailAlerts } from "./components/ComparisonDetailAlerts";
-import { ComparisonDetailAnalysePerDevis } from "./components/ComparisonDetailAnalysePerDevis";
 import { ComparisonDetailHeader } from "./components/ComparisonDetailHeader";
 import { ComparisonDetailNextSteps } from "./components/ComparisonDetailNextSteps";
 import { ComparisonDetailPodium } from "./components/ComparisonDetailPodium";
@@ -78,7 +67,6 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 	const analyseParDevis = data.analyseParDevis ?? [];
 	const tableauComparatif = data.tableauComparatif ?? [];
 	const recommandationFinale = data.recommandationFinale;
-	const topDevis = classementFinal[0];
 
 	const colonnesDevis = tableauComparatif?.[0]
 		? Object.keys(tableauComparatif[0]).filter(
@@ -102,32 +90,23 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 
 	return (
 		<div className="max-w-6xl mx-auto space-y-6 ">
-			{/* 1. HEADER & CONTEXTE */}
 			<ComparisonDetailHeader
 				classementFinal={classementFinal}
 				analyseParDevis={analyseParDevis}
 			/>
-			{/* 2. LA VISION IA (Le "Résumé pour le patron") */}
 			<ComparisonDetailSynthesis syntheseExecutive={data.syntheseExecutive} />
-			{/* 3. POINTS DE VIGILANCE (Priorité sécurité/audit) */}
 			<ComparisonDetailAlerts alertesCritiques={alertesCritiques} />
-			{/* 4. LE VERDICT FINAL (Réponse à la question "Lequel choisir ?") */}
 			<ComparisonDetailRecommendation
 				recommandationFinale={recommandationFinale}
 			/>
-			{/* 5. LE CLASSEMENT (Pour voir les alternatives proches) */}
-			<ComparisonDetailPodium classementFinal={classementFinal} />
-			{/* 6. LES PREUVES PAR DEVIS (Détails des points forts/faibles) */}
-			<ComparisonDetailAnalysePerDevis
-				analyseParDevis={analyseParDevis}
+			<ComparisonDetailPodium
 				classementFinal={classementFinal}
+				analyseParDevis={analyseParDevis}
 			/>
-			{/* 7. LES CHIFFRES (Le détail technique et financier) */}
 			<ComparisonDetailTable
 				tableauComparatif={tableauComparatif}
 				colonnesDevis={colonnesDevis}
 			/>
-			{/* 8. L'ACTION (Comment on avance) */}
 			{data.nextSteps && (
 				<ComparisonDetailNextSteps nextSteps={data.nextSteps} />
 			)}

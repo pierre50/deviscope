@@ -103,10 +103,7 @@ export default function ResetPasswordPage() {
 						Lien expiré ou invalide
 					</h1>
 					<p className="text-slate-600">{error}</p>
-					<Button
-						onClick={() => router.push("/login")}
-						className="w-full bg-primary hover:bg-primary"
-					>
+					<Button onClick={() => router.push("/login")} fullWidth>
 						Retour à la connexion
 					</Button>
 				</div>
@@ -150,14 +147,12 @@ export default function ResetPasswordPage() {
 
 					<Button
 						type="submit"
-						className="w-full py-6 bg-primary hover:bg-primary text-white font-bold rounded-[var(--radius)] transition-all active:scale-[0.98]"
-						disabled={loading || password.length < 6 || !token}
+						size="lg"
+						fullWidth
+						loading={loading}
+						disabled={password.length < 6 || !token}
 					>
-						{loading ? (
-							<Loader2 className="mr-2 h-5 w-5 animate-spin" />
-						) : (
-							"Mettre à jour le mot de passe"
-						)}
+						Mettre à jour le mot de passe
 					</Button>
 				</form>
 			</div>

@@ -29,10 +29,7 @@ export function VerifyEmailMessage({ email, onBack }: VerifyEmailMessageProps) {
 				Votre compte sera activé dès que vous aurez cliqué sur le lien.
 			</p>
 
-			<Button
-				className="w-full rounded-[var(--radius)] py-6 font-bold"
-				onClick={onBack}
-			>
+			<Button size="lg" fullWidth onClick={onBack}>
 				Retour à la connexion
 			</Button>
 		</div>

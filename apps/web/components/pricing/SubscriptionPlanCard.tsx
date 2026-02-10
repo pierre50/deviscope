@@ -70,7 +70,7 @@ export function SubscriptionPlanCard({
 				variant={buttonVariant}
 				loading={isLoading}
 				disabled={isLoading}
-				className={"w-full py-6 font-bold transition-all"}
+				fullWidth
 				onClick={onAction}
 			>
 				{buttonText}

@@ -17,7 +17,7 @@ export function QuoteAnalysisDetailAmount({
 	return (
 		<AnalysisActionCard
 			title="Conditions Financières"
-			icon={<Euro className="h-5 w-5 text-slate-400" />}
+			icon={Euro}
 			variant="neutral"
 		>
 			<div className="space-y-5">
