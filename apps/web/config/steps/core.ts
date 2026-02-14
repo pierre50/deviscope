@@ -4,37 +4,29 @@ import { simulationSteps } from "./simulation";
 
 export const coreSteps: Partial<Record<string, StepConfig>> = {
 	START: {
-		question: "Que souhaitez-vous faire ?",
-		description: "Choisissez le type d'analyse pour votre projet.",
+		question: "Par quoi souhaitez-vous commencer ?",
+		description:
+			"Ce choix définit uniquement la première étape. Vous pourrez ensuite ajouter des devis ou lancer une estimation.",
 		addToTitle: true,
 		options: [
 			{
 				value: "HAS_DOCS",
-				label: "Analyser mes Devis",
-				description: "Vérifier les prix ou comparer plusieurs offres reçues.",
+				label: "Analyser des devis",
+				description:
+					"Importer un ou plusieurs devis pour vérifier les prix, repérer les oublis et comparer les offres.",
 				iconName: "FileSearch",
 				colorScheme: "emerald",
-				tag: "analyse de devis",
+				tag: "Devis",
 			},
 			{
 				value: "SIMULATION",
-				label: "Simuler un Budget",
+				label: "Faire une estimation",
 				description:
-					"Estimer le coût d'une réparation ou de travaux sur photo.",
+					"Obtenir une estimation IA des travaux à partir de photos ou d’informations, avant ou après réception de devis.",
 				iconName: "Calculator",
-				tag: "simulation",
 				colorScheme: "blue",
+				tag: "Estimation",
 			},
-			/*{
-				value: "SIGNATURE",
-				label: "Signer un Devis",
-				description:
-					"Ajouter votre signature, la date et la mention 'Bon pour accord' sur un PDF.",
-				iconName: "PenTool",
-				tag: "signature",
-				colorScheme: "orange",
-				nextStep: "SIGN_START",
-			},*/
 		],
 		nextStep: "CATEGORY_SELECTION",
 	},

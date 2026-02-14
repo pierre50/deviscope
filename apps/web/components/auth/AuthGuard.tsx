@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useUser } from "@/context/UserContext";
+import { Typography } from "../ui/Typography";
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
 	const { profile, loading } = useUser();
@@ -67,9 +68,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 		return (
 			<div className="flex h-screen w-full flex-col items-center justify-center bg-white">
 				<Loader2 className="h-8 w-8 animate-spin text-primary" />
-				<p className="mt-4 text-sm text-slate-600">
-					Vérification de l'accès...
-				</p>
+				<Typography>Vérification de l'accès...</Typography>
 			</div>
 		);
 	}

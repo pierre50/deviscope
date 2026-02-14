@@ -2,6 +2,8 @@
 
 import { CircularGauge } from "components/ui/CircularGauge";
 import type { ReactNode } from "react";
+import { Card, CardContent } from "../ui/Card";
+import { Typography } from "../ui/Typography";
 
 interface AnalysisHeaderCardProps {
 	title: string;
@@ -22,49 +24,50 @@ export function AnalysisHeaderCard({
 	scoreLabel = "Score Global",
 	scoreBottomDetail,
 	badges,
-	variant = "primary",
 }: AnalysisHeaderCardProps) {
-	const glowColor =
-		variant === "primary" ? "bg-primary/10" : "bg-indigo-500/10";
-
 	return (
-		<div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-[var(--radius)] p-8 text-white shadow-xl relative overflow-hidden">
-			<div
-				className={`absolute top-0 right-0 w-64 h-64 ${glowColor} rounded-full blur-3xl -mr-32 -mt-32`}
-			/>
+		<Card variant="dark">
+			<CardContent>
+				<div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
+					<div className="flex-1">
+						<Typography variant="h2" color="white" className="mb-1">
+							{title}
+						</Typography>
 
-			<div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
-				<div className="flex-1">
-					<h1 className="text-3xl font-black tracking-tight mb-1">{title}</h1>
-					{subtitle && (
-						<p className="text-slate-400 text-lg font-medium mb-6 uppercase tracking-wider">
-							{subtitle}
-						</p>
-					)}
-
-					{description && (
-						<div className="mb-8 py-2">
-							<p className="text-slate-400 text-sm md:text-base leading-relaxed max-w-2xl font-medium italic border-l-2 border-indigo-500/30 pl-5">
-								{description}
-							</p>
-						</div>
-					)}
-
-					<div className="flex flex-wrap gap-3">{badges}</div>
-				</div>
-
-				<div className="flex flex-col items-center gap-2 shrink-0">
-					<CircularGauge score={score} size="lg" />
-					<div className="text-center">
-						<span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">
-							{scoreLabel}
-						</span>
-						{scoreBottomDetail && (
-							<div className="mt-1">{scoreBottomDetail}</div>
+						{subtitle && (
+							<Typography
+								variant="p"
+								color="slate-light"
+								className="mb-6 block"
+							>
+								{subtitle}
+							</Typography>
 						)}
+
+						{description && (
+							<div className="mb-8 py-2 border-l-2 border-primary/30 pl-5">
+								<Typography variant="p" color="slate" italic>
+									{description}
+								</Typography>
+							</div>
+						)}
+
+						<div className="flex flex-wrap gap-3">{badges}</div>
+					</div>
+
+					<div className="flex flex-col items-center gap-2 shrink-0">
+						<CircularGauge score={score} size="lg" />
+						<div className="text-center">
+							<Typography variant="xs" color="slate-light" className="block">
+								{scoreLabel}
+							</Typography>
+							{scoreBottomDetail && (
+								<div className="mt-1">{scoreBottomDetail}</div>
+							)}
+						</div>
 					</div>
 				</div>
-			</div>
-		</div>
+			</CardContent>
+		</Card>
 	);
 }

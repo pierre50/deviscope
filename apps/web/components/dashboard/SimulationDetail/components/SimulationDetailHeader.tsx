@@ -17,20 +17,8 @@ export function SimulationDetailHeader({
 	data,
 	metadata,
 }: SimulationDetailHeaderProps) {
-	// 1. Préparation des données
 	const confidence = data?.fiabilite?.indice ?? metadata?.confidenceIndex ?? 0;
 
-	const getConfidenceStatus = (score: number) => {
-		if (score >= 80)
-			return { label: "Haute Précision", color: "text-emerald-400" };
-		if (score >= 50)
-			return { label: "Estimation Standard", color: "text-amber-400" };
-		return { label: "Données Limitées", color: "text-red-400" };
-	};
-
-	const status = getConfidenceStatus(confidence);
-
-	// 2. Construction des Badges
 	const badges = (
 		<>
 			<Badge variant="primaryGlass" className="gap-1.5">
@@ -53,13 +41,6 @@ export function SimulationDetailHeader({
 			score={confidence}
 			scoreLabel="Indice de Fiabilité"
 			badges={badges}
-			scoreBottomDetail={
-				<span
-					className={`text-[9px] font-black uppercase tracking-widest ${status.color}`}
-				>
-					{status.label}
-				</span>
-			}
 		/>
 	);
 }

@@ -1,20 +1,49 @@
+import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
-
 import { cn } from "@/lib/utils";
+import { Typography } from "./Typography";
 
-const Card = React.forwardRef<
-	HTMLDivElement,
-	React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-	<div
-		ref={ref}
-		className={cn(
-			"rounded-[var(--radius)] border bg-card text-card-foreground shadow-sm",
-			className,
-		)}
-		{...props}
-	/>
-));
+const cardVariants = cva(
+	"rounded-[var(--radius)] border shadow-sm transition-all duration-200 overflow-hidden",
+	{
+		variants: {
+			variant: {
+				default: "bg-card text-card-foreground border-slate-200",
+				muted: "bg-slate-50 border-slate-100 shadow-none",
+				primary: "bg-white border-slate-200 shadow-md md:-translate-y-2",
+				dark: "bg-secondary text-white border-slate-800 shadow-xl",
+				dashed:
+					"bg-slate-50/50 border-2 border-dashed border-slate-200 shadow-none",
+				error: "bg-red-50 border-red-100 shadow-none text-red-900",
+				warning: "bg-orange-50 border-orange-100 shadow-none text-orange-900",
+				success:
+					"bg-emerald-50 border-emerald-100 shadow-none text-emerald-900",
+			},
+		},
+		defaultVariants: {
+			variant: "default",
+		},
+	},
+);
+
+interface CardTypographyProps
+	extends Omit<React.HTMLAttributes<HTMLDivElement>, "color"> {
+	asChild?: boolean;
+}
+
+interface CardProps
+	extends React.HTMLAttributes<HTMLDivElement>,
+		VariantProps<typeof cardVariants> {}
+
+const Card = React.forwardRef<HTMLDivElement, CardProps>(
+	({ className, variant, ...props }, ref) => (
+		<div
+			ref={ref}
+			className={cn(cardVariants({ variant, className }))}
+			{...props}
+		/>
+	),
+);
 Card.displayName = "Card";
 
 const CardHeader = React.forwardRef<
@@ -29,38 +58,41 @@ const CardHeader = React.forwardRef<
 ));
 CardHeader.displayName = "CardHeader";
 
-const CardTitle = React.forwardRef<
-	HTMLDivElement,
-	React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-	<div
-		ref={ref}
-		className={cn(
-			"text-2xl font-semibold leading-none tracking-tight",
-			className,
-		)}
-		{...props}
-	/>
-));
+const CardTitle = React.forwardRef<HTMLDivElement, CardTypographyProps>(
+	({ className, asChild, ...props }, ref) => {
+		return (
+			<Typography
+				ref={ref}
+				variant="h3"
+				asChild={asChild}
+				className={cn(className)}
+				{...props}
+			/>
+		);
+	},
+);
 CardTitle.displayName = "CardTitle";
 
-const CardDescription = React.forwardRef<
-	HTMLDivElement,
-	React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-	<div
-		ref={ref}
-		className={cn("text-sm text-muted-foreground", className)}
-		{...props}
-	/>
-));
+const CardDescription = React.forwardRef<HTMLDivElement, CardTypographyProps>(
+	({ className, asChild, ...props }, ref) => {
+		return (
+			<Typography
+				ref={ref as any}
+				variant="p"
+				asChild={asChild}
+				className={cn(className)}
+				{...props}
+			/>
+		);
+	},
+);
 CardDescription.displayName = "CardDescription";
 
 const CardContent = React.forwardRef<
 	HTMLDivElement,
 	React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
-	<div ref={ref} className={cn("p-6 pt-0", className)} {...props} />
+	<div ref={ref} className={cn("p-6 pt-0 first:pt-6", className)} {...props} />
 ));
 CardContent.displayName = "CardContent";
 

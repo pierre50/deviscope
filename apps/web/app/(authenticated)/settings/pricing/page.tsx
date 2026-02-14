@@ -8,11 +8,19 @@ import { toast } from "sonner";
 import { SubscriptionPlanCard } from "@/components/pricing/SubscriptionPlanCard";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/Card";
 import { Progress } from "@/components/ui/Progress";
+import { Typography } from "@/components/ui/Typography";
 import { useProjects } from "@/context/ProjectsContext";
 import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
-import { cn } from "@/lib/utils";
 
 export default function PricingSettings() {
 	const hasShownToast = useRef(false);
@@ -68,83 +76,78 @@ export default function PricingSettings() {
 	return (
 		<div className="space-y-10">
 			{/* 1. RÉCAPITULATIF DU PLAN */}
-			<div className="bg-white border border-slate-200 rounded-[var(--radius)] p-8 shadow-sm">
-				<div className="flex justify-between items-start mb-6">
-					<div>
-						<h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+			<Card>
+				<CardHeader>
+					<div className="flex justify-between items-start">
+						<div className="flex items-center gap-2">
 							<Zap className="text-primary fill-primary/10" size={20} />
-							Votre abonnement
-						</h2>
-						<p className="text-sm text-slate-500">
-							Vous utilisez actuellement le plan{" "}
-							<span className="font-black text-primary uppercase">
-								{currentPlan.title}
-							</span>
-						</p>
-					</div>
-					{isPro && (
-						<Badge variant="primaryGlass" className="animate-pulse py-1 px-3">
-							Membre Pro
-						</Badge>
-					)}
-				</div>
-
-				<div className="space-y-6">
-					<div className="space-y-3">
-						<div className="flex justify-between items-end">
-							<div className="flex items-baseline gap-2">
-								<span className="text-4xl font-black text-slate-900">
-									{isUnlimited ? (
-										<InfinityIcon className="h-8 w-8 inline-block" />
-									) : (
-										currentProjectsCount
-									)}
-								</span>
-								<span className="text-slate-400 font-bold text-xs uppercase tracking-wider">
-									{isUnlimited
-										? "Projets créés (Illimité)"
-										: `/ ${maxProjects} projets utilisés`}
-								</span>
-							</div>
-							{!isUnlimited && (
-								<span
-									className={cn(
-										"text-xs font-bold",
-										percentage > 80 ? "text-amber-500" : "text-slate-400",
-									)}
-								>
-									{Math.round(percentage)}%
-								</span>
-							)}
+							<CardTitle>Votre abonnement</CardTitle>
 						</div>
 
-						{!isUnlimited && (
-							<Progress
-								value={percentage}
-								className="h-2.5 bg-slate-100 rounded-full overflow-hidden"
-								// Note: Assure-toi que ton composant Progress utilise l'arrondi global
-							/>
-						)}
-
-						<p className="text-[11px] text-slate-500 flex items-center gap-1.5 font-medium italic">
-							{isPro ? (
-								<>
-									🚀 Vous profitez de toutes les fonctionnalités sans limites.
-								</>
-							) : (
-								<>💡 Passez au plan Pro pour créer des projets en illimité.</>
-							)}
-						</p>
+						{isPro && <Badge variant="primaryGlass">Membre Pro</Badge>}
 					</div>
-				</div>
-			</div>
+					<CardDescription>
+						Vous utilisez actuellement le plan{" "}
+						<Typography variant="xs" bold color="primary" className="uppercase">
+							{currentPlan.title}
+						</Typography>
+					</CardDescription>
+				</CardHeader>
+				<CardContent>
+					<div className="space-y-6">
+						<div className="space-y-3">
+							<div className="flex justify-between items-end">
+								<div className="flex items-baseline gap-2">
+									<Typography variant="h1" color="default">
+										{isUnlimited ? (
+											<InfinityIcon className="h-8 w-8 inline-block" />
+										) : (
+											currentProjectsCount
+										)}
+									</Typography>
+									<Typography
+										variant="xs"
+										color="muted"
+										bold
+										className="uppercase tracking-wider"
+									>
+										{isUnlimited
+											? "Projets créés (Illimité)"
+											: `/ ${maxProjects} projets utilisés`}
+									</Typography>
+								</div>
+								{!isUnlimited && (
+									<Typography
+										variant="xs"
+										bold
+										color={percentage > 80 ? "warning" : "muted"}
+									>
+										{Math.round(percentage)}%
+									</Typography>
+								)}
+							</div>
 
-			{/* 2. PLANS DISPONIBLES (Affiché uniquement si pas Pro) */}
+							{!isUnlimited && (
+								<Progress value={percentage} className="h-2.5 bg-slate-100" />
+							)}
+						</div>
+					</div>
+				</CardContent>
+
+				<CardFooter>
+					<Typography variant="xs" color="muted" italic>
+						{isPro ? (
+							<>🚀 Vous profitez de toutes les fonctionnalités sans limites.</>
+						) : (
+							<>💡 Passez au plan Pro pour créer des projets en illimité.</>
+						)}
+					</Typography>
+				</CardFooter>
+			</Card>
+
 			{!isPro && (
 				<div className="space-y-6">
-					<h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.2em] mb-4">
-						Améliorer votre compte
-					</h3>
+					<Typography variant="h3">Améliorer votre compte</Typography>
 					<div className="grid grid-cols-1 gap-6">
 						{SUBSCRIPTION_PLANS.map((plan) => (
 							<SubscriptionPlanCard
@@ -159,32 +162,39 @@ export default function PricingSettings() {
 				</div>
 			)}
 
-			{/* 3. SECTION GESTION STRIPE */}
 			{profile?.stripeCustomerId && (
-				<div className="flex flex-col sm:flex-row items-center justify-between p-6 border-2 border-dashed border-slate-200 rounded-[var(--radius)] bg-slate-50/50 gap-4">
-					<div className="flex items-center gap-4">
-						<div className="p-3 bg-white rounded-[var(--radius)] border border-slate-200 text-slate-400 shadow-sm">
-							<CreditCard size={24} />
+				<Card variant="dashed">
+					<CardContent className="pt-6">
+						<div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+							<div className="flex items-center gap-4">
+								<div className="p-3 bg-white rounded-[var(--radius)] border border-slate-200 text-slate-400 shadow-sm">
+									<CreditCard size={24} />
+								</div>
+								<div>
+									<Typography
+										variant="p"
+										bold
+										className="uppercase tracking-tight"
+									>
+										Facturation & Portail
+									</Typography>
+									<Typography variant="xs" color="muted">
+										Téléchargez vos factures et modifiez votre moyen de
+										paiement.
+									</Typography>
+								</div>
+							</div>
+							<Button
+								onClick={handleOpenPortal}
+								variant="outline"
+								loading={loadingId === "portal"}
+								disabled={!!loadingId && loadingId !== "portal"}
+							>
+								Gérer sur Stripe
+							</Button>
 						</div>
-						<div>
-							<p className="text-sm font-black text-slate-900 uppercase tracking-tight">
-								Facturation & Portail
-							</p>
-							<p className="text-xs text-slate-500">
-								Téléchargez vos factures et modifiez votre moyen de paiement.
-							</p>
-						</div>
-					</div>
-					<Button
-						onClick={handleOpenPortal}
-						variant="outline"
-						loading={loadingId === "portal"}
-						disabled={!!loadingId && loadingId !== "portal"}
-						size="default"
-					>
-						Gérer sur Stripe
-					</Button>
-				</div>
+					</CardContent>
+				</Card>
 			)}
 		</div>
 	);

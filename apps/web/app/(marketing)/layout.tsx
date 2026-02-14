@@ -4,11 +4,13 @@ import { APP_CONFIG, STORAGE_KEYS } from "@deviscope/shared";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Footer } from "@/components/public/Footer";
+import { Alert } from "@/components/ui/Alert";
 import { Brand } from "@/components/ui/Brand";
 import { Button } from "@/components/ui/Button";
+import { Typography } from "@/components/ui/Typography";
 import { ProjectProvider } from "@/context/project/ProjectProvider";
 
-export default function RootLayout({
+export default function MarketingLayout({
 	children,
 }: {
 	children: React.ReactNode;
@@ -34,28 +36,34 @@ export default function RootLayout({
 					<div className="flex items-center gap-8">
 						<Link
 							href="/"
-							className="text-2xl font-black tracking-tighter text-slate-900"
+							className="text-2xl font-black tracking-tighter text-slate-800"
 						>
 							<Brand />
 						</Link>
-						<nav className="hidden md:flex gap-6 text-sm font-semibold text-slate-600">
-							<Link
-								href="/#features"
-								className="hover:text-primary transition-colors"
-							>
-								Fonctionnalités
+						<nav className="hidden md:flex gap-6">
+							<Link href="/#features">
+								<Typography
+									variant="p"
+									className="hover:text-primary transition-colors"
+								>
+									Fonctionnalités
+								</Typography>
 							</Link>
-							<Link
-								href="/#pricing"
-								className="hover:text-primary transition-colors"
-							>
-								Tarifs
+							<Link href="/#pricing">
+								<Typography
+									variant="p"
+									className="hover:text-primary transition-colors"
+								>
+									Tarifs
+								</Typography>
 							</Link>
-							<Link
-								href="/contact"
-								className="hover:text-primary transition-colors"
-							>
-								Contact
+							<Link href="/contact">
+								<Typography
+									variant="p"
+									className="hover:text-primary transition-colors"
+								>
+									Contact
+								</Typography>
 							</Link>
 						</nav>
 					</div>
@@ -74,19 +82,15 @@ export default function RootLayout({
 				</header>
 
 				{APP_CONFIG.IS_BETA && (
-					<div className="bg-amber-50 border-b border-amber-200">
-						<div className="max-w-6xl mx-auto px-6 py-3">
-							<p className="text-sm text-amber-800 text-center">
-								<strong>{APP_CONFIG.BETA_MESSAGE}</strong>{" "}
-								<a
-									href="/faq#is-beta"
-									className="underline font-medium hover:text-amber-900"
-								>
-									En savoir plus
-								</a>
-							</p>
-						</div>
-					</div>
+					<Alert variant="warning" className="rounded-none text-center">
+						<strong>{APP_CONFIG.BETA_MESSAGE}</strong>{" "}
+						<a
+							href="/faq#is-beta"
+							className="underline font-medium hover:text-amber-900"
+						>
+							En savoir plus
+						</a>
+					</Alert>
 				)}
 
 				<main className="flex-1">{children}</main>

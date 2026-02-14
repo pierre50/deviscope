@@ -2,8 +2,12 @@
 
 import { type LucideIcon, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { Card } from "../ui/Card";
+import { IconBox } from "../ui/IconBox";
+import { Typography } from "../ui/Typography";
 
-export type VerdictVariant = "emerald" | "amber" | "red" | "indigo";
+export type VerdictVariant = "success" | "default" | "error";
 
 interface AnalysisVerdictCardProps {
 	title: string;
@@ -17,46 +21,49 @@ export function AnalysisVerdictCard({
 	title,
 	subtitle,
 	content,
-	variant = "indigo",
+	variant = "default",
 	icon: Icon = Sparkles,
 }: AnalysisVerdictCardProps) {
-	const styles: Record<VerdictVariant, string> = {
-		emerald:
-			"bg-emerald-50 text-emerald-600 border-emerald-100 ring-emerald-500/10",
-		amber: "bg-amber-50 text-amber-600 border-amber-100 ring-amber-500/10",
-		red: "bg-red-50 text-red-600 border-red-100 ring-red-500/10",
-		indigo: "bg-indigo-50 text-primary border-indigo-100 ring-indigo-500/10",
+	// On mappe tes variants de carte vers tes variants de couleur Typography
+	const colorMapping: Record<VerdictVariant, any> = {
+		success: "success",
+		default: "default",
+		error: "error",
 	};
 
-	const currentStyle = styles[variant];
+	const iconMapping: Record<VerdictVariant, any> = {
+		success: "success",
+		default: "muted",
+		error: "error",
+	};
 
 	return (
-		<div className="bg-white rounded-[var(--radius)] p-6 shadow-sm border border-slate-200 relative overflow-hidden group">
-			<div
-				className={`absolute top-0 right-0 w-32 h-32 opacity-5 rounded-full -mr-16 -mt-16 transition-transform group-hover:scale-110 duration-500 ${currentStyle.split(" ")[0]}`}
-			/>
+		<Card className="p-6 relative overflow-hidden group">
+			{/* Background décoratif */}
 
 			<div className="flex items-start gap-5 relative z-10">
-				<div
-					className={`p-3 rounded-[var(--radius)] border shadow-sm shrink-0 ${currentStyle}`}
-				>
-					<Icon className="h-6 w-6" />
-				</div>
+				<IconBox icon={Icon} size="xl" variant={iconMapping[variant]} />
 
 				<div className="flex-1">
-					<h2 className="font-bold text-lg text-slate-900 leading-tight">
-						{title}
-					</h2>
+					<Typography variant="h3">{title}</Typography>
 
-					<p className="text-[10px] text-slate-400 font-black uppercase tracking-widest mt-1.5 mb-3 flex items-center gap-2">
+					{/* Subtitle : On utilise 'caption' avec la couleur du variant */}
+					<Typography
+						variant="xs"
+						color={colorMapping[variant]}
+						className="mt-1 mb-3 block"
+					>
 						{subtitle}
-					</p>
+					</Typography>
 
-					<div className="text-slate-600 leading-relaxed text-sm font-medium">
-						{content}
-					</div>
+					{/* Content : Si c'est du texte brut, il prendra le style 'p' par défaut */}
+					{typeof content === "string" ? (
+						<Typography variant="p">{content}</Typography>
+					) : (
+						content
+					)}
 				</div>
 			</div>
-		</div>
+		</Card>
 	);
 }

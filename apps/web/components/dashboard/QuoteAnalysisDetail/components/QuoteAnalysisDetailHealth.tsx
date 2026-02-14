@@ -2,6 +2,8 @@
 
 import { StatusBadge } from "components/ui/StatusBadge";
 import { AlertTriangle, ShieldAlert, ShieldCheck } from "lucide-react";
+import { Callout } from "@/components/ui/Callout";
+import { Typography } from "@/components/ui/Typography";
 import type { LegalAudit } from "../QuoteAnalysisDetail.types";
 
 export interface QuoteAnalysisDetailHealthProps {
@@ -15,31 +17,28 @@ export function QuoteAnalysisDetailHealth({
 	isCritical,
 	isUnknown,
 }: QuoteAnalysisDetailHealthProps) {
+	// Détermination de la couleur sémantique pour Typography
+	const statusColor = isCritical ? "error" : isUnknown ? "warning" : "default";
+
 	return (
-		<>
+		<div>
 			<div className="flex items-center justify-between mb-5">
 				<div className="space-y-1">
-					<h3
-						className={`font-bold text-base flex items-center gap-2 ${
-							isCritical
-								? "text-red-700"
-								: isUnknown
-									? "text-amber-700"
-									: "text-slate-800"
-						}`}
-					>
-						{isCritical ? (
-							<ShieldAlert className="h-5 w-5" />
-						) : isUnknown ? (
-							<AlertTriangle className="h-5 w-5 text-amber-500" />
-						) : (
-							<ShieldCheck className="h-5 w-5 text-emerald-500" />
-						)}
-						Solidité de l'entreprise
-					</h3>
-					<p className="text-[11px] text-slate-500 font-medium">
+					<Typography variant="p" bold>
+						<div className="flex items-center gap-2">
+							{isCritical ? (
+								<ShieldAlert className="h-5 w-5" />
+							) : isUnknown ? (
+								<AlertTriangle className="h-5 w-5" />
+							) : (
+								<ShieldCheck className="h-5 w-5 text-emerald-500" />
+							)}
+							Solidité de l'entreprise
+						</div>
+					</Typography>
+					<Typography variant="p">
 						Analyse des registres officiels et des procédures judiciaires.
-					</p>
+					</Typography>
 				</div>
 				<StatusBadge
 					status={!isCritical && !isUnknown}
@@ -54,68 +53,54 @@ export function QuoteAnalysisDetailHealth({
 			</div>
 
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-				<div
-					className={`p-4 rounded-[var(--radius)] border ${
-						isCritical
-							? "bg-red-50 border-red-100"
-							: isUnknown
-								? "bg-amber-50 border-amber-100"
-								: "bg-white border-slate-100"
-					}`}
+				<Callout
+					variant={isCritical ? "error" : "glass"}
 				>
-					<p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">
+					<Typography variant="p" bold>
 						Historique judiciaire (BODACC)
-					</p>
-					<p
-						className={`text-sm font-bold mb-1 ${isCritical ? "text-red-600" : "text-slate-800"}`}
-					>
+					</Typography>
+
+					<Typography variant="p" color={statusColor}>
 						{isCritical
 							? legalAudit.lastProcedureType
 							: isUnknown
 								? "Données introuvables"
 								: "Entreprise saine"}
-					</p>
-					<p className="text-[11px] text-slate-500 leading-tight">
+					</Typography>
+
+					<Typography variant="xs" color="muted">
 						{isCritical
 							? "Une procédure de sauvegarde ou liquidation a été publiée officiellement."
 							: isUnknown
 								? "Nous n'avons pas pu vérifier l'absence de procédures en cours."
 								: "Aucune défaillance publiée dans les bulletins officiels depuis 2 ans."}
-					</p>
-				</div>
+					</Typography>
+				</Callout>
 
-				<div
-					className={`p-4 rounded-[var(--radius)] border ${
-						isCritical
-							? "bg-red-50 border-red-100"
-							: isUnknown
-								? "bg-amber-50 border-amber-100"
-								: "bg-white border-slate-100"
-					}`}
+				<Callout
+					variant={isCritical ? "error" : "glass"}
 				>
-					<p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">
+					<Typography variant="p" bold>
 						Recommandation d'engagement
-					</p>
-					<div className="flex items-center gap-2 mb-1">
-						<p
-							className={`text-sm font-bold ${isCritical ? "text-red-600" : "text-slate-800"}`}
-						>
-							{isCritical
-								? "Signature déconseillée"
-								: isUnknown
-									? "Prudence conseillée"
-									: "Acompte sécurisé"}
-						</p>
-					</div>
-					<p className="text-[11px] text-slate-500 leading-tight">
+					</Typography>
+
+					<Typography variant="p" color={statusColor}>
+						{isCritical
+							? "Signature déconseillée"
+							: isUnknown
+								? "Prudence conseillée"
+								: "Acompte sécurisé"}
+					</Typography>
+
+					<Typography variant="xs" color="muted">
 						{isCritical
 							? "Le risque de perte de l'acompte est jugé très élevé en raison de la santé de la boîte."
 							: isUnknown
 								? "Vérifiez l'existence réelle de l'entreprise avant de verser des fonds."
 								: "La stabilité de l'entreprise permet d'envisager la signature sereinement."}
-					</p>
-				</div>
+					</Typography>
+				</Callout>
 			</div>
-		</>
+		</div>
 	);
 }

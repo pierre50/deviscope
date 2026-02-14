@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/Sidebar";
 import { useProjects } from "@/context/ProjectsContext";
 import { EmptyState } from "../ui/EmptyState";
+import { Typography } from "../ui/Typography";
 
 export function ProjectList() {
 	const pathname = usePathname();
@@ -52,9 +53,9 @@ export function ProjectList() {
 									<div
 										className={`h-1.5 w-1.5 rounded-full shrink-0 ${isActive ? "bg-primary" : "bg-slate-300"}`}
 									/>
-									<span className="truncate text-xs">
+									<Typography truncate>
 										{project.name || "Nouveau Projet"}
-									</span>
+									</Typography>
 								</div>
 								<ChevronRight
 									className={`h-3 w-3 shrink-0 transition-transform ${isActive ? "rotate-90 opacity-100" : "opacity-50"}`}

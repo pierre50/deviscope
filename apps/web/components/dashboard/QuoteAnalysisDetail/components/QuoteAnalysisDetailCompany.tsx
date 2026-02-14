@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { DataPoint } from "@/components/ui/DataPoint";
+import { Typography } from "@/components/ui/Typography";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
 import type { LegalAudit, RawExtraction } from "../QuoteAnalysisDetail.types";
 
@@ -32,13 +33,16 @@ export function QuoteAnalysisDetailCompany({
 	return (
 		<AnalysisActionCard title="L'entreprise" icon={Building2} variant="neutral">
 			<div className="space-y-6">
-				<div>
-					<h4 className="font-black text-xl text-slate-900 leading-tight tracking-tight">
+				<div className="flex gap-3 items-center">
+					<Typography variant="p" bold>
 						{legalAudit.companyName || rawExtraction.entreprise}
-					</h4>
+					</Typography>
 					{yearsInBusiness !== null && (
-						<div className="flex items-center gap-2 mt-2">
-							<Badge variant="primaryGlass" size="xs" className="gap-1.5 py-1">
+						<div className="flex items-center gap-2">
+							<Badge
+								variant={yearsInBusiness > 5 ? "successGlass" : "secondary"}
+								className="gap-1.5 py-1"
+							>
 								<ShieldCheck className="h-3 w-3" />
 								{yearsInBusiness} ans d'existence
 							</Badge>

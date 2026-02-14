@@ -22,6 +22,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { IconBox } from "@/components/ui/IconBox";
+import { Typography } from "@/components/ui/Typography";
 import { cn } from "@/lib/utils";
 
 interface ChatOptionsProps {
@@ -84,31 +86,7 @@ export const ChatOptions = ({
 			.filter((opt) => selectedValues.includes(opt.value))
 			.map((opt) => opt.label)
 			.join(", ");
-
 		onMultipleSelect?.(nextStepDefault || null, selectedLabels, selectedValues);
-	};
-
-	const getColorClasses = (scheme = "gray", isSelected = false) => {
-		if (isSelected) {
-			const selectedColors = {
-				blue: "border-blue-500 bg-blue-50 text-blue-700",
-				purple: "border-purple-500 bg-purple-50 text-purple-700",
-				emerald: "border-emerald-500 bg-emerald-50 text-emerald-700",
-				orange: "border-orange-500 bg-orange-50 text-orange-700",
-				gray: "border-gray-900 bg-gray-50 text-gray-900",
-			};
-			return selectedColors[scheme as keyof typeof selectedColors];
-		}
-
-		const hoverColors = {
-			blue: "hover:border-blue-500 hover:bg-blue-50/50 text-blue-600",
-			purple: "hover:border-purple-500 hover:bg-purple-50/50 text-purple-600",
-			emerald:
-				"hover:border-emerald-500 hover:bg-emerald-50/50 text-emerald-600",
-			orange: "hover:border-orange-500 hover:bg-orange-50/50 text-orange-600",
-			gray: "hover:border-gray-500 hover:bg-gray-50/50 text-gray-600",
-		};
-		return hoverColors[scheme as keyof typeof hoverColors];
 	};
 
 	const renderOptions = () => {
@@ -125,37 +103,50 @@ export const ChatOptions = ({
 								type="button"
 								onClick={() => handleToggle(opt)}
 								className={cn(
-									"flex items-start gap-4 p-4 text-left border rounded-[var(--radius)] bg-white transition-all duration-200 shadow-sm active:scale-[0.98]",
-									getColorClasses(opt.colorScheme, isSelected),
+									"flex items-start gap-4 p-4 rounded-[var(--radius)] border transition-all duration-200 bg-white",
+									isSelected
+										? "border-primary ring-1 ring-primary/20 bg-primary/[0.02]"
+										: "border-slate-200 hover:border-slate-300 hover:bg-slate-50/50",
 								)}
 							>
-								<div className="relative">
-									{Icon && (
-										<div
-											className={cn(
-												"p-2 rounded-[var(--radius)] shrink-0",
-												isSelected ? "bg-white" : "bg-gray-50",
-											)}
-										>
-											<Icon className="h-6 w-6" />
-										</div>
-									)}
-									{isMultiple && isSelected && (
-										<div className="absolute -top-1 -right-1 bg-primary rounded-full p-0.5 border-2 border-white">
-											<Check className="h-3 w-3 text-white" />
-										</div>
-									)}
-								</div>
-								<div className="flex-1">
-									<h4 className="font-semibold text-sm text-gray-900 leading-none mb-1">
+								{Icon && (
+									<IconBox
+										icon={Icon}
+										variant={isSelected ? "primary" : "glass"}
+										size="md"
+									/>
+								)}
+
+								<div className="flex flex-col text-left min-w-0 pt-0.5">
+									<Typography
+										variant="p"
+										color={isSelected ? "primary" : "default"}
+										bold={isSelected}
+									>
 										{opt.label}
-									</h4>
+									</Typography>
+
 									{opt.description && (
-										<p className="text-xs text-gray-500 leading-relaxed">
+										<Typography variant="xs" color="muted">
 											{opt.description}
-										</p>
+										</Typography>
 									)}
 								</div>
+
+								{isMultiple && (
+									<div
+										className={cn(
+											"ml-auto h-5 w-5 rounded-full border flex items-center justify-center transition-all",
+											isSelected
+												? "bg-primary border-primary"
+												: "border-slate-200 bg-white",
+										)}
+									>
+										{isSelected && (
+											<Check size={12} className="text-white" strokeWidth={3} />
+										)}
+									</div>
+								)}
 							</button>
 						);
 					})}
@@ -171,16 +162,16 @@ export const ChatOptions = ({
 						<Button
 							key={opt.value}
 							variant={isSelected ? "default" : "outline"}
-							className={cn(
-								"rounded-[var(--radius)] shadow-sm transition-all active:scale-95",
-								isSelected
-									? "bg-primary hover:bg-primary"
-									: "bg-white hover:bg-slate-50 border-slate-200",
-							)}
+							shape="pill" // 2k26 : on aime le pill pour les tags
 							onClick={() => handleToggle(opt)}
 						>
-							{isMultiple && isSelected && <Check className="mr-2 h-4 w-4" />}
-							{opt.label}
+							<Typography
+								variant="p"
+								color={isSelected ? "white" : "default"}
+								bold={isSelected}
+							>
+								{opt.label}
+							</Typography>
 						</Button>
 					);
 				})}
@@ -193,14 +184,13 @@ export const ChatOptions = ({
 			{renderOptions()}
 
 			{isMultiple && (
-				<div className="flex justify-end animate-in fade-in zoom-in duration-300">
+				<div className="flex justify-end pt-2">
 					<Button
 						disabled={selectedValues.length === 0}
 						onClick={handleConfirmMultiple}
-						className="rounded-full px-8 bg-primary hover:bg-primary text-white shadow-lg"
+						shape="pill"
 					>
-						Valider la sélection{" "}
-						{selectedValues.length > 0 && `(${selectedValues.length})`}
+						Valider {selectedValues.length > 0 && `(${selectedValues.length})`}
 					</Button>
 				</div>
 			)}

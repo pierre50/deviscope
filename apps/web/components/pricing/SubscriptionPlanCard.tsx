@@ -3,6 +3,16 @@
 import { PricingFeature } from "@/components/pricing/PricingFeature";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from "../ui/Card";
+import { List } from "../ui/List";
+import { Typography } from "../ui/Typography";
 
 interface SubscriptionPlanCardProps {
 	title: string;
@@ -16,7 +26,7 @@ interface SubscriptionPlanCardProps {
 	onAction: () => void;
 	isLoading?: boolean;
 	disabled?: boolean;
-	badge?: string; // ← Ajoute ça
+	badge?: string;
 }
 
 export function SubscriptionPlanCard({
@@ -30,51 +40,42 @@ export function SubscriptionPlanCard({
 	buttonVariant = "default",
 	isLoading = false,
 	onAction,
-	badge, // ← Ajoute ça
+	badge,
 }: SubscriptionPlanCardProps) {
 	return (
-		<div
-			className={cn(
-				"bg-white p-8 rounded-[var(--radius)] flex flex-col relative transition-all duration-300",
-				highlighted
-					? "border-2 border-primary shadow-2xl shadow-primary/10 lg:scale-[1.02] z-10"
-					: "border border-slate-200 shadow-sm",
-			)}
-		>
-			{/* Badge conditionnel */}
+		<Card>
 			{badge && (
 				<div className="absolute top-0 right-0 bg-slate-900 text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-widest">
 					{badge}
 				</div>
 			)}
+			<CardHeader>
+				<CardTitle>{title}</CardTitle>
+				{subtitle && <CardDescription>{subtitle}</CardDescription>}
+			</CardHeader>
 
-			<div className="space-y-1">
-				<h3 className="font-bold text-xl text-slate-900">{title}</h3>
-				{subtitle && (
-					<p className="text-xs text-slate-500 font-medium">{subtitle}</p>
-				)}
-			</div>
+			<CardContent>
+				<div className="mb-4 flex items-baseline gap-1">
+					<Typography variant="h1">{price}€</Typography>
+					<Typography variant="xs" color="muted">
+						{unit}
+					</Typography>
+				</div>
 
-			<div className="mt-4 flex items-baseline gap-1">
-				<span className="text-4xl font-extrabold text-slate-900">{price}€</span>
-				<span className="text-slate-500 text-sm font-medium">{unit}</span>
-			</div>
+				<List variant="check" items={features} />
+			</CardContent>
 
-			<ul className="space-y-3 py-8 grow">
-				{features.map((feature, i) => (
-					<PricingFeature key={i} text={feature} highlighted={highlighted} />
-				))}
-			</ul>
-
-			<Button
-				variant={buttonVariant}
-				loading={isLoading}
-				disabled={isLoading}
-				fullWidth
-				onClick={onAction}
-			>
-				{buttonText}
-			</Button>
-		</div>
+			<CardFooter>
+				<Button
+					variant={buttonVariant}
+					loading={isLoading}
+					disabled={isLoading}
+					fullWidth
+					onClick={onAction}
+				>
+					{buttonText}
+				</Button>
+			</CardFooter>
+		</Card>
 	);
 }

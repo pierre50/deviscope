@@ -9,6 +9,7 @@ import type {
 import { Check, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
+import { Typography } from "@/components/ui/Typography";
 import { useProject } from "@/context/project/ProjectProvider";
 import { cn } from "@/lib/utils";
 import { FilePreview } from "../../FilePreview";
@@ -56,9 +57,11 @@ export const ChatMessageItem = ({
 	if (role === "user" && fromOptions) {
 		return (
 			<div className="flex justify-end my-1 mb-6 animate-in fade-in zoom-in-95 duration-200">
-				<div className="bg-gray-100 text-gray-600 px-4 py-1.5 rounded-full text-xs border border-gray-200 flex items-center gap-2 font-medium shadow-sm">
-					<Check className="w-3 h-3 text-green-600" />
-					{typeof content === "string" ? content : "Option sélectionnée"}
+				<div className="bg-slate-100 px-4 py-1.5 rounded-full border border-slate-200 flex items-center gap-2 shadow-sm">
+					<Check className="w-3 h-3 text-emerald-600" />
+					<Typography variant="xs" color="default" bold>
+						{typeof content === "string" ? content : "Option sélectionnée"}
+					</Typography>
 				</div>
 			</div>
 		);
@@ -88,26 +91,29 @@ export const ChatMessageItem = ({
 					)}
 				>
 					{canDelete && (
-						<div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+						<div className="opacity-0 group-hover:opacity-100 transition-opacity">
 							<Button
 								variant="ghost"
 								size="icon"
-								className="h-8 w-8 rounded-full text-gray-400 hover:text-red-600 hover:bg-red-50"
+								className="h-8 w-8 rounded-full hover:bg-red-50"
 								onClick={onDeleteMessage}
 							>
-								<Trash2 size={14} />
+								<Trash2
+									size={14}
+									className="text-slate-400 hover:text-red-500"
+								/>
 							</Button>
 						</div>
 					)}
 
 					<div
 						className={cn(
-							"flex-1 rounded-[var(--radius)] text-sm transition-all duration-300",
+							"flex-1 rounded-[var(--radius)] transition-all duration-300",
 							isPureFile
-								? "bg-transparent border-none shadow-none"
+								? "bg-transparent border-none"
 								: role === "user"
-									? "bg-slate-700 text-white rounded-tr-none shadow-sm"
-									: "bg-white text-gray-800 border border-slate-200 rounded-tl-none shadow-sm",
+									? "bg-slate-800 shadow-md rounded-tr-none"
+									: "bg-white border border-slate-200 shadow-sm rounded-tl-none",
 						)}
 					>
 						{fileData && (
@@ -121,18 +127,26 @@ export const ChatMessageItem = ({
 						{content && (
 							<div className="p-4">
 								{role === "bot" ? (
-									<div className="prose prose-sm text-left max-w-none wrap-break-words text-gray-800">
+									<div className="text-left max-w-none wrap-break-words">
+										{/* Le MarkdownRenderer doit idéalement utiliser tes variants Typo en interne */}
 										<MarkdownRenderer content={(content as string) || ""} />
+
 										{description && (
-											<p className="mt-2 text-xs text-gray-500 italic border-t pt-2 border-gray-100">
-												{description}
-											</p>
+											<div className="mt-3 pt-3 border-t border-slate-100">
+												<Typography variant="xs" color="muted" italic>
+													{description}
+												</Typography>
+											</div>
 										)}
 									</div>
 								) : (
-									<div className="prose prose-sm max-w-none wrap-break-words prose-invert text-white whitespace-pre-wrap">
+									<Typography
+										variant="p"
+										color="white"
+										className="whitespace-pre-wrap"
+									>
 										{content as string}
-									</div>
+									</Typography>
 								)}
 							</div>
 						)}

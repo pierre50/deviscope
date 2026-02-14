@@ -46,7 +46,7 @@ export function AuthModal({
 							<DialogTitle className="text-3xl font-black text-center tracking-tight">
 								Deviscope
 							</DialogTitle>
-							<DialogDescription className="text-center text-slate-500 font-medium">
+							<DialogDescription className="text-center text-slate-400 font-medium">
 								Connectez-vous pour lancer votre expertise IA et sauvegarder vos
 								résultats.
 							</DialogDescription>

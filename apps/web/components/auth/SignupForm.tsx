@@ -88,6 +88,7 @@ export function SignUpForm({
 
 			{/* Email */}
 			<FormField
+				id="email"
 				label="Email"
 				error={
 					formData.email.length > 5 && !isEmailValid ? "Email invalide" : null
@@ -105,8 +106,9 @@ export function SignUpForm({
 			</FormField>
 
 			{/* Password */}
-			<FormField label="Mot de passe" error={passwordError}>
+			<FormField id="password" label="Mot de passe" error={passwordError}>
 				<PasswordInput
+					id="password"
 					value={formData.password}
 					onChange={(e) =>
 						setFormData({ ...formData, password: e.target.value })
@@ -124,7 +126,6 @@ export function SignUpForm({
 
 			<Button
 				type="submit"
-				size="lg"
 				fullWidth
 				loading={loading}
 				disabled={!canSubmit}

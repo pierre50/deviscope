@@ -1,6 +1,8 @@
 "use client";
 
 import { Lightbulb } from "lucide-react";
+import { List } from "@/components/ui/List";
+import { Typography } from "@/components/ui/Typography";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
 
 interface SimulationDetailAdviceProps {
@@ -17,22 +19,15 @@ export function SimulationDetailAdvice({
 			variant="emerald"
 		>
 			{conseils.length > 0 ? (
-				<ul className="space-y-4">
-					{conseils.map((c, i) => (
-						<li key={i} className="flex gap-4 items-start group">
-							<span className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-[var(--radius)] bg-emerald-100 text-emerald-700 text-[11px] font-black border border-emerald-200 group-hover:bg-emerald-200 transition-colors">
-								{i + 1}
-							</span>
-							<p className="text-sm text-emerald-900 leading-relaxed font-medium pt-0.5">
-								{c}
-							</p>
-						</li>
-					))}
-				</ul>
+				<List
+					items={conseils}
+					color="primary"
+					variant="number"
+				/>
 			) : (
-				<p className="text-sm italic text-emerald-600/70">
+				<Typography color="muted">
 					Aucun conseil spécifique fourni pour ce projet.
-				</p>
+				</Typography>
 			)}
 		</AnalysisActionCard>
 	);

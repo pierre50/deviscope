@@ -5,8 +5,17 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { LocationFields } from "@/components/auth/LocationFields";
 import { Button } from "@/components/ui/Button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/Card";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
+import { Typography } from "@/components/ui/Typography";
 import { useProjects } from "@/context/ProjectsContext";
 import { useProject } from "@/context/project/ProjectProvider";
 
@@ -69,20 +78,18 @@ export default function SettingsPage() {
 
 	return (
 		<div className="max-w-3xl mx-auto">
-			<section className="p-8 border rounded-[var(--radius)] bg-white shadow-sm space-y-8">
-				<div className="space-y-1">
-					<h2 className="text-lg font-bold text-slate-900">
-						Paramètres du projet
-					</h2>
-					<p className="text-sm text-slate-500">
+			<Card>
+				<CardHeader>
+					<CardTitle>Paramètres du projet</CardTitle>
+					<CardDescription>
 						Modifiez les informations générales et la localisation.
-					</p>
-				</div>
-
-				<div className="space-y-6">
-					{/* CHAMP NOM (Géré ici) */}
-					<FormField label="Nom du projet">
+					</CardDescription>
+				</CardHeader>
+				<CardContent
+					className="flex flex-col gap-4">
+					<FormField id="projectName" label="Nom du projet">
 						<Input
+							id="projectName"
 							value={formData.name}
 							onChange={(e) =>
 								setFormData((prev) => ({ ...prev, name: e.target.value }))
@@ -91,29 +98,22 @@ export default function SettingsPage() {
 						/>
 					</FormField>
 
-					{/* CHAMPS LOCALISATION (Réutilisation de ton composant) */}
 					<LocationFields
 						formData={formData}
 						setFormData={setFormData}
-						errors={null} // Tu peux passer tes erreurs de validation ici si besoin
+						errors={null}
 					/>
-				</div>
-
-				<div className="pt-6 border-t flex items-center justify-between gap-4">
-					<p className="text-[11px] text-slate-400 italic">
+				</CardContent>
+				<CardFooter className="full-width flex items-center justify-between gap-4">
+					<Typography variant="xs" italic color="muted">
 						L'IA ne renommera plus ce projet automatiquement après
 						enregistrement.
-					</p>
-					<Button disabled={isUpdating} onClick={handleUpdate}>
-						{isUpdating ? (
-							<Loader2 className="mr-2 h-4 w-4 animate-spin" />
-						) : (
-							<Save className="mr-2 h-4 w-4" />
-						)}
+					</Typography>
+					<Button loading={isUpdating} leftIcon={Save} onClick={handleUpdate}>
 						Enregistrer
 					</Button>
-				</div>
-			</section>
+				</CardFooter>
+			</Card>
 		</div>
 	);
 }

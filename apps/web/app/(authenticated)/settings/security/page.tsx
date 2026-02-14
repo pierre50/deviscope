@@ -4,7 +4,15 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { DangerZoneAction } from "@/components/dashboard/DangerZoneAction";
 import { Button } from "@/components/ui/Button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/Card";
 import { Separator } from "@/components/ui/Separator";
+import { Typography } from "@/components/ui/Typography";
 import { ChangePasswordDialog } from "@/components/user/ChangePasswordDialog";
 import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
@@ -29,17 +37,17 @@ export default function SecuritySettingsPage() {
 
 	return (
 		<div className="space-y-8">
-			<section className="grid gap-6 p-6 border rounded-[var(--radius)] bg-white shadow-sm">
-				<div>
-					<h3 className="text-lg font-bold">Mot de passe</h3>
-					<p className="text-sm text-slate-500">
+			<Card>
+				<CardHeader>
+					<CardTitle>Mot de passe</CardTitle>
+					<CardDescription>
 						Mettez à jour votre mot de passe pour sécuriser votre compte.
-					</p>
-				</div>
-				<div className="flex">
+					</CardDescription>
+				</CardHeader>
+				<CardContent>
 					<ChangePasswordDialog />
-				</div>
-			</section>
+				</CardContent>
+			</Card>
 			<Separator />
 			{userEmail && (
 				<DangerZoneAction

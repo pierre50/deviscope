@@ -22,18 +22,6 @@ export default function SettingsLayout({
 			icon: User,
 			active: pathname === "/settings",
 		},
-		/*{
-			name: "Apparence",
-			href: "/settings/appearance",
-			icon: Palette,
-			active: pathname === "/settings/appearance",
-		},
-		{
-			name: "Notifications",
-			href: "/settings/notifications",
-			icon: Bell,
-			active: pathname === "/settings/notifications",
-		},*/
 		{
 			name: "Facturation",
 			href: "/settings/pricing",
@@ -56,7 +44,7 @@ export default function SettingsLayout({
 				backHref="/dashboard"
 				tabs={tabs}
 				actions={
-					<Button onClick={logout} variant="outline" size="sm">
+					<Button onClick={logout} variant="outline">
 						Déconnexion
 					</Button>
 				}

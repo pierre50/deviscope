@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
+import { Typography } from "@/components/ui/Typography";
 import { useUser } from "@/context/UserContext";
 
 export default function VerifyEmailPage() {
@@ -60,7 +61,7 @@ export default function VerifyEmailPage() {
 
 	return (
 		<div className="flex items-center justify-center min-h-screen">
-			<p className="text-slate-500">Vérification en cours...</p>
+			<Typography>Vérification en cours...</Typography>
 		</div>
 	);
 }

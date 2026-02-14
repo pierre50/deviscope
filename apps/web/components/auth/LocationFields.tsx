@@ -35,7 +35,7 @@ export const LocationFields = ({ formData, setFormData, errors }: any) => {
 
 	return (
 		<div className="grid grid-cols-2 gap-4">
-			<FormField label="Code Postal" error={errors?.zipCode}>
+			<FormField id="zipCode" label="Code Postal" error={errors?.zipCode}>
 				<Input
 					id="zipCode"
 					maxLength={5}
@@ -47,8 +47,9 @@ export const LocationFields = ({ formData, setFormData, errors }: any) => {
 				/>
 			</FormField>
 
-			<FormField label="Département">
+			<FormField id="country" label="Département">
 				<Input
+					id="country"
 					readOnly
 					placeholder="Auto-complété"
 					value={formData.region}

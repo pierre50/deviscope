@@ -3,7 +3,7 @@
 import type React from "react";
 import { NavHeader } from "@/components/ui/NavHeader";
 
-export default function SettingsLayout({
+export default function SupportLayout({
 	children,
 }: {
 	children: React.ReactNode;

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { UpgradeModal } from "@/components/pricing/UpgradeModal";
 import { Button } from "@/components/ui/Button";
+import { Typography } from "@/components/ui/Typography";
 import { useProject } from "@/context/project/ProjectProvider";
 import { useUser } from "@/context/UserContext";
 import { cn } from "@/lib/utils";
@@ -135,25 +136,25 @@ export const AnalyzeButton = ({ preventStartAnalyze }: AnalyzeButtonProps) => {
 				{isError ? (
 					<div className="flex items-center gap-2 text-rose-600 animate-in fade-in slide-in-from-top-1">
 						<AlertCircle className="h-3 w-3" />
-						<p className="text-[9px] sm:text-[10px] uppercase font-black tracking-widest text-center">
+						<Typography className="text-center">
 							L'analyse a échoué. Veuillez réessayer.
-						</p>
+						</Typography>
 					</div>
 				) : isAnalyzing ? (
 					<div className="flex items-center gap-2 animate-in fade-in slide-in-from-bottom-1">
 						<span className="flex h-1 w-1 rounded-full bg-blue-500 animate-pulse" />
-						<p className="text-[9px] sm:text-[10px] text-blue-600 uppercase font-black tracking-[0.1em] sm:tracking-widest text-center">
+						<Typography color="primary" className="text-center">
 							{currentStatusLabel}
-						</p>
+						</Typography>
 					</div>
 				) : (
-					<p className="text-[9px] sm:text-[10px] text-slate-400 uppercase font-bold tracking-widest text-center px-4">
+					<Typography className="text-center" color="muted">
 						{!profile
 							? "Inscrivez-vous pour votre expertise gratuite"
 							: !canCreateAnalysis
 								? "Passez Pro pour débloquer les analyses"
 								: "Prêt pour l'analyse détaillée"}
-					</p>
+					</Typography>
 				)}
 			</div>
 

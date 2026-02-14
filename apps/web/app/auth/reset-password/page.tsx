@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
+import { FormField } from "@/components/ui/FormField";
 import { Label } from "@/components/ui/Label";
 import { PasswordInput } from "@/components/ui/PasswordInput";
+import { Typography } from "@/components/ui/Typography";
 import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 
@@ -80,13 +82,11 @@ export default function ResetPasswordPage() {
 					<div className="mx-auto w-12 h-12 bg-green-50 rounded-full flex items-center justify-center">
 						<CheckCircle2 className="w-8 h-8 text-green-500" />
 					</div>
-					<h1 className="text-2xl font-bold text-slate-900">
-						Mot de passe mis à jour !
-					</h1>
-					<p className="text-slate-500">
+					<Typography variant="h1">Mot de passe mis à jour !</Typography>
+					<Typography variant="p">
 						Votre nouveau mot de passe est prêt. Redirection vers la page de
 						connexion...
-					</p>
+					</Typography>
 				</div>
 			</div>
 		);
@@ -99,10 +99,8 @@ export default function ResetPasswordPage() {
 					<div className="mx-auto w-12 h-12 bg-red-50 rounded-full flex items-center justify-center">
 						<div className="w-6 h-6 text-red-500">❌</div>
 					</div>
-					<h1 className="text-2xl font-bold text-slate-900">
-						Lien expiré ou invalide
-					</h1>
-					<p className="text-slate-600">{error}</p>
+					<Typography variant="h1">Lien expiré ou invalide</Typography>
+					<Typography variant="p">{error}</Typography>
 					<Button onClick={() => router.push("/login")} fullWidth>
 						Retour à la connexion
 					</Button>
@@ -115,12 +113,10 @@ export default function ResetPasswordPage() {
 		<div className="flex items-center justify-center min-h-screen bg-[#f8f9fa] px-4">
 			<div className="w-full max-w-md p-8 bg-white rounded-[var(--radius)] border border-slate-100 shadow-xl shadow-slate-200/50 space-y-6 animate-in slide-in-from-bottom-4 duration-500">
 				<div className="text-center space-y-2">
-					<h1 className="text-3xl font-bold tracking-tight text-slate-900">
-						Nouveau mot de passe
-					</h1>
-					<p className="text-sm text-slate-500">
+					<Typography variant="h1">Nouveau mot de passe</Typography>
+					<Typography variant="p">
 						Choisissez un mot de passe sécurisé pour votre compte Deviscope.
-					</p>
+					</Typography>
 				</div>
 
 				{!token && (
@@ -132,22 +128,20 @@ export default function ResetPasswordPage() {
 
 				<form onSubmit={handleReset} className="space-y-4">
 					<div className="space-y-2">
-						<Label htmlFor="password font-semibold text-slate-700">
-							Nouveau mot de passe
-						</Label>
-						<PasswordInput
-							id="password"
-							placeholder="Minimum 6 caractères"
-							required
-							value={password}
-							onChange={(e) => setPassword(e.target.value)}
-							className="py-6 rounded-[var(--radius)]"
-						/>
+						<FormField id="password" label="Nouveau mot de passe">
+							<PasswordInput
+								id="password"
+								placeholder="Minimum 6 caractères"
+								required
+								value={password}
+								onChange={(e) => setPassword(e.target.value)}
+								className="py-6 rounded-[var(--radius)]"
+							/>
+						</FormField>
 					</div>
 
 					<Button
 						type="submit"
-						size="lg"
 						fullWidth
 						loading={loading}
 						disabled={password.length < 6 || !token}

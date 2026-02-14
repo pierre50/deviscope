@@ -1,5 +1,6 @@
 "use client";
 
+import { Card } from "@/components/ui/Card";
 import { useUser } from "@/context/UserContext";
 import { ChatContent } from "./components/ChatContent";
 import { ChatHeader } from "./components/ChatHeader";
@@ -20,10 +21,10 @@ export const ConversationalFormContent = ({
 	useInitChat();
 
 	return (
-		<div className="flex flex-col w-full bg-white overflow-hidden border rounded-[var(--radius)] shadow-xl">
+		<Card className="overflow-hidden flex flex-col">
 			{!profile && <ChatHeader />}
 			<ChatContent preventStartAnalyze={preventStartAnalyze} />
 			<ChatInput />
-		</div>
+		</Card>
 	);
 };

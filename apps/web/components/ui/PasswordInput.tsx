@@ -25,7 +25,6 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
 				<Button
 					type="button"
 					variant="ghost"
-					size="sm"
 					className={cn(
 						"absolute right-0 top-1/2 -translate-y-1/2 h-8 px-3 hover:bg-transparent transition-colors",
 						error ? "text-red-500" : "text-muted-foreground",

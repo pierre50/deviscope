@@ -9,6 +9,8 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
+  --body-text: 217 33% 17%;
+
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
@@ -80,9 +82,9 @@
 
     /* ----------------- Couleurs secondaires ----------------- */
     /* On utilise un Slate beaucoup plus froid */
-    --secondary: 215 28% 17%;           
+    --secondary: 222 47% 11%; 
     --secondary-foreground: 210 40% 98%;
-
+    
     /* ----------------- Muted (Pour le côté moins fade) ----------------- */
     --muted: 215 20% 90%;
     --muted-foreground: 215 16% 47%;
@@ -196,8 +198,10 @@
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
+body {
+    @apply text-sm leading-relaxed antialiased bg-background;
+    color: hsl(var(--body-text));
+        font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   html {
     scroll-behavior: smooth;

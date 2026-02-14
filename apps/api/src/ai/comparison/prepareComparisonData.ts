@@ -64,7 +64,7 @@ export function buildComparisonTable(
 	allPostes.forEach((poste) => {
 		if (poste === "TOTAL TTC") {
 			// Ligne total
-			const row: any = { poste: "💰 TOTAL TTC" };
+			const row: any = { poste: "TOTAL TTC" };
 
 			preparedQuotes.forEach((q) => {
 				row[q.entreprise] = `${q.totalTtc.toFixed(2)} €`;
@@ -221,8 +221,8 @@ export function preGenerateComparisonData(quotes: ProjectAnalysis[]) {
 				type: "conformite",
 				gravite: "haute",
 				devisConcerne: name,
-				description: `⚠️ SANTÉ LÉGALE CRITIQUE : ${legal.lastProcedureType || "Problème BODACC"}`,
-				recommandation: "❌ À ÉVITER - Risque de défaillance entreprise.",
+				description: `SANTÉ LÉGALE CRITIQUE : ${legal.lastProcedureType || "Problème BODACC"}`,
+				recommandation: "À ÉVITER - Risque de défaillance entreprise.",
 			});
 		}
 

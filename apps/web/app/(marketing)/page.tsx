@@ -1,23 +1,18 @@
 "use client";
 
 import { FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
-import {
-	AlertCircle,
-	BarChart3,
-	CheckCircle2,
-	Lock,
-	Search,
-	ShieldCheck,
-} from "lucide-react";
+import { BarChart3, Lock, Search, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { ConversationalForm } from "@/components/dashboard/conversationalForm/ConversationalForm";
-import { FeatureCard } from "@/components/pricing/FeatureCard";
 import { SubscriptionPlanCard } from "@/components/pricing/SubscriptionPlanCard";
 import { Button } from "@/components/ui/Button";
+import { Card, CardContent, CardHeader } from "@/components/ui/Card";
+import { List } from "@/components/ui/List";
+import { Typography } from "@/components/ui/Typography";
 import { useProject } from "@/context/project/ProjectProvider";
 
-export default function LandingPage() {
+export default function MarketingPage() {
 	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 	const { project } = useProject();
 	const zipCode =
@@ -31,7 +26,7 @@ export default function LandingPage() {
 				<div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
 					{/* COLONNE GAUCHE : Texte & Accroche */}
 					<div className="text-left space-y-6 animate-in fade-in slide-in-from-left-4 duration-1000">
-						<h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.1]">
+						<h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-slate-800 leading-[1.1]">
 							Ne signez plus vos devis <br />
 							<span className="text-primary italic">sans vérification.</span>
 						</h1>
@@ -41,7 +36,7 @@ export default function LandingPage() {
 						</p>
 
 						{/* Trust signals */}
-						<div className="flex flex-col gap-3 pt-4 text-sm font-medium text-slate-600">
+						<div className="flex flex-col gap-3 pt-4 text-sm font-medium text-slate-800">
 							<span className="flex items-center gap-2">
 								<Lock size={16} className="text-primary" />
 								Données chiffrées et sécurisées
@@ -66,204 +61,98 @@ export default function LandingPage() {
 			{/* BLOCK 2 : FEATURES */}
 			<section id="features" className="py-24 bg-white px-6 scroll-mt-20">
 				<div className="max-w-6xl mx-auto">
-					<div className="text-center mb-16 space-y-2">
-						<h2 className="text-3xl font-bold tracking-tight text-slate-900">
-							L'expertise Deviscope à votre service
-						</h2>
-						<p className="text-muted-foreground text-lg">
-							La puissance de l'IA pour protéger votre budget et votre sérénité.
-						</p>
+					<div className="text-center mb-20 space-y-4">
+						<Typography variant="h2">
+							L'audit le plus complet du marché
+						</Typography>
+						<Typography variant="p" className="max-w-2xl mx-auto">
+							Là où les autres survolent, nous analysons 15 points de contrôle
+							critiques pour sécuriser votre projet de rénovation.
+						</Typography>
 					</div>
 
-					<div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-						<FeatureCard
-							icon={<Search className="text-blue-600" />}
-							title="Vérification SIREN"
-							description="Nous vérifions instantanément la santé légale et les assurances de vos prestataires."
-						/>
-						<FeatureCard
-							icon={<BarChart3 className="text-emerald-600" />}
-							title="Analyse des Prix"
-							description="Notre base de données compare chaque ligne de votre devis aux prix réels du marché."
-						/>
-						<FeatureCard
-							icon={<ShieldCheck className="text-orange-600" />}
-							title="Détection d'Anomalies"
-							description="Frais cachés, TVA erronée ou mentions manquantes : rien ne nous échappe."
-						/>
-					</div>
-				</div>
-			</section>
+					<div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+						{/* GROUPE 1 : FIABILITÉ */}
+						<Card variant="muted">
+							<CardHeader>
+								<div className="h-12 w-12 rounded-xl bg-blue-100 flex items-center justify-center">
+									<Search className="text-blue-600 h-6 w-6" />
+								</div>
+							</CardHeader>
 
-			{/* BLOCK 2.5 : DÉTAILS DES CONTRÔLES */}
-			<section className="py-24 bg-gradient-to-b from-blue-50 to-slate-50 px-6">
-				<div className="max-w-6xl mx-auto">
-					<div className="text-center mb-16 space-y-2">
-						<h2 className="text-3xl font-bold tracking-tight text-slate-900">
-							Contrôles automatisés de vos devis
-						</h2>
-						<p className="text-muted-foreground text-lg">
-							Chaque analyse inclut une batterie de 15+ vérifications pour
-							sécuriser votre achat.
-						</p>
-					</div>
+							<CardContent>
+								<Typography variant="h3" className="mb-3">
+									Fiabilité de l'Artisan
+								</Typography>
+								<Typography variant="p" className="mb-6">
+									Assurez-vous que l'entreprise est solide avant de verser le
+									premier acompte.
+								</Typography>
+								<List
+									variant="checkCircle"
+									items={[
+										"Identité SIRET/INSEE",
+										"Santé financière (BODACC)",
+										"Historique et pattern de risque",
+										"Certification RGE",
+									]}
+								/>
+							</CardContent>
+						</Card>
 
-					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-						{/* SIREN/SIRET */}
-						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-							<div className="flex items-start gap-3 mb-3">
-								<CheckCircle2 className="h-5 w-5 text-emerald-500 mt-0.5 flex-shrink-0" />
-								<h3 className="font-bold text-slate-900">
-									Vérification SIREN/SIRET
-								</h3>
-							</div>
-							<p className="text-sm text-slate-600">
-								Confirmation de l'existence et de l'identité légale de
-								l'entreprise via INSEE.
-							</p>
-						</div>
+						{/* GROUPE 2 : PRIX */}
+						<Card>
+							<CardHeader>
+								<div className="h-12 w-12 rounded-xl bg-emerald-100 flex items-center justify-center">
+									<BarChart3 className="text-emerald-600 h-6 w-6" />
+								</div>
+							</CardHeader>
+							<CardContent>
+								<Typography variant="h3" className="mb-3">
+									Justesse des Prix
+								</Typography>
+								<Typography variant="p" className="mb-6">
+									Ne payez plus jamais "le prix fort". Nous décortiquons chaque
+									euro.
+								</Typography>
+								<List
+									variant="checkCircle"
+									items={[
+										"Analyse comparative du marché",
+										"Détail matériaux & main d'œuvre",
+										"Qualité des gammes choisies",
+										"Cohérence avec votre estimation",
+									]}
+								/>
+							</CardContent>
+						</Card>
 
-						{/* BODACC */}
-						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-							<div className="flex items-start gap-3 mb-3">
-								<AlertCircle className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
-								<h3 className="font-bold text-slate-900">
-									Santé Légale (BODACC)
-								</h3>
-							</div>
-							<p className="text-sm text-slate-600">
-								Détection des redressements, liquidations et procédures
-								collectives en cours.
-							</p>
-						</div>
-
-						{/* HISTORIQUE BODACC */}
-						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-							<div className="flex items-start gap-3 mb-3">
-								<AlertCircle className="h-5 w-5 text-orange-500 mt-0.5 flex-shrink-0" />
-								<h3 className="font-bold text-slate-900">Historique Légal</h3>
-							</div>
-							<p className="text-sm text-slate-600">
-								Analyse de l'historique complet : récidives, pattern de risque,
-								stabilité.
-							</p>
-						</div>
-
-						{/* RGE */}
-						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-							<div className="flex items-start gap-3 mb-3">
-								<CheckCircle2 className="h-5 w-5 text-emerald-500 mt-0.5 flex-shrink-0" />
-								<h3 className="font-bold text-slate-900">Certification RGE</h3>
-							</div>
-							<p className="text-sm text-slate-600">
-								Vérification de la certification environnementale pour les
-								rénovations énergétiques.
-							</p>
-						</div>
-
-						{/* ASSURANCE DÉCENNALE */}
-						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-							<div className="flex items-start gap-3 mb-3">
-								<ShieldCheck className="h-5 w-5 text-blue-500 mt-0.5 flex-shrink-0" />
-								<h3 className="font-bold text-slate-900">
-									Assurance Décennale
-								</h3>
-							</div>
-							<p className="text-sm text-slate-600">
-								Détection des mentions d'assurance professionnelle et couverture
-								légale.
-							</p>
-						</div>
-
-						{/* ANALYSE TECHNIQUE */}
-						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-							<div className="flex items-start gap-3 mb-3">
-								<BarChart3 className="h-5 w-5 text-emerald-600 mt-0.5 flex-shrink-0" />
-								<h3 className="font-bold text-slate-900">Analyse de Prix</h3>
-							</div>
-							<p className="text-sm text-slate-600">
-								Comparaison avec les prix du marché, détection des tarifs
-								anormaux ou suspects.
-							</p>
-						</div>
-
-						{/* POSTES DÉTAILLÉS */}
-						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-							<div className="flex items-start gap-3 mb-3">
-								<CheckCircle2 className="h-5 w-5 text-emerald-500 mt-0.5 flex-shrink-0" />
-								<h3 className="font-bold text-slate-900">Détail des Postes</h3>
-							</div>
-							<p className="text-sm text-slate-600">
-								Extraction et analyse ligne par ligne : matériaux, quantités,
-								prix unitaires.
-							</p>
-						</div>
-
-						{/* TVA & TAXES */}
-						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-							<div className="flex items-start gap-3 mb-3">
-								<AlertCircle className="h-5 w-5 text-orange-500 mt-0.5 flex-shrink-0" />
-								<h3 className="font-bold text-slate-900">Vérification TVA</h3>
-							</div>
-							<p className="text-sm text-slate-600">
-								Contrôle des taux TVA appliqués, détection des erreurs de
-								calcul.
-							</p>
-						</div>
-
-						{/* MENTIONS LÉGALES */}
-						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-							<div className="flex items-start gap-3 mb-3">
-								<AlertCircle className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
-								<h3 className="font-bold text-slate-900">Mentions Légales</h3>
-							</div>
-							<p className="text-sm text-slate-600">
-								Vérification des délais de rétractation, conditions de paiement
-								et garanties.
-							</p>
-						</div>
-
-						{/* QUALITÉ MATÉRIAUX */}
-						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-							<div className="flex items-start gap-3 mb-3">
-								<CheckCircle2 className="h-5 w-5 text-emerald-500 mt-0.5 flex-shrink-0" />
-								<h3 className="font-bold text-slate-900">
-									Qualité des Matériaux
-								</h3>
-							</div>
-							<p className="text-sm text-slate-600">
-								Évaluation de la gamme des matériaux : entrée, standard ou haut
-								de gamme.
-							</p>
-						</div>
-
-						{/* COMPARAISON SIMULATION */}
-						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-							<div className="flex items-start gap-3 mb-3">
-								<BarChart3 className="h-5 w-5 text-emerald-600 mt-0.5 flex-shrink-0" />
-								<h3 className="font-bold text-slate-900">
-									Comparaison Simulation
-								</h3>
-							</div>
-							<p className="text-sm text-slate-600">
-								Si simulation créée : vérification de la cohérence avec votre
-								projet initial.
-							</p>
-						</div>
-
-						{/* SCORE GLOBAL */}
-						<div className="bg-white p-6 rounded-[var(--radius)] border border-slate-200 shadow-sm hover:shadow-md transition-shadow lg:col-span-3 lg:max-w-sm lg:mx-auto">
-							<div className="flex items-start gap-3 mb-3">
-								<ShieldCheck className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-								<h3 className="font-bold text-slate-900">
-									Score Final (0-100)
-								</h3>
-							</div>
-							<p className="text-sm text-slate-600">
-								Synthèse de tous les contrôles en un score actionnable +
-								recommandation d'expert.
-							</p>
-						</div>
+						{/* GROUPE 3 : CONFORMITÉ */}
+						<Card variant="muted">
+							<CardHeader>
+								<div className="h-12 w-12 rounded-xl bg-orange-100 flex items-center justify-center">
+									<ShieldCheck className="text-orange-600 h-6 w-6" />
+								</div>
+							</CardHeader>
+							<CardContent>
+								<Typography variant="h3" className="mb-3">
+									Conformité Légale
+								</Typography>
+								<Typography variant="p" className="mb-6">
+									Le diable est dans les détails. On vérifie les petites lignes
+									pour vous.
+								</Typography>
+								<List
+									variant="checkCircle"
+									items={[
+										"Assurance Décennale active",
+										"Taux de TVA applicables",
+										"Délais et conditions de paiement",
+										"Mentions obligatoires",
+									]}
+								/>
+							</CardContent>
+						</Card>
 					</div>
 				</div>
 			</section>
@@ -275,13 +164,11 @@ export default function LandingPage() {
 			>
 				<div className="max-w-6xl mx-auto">
 					<div className="text-center mb-16 space-y-4">
-						<h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900">
-							Commencez gratuitement
-						</h2>
-						<p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+						<Typography variant="h2">Commencez gratuitement</Typography>
+						<Typography variant="p" className="max-w-2xl mx-auto">
 							Testez la puissance de l'IA pour analyser vos devis et simuler vos
 							projets. Aucune carte bancaire requise.
-						</p>
+						</Typography>
 					</div>
 
 					<div className="max-w-2xl mx-auto">
@@ -305,10 +192,10 @@ export default function LandingPage() {
 						{/* Plan Pro - Petit badge "Plus tard" */}
 						{SUBSCRIPTION_PLANS.length > 0 && (
 							<div className="mt-12 pt-12 border-t border-slate-200">
-								<p className="text-center text-sm text-muted-foreground mb-6">
+								<Typography variant="p" className="text-center mb-6">
 									Besoin de plus ? Découvrez nos offres premium pour les
 									professionnels.
-								</p>
+								</Typography>
 								<div className="grid grid-cols-1 gap-8">
 									{SUBSCRIPTION_PLANS.map((plan) => (
 										<SubscriptionPlanCard
@@ -338,7 +225,6 @@ export default function LandingPage() {
 						directement depuis le chat.
 					</p>
 					<Button
-						size="lg"
 						className="h-14 px-10 text-lg font-bold transition-all hover:scale-105"
 						onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
 					>

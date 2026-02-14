@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/Badge";
+import { Typography } from "@/components/ui/Typography";
 import { AnalysisHeaderCard } from "../../AnalysisHeaderCard";
 import type {
 	DevisDetailedAnalysis,
@@ -8,7 +9,7 @@ import type {
 } from "../ComparisonDetail.types";
 
 interface ComparisonDetailHeaderProps {
-	classementFinal: FinalRanking[]; // C'est un tableau de rankings
+	classementFinal: FinalRanking[];
 	analyseParDevis: DevisDetailedAnalysis[];
 }
 
@@ -26,9 +27,9 @@ export function ComparisonDetailHeader({
 			scoreLabel="Meilleur Score"
 			scoreBottomDetail={
 				topDevis && (
-					<p className="text-sm font-bold text-primary truncate max-w-[140px]">
+					<Typography color="primary" bold truncate className="max-w-[140px]">
 						{topDevis.devis}
-					</p>
+					</Typography>
 				)
 			}
 			badges={

@@ -35,7 +35,6 @@ export function AuthForm({
 
 			<Button
 				variant="ghost"
-				size="sm"
 				fullWidth
 				onClick={() => setMode(mode === "login" ? "signup" : "login")}
 			>

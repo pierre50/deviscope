@@ -1,4 +1,4 @@
-import { Label } from "@/components/ui/Label";
+import { Typography } from "@/components/ui/Typography";
 import { cn } from "@/lib/utils";
 
 interface FormFieldProps {
@@ -6,6 +6,9 @@ interface FormFieldProps {
 	error?: string | null;
 	children: React.ReactNode;
 	className?: string;
+	helper?: string;
+	id: string;
+	action?: React.ReactNode;
 }
 
 export function FormField({
@@ -13,27 +16,41 @@ export function FormField({
 	error,
 	children,
 	className,
+	helper,
+	id,
+	action,
 }: FormFieldProps) {
 	return (
-		<div className={cn("space-y-1.5 w-full", className)}>
-			{label && (
-				<Label
-					className={cn(
-						"text-xs font-semibold text-slate-700",
-						error && "text-red-500",
+		<div className={cn("space-y-2 w-full", className)}>
+			{(label || action) && (
+				<div className="flex justify-between items-center">
+					{label && (
+						<label htmlFor={id}>
+							<Typography
+								variant="p"
+								bold
+								color={error ? "error" : "default"}
+							>
+								{label}
+							</Typography>
+						</label>
 					)}
-				>
-					{label}
-				</Label>
+					{action}
+				</div>
 			)}
 
-			{/* Ici on injecte l'Input ou le PasswordInput */}
-			{children}
+			<div className="relative">{children}</div>
+
+			{helper && !error && (
+				<Typography variant="xs" color="muted">
+					{helper}
+				</Typography>
+			)}
 
 			{error && (
-				<p className="text-[10px] text-red-500 font-medium animate-in fade-in slide-in-from-top-1">
+				<Typography variant="xs" color="error">
 					{error}
-				</p>
+				</Typography>
 			)}
 		</div>
 	);

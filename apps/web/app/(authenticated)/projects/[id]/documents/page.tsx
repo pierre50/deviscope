@@ -5,7 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { DocumentGrid } from "@/components/dashboard/DocumentGrid";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Input } from "@/components/ui/Input";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { useProject } from "@/context/project/ProjectProvider";
 
 export default function ProjectDocumentsPage() {
@@ -29,20 +29,13 @@ export default function ProjectDocumentsPage() {
 
 	return (
 		<div className="max-w-7xl mx-auto space-y-8">
-			{/* BARRE D'OUTILS / FILTRES */}
-			<div className="flex flex-col md:flex-row gap-4 bg-white p-4 rounded-[var(--radius)] shadow-sm border border-slate-100">
-				<div className="relative flex-1">
-					<Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-					<Input
-						placeholder="Rechercher un document..."
-						className="pl-10 bg-slate-50 border-none rounded-[var(--radius)]"
-						value={searchTerm}
-						onChange={(e) => setSearchTerm(e.target.value)}
-					/>
-				</div>
-			</div>
+			<SearchInput
+				placeholder="Rechercher un document..."
+				value={searchTerm}
+				onChange={(e) => setSearchTerm(e.target.value)}
+				onClear={() => setSearchTerm("")}
+			/>
 
-			{/* CONTENU PRINCIPAL */}
 			{filteredFiles.length > 0 ? (
 				<div className="grid grid-cols-1">
 					<DocumentGrid

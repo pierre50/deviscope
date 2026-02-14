@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/Input";
 
 export const IdentityFields = ({ formData, setFormData, errors }: any) => (
 	<div className="grid grid-cols-2 gap-4">
-		<FormField label="Prénom" error={errors?.firstName}>
+		<FormField id="firstName" label="Prénom" error={errors?.firstName}>
 			<Input
 				id="firstName"
 				value={formData.firstName}
@@ -14,7 +14,7 @@ export const IdentityFields = ({ formData, setFormData, errors }: any) => (
 			/>
 		</FormField>
 
-		<FormField label="Nom" error={errors?.lastName}>
+		<FormField id="lastName" label="Nom" error={errors?.lastName}>
 			<Input
 				id="lastName"
 				value={formData.lastName}

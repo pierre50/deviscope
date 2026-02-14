@@ -32,9 +32,8 @@ export function ConfidenceBadge({
 	return (
 		<Badge
 			variant="glass"
-			size="xs"
 			className={cn(
-				"gap-1.5 py-1 px-2 bg-black/40 border-white/10 backdrop-blur-sm",
+				"gap-1.5 bg-black/40 border-white/10 backdrop-blur-sm",
 				className,
 			)}
 		>

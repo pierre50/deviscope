@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import { Typography } from "../ui/Typography";
 
 interface PublicLayoutProps {
 	children: React.ReactNode;
@@ -50,8 +51,7 @@ export function PublicLayout({
 			{showBackButton && (
 				<header className={cn("py-6", paddingClass)}>
 					<Link href={backButtonHref}>
-						<Button variant="ghost" size="sm">
-							<ArrowLeft />
+						<Button leftIcon={ArrowLeft} variant="ghost">
 							{backButtonText}
 						</Button>
 					</Link>
@@ -67,13 +67,15 @@ export function PublicLayout({
 					"pb-8",
 				)}
 			>
-				<div className="w-full max-w-xl">{children}</div>
+				<div className="w-full max-w-2xl">{children}</div>
 			</main>
 
 			{/* Footer */}
 			{showFooter && (
 				<footer className={cn("py-6 text-center", paddingClass)}>
-					<p className="text-xs text-slate-400 font-medium">{footerText}</p>
+					<Typography variant="xs" color="muted">
+						{footerText}
+					</Typography>
 				</footer>
 			)}
 		</div>

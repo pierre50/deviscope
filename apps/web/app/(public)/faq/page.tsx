@@ -1,7 +1,8 @@
 "use client";
 
 import { APP_CONFIG, FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
-import { Search } from "lucide-react";
+import { Search, SearchX } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import {
 	Accordion,
@@ -9,13 +10,17 @@ import {
 	AccordionItem,
 	AccordionTrigger,
 } from "@/components/ui/Accordion";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Input } from "@/components/ui/Input";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { Typography } from "@/components/ui/Typography";
 
 const faqCategories = [
 	{
 		id: "getting-started",
 		title: "Démarrer",
-		icon: "🚀",
 		questions: [
 			{
 				id: "create-project",
@@ -41,7 +46,6 @@ const faqCategories = [
 	{
 		id: "documents",
 		title: "Documents & Gestion",
-		icon: "📄",
 		questions: [
 			{
 				id: "file-limits",
@@ -71,7 +75,6 @@ const faqCategories = [
 	{
 		id: "limits-plans",
 		title: "Limites & Plans",
-		icon: "⭐",
 		questions: [
 			{
 				id: "free-limit",
@@ -94,7 +97,6 @@ const faqCategories = [
 	{
 		id: "account-security",
 		title: "Compte & Sécurité",
-		icon: "🔐",
 		questions: [
 			{
 				id: "change-email",
@@ -124,7 +126,6 @@ const faqCategories = [
 	{
 		id: "technical",
 		title: "Questions Techniques",
-		icon: "⚙️",
 		questions: [
 			{
 				id: "localization-confirm",
@@ -150,7 +151,6 @@ const faqCategories = [
 	{
 		id: "billing-support",
 		title: "Facturation & Support",
-		icon: "💳",
 		questions: [
 			{
 				id: "download-invoices",
@@ -168,7 +168,6 @@ const faqCategories = [
 	APP_CONFIG.IS_BETA && {
 		id: "beta-status",
 		title: "À propos",
-		icon: "ℹ️",
 		questions: [
 			{
 				id: "is-beta",
@@ -189,7 +188,6 @@ const faqCategories = [
 export default function FAQPage() {
 	const [searchQuery, setSearchQuery] = useState("");
 
-	// Filter based on search
 	const filteredCategories = faqCategories
 		.filter(Boolean)
 		.map((cat) => ({
@@ -205,106 +203,103 @@ export default function FAQPage() {
 	const hasResults = filteredCategories.length > 0;
 
 	return (
-		<div className="min-h-screen bg-slate-50/50 py-12 px-6 scroll-mt-20">
-			<div className="max-w-3xl mx-auto space-y-12">
-				{/* Header */}
-				<div className="text-center space-y-4">
-					<h1 className="text-4xl font-extrabold tracking-tight text-slate-900">
-						Questions Fréquentes
-					</h1>
-					<p className="text-muted-foreground text-lg">
-						Trouvez les réponses à vos questions sur Deviscope.
-					</p>
-				</div>
+		<div className="space-y-12">
+			{/* Header */}
+			<div className="text-center space-y-4">
+				<Typography variant="h1">Questions Fréquentes</Typography>
+				<Typography variant="p" color="muted">
+					Trouvez les réponses à vos questions sur Deviscope.
+				</Typography>
+			</div>
 
-				{/* Search Bar */}
-				<div className="relative">
-					<Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 h-5 w-5" />
-					<Input
-						placeholder="Recherchez une question..."
-						value={searchQuery}
-						onChange={(e) => setSearchQuery(e.target.value)}
-						className="pl-12 py-6 text-base rounded-[var(--radius)] border-slate-200"
-					/>
-				</div>
+			{/* Search Bar */}
+			<SearchInput
+				placeholder="Recherchez une question..."
+				value={searchQuery}
+				onChange={(e) => setSearchQuery(e.target.value)}
+				onClear={() => setSearchQuery("")}
+			/>
 
-				{/* FAQ Content */}
-				{hasResults ? (
-					<div className="space-y-8">
-						{filteredCategories.map((category) => (
-							<div key={category.id} className="space-y-4">
-								<div className="flex items-center gap-3 mb-4">
-									<span className="text-2xl">{category.icon}</span>
-									<h2 className="text-2xl font-bold text-slate-900">
-										{category.title}
-									</h2>
-									<span className="ml-auto text-sm text-slate-500 font-medium">
-										{category.questions.length} question
-										{category.questions.length > 1 ? "s" : ""}
-									</span>
-								</div>
-
-								<div className="bg-white border border-slate-200 rounded-[var(--radius)] shadow-sm overflow-hidden">
-									<Accordion type="single" collapsible>
-										{category.questions.map((question, index) => (
-											<AccordionItem
-												key={question.id}
-												value={question.id}
-												className={
-													index !== category.questions.length - 1
-														? "border-b"
-														: ""
-												}
-											>
-												<AccordionTrigger className="px-6 py-4 hover:bg-slate-50 transition-colors">
-													<span className="text-left font-semibold text-slate-900">
-														{question.question}
-													</span>
-												</AccordionTrigger>
-												<AccordionContent className="px-6 py-4 bg-slate-50/50 text-slate-700 leading-relaxed">
-													{question.answer}
-												</AccordionContent>
-											</AccordionItem>
-										))}
-									</Accordion>
-								</div>
+			{hasResults ? (
+				<div className="space-y-8">
+					{filteredCategories.map((category) => (
+						<div key={category.id} className="space-y-4">
+							{/* Category Header */}
+							<div className="flex items-center gap-3">
+								<Typography variant="h2">{category.title}</Typography>
+								<Typography
+									variant="xs"
+									color="muted"
+									className="ml-auto font-medium"
+								>
+									{category.questions.length} question
+									{category.questions.length > 1 ? "s" : ""}
+								</Typography>
 							</div>
-						))}
-					</div>
-				) : (
-					<div className="text-center py-12 bg-white rounded-[var(--radius)] border border-slate-200">
-						<p className="text-slate-500 font-medium">
+
+							{/* Accordion */}
+							<Card>
+								<Accordion type="single" collapsible>
+									{category.questions.map((question, index) => (
+										<AccordionItem
+											key={question.id}
+											value={question.id}
+											className={
+												index !== category.questions.length - 1
+													? "border-b"
+													: ""
+											}
+										>
+											<AccordionTrigger className="px-6 py-4 hover:bg-slate-50 transition-colors">
+												<Typography variant="p" bold>
+													{question.question}
+												</Typography>
+											</AccordionTrigger>
+											<AccordionContent className="px-6 pb-4 bg-slate-50/50">
+												<Typography variant="p">{question.answer}</Typography>
+											</AccordionContent>
+										</AccordionItem>
+									))}
+								</Accordion>
+							</Card>
+						</div>
+					))}
+				</div>
+			) : (
+				<EmptyState
+					title={
+						<>
 							Aucun résultat pour "
-							<span className="font-bold">{searchQuery}</span>"
-						</p>
-						<p className="text-sm text-slate-400 mt-2">
+							<span className="text-slate-800">{searchQuery}</span>"
+						</>
+					}
+					description={
+						<>
 							Essayez une autre recherche ou{" "}
-							<a
+							<Link
 								href="/contact"
 								className="text-primary hover:underline font-medium"
 							>
 								contactez-nous
-							</a>
+							</Link>
 							.
-						</p>
-					</div>
-				)}
+						</>
+					}
+					icon={SearchX}
+				/>
+			)}
 
-				{/* CTA Bottom */}
-				<div className="bg-blue-50 border border-blue-200 rounded-[var(--radius)] p-8 text-center">
-					<h3 className="text-lg font-bold text-blue-900 mb-2">
-						Vous n'avez pas trouvé votre réponse ?
-					</h3>
-					<p className="text-blue-800 mb-4">
-						Notre équipe est là pour vous aider.
-					</p>
-					<a
-						href="/contact"
-						className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-[var(--radius)] transition-colors"
-					>
-						Contactez-nous
-					</a>
-				</div>
+			{/* CTA Section */}
+			<div className="bg-blue-50 border border-blue-200 rounded-[var(--radius)] p-8 text-center space-y-4">
+				<Typography variant="h3" className="text-blue-900">
+					Vous n'avez pas trouvé votre réponse ?
+				</Typography>
+				<Typography variant="p" className="text-blue-800">
+					Notre équipe est là pour vous aider.
+				</Typography>
+				<Button asChild variant="default">
+					<Link href="/contact">Contactez-nous</Link>
+				</Button>
 			</div>
 		</div>
 	);

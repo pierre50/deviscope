@@ -3,7 +3,6 @@ import localFont from "next/font/local";
 import { Toaster } from "@/components/ui/Sonner";
 import "./globals.css";
 import { AuthGuard } from "@/components/auth/AuthGuard";
-import ComingSoon from "@/components/public/ComingSoon";
 import { UserProvider } from "@/context/UserContext";
 
 const geistSans = localFont({
@@ -38,7 +37,7 @@ export default function RootLayout({
 				suppressHydrationWarning
 			>
 				{isMaintenance ? (
-					<ComingSoon />
+					<div />
 				) : (
 					<UserProvider>
 						<AuthGuard>{children}</AuthGuard>

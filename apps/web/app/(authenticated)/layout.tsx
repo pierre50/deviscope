@@ -22,6 +22,7 @@ import {
 	SidebarSeparator,
 	SidebarTrigger,
 } from "@/components/ui/Sidebar";
+import { Typography } from "@/components/ui/Typography";
 import { ProjectsProvider } from "@/context/ProjectsContext";
 import { useUser } from "@/context/UserContext";
 
@@ -36,9 +37,9 @@ export default function AuthenticatedLayout({
 		return (
 			<div className="flex h-screen w-full flex-col items-center justify-center bg-slate-50">
 				<Loader2 className="h-10 w-10 animate-spin text-primary" />
-				<p className="mt-4 text-slate-600 font-medium">
+				<Typography color="muted" variant="p" className="mt-4">
 					Préparation de votre espace...
-				</p>
+				</Typography>
 			</div>
 		);
 	}
@@ -68,7 +69,7 @@ export default function AuthenticatedLayout({
 								<NewProjectButton variant="sidebar" />
 								<SidebarSeparator className="my-2" />
 
-								<SidebarGroupLabel className="px-4 text-[10px] uppercase font-semibold text-slate-500">
+								<SidebarGroupLabel className="px-4 text-[10px] uppercase font-semibold text-slate-400">
 									Projets récents
 								</SidebarGroupLabel>
 								<ProjectList />

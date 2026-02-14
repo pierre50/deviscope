@@ -40,7 +40,7 @@ export function CreditPackCard({
 					<p
 						className={cn(
 							"font-bold",
-							isMarketing ? "text-white" : "text-slate-900",
+							isMarketing ? "text-white" : "text-slate-800",
 						)}
 					>
 						{title}

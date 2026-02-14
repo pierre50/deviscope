@@ -43,7 +43,7 @@ export function CircularGauge({
 	const c = config[size];
 
 	// Dynamisme des couleurs
-	const color = value >= 80 ? "emerald" : value >= 60 ? "amber" : "red";
+	const color = value >= 80 ? "emerald" : value >= 60 ? "slate" : "red";
 	const textColor = `text-${color}-500`;
 
 	return (

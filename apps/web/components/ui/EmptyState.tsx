@@ -1,38 +1,48 @@
 "use client";
 
 import type { LucideIcon } from "lucide-react";
+import type React from "react";
 import { cn } from "@/lib/utils";
+import { Card, CardContent } from "./Card";
+import { Typography } from "./Typography";
 
 interface EmptyStateProps {
-	title: string;
-	description: string;
+	title: React.ReactNode;
+	description?: React.ReactNode;
 	icon?: LucideIcon;
 	className?: string;
+	action?: React.ReactNode;
 }
 
 export function EmptyState({
 	title,
 	description,
 	icon: Icon,
-	className,
+	action,
 }: EmptyStateProps) {
 	return (
-		<div
-			className={cn(
-				"flex flex-col items-center justify-center py-12 px-6 text-center",
-				"bg-slate-50/50 rounded-[var(--radius)] border-2 border-dashed border-slate-200",
-				className,
-			)}
-		>
-			{Icon && (
-				<div className="bg-white p-4 rounded-full shadow-sm mb-4 ring-4 ring-slate-50">
-					<Icon className="h-8 w-8 text-slate-300" />
-				</div>
-			)}
-			<h4 className="text-sm font-bold text-slate-800 mb-1">{title}</h4>
-			<p className="text-[11px] text-slate-500 max-w-[200px] leading-relaxed">
-				{description}
-			</p>
-		</div>
+		<Card variant="dashed">
+			<CardContent className="flex flex-col items-center justify-center text-center">
+				{Icon && (
+					<div className="bg-white p-4 rounded-full shadow-sm mb-4 ring-8 ring-slate-50/50">
+						<Icon className="h-8 w-8 text-slate-400" />
+					</div>
+				)}
+
+				<Typography variant="p" bold color="default">
+					{title}
+				</Typography>
+
+				{description && (
+					<div className="mt-2 max-w-[300px]">
+						<Typography variant="xs" color="muted">
+							{description}
+						</Typography>
+					</div>
+				)}
+
+				{action && <div className="mt-6">{action}</div>}
+			</CardContent>
+		</Card>
 	);
 }

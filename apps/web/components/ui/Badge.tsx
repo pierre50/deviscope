@@ -9,23 +9,23 @@ const badgeVariants = cva(
 		variants: {
 			variant: {
 				// Solid - Couleurs franches
-				default:
+				primary:
 					"border-transparent bg-primary text-primary-foreground shadow-sm",
-				secondary: "border-transparent bg-slate-100 text-slate-900",
+				secondary: "border-transparent bg-slate-100 text-slate-800",
 				destructive: "border-transparent bg-red-500 text-white",
 				success: "border-transparent bg-emerald-500 text-white",
-				outline: "border-slate-200 text-slate-600 bg-transparent",
+				outline: "border-slate-200 text-slate-800 bg-transparent",
 
 				// Glass - Couleurs douces / Expertise
 				primaryGlass:
-					"bg-primary/10 border-primary/20 text-primary font-bold uppercase",
+					"bg-primary/10 border-primary/20 text-primary",
 				successGlass:
-					"bg-emerald-500/10 border-emerald-500/20 text-emerald-600 font-bold uppercase",
+					"bg-emerald-500/10 border-emerald-500/20 text-emerald-600",
 				warningGlass:
-					"bg-amber-500/10 border-amber-500/20 text-amber-700 font-bold uppercase",
+					"bg-amber-500/10 border-amber-500/20 text-amber-700",
 				destructiveGlass:
-					"bg-red-500/10 border-red-500/20 text-red-600 font-bold uppercase",
-				glass: "bg-white/10 border-white/20 text-slate-300 backdrop-blur-md",
+					"bg-red-500/10 border-red-500/20 text-red-600",
+				glass: "bg-white/10 border-white/20 text-slate-400 backdrop-blur-md",
 			},
 			shape: {
 				default: "rounded-[var(--radius)]", // Aligné sur tes boutons
@@ -42,7 +42,7 @@ const badgeVariants = cva(
 			},
 		},
 		defaultVariants: {
-			variant: "default",
+			variant: "secondary",
 			size: "default",
 			shape: "default",
 			fullWidth: false,

@@ -6,8 +6,17 @@ import { toast } from "sonner";
 import { IdentityFields } from "@/components/auth/IdentifyFields";
 import { LocationFields } from "@/components/auth/LocationFields";
 import { Button } from "@/components/ui/Button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/Card";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
+import { Typography } from "@/components/ui/Typography";
 import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 
@@ -70,43 +79,40 @@ export default function ProfileSettingsPage() {
 	};
 
 	return (
-		<div className="bg-white border border-slate-100 rounded-[var(--radius)] p-8 shadow-sm scroll-mt-40">
-			<form onSubmit={handleSave} className="space-y-8">
-				<div>
-					<h3 className="text-lg font-bold mb-1 text-slate-900">
-						Informations personnelles
-					</h3>
-					<p className="text-sm text-slate-500 mb-6">
+		<Card className="scroll-mt-40">
+			<form onSubmit={handleSave}>
+				<CardHeader>
+					<CardTitle>Informations personnelles</CardTitle>
+					<CardDescription>
 						Ces informations seront utilisées pour vos devis.
-					</p>
+					</CardDescription>
+				</CardHeader>
 
-					<div className="space-y-6">
-						<IdentityFields formData={formData} setFormData={setFormData} />
-						<LocationFields formData={formData} setFormData={setFormData} />
+				<CardContent className="flex flex-col gap-4">
+					<IdentityFields formData={formData} setFormData={setFormData} />
+					<LocationFields formData={formData} setFormData={setFormData} />
 
-						<FormField label="Email">
-							<Input value={formData.email} readOnly />
-							<p className="text-[11px] text-slate-400 italic mt-1">
-								L'email ne peut pas être modifié pour le moment.
-							</p>
-						</FormField>
+					<FormField id="email" label="Email">
+						<Input id="email" value={formData.email} readOnly />
+						<Typography variant="xs" color="muted" italic>
+							L'email ne peut pas être modifié pour le moment.
+						</Typography>
+					</FormField>
+				</CardContent>
+
+				<CardFooter>
+					<div className="ml-auto">
+						<Button
+							type="submit"
+							loading={isSaving}
+							disabled={!isFormValid || !hasChanged}
+							leftIcon={Save}
+						>
+							Enregistrer les modifications
+						</Button>
 					</div>
-				</div>
-
-				<div className="flex justify-end pt-4 border-t border-slate-50">
-					<Button
-						type="submit"
-						disabled={isSaving || !isFormValid || !hasChanged}
-					>
-						{isSaving ? (
-							<Loader2 className="mr-2 h-4 w-4 animate-spin" />
-						) : (
-							<Save className="mr-2 h-4 w-4" />
-						)}
-						Enregistrer les modifications
-					</Button>
-				</div>
+				</CardFooter>
 			</form>
-		</div>
+		</Card>
 	);
 }

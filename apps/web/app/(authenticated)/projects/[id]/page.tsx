@@ -1,14 +1,12 @@
 "use client";
 
 import {
-	AlertCircle,
 	AlertTriangle,
 	ArrowRight,
 	Building2,
 	Calculator,
 	CheckCircle2,
 	Files,
-	Scale,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -17,7 +15,7 @@ import { ConversationalForm } from "@/components/dashboard/conversationalForm/Co
 import { DocumentGrid } from "@/components/dashboard/DocumentGrid";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
+import { Callout } from "@/components/ui/Callout";
 import {
 	Sheet,
 	SheetContent,
@@ -26,6 +24,7 @@ import {
 	SheetTitle,
 	SheetTrigger,
 } from "@/components/ui/Sheet";
+import { Typography } from "@/components/ui/Typography";
 import { useProject } from "@/context/project/ProjectProvider";
 
 export default function ProjectPage() {
@@ -83,7 +82,7 @@ export default function ProjectPage() {
 		const amount =
 			topDevisData?.totalTtc ??
 			lastComparison?.analyseParDevis?.[0]?.totalTtc ??
-			lastQuoteAnalysis?.data?.rawExtraction?.montantTtc ??
+			lastQuoteAnalysis?.data?.rawExtraction?.totalTtc ??
 			lastSimulation?.chiffrage?.totalTtcProbable ??
 			0;
 
@@ -94,15 +93,7 @@ export default function ProjectPage() {
 	}, [lastComparison, lastQuoteAnalysis, lastSimulation]);
 
 	if (!project) {
-		return (
-			<div className="flex flex-col items-center justify-center h-[calc(100vh-200px)] text-center">
-				<AlertCircle className="h-10 w-10 text-red-500 mb-4" />
-				<h2 className="text-xl font-bold">Projet introuvable</h2>
-				<p className="text-muted-foreground">
-					Ce projet n'existe pas ou vous n'y avez pas accès.
-				</p>
-			</div>
-		);
+		return <></>;
 	}
 
 	return (
@@ -114,22 +105,38 @@ export default function ProjectPage() {
 
 			<div className="lg:col-span-4 flex flex-col gap-4 lg:pr-2 order-last">
 				{/* 1. CHIFFRE CLÉ (Header de l'expertise) */}
-				<Card className="border-primary/20 shadow-md bg-white rounded-[var(--radius)] overflow-hidden">
-					<div className="bg-primary h-1.5" />
-					<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-						<CardTitle className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-400">
-							{lastComparison ? "Meilleure Offre" : "Budget Estimé"}
-						</CardTitle>
-						<Calculator className="h-4 w-4 text-primary opacity-40" />
-					</CardHeader>
-					<CardContent>
-						<div className="text-3xl font-black text-primary tracking-tight">
+				{(lastComparison || lastSimulation) && (
+					<Callout
+						variant="primary"
+						icon={Calculator}
+						isClickable
+						onClick={() => router.push(`/projects/${project.id}/expertise`)}
+					>
+						{lastComparison ? "Meilleure Offre" : "Budget Estimé"}
+
+						{lastComparison && (
+							<>
+								<Typography variant="p" bold>
+									{lastComparison.recommandationFinale?.devisRecommande
+										? `L'offre de ${lastComparison.recommandationFinale.devisRecommande.toUpperCase()} est préconisée.`
+										: lastComparison.syntheseExecutive}
+								</Typography>
+								{lastComparison.syntheseExecutive &&
+									lastComparison.recommandationFinale?.devisRecommande && (
+										<Typography italic variant="xs" className="line-clamp-3">
+											"{lastComparison.syntheseExecutive}"
+										</Typography>
+									)}
+							</>
+						)}
+
+						<Typography variant="h2" color="primary">
 							{displayAmount}
-						</div>
+						</Typography>
 						{lastSimulation?.entete?.titreMetier && (
-							<p className="text-[11px] font-bold text-slate-500 mt-1 uppercase tracking-wide">
+							<Typography variant="p">
 								{lastSimulation?.entete?.titreMetier}
-							</p>
+							</Typography>
 						)}
 
 						{lastComparison?.alertesCritiques?.length > 0 && (
@@ -149,97 +156,55 @@ export default function ProjectPage() {
 										{lastComparison.alertesCritiques.length} points de vigilance
 									</span>
 								</div>
-								<ArrowRight className="h-3 w-3 text-rose-400 group-hover:translate-x-0.5 transition-transform" />
 							</Link>
 						)}
-					</CardContent>
-				</Card>
-
-				{/* 2. VERDICT (Style Callout Emerald) */}
-				{lastComparison && (
-					<Card className="relative overflow-hidden bg-white border-none shadow-sm ring-1 ring-slate-200">
-						<div className="absolute left-0 top-0 bottom-0 w-1 bg-emerald-500" />
-						<CardHeader className="pb-2 flex flex-row items-center justify-between">
-							<CardTitle className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2 text-emerald-700">
-								<Scale className="h-3.5 w-3.5" /> Verdict Expertise
-							</CardTitle>
-							<Badge variant="success" size="xs">
-								AI VALIDATED
-							</Badge>
-						</CardHeader>
-						<CardContent className="space-y-3">
-							<p className="text-xs font-bold text-slate-700 leading-snug">
-								{lastComparison.recommandationFinale?.devisRecommande
-									? `L'offre de ${lastComparison.recommandationFinale.devisRecommande.toUpperCase()} est préconisée.`
-									: lastComparison.syntheseExecutive}
-							</p>
-							<Button
-								size="sm"
-								variant="successGlass"
-								onClick={() => router.push(`/projects/${project.id}/expertise`)}
-							>
-								Comparer les devis
-								<ArrowRight className="h-3 w-3" />
-							</Button>
-						</CardContent>
-					</Card>
+					</Callout>
 				)}
 
 				{/* 3. POINTS FORTS (Style Callout Slate) */}
 				{lastQuoteAnalysis && !lastComparison && (
-					<Card className="relative overflow-hidden bg-white border-none shadow-sm ring-1 ring-slate-200">
-						<div className="absolute left-0 top-0 bottom-0 w-1 bg-slate-400" />
-						<CardHeader className="pb-2 flex flex-row items-center justify-between">
-							<CardTitle className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-								{lastQuoteAnalysis.data?.rawExtraction?.entreprise ||
-									"Analyse Devis"}
-							</CardTitle>
-							{/* Petit indicateur RGE discret en haut à droite */}
-							{lastQuoteAnalysis.data?.legalAudit?.isRge && (
-								<span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
-									RGE
-								</span>
-							)}
-						</CardHeader>
-						<CardContent className="space-y-3">
+					<Callout
+						isClickable
+						icon={Calculator}
+						variant="primary"
+						onClick={() => router.push(`/projects/${project.id}/expertise`)}
+					>
+						<div className="flex flex-col gap-2">
+							<div className="flex justify-between">
+								<Typography bold className="truncate">
+									{lastQuoteAnalysis.data?.rawExtraction?.entreprise ||
+										"Analyse Devis"}
+								</Typography>
+								{lastQuoteAnalysis.data?.legalAudit?.isRge && (
+									<Badge variant="success">RGE</Badge>
+								)}
+							</div>
+
 							<div className="flex flex-wrap gap-1.5">
 								{/* On va chercher dans data.technicalAnalysis.strengths */}
 								{lastQuoteAnalysis.data?.technicalAnalysis?.strengths
 									?.slice(0, 2)
 									.map((s: string, i: number) => (
-										<Badge key={i} variant="secondary" size="xs">
+										<Badge key={i} variant="secondary">
 											+ {s}
 										</Badge>
 									))}
 							</div>
-							<p className="text-[11px] font-medium text-slate-600 italic leading-relaxed line-clamp-3">
+							<Typography italic variant="xs" className="line-clamp-3">
 								"{lastQuoteAnalysis.data?.verdict?.expertVerdict}"
-							</p>
-						</CardContent>
-					</Card>
+							</Typography>
+						</div>
+					</Callout>
 				)}
 				{/* 4. DOCUMENTS (Plus minimaliste) */}
 				<Sheet>
 					<SheetTrigger asChild>
-						<button
-							type="button"
-							className="flex items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-[var(--radius)] hover:bg-slate-100 transition-colors group"
-						>
-							<div className="flex items-center gap-3">
-								<div className="p-2 bg-white rounded-[var(--radius)] shadow-sm">
-									<Files className="h-4 w-4 text-slate-500" />
-								</div>
-								<div className="text-left">
-									<p className="text-[11px] font-black uppercase tracking-wide text-slate-700">
-										Documents joints
-									</p>
-									<p className="text-[10px] font-bold text-slate-400">
-										{files.length} fichiers analysés
-									</p>
-								</div>
-							</div>
-							<ArrowRight className="h-4 w-4 text-slate-300 group-hover:translate-x-1 transition-transform" />
-						</button>
+						<Callout isClickable icon={Files}>
+							<Typography variant="p">Documents joints</Typography>
+							<Typography variant="xs" color="muted">
+								{files.length} fichiers analysés
+							</Typography>
+						</Callout>
 					</SheetTrigger>
 					<SheetContent className="sm:max-w-md overflow-y-auto">
 						<SheetHeader className="mb-6">
@@ -254,34 +219,23 @@ export default function ProjectPage() {
 						<div className="mt-6 pt-6 border-t text-center">
 							<Button
 								variant="ghost"
-								size="sm"
+								rightIcon={ArrowRight}
 								onClick={() => router.push(`/projects/${project.id}/documents`)}
 							>
 								Gérer les fichiers sur la page dédiée
-								<ArrowRight />
 							</Button>
 						</div>
 					</SheetContent>
 				</Sheet>
 
 				{/* 5. CONSEIL IA (Style Callout Orange) */}
-				<Card className="relative overflow-hidden bg-orange-50/30 border-none ring-1 ring-orange-100">
-					<div className="absolute left-0 top-0 bottom-0 w-1 bg-orange-400" />
-					<CardContent className="pt-4 flex gap-3">
-						<div className="h-5 w-5 rounded-full bg-orange-100 flex items-center justify-center shrink-0">
-							<CheckCircle2 className="h-3 w-3 text-orange-600" />
-						</div>
-						<div className="space-y-1">
-							<p className="text-[10px] font-black text-orange-800 uppercase tracking-widest">
-								Conseil Expert
-							</p>
-							<p className="text-[11px] text-orange-900/80 font-medium leading-snug">
-								{lastSimulation?.conseilsTechniques?.[0] ||
-									"Vérifiez bien la date de validité de l'assurance."}
-							</p>
-						</div>
-					</CardContent>
-				</Card>
+				<Callout icon={CheckCircle2}>
+					<Typography variant="p">Conseil Expert</Typography>
+					<Typography variant="xs" color="muted">
+						{lastSimulation?.conseilsTechniques?.[0] ||
+							"Vérifiez bien la date de validité de l'assurance."}
+					</Typography>
+				</Callout>
 			</div>
 		</div>
 	);

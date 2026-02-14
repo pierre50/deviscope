@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/Tooltip";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
+import { Typography } from "./Typography";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
@@ -447,16 +448,14 @@ SidebarGroup.displayName = "SidebarGroup";
 
 const SidebarGroupLabel = React.forwardRef<
 	HTMLDivElement,
-	React.ComponentProps<"div"> & { asChild?: boolean }
+	Omit<React.ComponentProps<"div">, "color"> & { asChild?: boolean }
 >(({ className, asChild = false, ...props }, ref) => {
-	const Comp = asChild ? Slot : "div";
-
 	return (
-		<Comp
+		<Typography
 			ref={ref}
 			data-sidebar="group-label"
 			className={cn(
-				"flex h-8 shrink-0 items-center rounded-[var(--radius)] px-2 text-xs font-medium text-sidebar-foreground/70 outline-none ring-sidebar-ring transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
+				"flex h-8 shrink-0 items-center px-2 text-sidebar-foreground/70 transition-[margin,opacity] duration-200 ease-linear",
 				"group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",
 				className,
 			)}

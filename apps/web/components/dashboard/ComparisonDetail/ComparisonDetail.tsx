@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle } from "lucide-react";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { ComparisonDetailAlerts } from "./components/ComparisonDetailAlerts";
 import { ComparisonDetailHeader } from "./components/ComparisonDetailHeader";
 import { ComparisonDetailNextSteps } from "./components/ComparisonDetailNextSteps";
@@ -76,15 +77,11 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 
 	if (!analysis?.data) {
 		return (
-			<div className="max-w-4xl mx-auto p-12 text-center text-slate-500">
-				<AlertTriangle className="mx-auto mb-4 h-10 w-10 text-amber-500" />
-				<p className="font-semibold text-lg">
-					Aucune donnée de comparaison disponible
-				</p>
-				<p className="text-sm mt-2">
-					Veuillez analyser au moins 2 devis pour effectuer une comparaison.
-				</p>
-			</div>
+			<EmptyState
+				icon={AlertTriangle}
+				title="Aucune donnée de comparaison disponible"
+				description="Veuillez analyser au moins 2 devis pour effectuer une comparaison."
+			/>
 		);
 	}
 

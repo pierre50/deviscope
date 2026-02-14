@@ -44,7 +44,6 @@ export async function extractAndAnalyzeQuote(ctx: AIContext, openai: OpenAI) {
 
 Réponds uniquement en JSON valide.`,
 				},
-				// ✅ TOUJOURS envoyer le texte OCR s'il existe
 				...(text
 					? [
 							{
@@ -53,7 +52,6 @@ Réponds uniquement en JSON valide.`,
 							},
 						]
 					: []),
-				// ✅ TOUJOURS envoyer les images
 				...images,
 			],
 		},
@@ -74,11 +72,9 @@ Réponds uniquement en JSON valide.`,
 
 	const parsed = JSON.parse(content);
 
-	// ✅ Correction du SIRET si nécessaire
 	if (parsed.extraction?.siret) {
 		const siret = parsed.extraction.siret.replace(/\s/g, "").replace("FR", "");
 
-		// Si 13 chiffres, on ne peut pas deviner le 14ème
 		if (siret.length === 13) {
 			parsed.extraction.siret = null;
 			parsed.legalAudit = {
@@ -88,7 +84,6 @@ Réponds uniquement en JSON valide.`,
 					"⚠️ SIRET incomplet (13 chiffres au lieu de 14) - Impossible à vérifier",
 			};
 		}
-		// Si pas exactement 14 chiffres ou pas numérique = null
 		else if (siret.length !== 14 || !/^\d+$/.test(siret)) {
 			parsed.extraction.siret = null;
 			parsed.legalAudit = {
@@ -101,7 +96,6 @@ Réponds uniquement en JSON valide.`,
 		}
 	}
 
-	// ✅ AJOUTER CONTRÔLES CATEGORY
 	const categoryControls = getControlsForCategory(ctx.category);
 	const extractedControls = extractCategoryControls(
 		parsed.extraction,

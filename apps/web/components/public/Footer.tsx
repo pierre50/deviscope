@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Brand } from "@/components/ui/Brand";
 import { cn } from "@/lib/utils";
+import { Typography } from "../ui/Typography";
 
 interface FooterLink {
 	label: string;
@@ -69,18 +70,18 @@ export function Footer({
 						<span className="text-xl font-black tracking-tighter">
 							<Brand />
 						</span>
-						<p className="text-sm text-slate-500 max-w-xs leading-relaxed">
+						<Typography variant="p" className="max-w-xs">
 							{variant === "marketing"
 								? "L'intelligence artificielle au service de vos devis. Ne signez plus jamais un contrat sans l'avoir analysé."
 								: "L'intelligence artificielle au service de vos devis. Analysez, comprenez, négociez en toute confiance."}
-						</p>
+						</Typography>
 					</div>
 
 					{/* Navigation */}
 					<div className="flex flex-col gap-4">
-						<span className="font-bold text-sm uppercase tracking-widest text-slate-900">
+						<Typography variant="xs" bold>
 							{variant === "marketing" ? "Produit" : "Navigation"}
-						</span>
+						</Typography>
 						{navLinks.map((link) => (
 							<Link
 								key={link.href}
@@ -89,18 +90,19 @@ export function Footer({
 								rel={
 									link.target === "_blank" ? "noopener noreferrer" : undefined
 								}
-								className="text-sm text-slate-500 hover:text-primary transition-colors"
 							>
-								{link.label}
+								<Typography variant="xs" color="muted">
+									{link.label}
+								</Typography>
 							</Link>
 						))}
 					</div>
 
 					{/* Légal */}
 					<div className="flex flex-col gap-4">
-						<span className="font-bold text-sm uppercase tracking-widest text-slate-900">
+						<Typography variant="xs" bold>
 							Ressources
-						</span>
+						</Typography>
 						{legLinks.map((link) => (
 							<Link
 								key={link.href}
@@ -109,14 +111,10 @@ export function Footer({
 								rel={
 									link.target === "_blank" ? "noopener noreferrer" : undefined
 								}
-								className={cn(
-									"text-sm transition-colors",
-									link.label === "FAQ"
-										? "font-semibold text-primary hover:text-primary/80"
-										: "text-slate-500 hover:text-primary",
-								)}
 							>
-								{link.label}
+								<Typography variant="xs" color="muted">
+									{link.label}
+								</Typography>
 							</Link>
 						))}
 					</div>
@@ -124,15 +122,15 @@ export function Footer({
 
 				{/* Copyright */}
 				<div className="pt-8 border-t flex flex-col md:flex-row justify-between items-center gap-4">
-					<div className="text-xs text-slate-400 font-medium">{copyText}</div>
-					<div className="flex gap-4">
-						{/* Tu pourras ajouter tes réseaux sociaux ici */}
-						{variant === "dashboard" && (
-							<div className="text-xs text-slate-400">
-								Connecté à votre espace professionnel
-							</div>
-						)}
-					</div>
+					<Typography variant="xs" color="muted">
+						{copyText}
+					</Typography>
+
+					{variant === "dashboard" && (
+						<Typography variant="xs" color="muted">
+							Connecté à votre espace professionnel
+						</Typography>
+					)}
 				</div>
 			</div>
 		</footer>

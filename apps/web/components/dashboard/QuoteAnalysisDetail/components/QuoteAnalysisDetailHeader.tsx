@@ -31,7 +31,7 @@ export function QuoteAnalysisDetailHeader({
 				<>
 					<StatusBadge status={legalAudit.siretValid} label="SIRET" />
 					{legalAudit.isRge && (
-						<Badge variant="successGlass">Certifié RGE</Badge>
+						<StatusBadge status={true} label="Certifié RGE" />
 					)}
 					<StatusBadge status={legalAudit.insuranceMention} label="Assurance" />
 					<Badge variant="glass">Prix {technicalAnalysis.priceFeeling}</Badge>

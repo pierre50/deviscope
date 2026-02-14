@@ -3,28 +3,33 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ElementType, ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import {
+	Card,
+	CardContent,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from "../ui/Card";
+import { Typography } from "../ui/Typography";
 
-const cardVariants = cva(
-	"bg-white rounded-[var(--radius)] border shadow-sm overflow-hidden transition-all",
-	{
-		variants: {
-			variant: {
-				neutral: "border-slate-200",
-				indigo: "border-primary/20",
-				emerald: "border-emerald-200",
-				amber: "border-amber-200",
-			},
-		},
-		defaultVariants: {
-			variant: "neutral",
+const cardVariants = cva("transition-all", {
+	variants: {
+		variant: {
+			neutral: "border-slate-200",
+			indigo: "border-primary/20",
+			emerald: "border-emerald-200",
+			amber: "border-amber-200",
 		},
 	},
-);
+	defaultVariants: {
+		variant: "neutral",
+	},
+});
 
 const headerVariants = cva("p-4 border-b flex items-center justify-between", {
 	variants: {
 		variant: {
-			neutral: "bg-slate-50/50 text-slate-700",
+			neutral: "bg-slate-50/50 text-slate-800",
 			indigo: "bg-primary/[0.03] text-primary",
 			emerald: "bg-emerald-50/30 text-emerald-600",
 			amber: "bg-amber-50/30 text-amber-600",
@@ -68,47 +73,18 @@ export function AnalysisActionCard({
 	title,
 	icon: Icon,
 	variant = "neutral",
-	columns = 1,
 	children,
 	footer,
 	noPadding = false,
 }: AnalysisActionCardProps) {
 	return (
-		<div className={cn(cardVariants({ variant }))}>
-			<div className={cn(headerVariants({ variant }))}>
-				<div className="flex items-center gap-3">
-					{Icon && (
-						<div className={cn(iconWrapperVariants({ variant }))}>
-							<Icon className="h-5 w-5" />
-						</div>
-					)}
-					<h2 className="font-bold text-slate-900 tracking-tight">{title}</h2>
-				</div>
-			</div>
+		<Card>
+			<CardHeader>
+				<CardTitle>{title}</CardTitle>
+			</CardHeader>
 
-			<div className={cn(noPadding ? "" : "p-6")}>
-				<div
-					className={cn(
-						"grid grid-cols-1",
-						columns === 2 ? "md:grid-cols-2 gap-x-10 gap-y-6" : "gap-y-4",
-					)}
-				>
-					{children}
-				</div>
-			</div>
-
-			{footer && (
-				<div
-					className={cn(
-						"px-5 py-3 border-t text-sm transition-colors",
-						variant === "emerald"
-							? "bg-emerald-50/20 border-emerald-50 text-emerald-700"
-							: "bg-slate-50/50 border-slate-50 text-slate-600",
-					)}
-				>
-					{footer}
-				</div>
-			)}
-		</div>
+			<CardContent className={noPadding ? "p-0" : ""}>{children}</CardContent>
+			{footer && <CardFooter>{footer}</CardFooter>}
+		</Card>
 	);
 }

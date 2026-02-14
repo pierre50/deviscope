@@ -10,8 +10,8 @@ const inputVariants = cva(
 		variants: {
 			variant: {
 				default:
-					"border-slate-200 bg-white text-slate-900 shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary", // Le style pour tes champs "Email" readOnly ou grisés
-				muted: "bg-slate-50 border-slate-200 text-slate-500 cursor-not-allowed",
+					"border-slate-200 bg-white text-slate-800 shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary", // Le style pour tes champs "Email" readOnly ou grisés
+				muted: "bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed",
 				error:
 					"border-red-500 text-red-900 placeholder:text-red-300 focus-visible:ring-red-500/20 focus-visible:border-red-500",
 			},

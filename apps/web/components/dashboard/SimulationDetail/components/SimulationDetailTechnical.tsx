@@ -1,8 +1,9 @@
 "use client";
 
 import { BarChart3 } from "lucide-react";
+import { Typography } from "@/components/ui/Typography";
+import { Table } from "../../../ui/Table";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
-import { AnalysisTableTemplate } from "../../AnalysisTableTemplate";
 import type { SimulationItem } from "../SimulationDetail.types";
 
 interface SimulationDetailTechnicalProps {
@@ -12,78 +13,101 @@ interface SimulationDetailTechnicalProps {
 export function SimulationDetailTechnical({
 	details,
 }: SimulationDetailTechnicalProps) {
+	if (details.length === 0) {
+		return (
+			<AnalysisActionCard
+				title="Décomposition des postes techniques"
+				icon={BarChart3}
+				variant="neutral"
+			>
+				<div className="p-10 text-center">
+					<Typography variant="p" color="muted" italic>
+						Aucun poste détaillé fourni.
+					</Typography>
+				</div>
+			</AnalysisActionCard>
+		);
+	}
+
 	return (
 		<AnalysisActionCard
 			title="Décomposition des postes techniques"
 			icon={BarChart3}
 			variant="neutral"
-			noPadding
 		>
-			{details.length > 0 ? (
-				<AnalysisTableTemplate
-					headers={[
-						"Désignation / Quantité",
-						"Main d'œuvre",
-						"Fournitures",
-						"Total HT",
-					]}
-					rows={details.map((row, i) => (
-						<tr
-							key={i}
-							className="hover:bg-slate-50/50 transition-colors group"
-						>
-							{/* Désignation & Qté : Alignement gauche avec padding compensé */}
-							<td className="p-4 pl-10">
-								<div className="font-black text-slate-700 text-xs">
-									{row.item || "—"}
-								</div>
-								<div className="text-[10px] text-slate-400 mt-1 flex items-center gap-2 font-medium">
-									<span className="bg-slate-100 px-1.5 py-0.5 rounded-[var(--radius)] italic">
+			<Table
+				columns={[
+					{
+						key: "item",
+						label: "Désignation / Quantité",
+						align: "left",
+						render: (item, row) => (
+							<div className="space-y-1">
+								<Typography variant="xs" bold>
+									{item || "—"}
+								</Typography>
+								<div className="flex items-center gap-2">
+									<span className="bg-slate-100 px-1.5 py-0.5 rounded-[var(--radius)] text-[10px] italic">
 										Qté: {row.quantite || "—"}
 									</span>
 									{row.remarque && (
-										<span className="truncate max-w-[200px]">
+										<Typography
+											variant="xs"
+											color="muted"
+											className="truncate max-w-[200px]"
+										>
 											{row.remarque}
-										</span>
+										</Typography>
 									)}
 								</div>
-							</td>
-
-							{/* Main d'oeuvre : Centré */}
-							<td className="p-4 text-center">
-								<div className="flex flex-col items-center">
-									<span className="text-slate-600 font-bold text-xs uppercase">
-										{row.tempsEstime || "—"}
-									</span>
-									{row.tauxHoraire && (
-										<span className="text-[9px] text-slate-400 font-mono italic">
-											{row.tauxHoraire}
-										</span>
-									)}
-								</div>
-							</td>
-
-							{/* Fournitures : Droite */}
-							<td className="p-4 text-right text-slate-600 font-bold text-xs">
-								{row.fournitures || "—"}
-							</td>
-
-							{/* Total HT : Droite avec padding compensé */}
-							<td className="p-4 pr-10 text-right">
-								<span className="font-black text-primary text-sm">
-									{row.totalHt || "—"}
-								</span>
-							</td>
-						</tr>
-					))}
-				/>
-			) : (
-				<div className="p-10 text-center">
-					<p className="text-sm text-slate-400 italic">
-						Aucun poste détaillé fourni.
-					</p>
-				</div>
-			)}
+							</div>
+						),
+					},
+					{
+						key: "tempsEstime",
+						label: "Main d'œuvre",
+						align: "center",
+						render: (temps, row) => (
+							<div className="flex flex-col items-center">
+								<Typography variant="xs" bold className="uppercase">
+									{temps || "—"}
+								</Typography>
+								{row.tauxHoraire && (
+									<Typography
+										variant="xs"
+										color="muted"
+										italic
+										className="font-mono"
+									>
+										{row.tauxHoraire}
+									</Typography>
+								)}
+							</div>
+						),
+					},
+					{
+						key: "fournitures",
+						label: "Fournitures",
+						align: "right",
+						render: (val) => (
+							<Typography variant="xs" bold>
+								{val || "—"}
+							</Typography>
+						),
+					},
+					{
+						key: "totalHt",
+						label: "Total HT",
+						align: "right",
+						render: (val) => (
+							<Typography variant="p" bold color="primary">
+								{val || "—"}
+							</Typography>
+						),
+					},
+				]}
+				data={details}
+			/>
 		</AnalysisActionCard>
 	);
 }

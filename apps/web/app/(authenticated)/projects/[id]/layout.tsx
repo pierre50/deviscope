@@ -1,12 +1,20 @@
 "use client";
 
-import { Archive, Files, Loader2, MessageSquare, Settings } from "lucide-react";
+import {
+	AlertCircle,
+	Archive,
+	Files,
+	Loader2,
+	MessageSquare,
+	Settings,
+} from "lucide-react";
 import { usePathname } from "next/navigation";
 import type React from "react";
 import { use } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { NavHeader } from "@/components/ui/NavHeader";
 import { useProjects } from "@/context/ProjectsContext";
 import { ProjectProvider, useProject } from "@/context/project/ProjectProvider";
@@ -83,6 +91,20 @@ function ProjectLayoutContent({
 		},
 	];
 
+	if (!project && !loading) {
+		return (
+			<div className="flex flex-col min-h-screen bg-slate-50/50">
+				<main className="flex-1 max-w-7xl w-full mx-auto p-6">
+					<EmptyState
+						icon={AlertCircle}
+						title="Projet introuvable"
+						description="Ce projet n'existe pas ou vous n'y avez pas accès."
+					/>
+				</main>
+			</div>
+		);
+	}
+
 	return (
 		<div className="flex flex-col min-h-screen bg-slate-50/50">
 			<NavHeader
@@ -90,8 +112,7 @@ function ProjectLayoutContent({
 					<div className="flex items-center gap-2">
 						{project?.name || "Nouveau Projet"}
 						{isArchived && (
-							<Badge variant="warningGlass" className="gap-1">
-								<Archive className="h-3 w-3" />
+							<Badge>
 								Archivé
 							</Badge>
 						)}
@@ -105,18 +126,12 @@ function ProjectLayoutContent({
 					<div className="flex items-center gap-2">
 						<Button
 							variant="outline"
-							size="sm"
 							onClick={handleToggleArchive}
-							disabled={isUpdating}
+							loading={isUpdating}
+							leftIcon={Archive}
 						>
-							{isUpdating ? (
-								<Loader2 className="h-4 w-4 animate-spin mr-2" />
-							) : (
-								<Archive className="h-4 w-4 mr-2" />
-							)}
 							{isArchived ? "Désarchiver" : "Archiver"}
 						</Button>
-						{/*!isArchived && <Button size="sm">Partager</Button>*/}
 					</div>
 				}
 			/>

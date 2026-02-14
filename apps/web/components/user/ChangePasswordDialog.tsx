@@ -76,8 +76,8 @@ export function ChangePasswordDialog() {
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger asChild>
-				<Button variant="outline" size="sm" className="gap-2">
-					<Lock className="h-4 w-4" /> Modifier le mot de passe
+				<Button variant="outline" leftIcon={Lock}>
+					Modifier le mot de passe
 				</Button>
 			</DialogTrigger>
 
@@ -85,14 +85,14 @@ export function ChangePasswordDialog() {
 				<form onSubmit={handleSubmit} className="space-y-4">
 					<DialogHeader>
 						<DialogTitle className="text-lg font-bold">Sécurité</DialogTitle>
-						<DialogDescription className="text-xs text-slate-500">
+						<DialogDescription className="text-xs text-slate-400">
 							Modifiez votre mot de passe pour sécuriser votre accès.
 						</DialogDescription>
 					</DialogHeader>
 
 					<div className="space-y-4 py-2">
 						{/* Mot de passe actuel */}
-						<FormField label="Mot de passe actuel">
+						<FormField id="currentPassword" label="Mot de passe actuel">
 							<PasswordInput
 								id="currentPassword"
 								required
@@ -105,7 +105,11 @@ export function ChangePasswordDialog() {
 
 						<div className="space-y-4">
 							{/* Nouveau mot de passe */}
-							<FormField label="Nouveau mot de passe" error={passwordError}>
+							<FormField
+								id="newPassword"
+								label="Nouveau mot de passe"
+								error={passwordError}
+							>
 								<PasswordInput
 									id="newPassword"
 									required
@@ -122,7 +126,11 @@ export function ChangePasswordDialog() {
 							</FormField>
 
 							{/* Confirmation */}
-							<FormField label="Confirmation" error={confirmError}>
+							<FormField
+								id="confirmPassword"
+								label="Confirmation"
+								error={confirmError}
+							>
 								<PasswordInput
 									id="confirmPassword"
 									required

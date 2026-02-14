@@ -1,6 +1,9 @@
 "use client";
 
 import { ClipboardCheck, Target } from "lucide-react";
+import { Callout } from "@/components/ui/Callout";
+import { List } from "@/components/ui/List";
+import { Typography } from "@/components/ui/Typography";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
 import type { ReliabilityInfo } from "../SimulationDetail.types";
 
@@ -23,34 +26,23 @@ export function SimulationDetailFooter({
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-8">
 				{/* Bloc Limites de l'analyse (Dynamique !) */}
 				<div>
-					<h4 className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-3">
+					<Typography variant="p" className="mb-4 block">
 						Limites de précision
-					</h4>
-					<ul className="space-y-2">
-						{reliability.facteursLimitants.map((facteur, i) => (
-							<li
-								key={i}
-								className="flex items-start gap-2 text-xs text-slate-600 font-medium"
-							>
-								<span className="text-primary mt-0.5">•</span>
-								{facteur}
-							</li>
-						))}
-					</ul>
+					</Typography>
+					<List items={reliability.facteursLimitants} size="sm" />
 				</div>
 
 				{/* Bloc Recommandation métier */}
-				<div className="bg-slate-50 p-4 rounded-[var(--radius)] border border-slate-100">
-					<h4 className="text-[10px] font-black uppercase text-slate-900 tracking-widest mb-2 flex items-center gap-2">
-						<ClipboardCheck className="h-3.5 w-3.5 text-primary" />
+				<Callout variant="muted">
+					<Typography variant="p" bold>
 						Conseil Deviscope
-					</h4>
-					<p className="text-[11px] text-slate-500 leading-relaxed italic">
+					</Typography>
+					<Typography variant="p" italic>
 						Cette simulation constitue une base de négociation. Nous vous
 						recommandons d'utiliser notre outil de comparaison dès réception de
 						vos premiers devis pour affiner ce budget.
-					</p>
-				</div>
+					</Typography>
+				</Callout>
 			</div>
 		</AnalysisActionCard>
 	);

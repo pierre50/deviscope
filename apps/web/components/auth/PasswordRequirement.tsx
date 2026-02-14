@@ -40,7 +40,7 @@ function PasswordRequirement({ met, label }: { met: boolean; label: string }) {
 			) : (
 				<X className="h-4 w-4 text-slate-400 flex-shrink-0" />
 			)}
-			<span className={met ? "text-slate-700" : "text-slate-500"}>{label}</span>
+			<span className={met ? "text-slate-800" : "text-slate-400"}>{label}</span>
 		</div>
 	);
 }

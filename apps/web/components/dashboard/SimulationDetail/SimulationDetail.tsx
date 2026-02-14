@@ -9,6 +9,8 @@ import {
 import { useRef } from "react";
 import { useReactToPrint } from "react-to-print";
 import { Button } from "@/components/ui/Button";
+import { Callout } from "@/components/ui/Callout";
+import { Typography } from "@/components/ui/Typography";
 import { SimulationDetailAdvice } from "./components/SimulationDetailAdvice";
 import { SimulationDetailFooter } from "./components/SimulationDetailFooter";
 import { SimulationDetailHeader } from "./components/SimulationDetailHeader";
@@ -37,7 +39,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 
 	if (!analysis?.data) {
 		return (
-			<div className="p-6 text-center text-slate-500">
+			<div className="p-6 text-center text-slate-400">
 				<AlertTriangle className="h-8 w-8 mx-auto mb-2 text-amber-500" />
 				Données de simulation indisponibles.
 			</div>
@@ -49,45 +51,39 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 			<SimulationDetailHeader data={data} metadata={metadata} />
 
 			<div className="grid grid-cols-1 md:grid-cols-3 gap-4 page-break-inside-avoid">
-				<div className="bg-white rounded-[var(--radius)] p-6 shadow-sm border-b-4 border-primary">
-					<p className="text-xs font-bold text-slate-400 uppercase mb-1">
-						Estimation Probable
-					</p>
-					<p className="text-3xl font-black text-slate-800">
+				<Callout>
+					<Typography bold>Estimation Probable</Typography>
+					<Typography variant="h2" color="primary">
 						{chiffrage.totalTtcProbable?.toLocaleString("fr-FR") ?? "—"} €
-					</p>
-					<p className="text-xs text-slate-500 mt-1">
+					</Typography>
+					<Typography variant="xs" color="muted">
 						TTC (incluant TVA estimée)
-					</p>
-				</div>
+					</Typography>
+				</Callout>
 
-				<div className="bg-white rounded-[var(--radius)] p-6 shadow-sm border-b-4 border-emerald-400">
-					<div className="flex items-center gap-2 text-emerald-600 mb-1">
-						<TrendingDown className="h-4 w-4" />
-						<span className="text-xs font-bold uppercase">
-							Fourchette Basse
-						</span>
-					</div>
-					<p className="text-2xl font-black text-slate-800">
+				<Callout>
+					<Typography bold className="flex items-center gap-2">
+						<TrendingDown className="text-emerald-600 h-4 w-4" />
+						Fourchette Basse
+					</Typography>
+					<Typography variant="h2">
 						{chiffrage.fourchetteEstimation?.min?.toLocaleString("fr-FR") ??
 							"—"}{" "}
 						€
-					</p>
-				</div>
+					</Typography>
+				</Callout>
 
-				<div className="bg-white rounded-[var(--radius)] p-6 shadow-sm border-b-4 border-rose-400">
-					<div className="flex items-center gap-2 text-rose-600 mb-1">
-						<TrendingUp className="h-4 w-4" />
-						<span className="text-xs font-bold uppercase">
-							Fourchette Haute
-						</span>
-					</div>
-					<p className="text-2xl font-black text-slate-800">
+				<Callout>
+					<Typography bold className="flex items-center gap-2">
+						<TrendingUp className="text-red-500 h-4 w-4" />
+						Fourchette Haute
+					</Typography>
+					<Typography variant="h2">
 						{chiffrage.fourchetteEstimation?.max?.toLocaleString("fr-FR") ??
 							"—"}{" "}
 						€
-					</p>
-				</div>
+					</Typography>
+				</Callout>
 			</div>
 
 			<SimulationDetailTechnical details={details} />
@@ -95,13 +91,13 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 			<div className="flex justify-end page-break-inside-avoid">
 				<div className="w-full md:w-64 space-y-2 bg-white p-4 rounded-[var(--radius)] border border-slate-200 shadow-sm">
 					<div className="flex justify-between text-sm">
-						<span className="text-slate-500">Total HT</span>
+						<span className="text-slate-400">Total HT</span>
 						<span className="font-medium">
 							{chiffrage.totalHtProbable?.toLocaleString("fr-FR")} €
 						</span>
 					</div>
 					<div className="flex justify-between text-sm text-primary">
-						<span className="text-slate-500 italic">TVA estimée</span>
+						<span className="text-slate-400 italic">TVA estimée</span>
 						<span>+ {chiffrage.tva?.toLocaleString("fr-FR")} €</span>
 					</div>
 					<div className="border-t pt-2 flex justify-between items-baseline">
@@ -126,6 +122,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 
 			<div className="flex justify-center gap-4 py-4 border-tprint:hidden">
 				<Button
+					leftIcon={Download}
 					variant="outline"
 					onClick={() => {
 						if (printRef.current) {
@@ -133,7 +130,6 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 						}
 					}}
 				>
-					<Download className="h-4 w-4 mr-2" />
 					Télécharger le rapport PDF
 				</Button>
 			</div>

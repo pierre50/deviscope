@@ -1,12 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
+import { Alert } from "@/components/ui/Alert";
 import { Brand } from "@/components/ui/Brand";
 import { Button } from "@/components/ui/Button";
+import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
+import { Typography } from "@/components/ui/Typography";
 import { apiClient } from "@/lib/api-client";
 
 function RequestVerificationEmailContent() {
@@ -46,59 +50,57 @@ function RequestVerificationEmailContent() {
 	};
 
 	return (
-		<div className="w-full max-w-md p-8 bg-white rounded-[var(--radius)] border shadow-xl shadow-slate-200/50">
-			<div className="flex flex-col items-center mb-8 space-y-2">
-				<Brand />
-				<p className="text-sm text-slate-500 font-medium">
-					Renvoyer un lien de vérification
-				</p>
-			</div>
+		<div className="w-full max-w-md">
+			<Card>
+				<CardHeader>
+					<div className="flex flex-col items-center space-y-2">
+						<Brand />
+						<Typography variant="p">
+							Renvoyer un lien de vérification
+						</Typography>
+					</div>
+				</CardHeader>
+				<CardContent>
+					{error === "otp_expired" && (
+						<Alert variant="warning" className="mb-4">
+							Le lien a expiré. Entrez votre email pour en recevoir un nouveau.
+						</Alert>
+					)}
 
-			{error === "otp_expired" && (
-				<div className="mb-6 p-4 bg-orange-50 border border-orange-200 rounded-[var(--radius)]">
-					<p className="text-sm text-orange-700 font-medium">
-						Le lien a expiré. Entrez votre email pour en recevoir un nouveau.
-					</p>
-				</div>
-			)}
+					{error === "otp_invalid" && (
+						<Alert variant="warning" className="mb-4">
+							Le lien est invalide. Entrez votre email pour en recevoir un
+							nouveau.
+						</Alert>
+					)}
 
-			{error === "otp_invalid" && (
-				<div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-[var(--radius)]">
-					<p className="text-sm text-red-700 font-medium">
-						Le lien est invalide. Entrez votre email pour en recevoir un
-						nouveau.
-					</p>
-				</div>
-			)}
+					<form onSubmit={handleSubmit} className="space-y-5">
+						<FormField id="email" label="Email" error={emailError}>
+							<Input
+								id="email"
+								type="email"
+								placeholder="expert@deviscope.com"
+								value={email}
+								onChange={(e) => setEmail(e.target.value)}
+								error={!!emailError}
+							/>
+						</FormField>
 
-			<form onSubmit={handleSubmit} className="space-y-5">
-				<FormField label="Email" error={emailError}>
-					<Input
-						id="email"
-						type="email"
-						placeholder="expert@deviscope.com"
-						value={email}
-						onChange={(e) => setEmail(e.target.value)}
-						error={!!emailError}
-					/>
-				</FormField>
+						<Button
+							type="submit"
+							variant="default"
+							loading={isLoading}
+							fullWidth
+						>
+							Renvoyer le lien
+						</Button>
+					</form>
 
-				<Button
-					type="submit"
-					variant="default"
-					size="lg"
-					loading={isLoading}
-					fullWidth
-				>
-					Renvoyer le lien
-				</Button>
-			</form>
-
-			<p className="text-center text-sm text-slate-500 mt-6">
-				<a href="/login" className="text-primary hover:underline font-medium">
-					Retour à la connexion
-				</a>
-			</p>
+					<Button variant="link" fullWidth className="text-center mt-6">
+						<Link href="/login">Retour à la connexion</Link>
+					</Button>
+				</CardContent>
+			</Card>
 		</div>
 	);
 }
@@ -106,11 +108,7 @@ function RequestVerificationEmailContent() {
 export default function RequestVerificationEmailPage() {
 	return (
 		<div className="flex items-center justify-center min-h-[calc(100vh-64px)] bg-slate-50 px-4">
-			<Suspense
-				fallback={
-					<div className="text-slate-400 font-medium">Chargement...</div>
-				}
-			>
+			<Suspense fallback={<Typography variant="p">Chargement...</Typography>}>
 				<RequestVerificationEmailContent />
 			</Suspense>
 		</div>

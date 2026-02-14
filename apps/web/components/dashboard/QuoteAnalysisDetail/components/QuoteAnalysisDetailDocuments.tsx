@@ -19,12 +19,9 @@ export function QuoteAnalysisDetailDocuments({ groupId }: { groupId: string }) {
 			title={`Documents analysés (${relatedFiles.length})`}
 			icon={ListChecks}
 			variant="neutral"
-			noPadding
 		>
-			<div className="p-4 bg-slate-50/30">
-				<div className="scale-[0.98] origin-top">
-					<DocumentGrid files={relatedFiles} />
-				</div>
+			<div className="scale-[0.98] origin-top">
+				<DocumentGrid files={relatedFiles} />
 			</div>
 		</AnalysisActionCard>
 	);

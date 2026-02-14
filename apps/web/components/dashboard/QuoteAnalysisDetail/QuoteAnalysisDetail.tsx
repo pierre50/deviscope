@@ -2,6 +2,7 @@
 
 import { safe } from "@deviscope/shared";
 import { AlertTriangle, ShieldCheck } from "lucide-react";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { AnalysisActionCard } from "../AnalysisActionCard";
 import { QuoteAnalysisDetailAmount } from "./components/QuoteAnalysisDetailAmount";
 import { QuoteAnalysisDetailBodacc } from "./components/QuoteAnalysisDetailBodacc";
@@ -20,11 +21,11 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 
 	if (!data) {
 		return (
-			<div className="max-w-4xl mx-auto p-12 text-center text-slate-500">
-				<AlertTriangle className="mx-auto mb-4 h-10 w-10 text-amber-500" />
-				<p className="font-semibold">Aucune donnée d'analyse disponible</p>
-				<p className="text-sm">Le devis n'a pas pu être interprété.</p>
-			</div>
+			<EmptyState
+				icon={AlertTriangle}
+				title="Aucune donnée d'analyse disponible"
+				description="Le devis n'a pas pu être interprété."
+			/>
 		);
 	}
 
@@ -42,7 +43,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 	const globalScore = safe(verdict.globalScore, 0);
 
 	const scoreColor =
-		globalScore >= 80 ? "emerald" : globalScore >= 60 ? "amber" : "red";
+		globalScore >= 80 ? "success" : globalScore >= 60 ? "default" : "error";
 
 	return (
 		<div className="max-w-6xl mx-auto space-y-6 ">
@@ -61,25 +62,19 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 				title="Audit de conformité & Garanties"
 				icon={ShieldCheck}
 				variant="neutral"
-				noPadding
 			>
-				{/* 1. BODACC : Il "colle" aux bords grâce au noPadding du parent */}
-				<QuoteAnalysisDetailBodacc
-					legalAudit={legalAudit}
-					hasRecidive={hasRecidive}
-				/>
+				<div className="flex flex-col gap-5">
+					<QuoteAnalysisDetailBodacc
+						legalAudit={legalAudit}
+						hasRecidive={hasRecidive}
+					/>
 
-				{/* 2. SANTÉ : On l'enveloppe dans un div avec un fond léger pour séparer */}
-				<div className="p-6 border-b border-slate-100 bg-slate-50/30">
 					<QuoteAnalysisDetailHealth
 						legalAudit={legalAudit}
 						isCritical={isCritical}
 						isUnknown={isUnknown}
 					/>
-				</div>
 
-				{/* 3. CONTRÔLES : On finit par la grille de cartes sur fond blanc */}
-				<div className="p-6 bg-white">
 					<QuoteAnalysisDetailControls
 						categoryControls={categoryControls}
 						legalAudit={legalAudit}

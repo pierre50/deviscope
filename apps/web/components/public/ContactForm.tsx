@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Loader2, Send } from "lucide-react";
+import { CheckCircle2, Send } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
@@ -8,6 +8,7 @@ import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { apiClient } from "@/lib/api-client";
+import { Typography } from "../ui/Typography";
 
 interface ContactFormProps {
 	defaultValues?: {
@@ -21,19 +22,42 @@ export function ContactForm({ defaultValues }: ContactFormProps) {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [isSent, setIsSent] = useState(false);
 
-	const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+	// Formulaire contrôlé
+	const [formData, setFormData] = useState({
+		name: defaultValues?.name || "",
+		email: defaultValues?.email || "",
+		subject: defaultValues?.subject || "",
+		message: "",
+	});
+
+	// Logique de validation simple
+	const isEmailValid =
+		formData.email.includes("@") && formData.email.includes(".");
+	const isMessageValid = formData.message.trim().length >= 10;
+	const isNameValid = formData.name.trim().length >= 2;
+
+	const canSubmit =
+		isEmailValid && isMessageValid && isNameValid && formData.subject;
+
+	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
+
+		if (!canSubmit) {
+			toast.error("Veuillez remplir correctement tous les champs.");
+			return;
+		}
+
 		setIsSubmitting(true);
-
-		const formData = new FormData(e.currentTarget);
-		const payload = Object.fromEntries(formData.entries());
-
 		try {
-			await apiClient.post("/contact", payload);
+			await apiClient.post("/contact", formData);
 			setIsSent(true);
 			toast.success("Message envoyé !");
 		} catch (error: any) {
-			toast.error(error.message || "Erreur lors de l'envoi");
+			toast.error(
+				error.response?.data?.message ||
+					error.message ||
+					"Erreur lors de l'envoi",
+			);
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -45,13 +69,14 @@ export function ContactForm({ defaultValues }: ContactFormProps) {
 				<div className="h-16 w-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center">
 					<CheckCircle2 size={32} />
 				</div>
-				<h2 className="text-2xl font-bold text-slate-900">C'est envoyé !</h2>
-				<p className="text-slate-500 max-w-[300px]">
+				<Typography variant="h2">C'est envoyé !</Typography>
+				<Typography variant="p" className="text-slate-400">
 					Merci pour votre message. Nous reviendrons vers vous très rapidement.
-				</p>
+				</Typography>
 				<Button
 					variant="outline"
 					onClick={() => setIsSent(false)}
+					className="mt-4"
 				>
 					Envoyer un autre message
 				</Button>
@@ -60,58 +85,88 @@ export function ContactForm({ defaultValues }: ContactFormProps) {
 	}
 
 	return (
-		<form onSubmit={handleSubmit} className="space-y-6">
+		<form
+			onSubmit={handleSubmit}
+			className="space-y-6 animate-in fade-in duration-500"
+			noValidate
+		>
 			<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-				<FormField label="Votre nom">
+				<FormField
+					id="name"
+					label="Votre nom"
+					error={
+						formData.name.length > 0 && !isNameValid ? "Nom trop court" : null
+					}
+				>
 					<Input
 						id="name"
-						name="name"
-						defaultValue={defaultValues?.name}
 						placeholder="Jean Dupont"
-						required
+						value={formData.name}
+						error={formData.name.length > 0 && !isNameValid}
+						onChange={(e) => setFormData({ ...formData, name: e.target.value })}
 					/>
 				</FormField>
 
-				<FormField label="Email">
+				<FormField
+					id="email"
+					label="Email"
+					error={
+						formData.email.length > 5 && !isEmailValid ? "Email invalide" : null
+					}
+				>
 					<Input
 						id="email"
-						name="email"
 						type="email"
-						defaultValue={defaultValues?.email}
 						placeholder="jean@entreprise.fr"
-						required
+						value={formData.email}
+						error={formData.email.length > 5 && !isEmailValid}
+						onChange={(e) =>
+							setFormData({ ...formData, email: e.target.value })
+						}
 					/>
 				</FormField>
 			</div>
 
-			<FormField label="Sujet">
+			<FormField id="subject" label="Sujet">
 				<Input
 					id="subject"
-					name="subject"
-					defaultValue={defaultValues?.subject}
-					placeholder="Comment puis-je..."
-					required
+					placeholder="Comment puis-je vous aider ?"
+					value={formData.subject}
+					onChange={(e) =>
+						setFormData({ ...formData, subject: e.target.value })
+					}
 				/>
 			</FormField>
 
-			<FormField label="Message">
+			<FormField
+				id="message"
+				label="Message"
+				error={
+					formData.message.length > 0 && !isMessageValid
+						? "Minimum 10 caractères"
+						: null
+				}
+			>
 				<Textarea
 					id="message"
-					name="message"
 					placeholder="Dites-nous en plus sur votre besoin..."
 					className="min-h-[150px] resize-none"
-					required
+					value={formData.message}
+					error={formData.message.length > 0 && !isMessageValid}
+					onChange={(e) =>
+						setFormData({ ...formData, message: e.target.value })
+					}
 				/>
 			</FormField>
 
 			<Button
 				type="submit"
 				variant="default"
-				size="lg"
 				loading={isSubmitting}
+				disabled={!canSubmit}
 				fullWidth
+				leftIcon={Send}
 			>
-				<Send />
 				Envoyer mon message
 			</Button>
 		</form>

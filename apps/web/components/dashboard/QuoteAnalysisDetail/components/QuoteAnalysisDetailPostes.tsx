@@ -2,8 +2,9 @@
 
 import { safe } from "@deviscope/shared";
 import { FileText } from "lucide-react";
+import { Typography } from "@/components/ui/Typography";
+import { Table } from "../../../ui/Table";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
-import { AnalysisTableTemplate } from "../../AnalysisTableTemplate";
 import type { RawExtraction } from "../QuoteAnalysisDetail.types";
 
 export interface QuoteAnalysisDetailPostesProps {
@@ -18,28 +19,53 @@ export function QuoteAnalysisDetailPostes({
 
 	return (
 		<AnalysisActionCard
-			noPadding
 			title={`Détail des postes (${postes.length})`}
 			icon={FileText}
 		>
-			<AnalysisTableTemplate
-				headers={["Désignation", "Qté", "P.U. HT", "Total TTC"]}
-				rows={postes.map((p, i) => (
-					<tr key={i} className="hover:bg-slate-50/30 transition-colors group">
-						<td className="p-4 pl-10 font-bold text-slate-700 text-xs">
-							{p.label || "—"}
-						</td>
-						<td className="p-4 text-center text-slate-500 font-medium italic">
-							{safe(p.quantite, 0)}
-						</td>
-						<td className="p-4 text-right text-slate-400 font-mono text-[11px]">
-							{safe(p.prixUnitaireHt, 0).toLocaleString("fr-FR")} €
-						</td>
-						<td className="p-4 pr-10 text-right font-black text-slate-900">
-							{safe(p.totalTtc, 0).toLocaleString("fr-FR")} €
-						</td>
-					</tr>
-				))}
+			<Table
+				columns={[
+					{
+						key: "label",
+						label: "Désignation",
+						align: "left",
+						render: (val) => (
+							<Typography variant="xs">
+								{val || "—"}
+							</Typography>
+						),
+					},
+					{
+						key: "quantite",
+						label: "Qté",
+						align: "center",
+						render: (val) => (
+							<Typography variant="p" color="muted" italic>
+								{safe(val, 0)}
+							</Typography>
+						),
+					},
+					{
+						key: "prixUnitaireHt",
+						label: "P.U. HT",
+						align: "right",
+						render: (val) => (
+							<Typography variant="xs" color="muted" className="font-mono">
+								{safe(val, 0).toLocaleString("fr-FR")} €
+							</Typography>
+						),
+					},
+					{
+						key: "totalTtc",
+						label: "Total TTC",
+						align: "right",
+						render: (val) => (
+							<Typography variant="p" bold>
+								{safe(val, 0).toLocaleString("fr-FR")} €
+							</Typography>
+						),
+					},
+				]}
+				data={postes}
 			/>
 		</AnalysisActionCard>
 	);

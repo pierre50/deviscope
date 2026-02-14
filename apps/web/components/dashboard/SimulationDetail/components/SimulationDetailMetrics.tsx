@@ -1,8 +1,10 @@
 "use client";
 
 import { BarChart3, Box, Info, Layers, Ruler } from "lucide-react";
+import { Callout } from "@/components/ui/Callout";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
 import type { EstimatedMeasurements } from "../SimulationDetail.types";
+import { Typography } from "@/components/ui/Typography";
 
 interface SimulationDetailMetricsProps {
 	metrics: EstimatedMeasurements;
@@ -45,16 +47,15 @@ export function SimulationDetailMetrics({
 				</div>
 
 				{/* Note d'info plus discrète en bas */}
-				<div className="pt-4 border-t border-slate-50 flex items-start gap-2">
-					<Info className="h-3.5 w-3.5 text-slate-300 shrink-0 mt-0.5" />
-					<p className="text-[10px] text-slate-400 leading-relaxed font-medium">
+				<Callout variant="muted">
+					<Typography>
 						Mesures estimées par analyse sémantique et visuelle. Précision
 						indicative (±15%).{" "}
-						<span className="text-slate-500 font-bold uppercase tracking-tighter ml-1">
+						<span className="font-semibold">
 							Vérification sur site requise.
 						</span>
-					</p>
-				</div>
+					</Typography>
+				</Callout>
 			</div>
 		</AnalysisActionCard>
 	);
@@ -75,18 +76,18 @@ function MetricBox({
 	return (
 		<div className="flex flex-col">
 			<div className="flex items-center gap-1.5 mb-2">
-				<Icon className="h-3.5 w-3.5 text-primary" />
-				<span className="text-[10px] uppercase text-slate-400 font-black tracking-widest">
+				<Icon className="h-3.5 w-3.5 text-slate-400" />
+				<Typography variant="xs" color="muted">
 					{label}
-				</span>
+				</Typography>
 			</div>
 			<div className="flex items-baseline gap-1">
-				<span className="text-2xl font-black text-slate-900 tracking-tighter">
+				<Typography variant="h2">
 					{value}
-				</span>
-				<span className="text-xs font-bold text-slate-400 uppercase">
+				</Typography>
+				<Typography variant="xs" color="muted">
 					{unit}
-				</span>
+				</Typography>
 			</div>
 		</div>
 	);

@@ -4,6 +4,7 @@ import { ChevronLeft, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type React from "react";
 import { cn } from "@/lib/utils";
+import { Typography } from "./Typography";
 
 interface Tab {
 	name: string;
@@ -46,7 +47,7 @@ export function NavHeader({
 							href={backHref}
 							className="flex-shrink-0 p-2 hover:bg-slate-100 rounded-full transition-colors"
 						>
-							<ChevronLeft size={20} className="text-slate-500" />
+							<ChevronLeft size={20} className="text-slate-400" />
 						</Link>
 					)}
 
@@ -60,15 +61,10 @@ export function NavHeader({
 							</div>
 						) : (
 							<>
-								<div className="text-lg sm:text-xl font-bold text-slate-900 leading-tight truncate">
-									{/* truncate pour éviter le débordement */}
+								<Typography variant="h3" truncate>
 									{title}
-								</div>
-								{subtitle && (
-									<p className="text-[10px] text-slate-400 font-mono uppercase tracking-widest truncate">
-										{subtitle}
-									</p>
-								)}
+								</Typography>
+								{subtitle && <Typography>{subtitle}</Typography>}
 							</>
 						)}
 					</div>
@@ -89,10 +85,10 @@ export function NavHeader({
 							key={tab.name}
 							href={tab.href}
 							className={cn(
-								"flex items-center gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium border-b-2 transition-all -mb-[1px] flex-shrink-0 whitespace-nowrap",
+								"flex items-center gap-2 px-3 sm:px-4 py-2 font-medium border-b-2 transition-all -mb-[1px] flex-shrink-0 whitespace-nowrap",
 								tab.active
 									? "border-primary text-primary"
-									: "border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300",
+									: "border-transparent hover:border-slate-300",
 							)}
 						>
 							<tab.icon size={16} className="hidden sm:block" />

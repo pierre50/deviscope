@@ -18,10 +18,10 @@ import {
 	SidebarMenuItem,
 } from "@/components/ui/Sidebar";
 import { useUser } from "@/context/UserContext";
+import { Typography } from "../ui/Typography";
 
 export function NavUser() {
 	const { profile, logout } = useUser();
-
 	const initial = profile?.firstName?.charAt(0) || "U";
 
 	return (
@@ -31,7 +31,6 @@ export function NavUser() {
 					<DropdownMenu>
 						<DropdownMenuTrigger asChild>
 							<SidebarMenuButton
-								size="lg"
 								className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground group-data-[collapsible=icon]:justify-center"
 							>
 								<Avatar className="h-8 w-8 rounded-[var(--radius)]">
@@ -43,13 +42,14 @@ export function NavUser() {
 										{initial}
 									</AvatarFallback>
 								</Avatar>
-								<div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
-									<span className="truncate font-semibold">
+
+								<div className="grid flex-1 text-left group-data-[collapsible=icon]:hidden">
+									<Typography variant="p" bold className="truncate">
 										{profile?.firstName || "Utilisateur"}
-									</span>
-									<span className="truncate text-xs text-muted-foreground">
+									</Typography>
+									<Typography variant="xs" color="muted" className="truncate">
 										{profile?.email}
-									</span>
+									</Typography>
 								</div>
 								<MoreHorizontal className="ml-auto h-4 w-4 text-muted-foreground group-data-[collapsible=icon]:hidden" />
 							</SidebarMenuButton>
@@ -65,13 +65,13 @@ export function NavUser() {
 								<Link href="/settings" className="w-full">
 									<DropdownMenuItem className="cursor-pointer gap-2">
 										<Settings className="h-4 w-4" />
-										Paramètres
+										<Typography variant="p">Paramètres</Typography>
 									</DropdownMenuItem>
 								</Link>
 								<Link href="/support" className="w-full">
 									<DropdownMenuItem className="cursor-pointer gap-2">
 										<Mail className="h-4 w-4" />
-										Nous contacter
+										<Typography variant="p">Nous contacter</Typography>
 									</DropdownMenuItem>
 								</Link>
 							</DropdownMenuGroup>
@@ -80,10 +80,12 @@ export function NavUser() {
 
 							<DropdownMenuItem
 								onClick={logout}
-								className="cursor-pointer gap-2 text-red-600 focus:text-red-600 focus:bg-red-50"
+								className="cursor-pointer gap-2 focus:bg-red-50"
 							>
-								<LogOut className="h-4 w-4" />
-								Se déconnecter
+								<LogOut className="h-4 w-4 text-red-500" />
+								<Typography variant="p" color="error">
+									Se déconnecter
+								</Typography>
 							</DropdownMenuItem>
 						</DropdownMenuContent>
 					</DropdownMenu>
