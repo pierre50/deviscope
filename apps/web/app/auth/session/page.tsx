@@ -23,19 +23,19 @@ export default function AuthSessionPage() {
 
 			if (errorCode === "otp_expired") {
 				toast.error("Le lien a expiré");
-				router.push("/auth/login?error=otp_expired");
+				router.push("/login?error=otp_expired");
 				return;
 			}
 
 			if (errorCode === "otp_invalid") {
 				toast.error("Le lien est invalide");
-				router.push("/auth/login?error=otp_invalid");
+				router.push("/login?error=otp_invalid");
 				return;
 			}
 
 			if (error) {
 				toast.error("Erreur d'authentification");
-				router.push("/auth/login?error=auth_failed");
+				router.push("/login?error=auth_failed");
 				return;
 			}
 

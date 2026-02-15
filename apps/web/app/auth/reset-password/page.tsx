@@ -76,7 +76,7 @@ export default function ResetPasswordPage() {
 			logout();
 
 			setTimeout(() => {
-				router.push("/auth/login");
+				router.push("/login");
 			}, 3000);
 		} catch (error: any) {
 			console.error(error);
@@ -114,7 +114,7 @@ export default function ResetPasswordPage() {
 					<Typography variant="p" color="muted">
 						{error}
 					</Typography>
-					<Button onClick={() => router.push("/auth/login")} fullWidth>
+					<Button onClick={() => router.push("/login")} fullWidth>
 						Retour à la connexion
 					</Button>
 				</div>

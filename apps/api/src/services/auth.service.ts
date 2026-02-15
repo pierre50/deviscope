@@ -12,7 +12,7 @@ export class AuthService {
 		const { email, password, firstName, lastName, country, region, zipCode } =
 			payload;
 
-		const redirectUrl = `${this.fastify.config.FRONTEND_URL}/auth/verify-email`;
+		const redirectUrl = `${this.fastify.config.FRONTEND_URL}/auth/session`;
 
 		const { data: authData, error: authError } =
 			await this.fastify.supabase.auth.signUp({
