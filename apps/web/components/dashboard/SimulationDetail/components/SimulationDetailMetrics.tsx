@@ -2,9 +2,9 @@
 
 import { BarChart3, Box, Info, Layers, Ruler } from "lucide-react";
 import { Callout } from "@/components/ui/Callout";
+import { Typography } from "@/components/ui/Typography";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
 import type { EstimatedMeasurements } from "../SimulationDetail.types";
-import { Typography } from "@/components/ui/Typography";
 
 interface SimulationDetailMetricsProps {
 	metrics: EstimatedMeasurements;
@@ -18,11 +18,7 @@ export function SimulationDetailMetrics({
 	if (!hasData) return null;
 
 	return (
-		<AnalysisActionCard
-			title="Métrés estimatifs (IA)"
-			icon={BarChart3}
-			variant="neutral"
-		>
+		<AnalysisActionCard title="Métrés estimatifs (IA)" icon={BarChart3}>
 			<div className="space-y-6">
 				{/* Grille des mesures sans fond sombre */}
 				<div className="grid grid-cols-2 md:grid-cols-3 gap-6">
@@ -76,15 +72,13 @@ function MetricBox({
 	return (
 		<div className="flex flex-col">
 			<div className="flex items-center gap-1.5 mb-2">
-				<Icon className="h-3.5 w-3.5 text-slate-400" />
+				<Icon className="h-3.5 w-3.5 text-muted-foreground" />
 				<Typography variant="xs" color="muted">
 					{label}
 				</Typography>
 			</div>
 			<div className="flex items-baseline gap-1">
-				<Typography variant="h2">
-					{value}
-				</Typography>
+				<Typography variant="h2">{value}</Typography>
 				<Typography variant="xs" color="muted">
 					{unit}
 				</Typography>

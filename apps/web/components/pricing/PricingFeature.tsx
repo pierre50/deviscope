@@ -9,10 +9,10 @@ export function PricingFeature({
 }) {
 	return (
 		<li
-			className={`flex items-start gap-3 text-sm ${highlighted ? "text-slate-800 font-medium" : "text-slate-800"}`}
+			className={`flex items-start gap-3 text-sm ${highlighted ? "text-foreground font-medium" : "text-foreground"}`}
 		>
 			<Check
-				className={`${highlighted ? "text-primary" : "text-emerald-500"} shrink-0 mt-0.5`}
+				className={`${highlighted ? "text-primary" : "text-success"} shrink-0 mt-0.5`}
 				size={18}
 			/>
 			{text}

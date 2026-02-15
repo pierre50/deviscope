@@ -13,17 +13,9 @@ export function SimulationDetailAdvice({
 	conseils,
 }: SimulationDetailAdviceProps) {
 	return (
-		<AnalysisActionCard
-			title="Conseils de l'expert"
-			icon={Lightbulb}
-			variant="emerald"
-		>
+		<AnalysisActionCard title="Conseils de l'expert" icon={Lightbulb}>
 			{conseils.length > 0 ? (
-				<List
-					items={conseils}
-					color="primary"
-					variant="number"
-				/>
+				<List items={conseils} color="primary" variant="number" />
 			) : (
 				<Typography color="muted">
 					Aucun conseil spécifique fourni pour ce projet.

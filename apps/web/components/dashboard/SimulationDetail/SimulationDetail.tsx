@@ -10,6 +10,7 @@ import { useRef } from "react";
 import { useReactToPrint } from "react-to-print";
 import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Typography } from "@/components/ui/Typography";
 import { SimulationDetailAdvice } from "./components/SimulationDetailAdvice";
 import { SimulationDetailFooter } from "./components/SimulationDetailFooter";
@@ -39,11 +40,12 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 
 	if (!analysis?.data) {
 		return (
-			<div className="p-6 text-center text-slate-400">
-				<AlertTriangle className="h-8 w-8 mx-auto mb-2 text-amber-500" />
-				Données de simulation indisponibles.
-			</div>
+			<EmptyState
+				icon={AlertTriangle}
+				title="Données de simulation indisponibles."
+			/>
 		);
+	
 	}
 
 	return (
@@ -63,7 +65,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 
 				<Callout>
 					<Typography bold className="flex items-center gap-2">
-						<TrendingDown className="text-emerald-600 h-4 w-4" />
+						<TrendingDown className="text-success h-4 w-4" />
 						Fourchette Basse
 					</Typography>
 					<Typography variant="h2">
@@ -75,7 +77,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 
 				<Callout>
 					<Typography bold className="flex items-center gap-2">
-						<TrendingUp className="text-red-500 h-4 w-4" />
+						<TrendingUp className="text-destructive h-4 w-4" />
 						Fourchette Haute
 					</Typography>
 					<Typography variant="h2">
@@ -89,24 +91,28 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 			<SimulationDetailTechnical details={details} />
 
 			<div className="flex justify-end page-break-inside-avoid">
-				<div className="w-full md:w-64 space-y-2 bg-white p-4 rounded-[var(--radius)] border border-slate-200 shadow-sm">
-					<div className="flex justify-between text-sm">
-						<span className="text-slate-400">Total HT</span>
-						<span className="font-medium">
+				<Callout className="w-full md:w-64 space-y-2">
+					<div className="flex justify-between">
+						<Typography color="muted">Total HT</Typography>
+						<Typography bold>
 							{chiffrage.totalHtProbable?.toLocaleString("fr-FR")} €
-						</span>
+						</Typography>
 					</div>
-					<div className="flex justify-between text-sm text-primary">
-						<span className="text-slate-400 italic">TVA estimée</span>
-						<span>+ {chiffrage.tva?.toLocaleString("fr-FR")} €</span>
+					<div className="flex justify-between">
+						<Typography color="muted" italic>
+							TVA estimée
+						</Typography>
+						<Typography color="primary" bold>
+							+ {chiffrage.tva?.toLocaleString("fr-FR")} €
+						</Typography>
 					</div>
 					<div className="border-t pt-2 flex justify-between items-baseline">
-						<span className="text-sm font-bold">Total TTC</span>
-						<span className="text-xl font-black text-primary">
+						<Typography bold>Total TTC</Typography>
+						<Typography variant="h3" color="primary">
 							{chiffrage.totalTtcProbable?.toLocaleString("fr-FR")} €
-						</span>
+						</Typography>
 					</div>
-				</div>
+				</Callout>
 			</div>
 
 			<SimulationDetailScenarios scenarios={scenariosDecouverte} />

@@ -128,7 +128,7 @@ export default function PricingSettings() {
 							</div>
 
 							{!isUnlimited && (
-								<Progress value={percentage} className="h-2.5 bg-slate-100" />
+								<Progress value={percentage} className="h-2.5 bg-muted/50" />
 							)}
 						</div>
 					</div>
@@ -167,7 +167,7 @@ export default function PricingSettings() {
 					<CardContent className="pt-6">
 						<div className="flex flex-col sm:flex-row items-center justify-between gap-4">
 							<div className="flex items-center gap-4">
-								<div className="p-3 bg-white rounded-[var(--radius)] border border-slate-200 text-slate-400 shadow-sm">
+								<div className="p-3 bg-white rounded-[var(--radius)] border border-slate-200 text-muted-foreground shadow-sm">
 									<CreditCard size={24} />
 								</div>
 								<div>

@@ -35,7 +35,7 @@ export function NewProjectButton({
 			) : canCreateProject ? (
 				<Plus className="h-4 w-4" />
 			) : (
-				<Crown className="h-4 w-4 text-amber-500" />
+				<Crown className="h-4 w-4 text-primary" />
 			)}
 			<span>{label}</span>
 		</>

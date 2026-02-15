@@ -22,10 +22,10 @@ const sizeToVariant: Record<Size, "p" | "xs"> = {
 // Map des couleurs Tailwind pour les icônes
 const colorMap: Record<Color, string> = {
 	primary: "text-primary",
-	success: "text-emerald-500",
-	error: "text-red-500",
+	success: "text-success",
+	error: "text-destructive",
 	warning: "text-amber-500",
-	slate: "text-slate-400",
+	slate: "text-muted-foreground",
 };
 
 interface ListProps
@@ -42,8 +42,8 @@ interface ListProps
 
 const bgColorMap: Record<Color, string> = {
 	primary: "bg-primary",
-	success: "bg-emerald-500",
-	error: "bg-red-500",
+	success: "bg-success",
+	error: "bg-destructive",
 	warning: "bg-amber-500",
 	slate: "bg-slate-300",
 };
@@ -92,7 +92,7 @@ export const List = ({
 									color === "success" && "bg-emerald-100 border-emerald-200",
 									color === "error" && "bg-red-100 border-red-200",
 									color === "warning" && "bg-amber-100 border-amber-200",
-									color === "slate" && "bg-slate-100 border-slate-200",
+									color === "slate" && "bg-muted/50 border-slate-200",
 									`border-${color === "primary" ? "primary" : colorMap[color].split("-")[1]}-200`, // Dynamique
 									iconClassName,
 								)}

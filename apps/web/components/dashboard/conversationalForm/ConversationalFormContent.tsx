@@ -2,6 +2,7 @@
 
 import { Card } from "@/components/ui/Card";
 import { useUser } from "@/context/UserContext";
+import { cn } from "@/lib/utils";
 import { ChatContent } from "./components/ChatContent";
 import { ChatHeader } from "./components/ChatHeader";
 import { ChatInput } from "./components/ChatInput";
@@ -10,10 +11,12 @@ import { useInitChat } from "./hooks/useInitChat";
 
 interface ConversationalFormProps {
 	preventStartAnalyze?: () => void;
+	className?: string;
 }
 
 export const ConversationalFormContent = ({
 	preventStartAnalyze,
+	className,
 }: ConversationalFormProps) => {
 	const { profile } = useUser();
 	useAutoSync();
@@ -21,7 +24,7 @@ export const ConversationalFormContent = ({
 	useInitChat();
 
 	return (
-		<Card className="overflow-hidden flex flex-col">
+		<Card className={cn("overflow-hidden flex flex-col", className)}>
 			{!profile && <ChatHeader />}
 			<ChatContent preventStartAnalyze={preventStartAnalyze} />
 			<ChatInput />

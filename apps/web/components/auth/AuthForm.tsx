@@ -3,6 +3,7 @@
 import type { InitialSignupValues } from "@deviscope/shared";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { Typography } from "../ui/Typography";
 import { LoginForm } from "./LoginForm";
 import { SignUpForm } from "./SignupForm";
 
@@ -29,8 +30,10 @@ export function AuthForm({
 				/>
 			)}
 
-			<div className="relative flex justify-center text-xs uppercase">
-				<span className="px-2 text-slate-400">Ou</span>
+			<div className="relative flex justify-center">
+				<Typography variant="xs" color="muted">
+					Ou
+				</Typography>
 			</div>
 
 			<Button

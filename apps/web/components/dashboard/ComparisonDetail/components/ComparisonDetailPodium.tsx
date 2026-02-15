@@ -4,6 +4,7 @@ import { CircularGauge } from "components/ui/CircularGauge";
 import { Award } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Callout } from "@/components/ui/Callout";
+import { IconBox } from "@/components/ui/IconBox";
 import { List } from "@/components/ui/List";
 import { Typography } from "@/components/ui/Typography";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
@@ -54,12 +55,11 @@ export function ComparisonDetailPodium({
 							<div className="flex items-start gap-4">
 								{/* Rang */}
 								<div className="shrink-0 flex flex-col items-center min-w-[40px]">
-									<Typography
-										variant="h1"
-										color={isWinner ? "primary" : "muted"}
-									>
-										{ranking.rang}
-									</Typography>
+									<IconBox
+										size="xl"
+										rank={ranking.rang}
+										variant={isWinner ? "primary" : "muted"}
+									/>
 								</div>
 
 								{/* Titre + Justification */}

@@ -45,7 +45,7 @@ export function SubscriptionPlanCard({
 	return (
 		<Card>
 			{badge && (
-				<div className="absolute top-0 right-0 bg-slate-900 text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-widest">
+				<div className="absolute top-0 right-0 bg-secondary text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-widest">
 					{badge}
 				</div>
 			)}

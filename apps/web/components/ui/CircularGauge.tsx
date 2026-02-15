@@ -42,9 +42,12 @@ export function CircularGauge({
 
 	const c = config[size];
 
-	// Dynamisme des couleurs
-	const color = value >= 80 ? "emerald" : value >= 60 ? "slate" : "red";
-	const textColor = `text-${color}-500`;
+	const colorClass =
+		value >= 80
+			? "text-success"
+			: value < 40
+				? "text-destructive"
+				: "text-muted-foreground";
 
 	return (
 		<div className={`relative ${c.container}`}>
@@ -66,13 +69,13 @@ export function CircularGauge({
 					strokeWidth={c.stroke}
 					fill="none"
 					strokeDasharray={`${(value / 100) * c.dash} ${c.dash}`}
-					className={`${textColor} transition-all duration-1000`}
+					className={`${colorClass} transition-all duration-1000`}
 					strokeLinecap="round"
 				/>
 			</svg>
 			<div className="absolute inset-0 flex flex-col items-center justify-center">
-				<span className={`${c.font} font-black ${textColor}`}>{value}</span>
-				<span className="text-[10px] font-bold text-slate-400 opacity-70 uppercase">
+				<span className={`${c.font} font-black ${colorClass}`}>{value}</span>
+				<span className="text-[10px] font-bold text-muted-foreground opacity-70 uppercase">
 					{showPercentage ? "%" : "/ 100"}
 				</span>
 			</div>

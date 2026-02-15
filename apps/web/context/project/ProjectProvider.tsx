@@ -18,21 +18,21 @@ import { useProjectJobs } from "./ProjectJobsContext";
 export function ProjectProvider({
 	children,
 	projectId,
+	setProjectId,
 }: {
 	children: React.ReactNode;
-	projectId?: string;
+	projectId?: string | null;
+	setProjectId?: React.Dispatch<React.SetStateAction<string | null>>;
 }) {
 	const { plan } = useUser();
 	const [project, setProject] = useState<Project | null>(null);
 	const [loading, setLoading] = useState(true);
 	const [isUpdating, setIsUpdating] = useState(false);
 
-	const { files, setFiles, fetchFiles, deleteFile } = useProjectFiles(
-		project?.id,
-	);
-	const { analyses, setAnalyses, fetchAnalyses } = useProjectAnalysis(
-		project?.id,
-	);
+	const { files, setFiles, fetchFiles, deleteFile } =
+		useProjectFiles(projectId);
+	const { analyses, setAnalyses, fetchAnalyses } =
+		useProjectAnalysis(projectId);
 	const {
 		jobs,
 		setJobs,
@@ -43,7 +43,7 @@ export function ProjectProvider({
 		completedResult,
 		resetJobs,
 		setCompletedResult,
-	} = useProjectJobs(project, setAnalyses);
+	} = useProjectJobs(setAnalyses, projectId);
 
 	const canCreateAnalysis = useMemo(() => {
 		if (plan.limits.maxAnalysesPerProject === -1) {
@@ -101,13 +101,14 @@ export function ProjectProvider({
 		[project?.id],
 	);
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll needs to trigger whenever messages array updates
 	useEffect(() => {
 		if (projectId) {
 			refreshProject();
 		} else {
 			setLoading(false);
 		}
-	}, [projectId, refreshProject]);
+	}, [projectId]);
 
 	const value: ProjectContextType = {
 		project,
@@ -120,6 +121,7 @@ export function ProjectProvider({
 		isUpdating,
 		canCreateAnalysis,
 		setProject,
+		setProjectId,
 		setJobs,
 		setFiles,
 		setAnalyses,

@@ -18,7 +18,6 @@ export function QuoteAnalysisDetailDocuments({ groupId }: { groupId: string }) {
 		<AnalysisActionCard
 			title={`Documents analysés (${relatedFiles.length})`}
 			icon={ListChecks}
-			variant="neutral"
 		>
 			<div className="scale-[0.98] origin-top">
 				<DocumentGrid files={relatedFiles} />

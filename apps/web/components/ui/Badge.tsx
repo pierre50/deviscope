@@ -4,37 +4,35 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-	"inline-flex items-center transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+	"inline-flex items-center transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 text-medium",
 	{
 		variants: {
 			variant: {
 				// Solid - Couleurs franches
 				primary:
 					"border-transparent bg-primary text-primary-foreground shadow-sm",
-				secondary: "border-transparent bg-slate-100 text-slate-800",
-				destructive: "border-transparent bg-red-500 text-white",
-				success: "border-transparent bg-emerald-500 text-white",
-				outline: "border-slate-200 text-slate-800 bg-transparent",
+				secondary: "border-transparent bg-muted/50 text-muted-foreground",
+				destructive: "border-transparent bg-destructive text-white",
+				success: "border-transparent bg-success text-white",
+				outline: "border-slate-200 text-foreground bg-transparent",
 
 				// Glass - Couleurs douces / Expertise
-				primaryGlass:
-					"bg-primary/10 border-primary/20 text-primary",
-				successGlass:
-					"bg-emerald-500/10 border-emerald-500/20 text-emerald-600",
-				warningGlass:
-					"bg-amber-500/10 border-amber-500/20 text-amber-700",
+				primaryGlass: "bg-primary/10 border-primary/20 text-primary",
+				successGlass: "bg-success/10 border-emerald-500/20 text-success",
+				warningGlass: "bg-amber-500/10 border-amber-500/20 text-amber-700",
 				destructiveGlass:
-					"bg-red-500/10 border-red-500/20 text-red-600",
-				glass: "bg-white/10 border-white/20 text-slate-400 backdrop-blur-md",
+					"bg-destructive/10 border-red-500/20 text-destructive",
+				glass:
+					"bg-white/10 border-white/20 text-muted-foreground backdrop-blur-md",
 			},
 			shape: {
-				default: "rounded-[var(--radius)]", // Aligné sur tes boutons
+				default: "rounded-[var(--radius)]",
 				pill: "rounded-full",
 				square: "rounded-none",
 			},
 			size: {
-				default: "px-2.5 py-0.5 text-xs font-semibold",
-				xs: "text-[9px] px-1.5 py-0.5 font-black tracking-tighter",
+				default: "px-2.5 py-0.5 text-xs font-normal",
+				xs: "text-xs font-normal px-1.5 py-0.5",
 			},
 			fullWidth: {
 				true: "w-full justify-center",

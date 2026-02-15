@@ -7,7 +7,7 @@ import { useUser } from "@/context/UserContext";
 
 export const useChatSync = () => {
 	const { profile } = useUser();
-	const { updateProject, project, setProject } = useProject();
+	const { updateProject, project, setProjectId } = useProject();
 	const { setProjects } = useProjects();
 	const { createProject } = useCreateProject();
 
@@ -41,7 +41,7 @@ export const useChatSync = () => {
 
 			if (!project?.id) {
 				const newProject = await createProject(payload);
-				setProject(newProject);
+				setProjectId?.(newProject.id);
 				if (!profile) {
 					localStorage.setItem(STORAGE_KEYS.TEMP_PROJECT_ID, newProject.id);
 				}
@@ -67,7 +67,7 @@ export const useChatSync = () => {
 			updateProject,
 			setProjects,
 			createProject,
-			setProject,
+			setProjectId,
 		],
 	);
 

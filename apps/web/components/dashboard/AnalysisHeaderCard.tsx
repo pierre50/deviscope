@@ -37,7 +37,7 @@ export function AnalysisHeaderCard({
 						{subtitle && (
 							<Typography
 								variant="p"
-								color="slate-light"
+								color="slate"
 								className="mb-6 block"
 							>
 								{subtitle}
@@ -45,8 +45,8 @@ export function AnalysisHeaderCard({
 						)}
 
 						{description && (
-							<div className="mb-8 py-2 border-l-2 border-primary/30 pl-5">
-								<Typography variant="p" color="slate" italic>
+							<div className="mb-8 py-2">
+								<Typography variant="p" color="slate">
 									{description}
 								</Typography>
 							</div>
@@ -58,7 +58,7 @@ export function AnalysisHeaderCard({
 					<div className="flex flex-col items-center gap-2 shrink-0">
 						<CircularGauge score={score} size="lg" />
 						<div className="text-center">
-							<Typography variant="xs" color="slate-light" className="block">
+							<Typography variant="xs" color="slate" className="block">
 								{scoreLabel}
 							</Typography>
 							{scoreBottomDetail && (

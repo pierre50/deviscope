@@ -57,8 +57,8 @@ export const ChatMessageItem = ({
 	if (role === "user" && fromOptions) {
 		return (
 			<div className="flex justify-end my-1 mb-6 animate-in fade-in zoom-in-95 duration-200">
-				<div className="bg-slate-100 px-4 py-1.5 rounded-full border border-slate-200 flex items-center gap-2 shadow-sm">
-					<Check className="w-3 h-3 text-emerald-600" />
+				<div className="bg-muted/50 px-4 py-1.5 rounded-full border border-slate-200 flex items-center gap-2 shadow-sm">
+					<Check className="w-3 h-3 text-success" />
 					<Typography variant="xs" color="default" bold>
 						{typeof content === "string" ? content : "Option sélectionnée"}
 					</Typography>
@@ -95,12 +95,12 @@ export const ChatMessageItem = ({
 							<Button
 								variant="ghost"
 								size="icon"
-								className="h-8 w-8 rounded-full hover:bg-red-50"
+								className="h-8 w-8 rounded-full hover:bg-destructive/10"
 								onClick={onDeleteMessage}
 							>
 								<Trash2
 									size={14}
-									className="text-slate-400 hover:text-red-500"
+									className="text-muted-foreground hover:text-destructive"
 								/>
 							</Button>
 						</div>

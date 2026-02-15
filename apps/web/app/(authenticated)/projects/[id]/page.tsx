@@ -138,26 +138,6 @@ export default function ProjectPage() {
 								{lastSimulation?.entete?.titreMetier}
 							</Typography>
 						)}
-
-						{lastComparison?.alertesCritiques?.length > 0 && (
-							<Link
-								href={`/projects/${project.id}/expertise`}
-								className="group mt-4 flex items-center justify-between gap-3 bg-rose-50 hover:bg-rose-100 border border-rose-100 p-2.5 rounded-[var(--radius)] transition-all"
-							>
-								<div className="flex items-center gap-2">
-									<div className="relative">
-										<AlertTriangle className="h-4 w-4 text-rose-600" />
-										<span className="absolute -top-1 -right-1 flex h-2 w-2">
-											<span className="animate-ping absolute h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-											<span className="relative rounded-full h-2 w-2 bg-rose-500"></span>
-										</span>
-									</div>
-									<span className="text-[10px] font-black text-rose-700 uppercase">
-										{lastComparison.alertesCritiques.length} points de vigilance
-									</span>
-								</div>
-							</Link>
-						)}
 					</Callout>
 				)}
 

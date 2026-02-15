@@ -17,7 +17,6 @@ export function SimulationDetailReport({ data }: SimulationDetailReportProps) {
 		<AnalysisActionCard
 			title="Rapport d'expertise détaillé"
 			icon={FileText}
-			variant="neutral"
 			footer={
 				<div className="flex w-full items-center justify-between">
 					<Typography
@@ -37,13 +36,13 @@ export function SimulationDetailReport({ data }: SimulationDetailReportProps) {
 			<div className="relative">
 				<div
 					className="prose prose-slate max-w-none 
-                    prose-p:text-sm prose-p:leading-relaxed prose-p:text-slate-800
-                    prose-headings:font-black prose-headings:tracking-tight prose-headings:text-slate-800
+                    prose-p:text-sm prose-p:leading-relaxed prose-p:text-foreground
+                    prose-headings:font-black prose-headings:tracking-tight prose-headings:text-foreground
                     prose-h2:text-lg prose-h2:mt-8 prose-h2:mb-4 prose-h2:pb-2 prose-h2:border-b prose-h2:border-slate-100
                     prose-h3:text-sm prose-h3:uppercase prose-h3:tracking-widest prose-h3:text-primary
-                    prose-strong:text-slate-800 prose-strong:font-bold
+                    prose-strong:text-foreground prose-strong:font-bold
                     prose-ul:list-disc prose-ul:pl-5
-                    prose-li:text-sm prose-li:text-slate-800 prose-li:mb-1
+                    prose-li:text-sm prose-li:text-foreground prose-li:mb-1
                 "
 				>
 					<MarkdownRenderer content={data.devisMarkdown} />

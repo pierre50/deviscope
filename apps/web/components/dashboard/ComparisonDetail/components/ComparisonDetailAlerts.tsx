@@ -20,14 +20,13 @@ export function ComparisonDetailAlerts({
 		<AnalysisActionCard
 			title={`Points de vigilance critiques (${alertesCritiques.length})`}
 			icon={ShieldAlert}
-			variant="neutral"
 		>
 			{alertesCritiques.map((alerte, i) => (
 				<div key={i} className="group relative flex items-start gap-5">
 					{/* Icon */}
 					<div className="mt-1 shrink-0">
 						<div className="h-8 w-8 rounded-full bg-red-100 flex items-center justify-center">
-							<AlertCircle className="h-5 w-5 text-red-600" />
+							<AlertCircle className="h-5 w-5 text-destructive" />
 						</div>
 					</div>
 
@@ -49,7 +48,7 @@ export function ComparisonDetailAlerts({
 						<Typography variant="p" bold>
 							{alerte.description}
 							{alerte.montantImpacte && (
-								<span className="ml-2 inline text-red-600 font-mono text-[13px]">
+								<span className="ml-2 inline text-destructive font-mono text-[13px]">
 									[{alerte.montantImpacte}]
 								</span>
 							)}
@@ -59,7 +58,7 @@ export function ComparisonDetailAlerts({
 						{alerte.recommandation && (
 							<Callout variant="muted" className="mt-3">
 								<Typography variant="xs" color="muted">
-									<span className="font-bold text-slate-800 block mb-1">
+									<span className="font-bold text-foreground block mb-1">
 										Conseil expert :
 									</span>
 									{alerte.recommandation}

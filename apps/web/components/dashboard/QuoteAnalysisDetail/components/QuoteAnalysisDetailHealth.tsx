@@ -18,7 +18,7 @@ export function QuoteAnalysisDetailHealth({
 	isUnknown,
 }: QuoteAnalysisDetailHealthProps) {
 	// Détermination de la couleur sémantique pour Typography
-	const statusColor = isCritical ? "error" : isUnknown ? "warning" : "default";
+	const statusColor = isCritical ? "error" : "default";
 
 	return (
 		<div>
@@ -31,7 +31,7 @@ export function QuoteAnalysisDetailHealth({
 							) : isUnknown ? (
 								<AlertTriangle className="h-5 w-5" />
 							) : (
-								<ShieldCheck className="h-5 w-5 text-emerald-500" />
+								<ShieldCheck className="h-5 w-5 text-success" />
 							)}
 							Solidité de l'entreprise
 						</div>
@@ -53,9 +53,7 @@ export function QuoteAnalysisDetailHealth({
 			</div>
 
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-				<Callout
-					variant={isCritical ? "error" : "glass"}
-				>
+				<Callout variant={isCritical ? "error" : "glass"}>
 					<Typography variant="p" bold>
 						Historique judiciaire (BODACC)
 					</Typography>
@@ -77,9 +75,7 @@ export function QuoteAnalysisDetailHealth({
 					</Typography>
 				</Callout>
 
-				<Callout
-					variant={isCritical ? "error" : "glass"}
-				>
+				<Callout variant={isCritical ? "error" : "glass"}>
 					<Typography variant="p" bold>
 						Recommandation d'engagement
 					</Typography>

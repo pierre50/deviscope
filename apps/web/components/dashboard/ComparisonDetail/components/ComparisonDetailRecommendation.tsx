@@ -18,7 +18,6 @@ export function ComparisonDetailRecommendation({
 	return (
 		<AnalysisActionCard
 			title={`Notre recommandation : ${recommandationFinale.devisRecommande}`}
-			variant="emerald"
 			icon={CheckCircle2}
 			footer={
 				recommandationFinale.alternatives && (
@@ -42,9 +41,7 @@ export function ComparisonDetailRecommendation({
 				<div className="space-y-4 flex-1">
 					<Typography variant="p">Précautions à prendre</Typography>
 					{recommandationFinale.conditions && (
-						<List
-							items={recommandationFinale.conditions}
-						/>
+						<List items={recommandationFinale.conditions} />
 					)}
 				</div>
 			</div>

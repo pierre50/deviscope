@@ -68,7 +68,7 @@
   :root {
     /* ----------------- Fond et texte ----------------- */
     --background: 215 25% 95%;         /* Un gris-bleu très léger pour créer du relief avec les cartes */
-    --foreground: 224 71% 4%;           /* Un noir bleuté très profond */
+    --foreground: 222 47% 11%;
 
     /* ----------------- Cartes ----------------- */
     --card: 0 0% 100%;                  /* Le blanc des cartes va "pop" sur le fond gris-bleu */
@@ -86,8 +86,8 @@
     --secondary-foreground: 210 40% 98%;
     
     /* ----------------- Muted (Pour le côté moins fade) ----------------- */
-    --muted: 215 20% 90%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215 20.2% 65.1%;
 
     --popover: 0 0% 100%; /* Blanc pur */
     --popover-foreground: 222.2 47% 11.2%;
@@ -95,10 +95,12 @@
     --accent: 214 32% 91%;
     --accent-foreground: 222.2 47.4% 11.2%;
 
-    --destructive: 0 84.2% 60.2%;
+    /* ----------------- Destructive (Red 600) ----------------- */
+    --destructive: 0 72% 51%;
     --destructive-foreground: 210 40% 98%;
 
-    --success: 173 58% 39%;
+    /* ----------------- Success (Emerald 600) ----------------- */
+    --success: 161 64% 43%;
     --success-foreground: 210 40% 98%;
 
     --warning: 43 74% 66%;

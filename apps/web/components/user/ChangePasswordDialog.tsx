@@ -85,7 +85,7 @@ export function ChangePasswordDialog() {
 				<form onSubmit={handleSubmit} className="space-y-4">
 					<DialogHeader>
 						<DialogTitle className="text-lg font-bold">Sécurité</DialogTitle>
-						<DialogDescription className="text-xs text-slate-400">
+						<DialogDescription className="text-xs text-muted-foreground">
 							Modifiez votre mot de passe pour sécuriser votre accès.
 						</DialogDescription>
 					</DialogHeader>

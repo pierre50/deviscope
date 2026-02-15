@@ -22,21 +22,21 @@ export default function MarketingPage() {
 	return (
 		<div className="flex flex-col w-full scroll-mt-30">
 			{/* BLOCK 1 : HERO & CHAT */}
-			<section className="min-h-[80vh] flex items-center bg-gradient-to-b from-slate-50 to-white pt-10 pb-12 px-6">
+			<section className="min-h-[80vh] flex items-center bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-primary/5 via-slate-50 to-white pt-10 pb-12 px-6">
 				<div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
 					{/* COLONNE GAUCHE : Texte & Accroche */}
 					<div className="text-left space-y-6 animate-in fade-in slide-in-from-left-4 duration-1000">
-						<h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-slate-800 leading-[1.1]">
+						<h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-foreground leading-[1.1]">
 							Ne signez plus vos devis <br />
 							<span className="text-primary italic">sans vérification.</span>
 						</h1>
-						<p className="max-w-[500px] text-lg md:text-xl text-muted-foreground">
+						<p className="max-w-[500px] text-lg md:text-xl text-muted-foreground-foreground">
 							Analysez vos devis en 30 secondes. Détectez les prix anormaux, les
 							anomalies de TVA et les artisans non assurés.
 						</p>
 
 						{/* Trust signals */}
-						<div className="flex flex-col gap-3 pt-4 text-sm font-medium text-slate-800">
+						<div className="flex flex-col gap-3 pt-4 text-sm font-medium text-foreground">
 							<span className="flex items-center gap-2">
 								<Lock size={16} className="text-primary" />
 								Données chiffrées et sécurisées
@@ -53,6 +53,7 @@ export default function MarketingPage() {
 
 					{/* COLONNE DROITE : Le Tchat */}
 					<ConversationalForm
+						className="h-[calc(100vh-200px)]"
 						preventStartAnalyze={() => setIsAuthModalOpen(true)}
 					/>
 				</div>
@@ -104,7 +105,7 @@ export default function MarketingPage() {
 						<Card>
 							<CardHeader>
 								<div className="h-12 w-12 rounded-xl bg-emerald-100 flex items-center justify-center">
-									<BarChart3 className="text-emerald-600 h-6 w-6" />
+									<BarChart3 className="text-success h-6 w-6" />
 								</div>
 							</CardHeader>
 							<CardContent>
@@ -215,12 +216,12 @@ export default function MarketingPage() {
 			</section>
 
 			{/* BLOCK 4 : CTA FINAL */}
-			<section className="py-24 bg-slate-950 text-white overflow-hidden relative">
+			<section className="py-24 bg-secondary text-white overflow-hidden relative">
 				<div className="max-w-4xl mx-auto text-center px-6 space-y-8 relative z-10">
 					<h2 className="text-4xl md:text-5xl font-bold">
 						Prêt à sécuriser votre budget ?
 					</h2>
-					<p className="text-slate-400 text-lg">
+					<p className="text-muted-foreground text-lg">
 						Analysez vos devis en 30 secondes. Sans inscription préalable,
 						directement depuis le chat.
 					</p>
@@ -231,7 +232,6 @@ export default function MarketingPage() {
 						Analyser mon premier devis
 					</Button>
 				</div>
-				<div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/20 blur-[120px] rounded-full opacity-50" />
 			</section>
 
 			<AuthModal

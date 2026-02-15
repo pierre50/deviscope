@@ -17,7 +17,7 @@ const calloutVariants = cva(
 				warning: "bg-white backdrop-blur-md border-white/40 shadow-sm",
 				success: "bg-white backdrop-blur-md border-white/40 shadow-sm",
 				glass: "bg-white backdrop-blur-md border-white/40 shadow-sm",
-				muted: "bg-slate-50 border-slate-100 text-slate-800",
+				muted: "bg-slate-50 border-slate-100 text-foreground",
 				"dark-glass":
 					"bg-white/10 backdrop-blur-md border-white/10 text-white shadow-2xl",
 			},
@@ -96,7 +96,9 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 						<ArrowRight
 							size={16}
 							className={cn(
-								variant === "dark-glass" ? "text-white/70" : "text-slate-400",
+								variant === "dark-glass"
+									? "text-white/70"
+									: "text-muted-foreground",
 							)}
 						/>
 					</div>

@@ -18,7 +18,6 @@ export function SimulationDetailTechnical({
 			<AnalysisActionCard
 				title="Décomposition des postes techniques"
 				icon={BarChart3}
-				variant="neutral"
 			>
 				<div className="p-10 text-center">
 					<Typography variant="p" color="muted" italic>
@@ -33,7 +32,6 @@ export function SimulationDetailTechnical({
 		<AnalysisActionCard
 			title="Décomposition des postes techniques"
 			icon={BarChart3}
-			variant="neutral"
 		>
 			<Table
 				columns={[
@@ -47,7 +45,7 @@ export function SimulationDetailTechnical({
 									{item || "—"}
 								</Typography>
 								<div className="flex items-center gap-2">
-									<span className="bg-slate-100 px-1.5 py-0.5 rounded-[var(--radius)] text-[10px] italic">
+									<span className="bg-muted/50 px-1.5 py-0.5 rounded-[var(--radius)] text-[10px] italic">
 										Qté: {row.quantite || "—"}
 									</span>
 									{row.remarque && (

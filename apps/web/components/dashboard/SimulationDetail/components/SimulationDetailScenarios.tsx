@@ -33,7 +33,6 @@ export function SimulationDetailScenarios({
 		<AnalysisActionCard
 			title="Aléas et Scénarios de découverte"
 			icon={AlertTriangle}
-			variant="amber"
 			footer={
 				<Typography variant="xs" color="muted" italic>
 					* Estimations basées sur les points critiques habituels du métier.

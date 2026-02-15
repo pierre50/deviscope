@@ -20,6 +20,7 @@ export type ProjectContextType = {
 	analyses: ProjectAnalysis[];
 	completedResult: ProjectJobResult | null;
 	setProject: React.Dispatch<React.SetStateAction<Project | null>>;
+	setProjectId?: React.Dispatch<React.SetStateAction<string | null>>;
 	setJobs: React.Dispatch<React.SetStateAction<ProjectJob[]>>;
 	setFiles: React.Dispatch<React.SetStateAction<ProjectFile[]>>;
 	setAnalyses: React.Dispatch<React.SetStateAction<ProjectAnalysis[]>>;
@@ -56,6 +57,7 @@ export const fallbackProjectContext: ProjectContextType = {
 	setFiles: () => {},
 	setAnalyses: () => {},
 	setCompletedResult: () => {},
+	setProjectId: () => {},
 	loading: false,
 	canCreateAnalysis: true,
 	refreshProject: async () => {},

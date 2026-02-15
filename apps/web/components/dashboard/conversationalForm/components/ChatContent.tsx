@@ -34,7 +34,6 @@ export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 		syncChatState,
 	} = useConversationalForm();
 
-	// ✅ Ref du container scroll
 	const scrollContainerRef = useRef<HTMLDivElement>(null);
 
 	const executeAction = async (action: ActionStep) => {

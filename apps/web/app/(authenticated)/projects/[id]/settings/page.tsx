@@ -71,7 +71,7 @@ export default function SettingsPage() {
 	if (projectLoading) {
 		return (
 			<div className="flex h-[450px] items-center justify-center">
-				<Loader2 className="animate-spin text-slate-400" size={32} />
+				<Loader2 className="animate-spin text-muted-foreground" size={32} />
 			</div>
 		);
 	}
@@ -85,8 +85,7 @@ export default function SettingsPage() {
 						Modifiez les informations générales et la localisation.
 					</CardDescription>
 				</CardHeader>
-				<CardContent
-					className="flex flex-col gap-4">
+				<CardContent className="flex flex-col gap-4">
 					<FormField id="projectName" label="Nom du projet">
 						<Input
 							id="projectName"

@@ -67,10 +67,8 @@ export function Footer({
 				<div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
 					{/* Logo & Description */}
 					<div className="col-span-1 md:col-span-2 space-y-4">
-						<span className="text-xl font-black tracking-tighter">
-							<Brand />
-						</span>
-						<Typography variant="p" className="max-w-xs">
+						<Brand />
+						<Typography variant="xs" color="muted" className="max-w-xs">
 							{variant === "marketing"
 								? "L'intelligence artificielle au service de vos devis. Ne signez plus jamais un contrat sans l'avoir analysé."
 								: "L'intelligence artificielle au service de vos devis. Analysez, comprenez, négociez en toute confiance."}

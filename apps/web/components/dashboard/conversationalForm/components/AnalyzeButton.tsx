@@ -73,7 +73,7 @@ export const AnalyzeButton = ({ preventStartAnalyze }: AnalyzeButtonProps) => {
 					// Si analyse en cours (hors erreur), on montre l'état wait
 					isAnalyzing && !isError && "opacity-90 cursor-wait",
 					// Style spécifique si Erreur
-					isError && "bg-rose-600 hover:bg-rose-700 shadow-rose-900/20",
+					isError && "bg-destructive hover:bg-rose-700 shadow-rose-900/20",
 					// Style si limite atteinte
 					!isAnalyzing &&
 						!canCreateAnalysis &&
@@ -134,21 +134,21 @@ export const AnalyzeButton = ({ preventStartAnalyze }: AnalyzeButtonProps) => {
 			{/* Zone de message dynamique */}
 			<div className="min-h-[16px]">
 				{isError ? (
-					<div className="flex items-center gap-2 text-rose-600 animate-in fade-in slide-in-from-top-1">
+					<div className="flex items-center gap-2 text-destructive animate-in fade-in slide-in-from-top-1">
 						<AlertCircle className="h-3 w-3" />
-						<Typography className="text-center">
+						<Typography variant="xs" className="text-center">
 							L'analyse a échoué. Veuillez réessayer.
 						</Typography>
 					</div>
 				) : isAnalyzing ? (
 					<div className="flex items-center gap-2 animate-in fade-in slide-in-from-bottom-1">
-						<span className="flex h-1 w-1 rounded-full bg-blue-500 animate-pulse" />
-						<Typography color="primary" className="text-center">
+						<span className="flex h-1 w-1 rounded-full bg-primary animate-pulse" />
+						<Typography color="primary" variant="xs" className="text-center">
 							{currentStatusLabel}
 						</Typography>
 					</div>
 				) : (
-					<Typography className="text-center" color="muted">
+					<Typography className="text-center" variant="xs" color="muted">
 						{!profile
 							? "Inscrivez-vous pour votre expertise gratuite"
 							: !canCreateAnalysis

@@ -96,8 +96,8 @@ export default function ResetPasswordPage() {
 		return (
 			<div className="flex items-center justify-center min-h-screen bg-[#f8f9fa] px-4">
 				<div className="w-full max-w-md p-8 bg-white rounded-[var(--radius)] border border-slate-100 text-center space-y-4 shadow-sm">
-					<div className="mx-auto w-12 h-12 bg-red-50 rounded-full flex items-center justify-center">
-						<div className="w-6 h-6 text-red-500">❌</div>
+					<div className="mx-auto w-12 h-12 bg-destructive/10 rounded-full flex items-center justify-center">
+						<div className="w-6 h-6 text-destructive">❌</div>
 					</div>
 					<Typography variant="h1">Lien expiré ou invalide</Typography>
 					<Typography variant="p">{error}</Typography>

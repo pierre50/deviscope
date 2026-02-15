@@ -104,7 +104,7 @@ export const FilePreview = ({
 							/>
 							<div className="absolute inset-0 bg-black/10 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
 								<div className="bg-white/90 p-2 rounded-full shadow-lg">
-									<Eye className="h-5 w-5 text-slate-800" />
+									<Eye className="h-5 w-5 text-foreground" />
 								</div>
 							</div>
 						</div>
@@ -130,7 +130,7 @@ export const FilePreview = ({
 							</div>
 						</DialogHeader>
 
-						<div className="flex-1 w-full bg-slate-100 overflow-y-auto p-4 flex justify-center items-start">
+						<div className="flex-1 w-full bg-muted/50 overflow-y-auto p-4 flex justify-center items-start">
 							<SecureMedia
 								url={fileData.url}
 								type={fileData.type}
@@ -155,7 +155,7 @@ export const FilePreview = ({
 						variant="ghost"
 						shape="pill"
 						size="icon"
-						className="h-8 w-8 text-slate-400 hover:text-primary"
+						className="h-8 w-8 text-muted-foreground hover:text-primary"
 						onClick={handleDownload}
 					>
 						<Download className="h-4 w-4" />

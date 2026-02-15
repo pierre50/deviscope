@@ -43,7 +43,7 @@ export function QuoteAnalysisDetailBodacc({
 			<div className="flex items-center justify-between mb-4">
 				<Typography variant="p" bold>
 					<div className="flex items-center gap-2">
-						<AlertCircle className="h-5 w-5 text-red-700" />
+						<AlertCircle className="h-5 w-5 text-destructive" />
 						Antécédents légaux ({historique.length})
 					</div>
 				</Typography>

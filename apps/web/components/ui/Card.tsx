@@ -14,10 +14,10 @@ const cardVariants = cva(
 				dark: "bg-secondary text-white border-slate-800 shadow-xl",
 				dashed:
 					"bg-slate-50/50 border-2 border-dashed border-slate-200 shadow-none",
-				error: "bg-red-50 border-red-100 shadow-none text-red-900",
+				error: "bg-destructive/10 border-destructive/20 shadow-none text-red-900",
 				warning: "bg-orange-50 border-orange-100 shadow-none text-orange-900",
 				success:
-					"bg-emerald-50 border-emerald-100 shadow-none text-emerald-900",
+					"bg-success/10 border-success/20 shadow-none text-emerald-900",
 			},
 		},
 		defaultVariants: {

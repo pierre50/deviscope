@@ -5,7 +5,7 @@ import { useCallback, useState } from "react";
 import { apiClient } from "@/lib/api-client";
 import { useUser } from "../UserContext";
 
-export const useProjectFiles = (projectId?: string) => {
+export const useProjectFiles = (projectId?: string | null) => {
 	const { profile } = useUser();
 	const [files, setFiles] = useState<ProjectFile[]>([]);
 

@@ -159,7 +159,7 @@ export default function PrivacyPage() {
 							"OpenAI : Analyse IA des documents et génération de rapports.",
 						]}
 					/>
-					<div className="text-sm italic bg-slate-100 p-3 rounded-[var(--radius)] border-l-4 border-slate-300 mt-3">
+					<div className="text-sm italic bg-muted/50 p-3 rounded-[var(--radius)] border-l-4 border-slate-300 mt-3">
 						<Typography variant="xs" color="muted">
 							<span className="font-bold">Important :</span> Aucune donnée
 							personnelle permettant de vous identifier n'est conservée par ces

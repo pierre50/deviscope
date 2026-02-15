@@ -1,12 +1,23 @@
-export function ChatLoading() {
+import { cn } from "@/lib/utils";
+
+interface ChatLoadingProps {
+	className?: string;
+}
+
+export function ChatLoading({ className }: ChatLoadingProps) {
 	return (
-		<div className="flex flex-col h-full w-full bg-slate-50 overflow-hidden border rounded-[var(--radius)] shadow-xl">
+		<div
+			className={cn(
+				"flex flex-col h-full w-full bg-slate-50 overflow-hidden border rounded-[var(--radius)] shadow-xl",
+				className,
+			)}
+		>
 			{/* Header factice */}
 			<div className="p-4 border-b bg-white flex items-center gap-3">
 				<div className="w-8 h-8 rounded-full bg-slate-200 animate-pulse" />
 				<div className="space-y-2">
 					<div className="w-24 h-3 bg-slate-200 animate-pulse rounded" />
-					<div className="w-16 h-2 bg-slate-100 animate-pulse rounded" />
+					<div className="w-16 h-2 bg-muted/50 animate-pulse rounded" />
 				</div>
 			</div>
 
@@ -42,7 +53,7 @@ export function ChatLoading() {
 
 			{/* Input factice */}
 			<div className="p-4 bg-white border-t">
-				<div className="h-10 w-full bg-slate-100 animate-pulse rounded-[var(--radius)]" />
+				<div className="h-10 w-full bg-muted/50 animate-pulse rounded-[var(--radius)]" />
 			</div>
 		</div>
 	);

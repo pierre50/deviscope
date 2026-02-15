@@ -27,7 +27,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
 					variant="ghost"
 					className={cn(
 						"absolute right-0 top-1/2 -translate-y-1/2 h-8 px-3 hover:bg-transparent transition-colors",
-						error ? "text-red-500" : "text-muted-foreground",
+						error ? "text-destructive" : "text-muted-foreground-foreground",
 					)}
 					onClick={() => setShowPassword((prev) => !prev)}
 				>

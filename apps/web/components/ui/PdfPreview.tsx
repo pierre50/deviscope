@@ -13,10 +13,10 @@ const PdfGhost = () => (
 	<div className="w-full h-full p-8 space-y-6 animate-pulse bg-white">
 		{/* En-tête du ghost */}
 		<div className="flex justify-between items-start">
-			<div className="h-12 w-12 bg-slate-100 rounded" />
+			<div className="h-12 w-12 bg-muted/50 rounded" />
 			<div className="space-y-2">
-				<div className="h-3 w-32 bg-slate-100 rounded" />
-				<div className="h-3 w-24 bg-slate-100 rounded ml-auto" />
+				<div className="h-3 w-32 bg-muted/50 rounded" />
+				<div className="h-3 w-24 bg-muted/50 rounded ml-auto" />
 			</div>
 		</div>
 		{/* Corps du ghost (lignes de texte) */}
@@ -28,7 +28,7 @@ const PdfGhost = () => (
 		{/* Tableau ghost */}
 		<div className="border border-slate-50 rounded-[var(--radius)] p-4 mt-8">
 			<div className="h-4 w-full bg-slate-50 rounded mb-4" />
-			<div className="h-4 w-full bg-slate-100/50 rounded" />
+			<div className="h-4 w-full bg-muted/50/50 rounded" />
 		</div>
 	</div>
 );

@@ -117,17 +117,13 @@ export const ChatInput = () => {
 			/>
 
 			<Button
-				variant="ghost"
+				aria-label="Joindre un fichier"
+				variant="secondary"
+				leftIcon={Paperclip}
 				size="icon"
-				asChild
-				className="rounded-[var(--radius)] hover:bg-gray-100 disabled:opacity-50"
+				onClick={() => fileInputRef.current?.click()}
 				disabled={!isFileAllowed}
-			>
-				<label htmlFor="file-upload">
-					<Paperclip className="h-5 w-5 text-gray-400" />
-					<span className="sr-only">Joindre un fichier</span>
-				</label>
-			</Button>
+			></Button>
 
 			<input
 				className={cn(
@@ -150,18 +146,11 @@ export const ChatInput = () => {
 			<Button
 				size="icon"
 				disabled={!isTextAllowed || !inputValue.trim()}
-				className={cn(
-					"rounded-[var(--radius)] transition-all",
-					isTextAllowed
-						? "bg-gray-200 text-gray-400"
-						: "bg-black text-white hover:opacity-90",
-				)}
+				leftIcon={Send}
 				onClick={() => {
 					return handleSend();
 				}}
-			>
-				<Send className="h-4 w-4" />
-			</Button>
+			></Button>
 		</div>
 	);
 };

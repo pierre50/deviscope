@@ -70,7 +70,7 @@ export function ContactForm({ defaultValues }: ContactFormProps) {
 					<CheckCircle2 size={32} />
 				</div>
 				<Typography variant="h2">C'est envoyé !</Typography>
-				<Typography variant="p" className="text-slate-400">
+				<Typography variant="p" className="text-muted-foreground">
 					Merci pour votre message. Nous reviendrons vers vous très rapidement.
 				</Typography>
 				<Button

@@ -24,10 +24,10 @@ export function ConfidenceBadge({
 
 	// On choisit la couleur du point
 	const dotColor = isHigh
-		? "bg-emerald-400"
+		? "bg-success"
 		: isMedium
 			? "bg-amber-400"
-			: "bg-red-400";
+			: "bg-destructive";
 
 	return (
 		<Badge

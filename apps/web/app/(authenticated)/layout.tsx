@@ -69,7 +69,7 @@ export default function AuthenticatedLayout({
 								<NewProjectButton variant="sidebar" />
 								<SidebarSeparator className="my-2" />
 
-								<SidebarGroupLabel className="px-4 text-[10px] uppercase font-semibold text-slate-400">
+								<SidebarGroupLabel className="px-4 text-[10px] uppercase font-semibold text-muted-foreground">
 									Projets récents
 								</SidebarGroupLabel>
 								<ProjectList />

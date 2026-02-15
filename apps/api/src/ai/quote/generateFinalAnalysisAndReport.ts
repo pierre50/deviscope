@@ -264,16 +264,16 @@ FORMAT RÉPONSE JSON OBLIGATOIRE :
 EXEMPLES DE VERDICT :
 
 Si score = 0 (CRITICAL + RÉCIDIVE) :
-"🚨 DANGER EXTRÊME : Cette entreprise est en redressement judiciaire ET a déjà eu des procédures par le passé. NE PAS SIGNER - Risque de perte totale des fonds."
+"Cette entreprise est en redressement judiciaire ET a déjà eu des procédures par le passé. NE PAS SIGNER - Risque de perte totale des fonds."
 
 Si score = 0 (CRITICAL seul) :
-"🚨 DANGER : Cette entreprise est en redressement judiciaire. Toute signature ou versement d'acompte présente un risque très élevé de perte totale des fonds. Nous déconseillons FORMELLEMENT ce devis."
+"Cette entreprise est en redressement judiciaire. Toute signature ou versement d'acompte présente un risque très élevé de perte totale des fonds. Nous déconseillons FORMELLEMENT ce devis."
 
 Si score = 40 (CONTRÔLES MANQUANTS) :
-"⚠️ ATTENTION : Le devis présente plusieurs manques légaux obligatoires pour la catégorie. Notamment l'absence de certification RGE rend le projet inéligible aux aides publiques, et l'absence d'assurance décennale pose un risque légal. Exigez ces garanties avant de signer."
+"Le devis présente plusieurs manques légaux obligatoires pour la catégorie. Notamment l'absence de certification RGE rend le projet inéligible aux aides publiques, et l'absence d'assurance décennale pose un risque légal. Exigez ces garanties avant de signer."
 
 Si score = 40 (RÉCIDIVE sans santé critique) :
-"⚠️ ATTENTION : L'entreprise a eu une ou plusieurs procédures légales par le passé. Bien que le devis soit techniquement correct, cet historique présente un risque. Exigez des garanties solides."
+"L'entreprise a eu une ou plusieurs procédures légales par le passé. Bien que le devis soit techniquement correct, cet historique présente un risque. Exigez des garanties solides."
 
 Si score = 85 (OK, RGE valide) :
 "Ce devis est de bonne qualité avec une entreprise vérifiée, en bonne santé, et certifiée RGE. Vous pouvez signer en confiance et bénéficier des aides (MaPrimeRénov, CEE)."

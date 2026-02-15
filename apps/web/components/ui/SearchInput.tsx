@@ -24,7 +24,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
 		return (
 			<div className="relative w-full group">
 				{/* Icône de recherche à gauche */}
-				<Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 h-5 w-5 transition-colors group-focus-within:text-primary" />
+				<Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground h-5 w-5 transition-colors group-focus-within:text-primary" />
 
 				<Input
 					{...props}
@@ -42,7 +42,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
 					<button
 						type="button"
 						onClick={handleClear}
-						className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-all"
+						className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all"
 						aria-label="Effacer la recherche"
 					>
 						<X className="h-4 w-4" />

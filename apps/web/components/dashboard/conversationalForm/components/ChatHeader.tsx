@@ -27,7 +27,7 @@ interface ChatHeaderProps {
 
 export function ChatHeader({ projectId }: ChatHeaderProps) {
 	const { profile } = useUser();
-	const { project, setProject } = useProject();
+	const { project, setProjectId } = useProject();
 	const { messages } = useConversationalForm();
 	const { createProject } = useCreateProject();
 
@@ -35,7 +35,7 @@ export function ChatHeader({ projectId }: ChatHeaderProps) {
 
 	const onReset = async () => {
 		const newProject = await createProject();
-		setProject(newProject);
+		setProjectId?.(newProject.id);
 		if (!profile) {
 			localStorage.setItem(STORAGE_KEYS.TEMP_PROJECT_ID, newProject.id);
 		}
@@ -61,9 +61,7 @@ export function ChatHeader({ projectId }: ChatHeaderProps) {
 							</AlertDialogTrigger>
 							<AlertDialogContent className="rounded-[var(--radius)] border-none shadow-2xl">
 								<AlertDialogHeader>
-									<AlertDialogTitle>
-										<Typography variant="h3">Tout recommencer ?</Typography>
-									</AlertDialogTitle>
+									<AlertDialogTitle>Tout recommencer ?</AlertDialogTitle>
 									<AlertDialogDescription>
 										Cette action effacera toute votre progression actuelle. Vous
 										devrez reprendre l'analyse depuis le début.
@@ -71,7 +69,7 @@ export function ChatHeader({ projectId }: ChatHeaderProps) {
 								</AlertDialogHeader>
 								<AlertDialogFooter className="gap-2 sm:gap-0">
 									<AlertDialogCancel>Continuer l'analyse</AlertDialogCancel>
-									<AlertDialogAction onClick={onReset}>
+									<AlertDialogAction asChild onClick={onReset}>
 										<Button variant="destructive">Oui, réinitialiser</Button>
 									</AlertDialogAction>
 								</AlertDialogFooter>

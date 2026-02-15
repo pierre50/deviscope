@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, ShieldAlert } from "lucide-react";
+import { CheckCircle2, Circle, ShieldAlert } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Callout } from "@/components/ui/Callout";
 import { List } from "@/components/ui/List";
@@ -37,7 +37,9 @@ export function QuoteAnalysisDetailControls({
 
 	const masters = allControls.filter((c) => c.obligatoire);
 	const secondary = allControls.filter((c) => !c.obligatoire);
-
+	const sortedSecondary = [...secondary].sort((a, b) =>
+		a.isOk === b.isOk ? 0 : a.isOk ? -1 : 1,
+	);
 	const sortedMasters = [...masters].sort((a, b) =>
 		a.isOk === b.isOk ? 0 : a.isOk ? 1 : -1,
 	);
@@ -98,21 +100,27 @@ export function QuoteAnalysisDetailControls({
 				})}
 			</div>
 
-			{secondary.length > 0 && (
-				<div className="flex flex-wrap gap-2 px-1">
-					{secondary.map((s, i) => (
-						<Badge
-							key={i}
-							variant={s.isOk ? "primaryGlass" : "glass"}
-							size="xs"
-							className="flex items-center gap-1.5 py-1"
-						>
-							<CheckCircle2
-								className={`h-3 w-3 ${s.isOk ? "text-primary" : "text-slate-400"}`}
-							/>
-							{s.label}
-						</Badge>
-					))}
+			{sortedSecondary.length > 0 && (
+				<div className="space-y-2 px-1">
+					<Typography>Points de contrôle secondaires</Typography>
+
+					<div className="flex flex-wrap gap-2">
+						{sortedSecondary.map((s, i) => (
+							<Badge
+								key={i}
+								size="xs"
+								variant={s.isOk ? "successGlass" : "glass"}
+								className="flex items-center gap-1.5 py-1 transition-all"
+							>
+								{s.isOk ? (
+									<CheckCircle2 className="h-3 w-3" />
+								) : (
+									<Circle className="h-3 w-3" />
+								)}
+								{s.label}
+							</Badge>
+						))}
+					</div>
 				</div>
 			)}
 		</div>

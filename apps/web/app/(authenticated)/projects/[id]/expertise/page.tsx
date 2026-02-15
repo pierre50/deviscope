@@ -222,7 +222,7 @@ export default function ExpertisePage() {
 				<div className="lg:col-span-2 space-y-6">
 					<div className="flex items-center justify-between">
 						<div className="flex items-center gap-2">
-							<FileSearch className="h-5 w-5 text-slate-400" />
+							<FileSearch className="h-5 w-5 text-muted-foreground" />
 							<Typography variant="h3">
 								Analyses de devis ({quoteAnalyses.length})
 							</Typography>
@@ -291,22 +291,13 @@ export default function ExpertisePage() {
 
 														{range?.itemsComparison && (
 															<>
-																<span className="text-slate-400">•</span>
-																<span className="text-slate-400">
-																	Simulation : {range.verdict}
-																</span>
+																<Typography color="muted">•</Typography>
+																<Typography color="muted">
+																	Simulation : {range?.verdict}
+																</Typography>
 															</>
 														)}
 													</div>
-
-													{/* ALERTES / RED FLAGS */}
-													{risques > 0 && (
-														<div className="flex items-center gap-1 text-[11px] font-semibold text-rose-600">
-															<AlertCircle className="h-3 w-3" />
-															{risques} point{risques > 1 ? "s" : ""}{" "}
-															d'attention
-														</div>
-													)}
 												</div>
 											</Callout>
 										</SheetTrigger>
@@ -338,7 +329,7 @@ export default function ExpertisePage() {
 				{/* GALERIE PHOTOS */}
 				<div className="space-y-6">
 					<div className="flex items-center gap-2">
-						<ImageIcon className="h-5 w-5 text-slate-400" />
+						<ImageIcon className="h-5 w-5 text-muted-foreground" />
 						<Typography variant="h3">
 							Galerie Projet ({photos.length})
 						</Typography>

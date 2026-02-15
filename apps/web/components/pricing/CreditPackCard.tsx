@@ -40,7 +40,7 @@ export function CreditPackCard({
 					<p
 						className={cn(
 							"font-bold",
-							isMarketing ? "text-white" : "text-slate-800",
+							isMarketing ? "text-white" : "text-foreground",
 						)}
 					>
 						{title}
@@ -56,7 +56,7 @@ export function CreditPackCard({
 					{!isMarketing && (
 						<Check size={12} className="text-primary" strokeWidth={3} />
 					)}
-					<p className={isMarketing ? "text-slate-400" : "text-primary"}>
+					<p className={isMarketing ? "text-muted-foreground" : "text-primary"}>
 						{credits} crédits • À vie
 					</p>
 				</div>

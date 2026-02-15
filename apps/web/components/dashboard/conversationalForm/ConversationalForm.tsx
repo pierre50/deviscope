@@ -7,18 +7,23 @@ import { ConversationalFormProvider } from "./context/ConversationalFormProvider
 
 interface ConversationalFormProps {
 	preventStartAnalyze?: () => void;
+	className?: string;
 }
 
 export const ConversationalForm = ({
 	preventStartAnalyze,
+	className,
 }: ConversationalFormProps) => {
 	const { project, loading } = useProject();
 	if (loading) {
-		return <ChatLoading />;
+		return <ChatLoading className={className}/>;
 	}
 	return (
 		<ConversationalFormProvider ref={project?.id} initialData={project}>
-			<ConversationalFormContent preventStartAnalyze={preventStartAnalyze} />
+			<ConversationalFormContent
+				className={className}
+				preventStartAnalyze={preventStartAnalyze}
+			/>
 		</ConversationalFormProvider>
 	);
 };

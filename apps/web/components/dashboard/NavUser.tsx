@@ -30,9 +30,7 @@ export function NavUser() {
 				<SidebarMenuItem>
 					<DropdownMenu>
 						<DropdownMenuTrigger asChild>
-							<SidebarMenuButton
-								className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground group-data-[collapsible=icon]:justify-center"
-							>
+							<SidebarMenuButton className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground group-data-[collapsible=icon]:justify-center">
 								<Avatar className="h-8 w-8 rounded-[var(--radius)]">
 									<AvatarImage
 										src={profile?.avatarUrl}
@@ -51,7 +49,7 @@ export function NavUser() {
 										{profile?.email}
 									</Typography>
 								</div>
-								<MoreHorizontal className="ml-auto h-4 w-4 text-muted-foreground group-data-[collapsible=icon]:hidden" />
+								<MoreHorizontal className="ml-auto h-4 w-4 text-muted-foreground-foreground group-data-[collapsible=icon]:hidden" />
 							</SidebarMenuButton>
 						</DropdownMenuTrigger>
 
@@ -80,9 +78,9 @@ export function NavUser() {
 
 							<DropdownMenuItem
 								onClick={logout}
-								className="cursor-pointer gap-2 focus:bg-red-50"
+								className="cursor-pointer gap-2 focus:bg-destructive/10"
 							>
-								<LogOut className="h-4 w-4 text-red-500" />
+								<LogOut className="h-4 w-4 text-destructive" />
 								<Typography variant="p" color="error">
 									Se déconnecter
 								</Typography>

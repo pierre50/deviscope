@@ -31,7 +31,7 @@ export function QuoteAnalysisDetailCompany({
 		: null;
 
 	return (
-		<AnalysisActionCard title="L'entreprise" icon={Building2} variant="neutral">
+		<AnalysisActionCard title="L'entreprise" icon={Building2}>
 			<div className="space-y-6">
 				<div className="flex gap-3 items-center">
 					<Typography variant="p" bold>

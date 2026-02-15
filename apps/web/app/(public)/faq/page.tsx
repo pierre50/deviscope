@@ -10,6 +10,7 @@ import {
 	AccordionItem,
 	AccordionTrigger,
 } from "@/components/ui/Accordion";
+import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -270,7 +271,7 @@ export default function FAQPage() {
 					title={
 						<>
 							Aucun résultat pour "
-							<span className="text-slate-800">{searchQuery}</span>"
+							<span className="text-foreground">{searchQuery}</span>"
 						</>
 					}
 					description={
@@ -290,17 +291,19 @@ export default function FAQPage() {
 			)}
 
 			{/* CTA Section */}
-			<div className="bg-blue-50 border border-blue-200 rounded-[var(--radius)] p-8 text-center space-y-4">
-				<Typography variant="h3" className="text-blue-900">
-					Vous n'avez pas trouvé votre réponse ?
-				</Typography>
-				<Typography variant="p" className="text-blue-800">
-					Notre équipe est là pour vous aider.
-				</Typography>
-				<Button asChild variant="default">
-					<Link href="/contact">Contactez-nous</Link>
-				</Button>
-			</div>
+			<Alert variant="primary">
+				<div className="text-center space-y-4">
+					<Typography variant="h3" color="primary">
+						Vous n'avez pas trouvé votre réponse ?
+					</Typography>
+					<Typography variant="p" color="primary">
+						Notre équipe est là pour vous aider.
+					</Typography>
+					<Button>
+						<Link href="/contact">Contactez-nous</Link>
+					</Button>
+				</div>
+			</Alert>
 		</div>
 	);
 }

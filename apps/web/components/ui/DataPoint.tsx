@@ -27,7 +27,7 @@ export function DataPoint({
 		<div
 			className={cn("flex items-center gap-3 group transition-all", className)}
 		>
-			<Icon className="h-4 w-4 text-slate-400" />
+			<Icon className="h-4 w-4 text-muted-foreground" />
 
 			<div className="min-w-0 flex flex-col">
 				<Typography variant="xs" color="muted">

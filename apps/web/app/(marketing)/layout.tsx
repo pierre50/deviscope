@@ -15,7 +15,7 @@ export default function MarketingLayout({
 }: {
 	children: React.ReactNode;
 }) {
-	const [projectId, setProjectId] = useState<string>();
+	const [projectId, setProjectId] = useState<string | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
 
 	useEffect(() => {
@@ -29,14 +29,14 @@ export default function MarketingLayout({
 	if (isLoading) return null;
 
 	return (
-		<ProjectProvider projectId={projectId}>
+		<ProjectProvider projectId={projectId} setProjectId={setProjectId}>
 			<div className="flex flex-col min-h-screen">
 				{/* HEADER - Sticky & Glassmorphism */}
 				<header className="p-4 flex justify-between items-center border-b bg-white/80 backdrop-blur-md sticky top-0 z-50">
 					<div className="flex items-center gap-8">
 						<Link
 							href="/"
-							className="text-2xl font-black tracking-tighter text-slate-800"
+							className="text-2xl font-black tracking-tighter text-foreground"
 						>
 							<Brand />
 						</Link>

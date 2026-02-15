@@ -61,7 +61,6 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 			<AnalysisActionCard
 				title="Audit de conformité & Garanties"
 				icon={ShieldCheck}
-				variant="neutral"
 			>
 				<div className="flex flex-col gap-5">
 					<QuoteAnalysisDetailBodacc

@@ -2,19 +2,18 @@ import { useEffect } from "react";
 import { apiClient } from "@/lib/api-client";
 import type { ProjectContextType } from "../ProjectContext";
 
-type UseJobsProgressProps = Pick<
-	ProjectContextType,
-	"jobs" | "setJobs" | "project"
->;
+type UseJobsProgressProps = Pick<ProjectContextType, "jobs" | "setJobs"> & {
+	projectId?: string | null;
+};
 
 export const useJobsProgress = ({
 	jobs,
 	setJobs,
-	project,
+	projectId,
 }: UseJobsProgressProps) => {
 	// biome-ignore lint/correctness/useExhaustiveDependencies: onmounted init step
 	useEffect(() => {
-		if (!project?.id || !jobs.length) return;
+		if (!projectId || !jobs.length) return;
 
 		let cancelled = false;
 		let timeoutId: NodeJS.Timeout;
@@ -23,7 +22,7 @@ export const useJobsProgress = ({
 			try {
 				const results = await Promise.all(
 					jobs.map((job) =>
-						apiClient.get(`/projects/${project?.id}/analyze/${job.jobId}`),
+						apiClient.get(`/projects/${projectId}/analyze/${job.jobId}`),
 					),
 				);
 
@@ -66,5 +65,5 @@ export const useJobsProgress = ({
 			cancelled = true;
 			clearTimeout(timeoutId);
 		};
-	}, [project?.id, jobs.length]);
+	}, [projectId, jobs.length]);
 };

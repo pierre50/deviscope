@@ -16,7 +16,7 @@ const ImageGhost = ({ className }: { className?: string }) => (
 		className={`${className} flex self-center flex-col items-center justify-center min-h-[inherit] w-full p-4 text-center`}
 	>
 		<div className="flex flex-col items-center gap-1">
-			<div className="p-4 bg-slate-100 rounded-full">
+			<div className="p-4 bg-muted/50 rounded-full">
 				<ImageIcon className="w-8 h-8 opacity-20" />
 			</div>
 			<div className="space-y-1">
@@ -74,7 +74,7 @@ export const SecureMedia = ({
 		return (
 			<div className="self-center">
 				<div className="flex flex-col items-center gap-1">
-					<div className="p-4 bg-slate-100 rounded-full">
+					<div className="p-4 bg-muted/50 rounded-full">
 						<AlertCircle className="w-8 h-8 opacity-20" />
 					</div>
 					<div className="space-y-1">
@@ -96,7 +96,7 @@ export const SecureMedia = ({
 	}
 
 	if (status === "loading") {
-		return <ImageGhost/>;
+		return <ImageGhost />;
 	}
 
 	return (

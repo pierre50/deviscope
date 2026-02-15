@@ -25,7 +25,7 @@ export function EmptyState({
 			<CardContent className="flex flex-col items-center justify-center text-center">
 				{Icon && (
 					<div className="bg-white p-4 rounded-full shadow-sm mb-4 ring-8 ring-slate-50/50">
-						<Icon className="h-8 w-8 text-slate-400" />
+						<Icon className="h-8 w-8 text-muted-foreground" />
 					</div>
 				)}
 

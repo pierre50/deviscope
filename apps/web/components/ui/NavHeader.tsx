@@ -45,9 +45,9 @@ export function NavHeader({
 					{backHref && (
 						<Link
 							href={backHref}
-							className="flex-shrink-0 p-2 hover:bg-slate-100 rounded-full transition-colors"
+							className="flex-shrink-0 p-2 hover:bg-muted/50 rounded-full transition-colors"
 						>
-							<ChevronLeft size={20} className="text-slate-400" />
+							<ChevronLeft size={20} className="text-muted-foreground" />
 						</Link>
 					)}
 
@@ -56,7 +56,7 @@ export function NavHeader({
 							<div className="flex flex-col gap-1">
 								<div className="h-6 w-48 bg-slate-200 animate-pulse rounded" />
 								{subtitle && (
-									<div className="h-3 w-24 bg-slate-100 animate-pulse rounded" />
+									<div className="h-3 w-24 bg-muted/50 animate-pulse rounded" />
 								)}
 							</div>
 						) : (
@@ -64,7 +64,11 @@ export function NavHeader({
 								<Typography variant="h3" truncate>
 									{title}
 								</Typography>
-								{subtitle && <Typography>{subtitle}</Typography>}
+								{subtitle && (
+									<Typography variant="xs" color="muted">
+										{subtitle}
+									</Typography>
+								)}
 							</>
 						)}
 					</div>

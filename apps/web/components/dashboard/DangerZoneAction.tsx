@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
+import { Alert } from "../ui/Alert";
 import {
 	Card,
 	CardContent,
@@ -80,18 +81,12 @@ export function DangerZoneAction({
 							<div className="space-y-4 pt-2">
 								<Typography variant="p">{dialogDescription}</Typography>
 
-								<div className="bg-amber-50 border border-amber-200 p-3 rounded-[var(--radius)]">
-									<Typography
-										variant="xs"
-										color="warning"
-										className="leading-relaxed"
-									>
-										Pour confirmer, veuillez saisir{" "}
-										<span className="px-1.5 py-0.5 font-mono font-bold bg-amber-100 border border-amber-300 rounded-[var(--radius)] select-all">
-											{confirmationValue}
-										</span>
-									</Typography>
-								</div>
+								<Alert variant="warning">
+									Pour confirmer, veuillez saisir{" "}
+									<span className="px-1.5 py-0.5 font-mono font-bold bg-amber-100 border border-amber-300 rounded-[var(--radius)] select-all">
+										{confirmationValue}
+									</span>
+								</Alert>
 
 								<FormField
 									id="confirm-value"

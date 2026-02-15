@@ -18,11 +18,7 @@ export function SimulationDetailFooter({
 	if (!reliability?.facteursLimitants?.length) return null;
 
 	return (
-		<AnalysisActionCard
-			title="Note de l'expert AI"
-			icon={Target}
-			variant="neutral"
-		>
+		<AnalysisActionCard title="Note de l'expert AI" icon={Target}>
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-8">
 				{/* Bloc Limites de l'analyse (Dynamique !) */}
 				<div>
