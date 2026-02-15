@@ -10,7 +10,7 @@ export function StatusBadge({
 }) {
 	if (status === undefined) {
 		return (
-			<Badge variant="glass" className="gap-1.5">
+			<Badge variant="glass" className="h-[20px] gap-1.5">
 				<Info className="h-3 w-3" />
 				{label}
 			</Badge>
@@ -19,7 +19,7 @@ export function StatusBadge({
 	return (
 		<Badge
 			variant={status ? "successGlass" : "destructive"}
-			className="gap-1.5 px-3 py-1"
+			className="h-[20px] gap-1.5 px-3 py-1"
 		>
 			{status ? (
 				<CheckCircle2 className="h-3 w-3" />

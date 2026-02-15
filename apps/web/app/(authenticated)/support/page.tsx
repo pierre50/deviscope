@@ -78,7 +78,7 @@ function InfoCard({
 	return (
 		<Callout
 			icon={Icon}
-			variant={variant}
+			iconVariant={variant}
 			isClickable={!!actionLink}
 			onClick={() => actionLink && router.push(actionLink)}
 		>

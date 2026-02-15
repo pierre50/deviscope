@@ -107,7 +107,7 @@ export class AuthService {
 		const { error } = await this.fastify.supabase.auth.resetPasswordForEmail(
 			email,
 			{
-				redirectTo: `${origin}/auth/verify-email`,
+				redirectTo: `${origin}/auth/session?type=recovery`,
 			},
 		);
 
@@ -115,13 +115,11 @@ export class AuthService {
 		return { success: true };
 	}
 
-	// Dans auth.service.ts
-
 	async sendVerificationEmail(email: string, origin: string) {
 		const { error } = await this.fastify.supabase.auth.signInWithOtp({
 			email,
 			options: {
-				emailRedirectTo: `${origin}/auth/verify-email`,
+				emailRedirectTo: `${origin}/auth/session?type=signup`,
 			},
 		});
 

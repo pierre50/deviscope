@@ -16,7 +16,7 @@ export default function DashboardHub() {
 		<div className="space-y-8">
 			{/* 1. Les statistiques en ligne (Grid) */}
 			<div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
-				<Callout icon={FileText} variant="primary">
+				<Callout icon={FileText} iconVariant="primary">
 					<Typography variant="p">Expertises Actives</Typography>
 					<Typography variant="h2" color="primary" className="mt-1">
 						{activeProjects.length}

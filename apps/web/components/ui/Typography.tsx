@@ -21,7 +21,7 @@ const typoVariants = cva("", {
 			primary: "text-primary",
 			success: "text-success",
 			error: "text-destructive",
-			warning: "text-amber-500",
+			warning: "text-warning",
 			white: "text-white",
 			slate: "text-muted-foreground",
 		},

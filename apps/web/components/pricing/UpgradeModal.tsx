@@ -1,10 +1,9 @@
 "use client";
 
-import { FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
-import { Check, Rocket, Sparkles } from "lucide-react";
+import { SUBSCRIPTION_PLANS } from "@deviscope/shared";
+import { Rocket, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import {
 	Dialog,
@@ -16,7 +15,6 @@ import { apiClient } from "@/lib/api-client";
 import { Callout } from "../ui/Callout";
 import { IconBox } from "../ui/IconBox";
 import { List } from "../ui/List";
-import { SectionDark } from "../ui/SectionDark";
 import { Typography } from "../ui/Typography";
 
 interface UpgradeModalProps {
@@ -26,27 +24,9 @@ interface UpgradeModalProps {
 	limitType?: "projects" | "analyses" | "files";
 }
 
-export function UpgradeModal({
-	isOpen,
-	onClose,
-	reason,
-	limitType,
-}: UpgradeModalProps) {
+export function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
 	const [isLoading, setIsLoading] = useState(false);
 	const proPlan = SUBSCRIPTION_PLANS.find((p) => p.id === "pro")!;
-
-	const getLimitMessage = () => {
-		switch (limitType) {
-			case "projects":
-				return `Vous avez atteint vos ${FREE_PLAN.limits.maxProjects} projets gratuits`;
-			case "analyses":
-				return `Vous avez atteint vos ${FREE_PLAN.limits.maxAnalysesPerProject} analyses par projet`;
-			case "files":
-				return `Vous avez atteint vos ${FREE_PLAN.limits.maxFilesPerAnalysis} fichiers par analyse`;
-			default:
-				return "Vous avez atteint une limite";
-		}
-	};
 
 	const handleUpgrade = async () => {
 		setIsLoading(true);
@@ -56,7 +36,7 @@ export function UpgradeModal({
 				isSubscription: true,
 			});
 			if (data.url) window.location.href = data.url;
-		} catch (error) {
+		} catch (_) {
 			toast.error("Erreur lors du lancement du paiement");
 			setIsLoading(false);
 		}
@@ -109,7 +89,7 @@ export function UpgradeModal({
 						</div>
 
 						<Callout variant="muted" className="mb-8">
-							<div className="flex justify-between items-center mb-2">
+							<div className="flex justify-between items-center">
 								<Typography bold>{proPlan.title}</Typography>
 								<div className="text-right flex items-end">
 									<Typography variant="h1" color="primary">

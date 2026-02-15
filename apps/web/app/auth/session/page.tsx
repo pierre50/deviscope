@@ -1,10 +1,15 @@
 "use client";
 
 import { STORAGE_KEYS } from "@deviscope/shared";
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { toast } from "sonner";
+import { Typography } from "@/components/ui/Typography";
 import { apiClient } from "@/lib/api-client";
 
 export default function AuthSessionPage() {
+	const router = useRouter();
+
 	useEffect(() => {
 		const handleAuthCallback = async () => {
 			const hash = window.location.hash.substring(1);
@@ -12,6 +17,39 @@ export default function AuthSessionPage() {
 
 			const accessToken = params.get("access_token");
 			const refreshToken = params.get("refresh_token");
+			const type = params.get("type");
+			const errorCode = params.get("error_code");
+			const error = params.get("error");
+
+			if (errorCode === "otp_expired") {
+				toast.error("Le lien a expiré");
+				router.push("/auth/login?error=otp_expired");
+				return;
+			}
+
+			if (errorCode === "otp_invalid") {
+				toast.error("Le lien est invalide");
+				router.push("/auth/login?error=otp_invalid");
+				return;
+			}
+
+			if (error) {
+				toast.error("Erreur d'authentification");
+				router.push("/auth/login?error=auth_failed");
+				return;
+			}
+
+			if (type === "recovery" && accessToken) {
+				router.push(`/auth/reset-password#access_token=${accessToken}`);
+				return;
+			}
+
+			if (type === "signup" && accessToken && refreshToken) {
+				localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, accessToken);
+				localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, refreshToken);
+				window.location.replace("/dashboard");
+				return;
+			}
 
 			if (!accessToken || !refreshToken) {
 				window.location.replace("/login?error=session_invalid");
@@ -50,7 +88,7 @@ export default function AuthSessionPage() {
 				height: "100vh",
 			}}
 		>
-			<p>Finalisation de la connexion en cours...</p>
+			<Typography>Finalisation en cours...</Typography>
 		</div>
 	);
 }

@@ -78,7 +78,7 @@ export default function ContactPage() {
 						</div>
 
 						<div className="space-y-4">
-							<Callout variant="primary" icon={Lightbulb}>
+							<Callout iconVariant="primary" icon={Lightbulb}>
 								<Typography variant="p" bold>
 									Astuce
 								</Typography>
@@ -93,7 +93,7 @@ export default function ContactPage() {
 									- vous y trouverez peut-être votre réponse instantanément.
 								</Typography>
 							</Callout>
-							<Callout variant="warning" icon={Zap}>
+							<Callout iconVariant="muted" icon={Zap}>
 								<Typography variant="p" bold>
 									Urgent
 								</Typography>

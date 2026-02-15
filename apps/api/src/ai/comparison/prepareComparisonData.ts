@@ -160,8 +160,8 @@ export function preGenerateComparisonData(quotes: ProjectAnalysis[]) {
 			return {
 				rang: idx + 1,
 				devis: extraction?.entreprise || `Devis ${idx + 1}`,
-				note: parseFloat((score / 10).toFixed(1)), // On remet sur 10
-				justification: q.data.verdict?.expertVerdict?.substring(0, 150) + "...",
+				note: parseFloat((score / 10).toFixed(1)),
+				justification: `${q.data.verdict?.expertVerdict?.substring(0, 150)}...`,
 			};
 		});
 

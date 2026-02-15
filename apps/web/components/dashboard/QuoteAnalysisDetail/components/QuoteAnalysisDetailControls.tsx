@@ -46,15 +46,16 @@ export function QuoteAnalysisDetailControls({
 
 	return (
 		<div className="space-y-6">
-			<div className="grid grid-cols-1 gap-3">
+			<div className="grid grid-cols-1 gap-5">
 				{sortedMasters.map((control, i) => {
 					const isRge = control.key === "rge";
 
 					return (
 						<Callout
+							variant="minimal"
 							key={i}
 							icon={control.isOk ? CheckCircle2 : ShieldAlert}
-							variant={!control.isOk ? "error" : "success"}
+							iconVariant={!control.isOk ? "error" : "success"}
 						>
 							<div className="flex justify-between items-center">
 								<Typography variant="h3">{control.label}</Typography>
@@ -108,7 +109,6 @@ export function QuoteAnalysisDetailControls({
 						{sortedSecondary.map((s, i) => (
 							<Badge
 								key={i}
-								size="xs"
 								variant={s.isOk ? "successGlass" : "glass"}
 								className="flex items-center gap-1.5 py-1 transition-all"
 							>

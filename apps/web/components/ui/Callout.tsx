@@ -12,14 +12,11 @@ const calloutVariants = cva(
 	{
 		variants: {
 			variant: {
-				primary: "bg-white backdrop-blur-md border-white/40 shadow-sm",
-				error: "bg-white backdrop-blur-md border-white/40 shadow-sm",
-				warning: "bg-white backdrop-blur-md border-white/40 shadow-sm",
-				success: "bg-white backdrop-blur-md border-white/40 shadow-sm",
 				glass: "bg-white backdrop-blur-md border-white/40 shadow-sm",
 				muted: "bg-slate-50 border-slate-100 text-foreground",
 				"dark-glass":
 					"bg-white/10 backdrop-blur-md border-white/10 text-white shadow-2xl",
+				minimal: "bg-transparent border-transparent shadow-none p-0",
 			},
 			size: {
 				default: "p-3",
@@ -35,6 +32,12 @@ const calloutVariants = cva(
 			size: "default",
 			isClickable: false,
 		},
+		compoundVariants: [
+			{
+				variant: "minimal", // ✅ Force p-0 uniquement pour minimal
+				className: "p-0",
+			},
+		],
 	},
 );
 
@@ -42,6 +45,7 @@ interface CalloutProps
 	extends React.HTMLAttributes<HTMLDivElement>,
 		VariantProps<typeof calloutVariants> {
 	icon?: LucideIcon;
+	iconVariant?: "primary" | "error" | "success" | "warning" | "muted";
 	actionText?: string; // Nouvelle prop pour le texte avant la flèche
 }
 
@@ -51,6 +55,7 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 			className,
 			variant = "glass",
 			size = "default",
+			iconVariant = "muted",
 			isClickable,
 			icon: Icon,
 			actionText,
@@ -65,7 +70,6 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 		return (
 			<div
 				ref={ref}
-				role="callout"
 				className={cn(
 					calloutVariants({ variant, size, isClickable }),
 					className,
@@ -75,7 +79,7 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 				{Icon && (
 					<IconBox
 						icon={Icon}
-						variant={variant as any}
+						variant={iconVariant}
 						size={iconBoxSize as any}
 						className="flex-shrink-0"
 					/>

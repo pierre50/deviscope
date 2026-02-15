@@ -1,7 +1,6 @@
 "use client";
 
 import {
-	AlertCircle,
 	BarChart3,
 	Calculator,
 	FileSearch,
@@ -232,19 +231,11 @@ export default function ExpertisePage() {
 					<div className="grid grid-cols-1 gap-4">
 						{quoteAnalyses.length > 0 ? (
 							quoteAnalyses.map((qa) => {
-								// 1. On récupère les données selon ta nouvelle structure normalisée
 								const score = qa.data?.verdict?.globalScore || 0;
 								const extraction = qa.data?.rawExtraction;
 								const technical = qa.data?.technicalAnalysis;
-
-								// Pour le prix, on utilise le totalTtc extrait
 								const total = extraction?.totalTtc;
-
-								// Pour la fourchette, on va chercher dans la comparaison technique
 								const range = technical?.comparisonWithSimulation;
-
-								// Pour les risques, on compte les redFlags
-								const risques = technical?.redFlags?.length || 0;
 
 								return (
 									<Sheet key={qa.id}>
@@ -257,7 +248,6 @@ export default function ExpertisePage() {
 															"Analyse Devis"}
 													</Typography>
 
-													{/* SCORE + INFOS LÉGALES */}
 													<div className="flex items-center gap-3">
 														<div className="flex items-center gap-1">
 															<Typography variant="xs">Score</Typography>
@@ -277,7 +267,6 @@ export default function ExpertisePage() {
 														</div>
 													</div>
 
-													{/* PRIX + COMPARAISON (SI DISPO) */}
 													<div className="flex items-center gap-3 text-xs">
 														{total ? (
 															<Typography variant="h3">

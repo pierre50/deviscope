@@ -1,14 +1,12 @@
 "use client";
 
 import {
-	AlertTriangle,
 	ArrowRight,
 	Building2,
 	Calculator,
 	CheckCircle2,
 	Files,
 } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { ConversationalForm } from "@/components/dashboard/conversationalForm/ConversationalForm";
@@ -93,7 +91,7 @@ export default function ProjectPage() {
 	}, [lastComparison, lastQuoteAnalysis, lastSimulation]);
 
 	if (!project) {
-		return <></>;
+		return;
 	}
 
 	return (
@@ -107,7 +105,7 @@ export default function ProjectPage() {
 				{/* 1. CHIFFRE CLÉ (Header de l'expertise) */}
 				{(lastComparison || lastSimulation) && (
 					<Callout
-						variant="primary"
+						iconVariant="primary"
 						icon={Calculator}
 						isClickable
 						onClick={() => router.push(`/projects/${project.id}/expertise`)}
@@ -146,7 +144,7 @@ export default function ProjectPage() {
 					<Callout
 						isClickable
 						icon={Calculator}
-						variant="primary"
+						iconVariant="primary"
 						onClick={() => router.push(`/projects/${project.id}/expertise`)}
 					>
 						<div className="flex flex-col gap-2">

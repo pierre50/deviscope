@@ -24,7 +24,7 @@ const colorMap: Record<Color, string> = {
 	primary: "text-primary",
 	success: "text-success",
 	error: "text-destructive",
-	warning: "text-amber-500",
+	warning: "text-warning",
 	slate: "text-muted-foreground",
 };
 
@@ -87,7 +87,7 @@ export const List = ({
 						{variant === "number" ? (
 							<div
 								className={cn(
-									"w-8 h-8 rounded-[var(--radius)] border flex items-center justify-center shadow-sm transition-colors",
+									"w-8 h-8 rounded-[var(--radius)] border flex items-center justify-center transition-colors",
 									color === "primary" && "bg-primary/10 border-primary/20",
 									color === "success" && "bg-emerald-100 border-emerald-200",
 									color === "error" && "bg-red-100 border-red-200",

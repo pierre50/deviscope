@@ -68,7 +68,7 @@ export function ComparisonDetailPodium({
 										<Typography variant="p" bold>
 											{ranking.devis}
 										</Typography>
-										{isWinner && <Badge variant="secondary">Recommandé</Badge>}
+										{isWinner && <Badge variant="primaryGlass">Recommandé</Badge>}
 									</div>
 									<Typography variant="p">{ranking.justification}</Typography>
 								</div>
@@ -90,7 +90,7 @@ export function ComparisonDetailPodium({
 												{devis.totalHt.toLocaleString("fr-FR")} €
 											</Typography>
 										</Callout>
-										<Callout variant={isWinner ? "primary" : "glass"}>
+										<Callout iconVariant={isWinner ? "primary" : "muted"}>
 											<Typography
 												variant="p"
 												color={isWinner ? "primary" : "default"}

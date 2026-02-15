@@ -1,102 +1,90 @@
 "use client";
 
-import { StatusBadge } from "components/ui/StatusBadge";
-import { AlertTriangle, ShieldAlert, ShieldCheck } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
+import { Badge } from "@/components/ui/Badge";
 import { Callout } from "@/components/ui/Callout";
+import { List } from "@/components/ui/List";
 import { Typography } from "@/components/ui/Typography";
 import type { LegalAudit } from "../QuoteAnalysisDetail.types";
 
 export interface QuoteAnalysisDetailHealthProps {
 	legalAudit: LegalAudit;
-	isCritical: boolean;
-	isUnknown: boolean;
 }
 
 export function QuoteAnalysisDetailHealth({
 	legalAudit,
-	isCritical,
-	isUnknown,
 }: QuoteAnalysisDetailHealthProps) {
-	// Détermination de la couleur sémantique pour Typography
-	const statusColor = isCritical ? "error" : "default";
+	const historique = legalAudit.historique;
+	const isSiretValid = legalAudit.siretValid;
+	const isCritical = legalAudit.healthStatus === "CRITICAL";
+	const isUnknown = !isSiretValid;
+	const hasRecidive = (legalAudit.historique?.length || 0) > 1;
+
+	const statusColor =
+		isCritical || hasRecidive
+			? "destructive"
+			: isUnknown
+				? "secondary"
+				: "successGlass";
 
 	return (
-		<div>
-			<div className="flex items-center justify-between mb-5">
-				<div className="space-y-1">
-					<Typography variant="p" bold>
-						<div className="flex items-center gap-2">
-							{isCritical ? (
-								<ShieldAlert className="h-5 w-5" />
-							) : isUnknown ? (
-								<AlertTriangle className="h-5 w-5" />
-							) : (
-								<ShieldCheck className="h-5 w-5 text-success" />
-							)}
-							Solidité de l'entreprise
-						</div>
-					</Typography>
-					<Typography variant="p">
-						Analyse des registres officiels et des procédures judiciaires.
-					</Typography>
-				</div>
-				<StatusBadge
-					status={!isCritical && !isUnknown}
-					label={
-						isCritical
-							? "ALERTE CRITIQUE"
-							: isUnknown
-								? "INFOS PARTIELLES"
-								: "CONFIANCE ÉLEVÉE"
-					}
-				/>
-			</div>
-
-			<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-				<Callout variant={isCritical ? "error" : "glass"}>
-					<Typography variant="p" bold>
-						Historique judiciaire (BODACC)
-					</Typography>
-
-					<Typography variant="p" color={statusColor}>
-						{isCritical
-							? legalAudit.lastProcedureType
+		<Callout
+			variant="minimal"
+			icon={ShieldAlert}
+			iconVariant={isCritical ? "error" : "muted"}
+		>
+			<Typography variant="h3" className="flex justify-between items-center">
+				Historique judiciaire (BODACC)
+				<Badge variant={statusColor}>
+					{isCritical
+						? legalAudit.lastProcedureType
+						: hasRecidive
+							? "Récidive détectée"
 							: isUnknown
 								? "Données introuvables"
 								: "Entreprise saine"}
-					</Typography>
+				</Badge>
+			</Typography>
 
-					<Typography variant="xs" color="muted">
-						{isCritical
-							? "Une procédure de sauvegarde ou liquidation a été publiée officiellement."
-							: isUnknown
-								? "Nous n'avons pas pu vérifier l'absence de procédures en cours."
-								: "Aucune défaillance publiée dans les bulletins officiels depuis 2 ans."}
-					</Typography>
-				</Callout>
+			<Typography variant="p">
+				Analyse des registres officiels et des procédures judiciaires.
+			</Typography>
 
-				<Callout variant={isCritical ? "error" : "glass"}>
-					<Typography variant="p" bold>
-						Recommandation d'engagement
-					</Typography>
+			<Typography color="muted">
+				{isCritical
+					? "Une procédure de sauvegarde ou liquidation a été publiée officiellement."
+					: hasRecidive
+						? "L'entreprise présente plusieurs inscriptions au BODACC. Cette situation indique une instabilité financière chronique. Signature fortement déconseillée."
+						: isUnknown
+							? "Nous n'avons pas pu vérifier l'absence de procédures en cours."
+							: "Aucune défaillance publiée dans les bulletins officiels depuis 2 ans."}
+			</Typography>
 
-					<Typography variant="p" color={statusColor}>
-						{isCritical
-							? "Signature déconseillée"
-							: isUnknown
-								? "Prudence conseillée"
-								: "Acompte sécurisé"}
-					</Typography>
-
-					<Typography variant="xs" color="muted">
-						{isCritical
-							? "Le risque de perte de l'acompte est jugé très élevé en raison de la santé de la boîte."
-							: isUnknown
-								? "Vérifiez l'existence réelle de l'entreprise avant de verser des fonds."
-								: "La stabilité de l'entreprise permet d'envisager la signature sereinement."}
-					</Typography>
-				</Callout>
-			</div>
-		</div>
+			{historique && historique.length > 0 && (
+				<div className="pt-3 mt-3 border-t border-current/10 space-y-3">
+					<Typography bold>Détail des publications</Typography>
+					<List
+						items={historique.map((proc, i) => (
+							<span
+								key={i}
+								className="flex justify-between items-center w-full"
+							>
+								<span className="flex flex-col gap-1">
+									<Typography variant="xs" bold>
+										{proc.type}
+									</Typography>
+									<Typography variant="xs" color="muted">
+										Publié le {proc.date}
+									</Typography>
+								</span>
+								<Typography variant="xs" italic color="muted">
+									-{proc.daysAgo}j
+								</Typography>
+							</span>
+						))}
+					/>
+				</div>
+			)}
+		</Callout>
 	);
 }

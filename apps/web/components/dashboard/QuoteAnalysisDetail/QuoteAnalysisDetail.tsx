@@ -5,7 +5,6 @@ import { AlertTriangle, ShieldCheck } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { AnalysisActionCard } from "../AnalysisActionCard";
 import { QuoteAnalysisDetailAmount } from "./components/QuoteAnalysisDetailAmount";
-import { QuoteAnalysisDetailBodacc } from "./components/QuoteAnalysisDetailBodacc";
 import { QuoteAnalysisDetailCompany } from "./components/QuoteAnalysisDetailCompany";
 import { QuoteAnalysisDetailControls } from "./components/QuoteAnalysisDetailControls";
 import { QuoteAnalysisDetailDocuments } from "./components/QuoteAnalysisDetailDocuments";
@@ -14,10 +13,11 @@ import { QuoteAnalysisDetailHealth } from "./components/QuoteAnalysisDetailHealt
 import { QuoteAnalysisDetailPostes } from "./components/QuoteAnalysisDetailPostes";
 import { QuoteAnalysisDetailTechnical } from "./components/QuoteAnalysisDetailTechnical";
 import { QuoteAnalysisDetailVerdict } from "./components/QuoteAnalysisDetailVerdict";
+import { buildingCaseCritical, buildingCaseGood, buildingCaseAverage } from "./mockData/buildingCase";
 import type { QuoteAnalysisProps } from "./QuoteAnalysisDetail.types";
 
 export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
-	const data = analysis?.data;
+	const data = buildingCaseCritical?.analysis?.data || analysis?.data;
 
 	if (!data) {
 		return (
@@ -34,11 +34,6 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 	const technicalAnalysis = data.technicalAnalysis ?? {};
 	const verdict = data.verdict ?? {};
 	const categoryControls = data.categoryControls;
-
-	const isSiretValid = legalAudit.siretValid;
-	const isCritical = legalAudit.healthStatus === "CRITICAL";
-	const isUnknown = !isSiretValid;
-	const hasRecidive = (legalAudit.historique?.length || 0) > 1;
 
 	const globalScore = safe(verdict.globalScore, 0);
 
@@ -63,16 +58,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 				icon={ShieldCheck}
 			>
 				<div className="flex flex-col gap-5">
-					<QuoteAnalysisDetailBodacc
-						legalAudit={legalAudit}
-						hasRecidive={hasRecidive}
-					/>
-
-					<QuoteAnalysisDetailHealth
-						legalAudit={legalAudit}
-						isCritical={isCritical}
-						isUnknown={isUnknown}
-					/>
+					<QuoteAnalysisDetailHealth legalAudit={legalAudit} />
 
 					<QuoteAnalysisDetailControls
 						categoryControls={categoryControls}
@@ -96,7 +82,9 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 			<QuoteAnalysisDetailPostes rawExtraction={rawExtraction} />
 
 			{/* DOCUMENTS SOURCES */}
-			<QuoteAnalysisDetailDocuments groupId={analysis.groupId} />
+			{analysis?.groupId && (
+				<QuoteAnalysisDetailDocuments groupId={analysis.groupId} />
+			)}
 		</div>
 	);
 }
