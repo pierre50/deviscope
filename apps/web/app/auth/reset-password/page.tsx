@@ -1,9 +1,11 @@
 "use client";
 
+import { validatePasswordFrontend } from "@deviscope/shared";
 import { CheckCircle2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { PasswordRequirements } from "@/components/auth/PasswordRequirement";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { PasswordInput } from "@/components/ui/PasswordInput";
@@ -20,6 +22,14 @@ export default function ResetPasswordPage() {
 	const [isCompleted, setIsCompleted] = useState(false);
 	const [token, setToken] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
+
+	const passwordValidation = validatePasswordFrontend(password);
+	const passwordError =
+		password.length > 0
+			? !passwordValidation.isValid
+				? "Le mot de passe ne respecte pas tous les critères"
+				: null
+			: null;
 
 	useEffect(() => {
 		const hash = window.location.hash;
@@ -41,7 +51,6 @@ export default function ResetPasswordPage() {
 				);
 			}
 		} else {
-			// ✅ Pas de hash = redirection
 			setError("Lien invalide ou expiré.");
 		}
 	}, []);
@@ -67,7 +76,7 @@ export default function ResetPasswordPage() {
 			logout();
 
 			setTimeout(() => {
-				router.push("/login");
+				router.push("/auth/login");
 			}, 3000);
 		} catch (error: any) {
 			console.error(error);
@@ -133,22 +142,32 @@ export default function ResetPasswordPage() {
 				)}
 
 				<form onSubmit={handleReset} className="space-y-4">
-					<FormField id="password" label="Nouveau mot de passe">
+					<FormField
+						id="password"
+						label="Nouveau mot de passe"
+						error={passwordError}
+					>
 						<PasswordInput
 							id="password"
-							placeholder="Minimum 6 caractères"
+							placeholder="Au moins 8 caractères"
 							required
 							value={password}
 							onChange={(e) => setPassword(e.target.value)}
+							error={!!passwordError}
 							className="h-11"
 						/>
+
+						{/* ✅ Afficher les critères */}
+						{password && (
+							<PasswordRequirements validation={passwordValidation} />
+						)}
 					</FormField>
 
 					<Button
 						type="submit"
 						fullWidth
 						loading={loading}
-						disabled={password.length < 6 || !token}
+						disabled={!passwordValidation.isValid || !token}
 					>
 						Mettre à jour le mot de passe
 					</Button>
