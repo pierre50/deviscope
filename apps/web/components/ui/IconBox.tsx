@@ -8,7 +8,7 @@ const iconBoxVariants = cva(
 		variants: {
 			variant: {
 				primary: "bg-primary/10 text-primary",
-				glass: "bg-muted/50 text-muted-foreground",
+				glass: "bg-white text-muted-foreground",
 				error: "bg-destructive/10 text-destructive",
 				warning: "bg-orange-50 text-orange-600",
 				success: "bg-success/10 text-success",
@@ -23,7 +23,7 @@ const iconBoxVariants = cva(
 			},
 		},
 		defaultVariants: {
-			variant: "glass",
+			variant: "muted",
 			size: "md",
 		},
 	},

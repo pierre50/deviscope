@@ -1,7 +1,7 @@
 "use client";
 
 import { SUBSCRIPTION_PLANS } from "@deviscope/shared";
-import { CreditCard, InfinityIcon, Loader2, Zap } from "lucide-react";
+import { CreditCard, InfinityIcon } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -16,6 +16,7 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/Card";
+import { IconBox } from "@/components/ui/IconBox";
 import { Progress } from "@/components/ui/Progress";
 import { Typography } from "@/components/ui/Typography";
 import { useProjects } from "@/context/ProjectsContext";
@@ -46,7 +47,7 @@ export default function PricingSettings() {
 				isSubscription: true,
 			});
 			if (data.url) window.location.href = data.url;
-		} catch (error) {
+		} catch (_) {
 			toast.error("Erreur lors de l'initialisation du paiement");
 		} finally {
 			setLoadingId(null);
@@ -58,7 +59,7 @@ export default function PricingSettings() {
 		try {
 			const { data } = await apiClient.post("/billing/create-portal");
 			if (data.url) window.location.href = data.url;
-		} catch (error) {
+		} catch (_) {
 			toast.error("Impossible d'ouvrir le portail de facturation");
 		} finally {
 			setLoadingId(null);
@@ -79,10 +80,7 @@ export default function PricingSettings() {
 			<Card>
 				<CardHeader>
 					<div className="flex justify-between items-start">
-						<div className="flex items-center gap-2">
-							<Zap className="text-primary fill-primary/10" size={20} />
-							<CardTitle>Votre abonnement</CardTitle>
-						</div>
+						<CardTitle>Votre abonnement</CardTitle>
 
 						{isPro && <Badge variant="primaryGlass">Membre Pro</Badge>}
 					</div>
@@ -97,31 +95,22 @@ export default function PricingSettings() {
 					<div className="space-y-6">
 						<div className="space-y-3">
 							<div className="flex justify-between items-end">
-								<div className="flex items-baseline gap-2">
-									<Typography variant="h1" color="default">
-										{isUnlimited ? (
-											<InfinityIcon className="h-8 w-8 inline-block" />
-										) : (
-											currentProjectsCount
-										)}
-									</Typography>
-									<Typography
-										variant="xs"
-										color="muted"
-										bold
-										className="uppercase tracking-wider"
-									>
+								<div className="flex items-center gap-2">
+									{isUnlimited ? (
+										<InfinityIcon className="h-8 w-8 inline-block" />
+									) : (
+										<Typography variant="h1" color="primary">
+											{currentProjectsCount}
+										</Typography>
+									)}
+									<Typography bold>
 										{isUnlimited
 											? "Projets créés (Illimité)"
 											: `/ ${maxProjects} projets utilisés`}
 									</Typography>
 								</div>
 								{!isUnlimited && (
-									<Typography
-										variant="xs"
-										bold
-										color={percentage > 80 ? "warning" : "muted"}
-									>
+									<Typography variant="xs" color="muted">
 										{Math.round(percentage)}%
 									</Typography>
 								)}
@@ -137,9 +126,9 @@ export default function PricingSettings() {
 				<CardFooter>
 					<Typography variant="xs" color="muted" italic>
 						{isPro ? (
-							<>🚀 Vous profitez de toutes les fonctionnalités sans limites.</>
+							<>Vous profitez de toutes les fonctionnalités sans limites.</>
 						) : (
-							<>💡 Passez au plan Pro pour créer des projets en illimité.</>
+							<>Passez au plan Pro pour créer des projets en illimité.</>
 						)}
 					</Typography>
 				</CardFooter>
@@ -167,17 +156,10 @@ export default function PricingSettings() {
 					<CardContent className="pt-6">
 						<div className="flex flex-col sm:flex-row items-center justify-between gap-4">
 							<div className="flex items-center gap-4">
-								<div className="p-3 bg-white rounded-[var(--radius)] border border-slate-200 text-muted-foreground shadow-sm">
-									<CreditCard size={24} />
-								</div>
+								<IconBox variant="glass" size="xl" icon={CreditCard} />
+
 								<div>
-									<Typography
-										variant="p"
-										bold
-										className="uppercase tracking-tight"
-									>
-										Facturation & Portail
-									</Typography>
+									<CardTitle>Facturation & Portail</CardTitle>
 									<Typography variant="xs" color="muted">
 										Téléchargez vos factures et modifiez votre moyen de
 										paiement.

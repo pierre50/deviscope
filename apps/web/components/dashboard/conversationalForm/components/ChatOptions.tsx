@@ -112,7 +112,7 @@ export const ChatOptions = ({
 								{Icon && (
 									<IconBox
 										icon={Icon}
-										variant={isSelected ? "primary" : "glass"}
+										variant={isSelected ? "primary" : "muted"}
 										size="md"
 									/>
 								)}
