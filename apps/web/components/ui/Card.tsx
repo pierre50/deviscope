@@ -10,6 +10,7 @@ const cardVariants = cva(
 			variant: {
 				default: "bg-card text-card-foreground border-slate-200",
 				muted: "bg-slate-50 border-slate-100 shadow-none",
+				ghost: "bg-transparent border-none shadow-none",
 				primary: "bg-white border-slate-200 shadow-md md:-translate-y-2",
 				dark: "bg-secondary text-white border-slate-800 shadow-xl",
 				dashed:

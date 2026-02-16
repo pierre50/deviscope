@@ -10,7 +10,7 @@ const iconBoxVariants = cva(
 				primary: "bg-primary/10 text-primary",
 				glass: "bg-white text-muted-foreground",
 				error: "bg-destructive/10 text-destructive",
-				warning: "bg-orange-50 text-orange-600",
+				warning: "bg-warning/10 text-warning",
 				success: "bg-success/10 text-success",
 				muted: "bg-muted/50 text-muted-foreground",
 				dark: "bg-white/10 text-white border",

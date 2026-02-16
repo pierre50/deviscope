@@ -2,18 +2,32 @@
 
 import { FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
 import {
+	Activity,
 	AlertTriangle,
 	BarChart3,
+	Calendar,
+	Construction,
+	Euro,
+	Globe,
+	Handshake,
+	Leaf,
 	Lock,
+	MapPin,
+	Ruler,
+	Scale,
 	Search,
 	ShieldCheck,
+	TrendingUp,
+	Wallet,
 } from "lucide-react";
 import { useState } from "react";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { ConversationalForm } from "@/components/dashboard/conversationalForm/ConversationalForm";
 import { SubscriptionPlanCard } from "@/components/pricing/SubscriptionPlanCard";
 import { Button } from "@/components/ui/Button";
+import { Callout } from "@/components/ui/Callout";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
+import { IconBox } from "@/components/ui/IconBox";
 import { List } from "@/components/ui/List";
 import { Typography } from "@/components/ui/Typography";
 import { useProject } from "@/context/project/ProjectProvider";
@@ -24,6 +38,24 @@ export default function MarketingPage() {
 	const zipCode =
 		project?.chatState?.answers?.[project?.chatState?.activeGroupId]
 			?.LOCATION_UPDATE?.[0];
+
+	const controlPoints = [
+		{ label: "Validité SIRET", icon: Globe },
+		{ label: "Santé BODACC", icon: Activity },
+		{ label: "Labels RGE", icon: Leaf },
+		{ label: "Taux TVA", icon: Euro },
+		{ label: "Assurance Décennale", icon: ShieldCheck },
+		{ label: "Postes Manquants", icon: Search },
+		{ label: "Prix au m² local", icon: MapPin },
+		{ label: "Mentions Légales", icon: Scale },
+		{ label: "Délais d'exécution", icon: Calendar },
+		{ label: "Calcul des acomptes", icon: Wallet },
+		{ label: "Qualité Matériaux", icon: Construction },
+		{ label: "Risques de chantier", icon: AlertTriangle },
+		{ label: "Cohérence Métrés", icon: Ruler },
+		{ label: "Garanties offertes", icon: Handshake },
+		{ label: "Score Fiabilité", icon: TrendingUp },
+	];
 
 	return (
 		<div className="flex flex-col w-full scroll-mt-30">
@@ -36,10 +68,13 @@ export default function MarketingPage() {
 							Ne signez plus vos devis <br />
 							<span className="text-primary italic">sans vérification.</span>
 						</h1>
-						<p className="max-w-[500px] text-lg md:text-xl text-muted-foreground">
+						<Typography
+							variant="p"
+							className="max-w-[500px] text-lg md:text-xl"
+						>
 							Analysez vos devis en 30 secondes. Détectez les prix anormaux, les
 							anomalies de TVA et les artisans non assurés.
-						</p>
+						</Typography>
 
 						{/* Trust signals */}
 						<div className="flex flex-col gap-3 pt-4 text-sm font-medium text-foreground">
@@ -69,13 +104,10 @@ export default function MarketingPage() {
 			<section id="features" className="py-24 bg-white px-6 scroll-mt-20">
 				<div className="max-w-6xl mx-auto">
 					<div className="text-center mb-20 space-y-4">
-						<Typography variant="h2" className="text-slate-900 font-black">
+						<Typography variant="h1">
 							L'audit de chantier version haute précision
 						</Typography>
-						<Typography
-							variant="p"
-							className="max-w-3xl mx-auto text-slate-500 text-lg"
-						>
+						<Typography variant="p" className="max-w-3xl mx-auto text-lg">
 							Grâce à notre moteur d'IA spécialisé dans le bâtiment, nous
 							analysons plus de 50 points de données critiques pour sécuriser
 							votre investissement.
@@ -86,16 +118,14 @@ export default function MarketingPage() {
 						{/* GROUPE 1 : AUDIT LÉGAL (Ton type LegalAudit) */}
 						<Card variant="muted" className="border-none bg-slate-50/50">
 							<CardHeader>
-								<div className="h-12 w-12 rounded-xl bg-blue-100 flex items-center justify-center">
-									<Search className="text-[hsl(221,83%,53%)] h-6 w-6" />
-								</div>
+								<IconBox icon={Search} size="xl" variant="primary" />
 							</CardHeader>
 
 							<CardContent>
-								<Typography variant="h3" className="mb-3 font-bold">
+								<Typography variant="h3" className="mb-3">
 									Audit de Fiabilité
 								</Typography>
-								<Typography variant="p" className="mb-6 text-slate-600">
+								<Typography variant="p" className="mb-6">
 									Notre IA interroge en temps réel les bases d'État pour
 									certifier l'artisan.
 								</Typography>
@@ -113,19 +143,14 @@ export default function MarketingPage() {
 
 						{/* GROUPE 2 : PRIX ET SCÉNARIOS (Ton type FinancialSimulation + RiskScenario) */}
 						<Card className="border-2 border-[hsl(221,83%,53%)] relative shadow-xl shadow-blue-100">
-							<div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-[hsl(221,83%,53%)] text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full">
-								Propulsé par IA
-							</div>
 							<CardHeader>
-								<div className="h-12 w-12 rounded-xl bg-emerald-100 flex items-center justify-center">
-									<BarChart3 className="text-emerald-600 h-6 w-6" />
-								</div>
+								<IconBox icon={BarChart3} size="xl" variant="success" />
 							</CardHeader>
 							<CardContent>
-								<Typography variant="h3" className="mb-3 font-bold">
-									Simulation Financière
+								<Typography variant="h3" className="mb-3">
+									Estimation Financière
 								</Typography>
-								<Typography variant="p" className="mb-6 text-slate-600">
+								<Typography variant="p" className="mb-6">
 									Détection des coûts cachés et benchmarking des prix au m² par
 									région.
 								</Typography>
@@ -142,17 +167,15 @@ export default function MarketingPage() {
 						</Card>
 
 						{/* GROUPE 3 : COMPARAISON (Ton type AnalysisComparisonData) */}
-						<Card variant="muted" className="border-none bg-slate-50/50">
+						<Card variant="ghost">
 							<CardHeader>
-								<div className="h-12 w-12 rounded-xl bg-orange-100 flex items-center justify-center">
-									<ShieldCheck className="text-orange-600 h-6 w-6" />
-								</div>
+								<IconBox icon={ShieldCheck} size="xl" variant="warning" />
 							</CardHeader>
 							<CardContent>
-								<Typography variant="h3" className="mb-3 font-bold">
+								<Typography variant="h3" className="mb-3">
 									Verdict Comparatif
 								</Typography>
-								<Typography variant="p" className="mb-6 text-slate-600">
+								<Typography variant="p" className="mb-6">
 									Comparez jusqu'à 3 devis simultanément avec un arbitrage
 									neutre.
 								</Typography>
@@ -185,11 +208,7 @@ export default function MarketingPage() {
 						<div className="flex gap-2">
 							<div className="px-4 py-2 bg-white rounded-full border border-slate-200 shadow-sm flex items-center gap-2">
 								<div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-								<Typography
-									variant="xs"
-									bold
-									className="uppercase tracking-wider"
-								>
+								<Typography variant="xs" bold>
 									Bases de données à jour
 								</Typography>
 							</div>
@@ -197,35 +216,19 @@ export default function MarketingPage() {
 					</div>
 
 					<div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-						{[
-							{ label: "Validité SIRET", icon: "🏢" },
-							{ label: "Santé BODACC", icon: "📊" },
-							{ label: "Labels RGE", icon: "🌱" },
-							{ label: "Taux TVA", icon: "💶" },
-							{ label: "Assurance Décennale", icon: "🛡️" },
-							{ label: "Postes Manquants", icon: "🔍" },
-							{ label: "Prix au m² local", icon: "📍" },
-							{ label: "Mentions Légales", icon: "⚖️" },
-							{ label: "Délais d'exécution", icon: "📅" },
-							{ label: "Calcul des acomptes", icon: "💰" },
-							{ label: "Qualité Matériaux", icon: "🏗️" },
-							{ label: "Risques de chantier", icon: "⚠️" },
-							{ label: "Cohérence Métrés", icon: "📏" },
-							{ label: "Garanties offertes", icon: "🤝" },
-							{ label: "Score Fiabilité", icon: "📈" },
-						].map((item, idx) => (
-							<div
-								key={idx}
-								className="bg-white p-4 rounded-xl border border-slate-200 flex flex-col items-center text-center hover:border-[hsl(221,83%,53%)] transition-colors group"
-							>
-								<span className="text-2xl mb-2 group-hover:scale-110 transition-transform">
-									{item.icon}
-								</span>
-								<Typography variant="xs" bold className="text-slate-700">
-									{item.label}
-								</Typography>
-							</div>
-						))}
+						{controlPoints.map((item, index) => {
+							const Icon = item.icon;
+							return (
+								<Callout key={index}>
+									<div className="flex flex-col items-center justify-center gap-3">
+										<IconBox icon={Icon} variant="primary" size="lg" />
+										<Typography variant="xs" bold>
+											{item.label}
+										</Typography>
+									</div>
+								</Callout>
+							);
+						})}
 					</div>
 				</div>
 			</section>
@@ -244,7 +247,7 @@ export default function MarketingPage() {
 							>
 								Ne signez plus avec un artisan en difficulté.
 							</Typography>
-							<Typography variant="p" className="text-slate-600 text-lg">
+							<Typography variant="p" className="text-lg">
 								Notre moteur interroge instantanément les registres officiels.
 								Si l'entreprise est en liquidation, si son assurance décennale
 								est expirée ou si son label RGE est invalide, vous êtes prévenu
@@ -411,7 +414,7 @@ export default function MarketingPage() {
 			>
 				<div className="max-w-6xl mx-auto">
 					<div className="text-center mb-16 space-y-4">
-						<Typography variant="h2">Commencez gratuitement</Typography>
+						<Typography variant="h1">Commencez gratuitement</Typography>
 						<Typography variant="p" className="max-w-2xl mx-auto">
 							Testez la puissance de l'IA pour analyser vos devis et simuler vos
 							projets. Aucune carte bancaire requise.
@@ -467,10 +470,10 @@ export default function MarketingPage() {
 					<h2 className="text-4xl md:text-5xl font-bold">
 						Prêt à sécuriser votre budget ?
 					</h2>
-					<p className="text-muted-foreground text-lg">
+					<Typography variant="p" color="muted" className="text-lg">
 						Analysez vos devis en 30 secondes. Sans inscription préalable,
 						directement depuis le chat.
-					</p>
+					</Typography>
 					<Button
 						className="h-14 px-10 text-lg font-bold transition-all hover:scale-105"
 						onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}

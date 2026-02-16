@@ -2,7 +2,14 @@
 
 import type { Project } from "@deviscope/shared";
 import type React from "react";
-import { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+	useCallback,
+	useContext,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api-client";
 import { useUser } from "../UserContext";
@@ -25,6 +32,7 @@ export function ProjectProvider({
 	setProjectId?: React.Dispatch<React.SetStateAction<string | null>>;
 }) {
 	const { plan } = useUser();
+	const prevProjectIdRef = useRef<string | null | undefined>(undefined);
 	const [project, setProject] = useState<Project | null>(null);
 	const [loading, setLoading] = useState(true);
 	const [isUpdating, setIsUpdating] = useState(false);
@@ -103,11 +111,17 @@ export function ProjectProvider({
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll needs to trigger whenever messages array updates
 	useEffect(() => {
-		if (projectId) {
+		const hasPreviousValue =
+			prevProjectIdRef.current !== null &&
+			prevProjectIdRef.current !== undefined;
+
+		if (projectId && hasPreviousValue) {
 			refreshProject();
-		} else {
+		} else if (!projectId) {
 			setLoading(false);
 		}
+
+		prevProjectIdRef.current = projectId;
 	}, [projectId]);
 
 	const value: ProjectContextType = {
