@@ -3,18 +3,18 @@
  */
 export function normalizeComparisonResult(rawData: any): any {
 	const classementFinal = (rawData.classementFinal || []).map(
-		(item: any, idx: number) => ({
-			rang: item.rang || idx + 1,
-			devis: item.devis || item.entreprise || `Devis ${idx + 1}`,
+		(item: any, index: number) => ({
+			rang: item.rang || index + 1,
+			devis: item.devis || item.entreprise || `Devis ${index + 1}`,
 			note: Number(item.note || item.noteGlobale || 0), // Force number
 			justification: String(item.justification || ""),
 		}),
 	);
 
 	const analyseParDevis = (rawData.analyseParDevis || []).map(
-		(devis: any, idx: number) => ({
-			devisId: devis.devisId || `Devis ${idx + 1}`,
-			entreprise: devis.entreprise || devis.devisId || `Devis ${idx + 1}`,
+		(devis: any, index: number) => ({
+			devisId: devis.devisId || `Devis ${index + 1}`,
+			entreprise: devis.entreprise || devis.devisId || `Devis ${index + 1}`,
 			totalHt: Number(devis.totalHt || 0),
 			totalTtc: Number(devis.totalTtc || 0),
 			noteGlobale: Number(devis.noteGlobale || devis.note || 0),

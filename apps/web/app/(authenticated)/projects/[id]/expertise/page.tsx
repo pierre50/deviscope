@@ -90,27 +90,48 @@ export default function ExpertisePage() {
 							{/* BUDGET - Glassmorphism */}
 							<Callout
 								variant="dark-glass"
-								className="flex flex-col justify-center"
+								className="flex flex-col justify-center min-w-[180px] w-full"
 							>
-								<Typography color="slate" bold>
-									Budget Probable
-								</Typography>
-								<Typography variant="h1" color="white">
+								<div className="flex justify-between items-start">
+									<Typography color="slate" bold>
+										Budget Probable
+									</Typography>
+								</div>
+
+								<Typography variant="h1" color="white" className="my-1">
 									{Math.round(
 										simulation.data?.chiffrage?.totalTtcProbable || 0,
 									).toLocaleString("fr-FR")}{" "}
 									€
 								</Typography>
-								<div className="flex justify-between items-center mt-1">
+
+								{simulation.data?.chiffrage?.fourchetteEstimation && (
+									<Typography variant="xs" color="slate" className="mb-2">
+										Plage :{" "}
+										{Math.round(
+											simulation.data.chiffrage.fourchetteEstimation.min,
+										).toLocaleString("fr-FR")}
+										€ —{" "}
+										{Math.round(
+											simulation.data.chiffrage.fourchetteEstimation.max,
+										).toLocaleString("fr-FR")}
+										€
+									</Typography>
+								)}
+
+								<div className="flex justify-between items-center mt-auto pt-2 border-t border-white/10">
 									<Typography variant="xs" color="slate" italic>
 										TTC estimé
 									</Typography>
 									<Typography variant="xs" color="slate">
-										TVA{" "}
-										{simulation.data?.chiffrage?.tva
-											? Math.round(simulation.data.chiffrage.tva)
-											: 0}
-										€
+										TVA (
+										{((simulation.data?.chiffrage?.tauxTva || 0) * 100).toFixed(
+											1,
+										)}
+										%) :{" "}
+										<span className="text-white">
+											{Math.round(simulation.data?.chiffrage?.tva || 0)}€
+										</span>
 									</Typography>
 								</div>
 							</Callout>
@@ -118,41 +139,73 @@ export default function ExpertisePage() {
 							{/* MÉTRÉS */}
 							<Callout
 								variant="dark-glass"
-								className="flex flex-col justify-center"
+								className="flex flex-col justify-center min-w-[140px]"
 							>
 								<Typography
 									color="slate"
 									bold
-									className="flex gap-2 items-center"
+									className="flex gap-2 items-center mb-3 text-[10px] uppercase tracking-wider"
 								>
-									<BarChart3 className="h-3 w-3" /> Métrés (IA)
+									<BarChart3 className="h-3 w-3" /> Métrés Principaux
 								</Typography>
-								{simulation.data?.metreEstime?.lineaireMl &&
-								simulation.data?.metreEstime?.lineaireMl !== "0" ? (
-									<>
-										<Typography variant="h1" color="white">
-											{simulation.data.metreEstime.lineaireMl}
-										</Typography>
-										<Typography variant="xs" color="slate">
-											Linéaire
-										</Typography>
-									</>
-								) : null}
-								{simulation.data?.metreEstime?.surfaceM2 && (
-									<>
-										<Typography variant="h1" color="white">
-											{simulation.data.metreEstime.surfaceM2}
-										</Typography>
-										<Typography variant="xs" color="slate">
-											Surface
-										</Typography>
-									</>
-								)}
+
+								<div className="space-y-3">
+									{simulation.data?.metreEstime?.items
+										?.filter(
+											(item: any) =>
+												item.label.toLowerCase().includes("sol") ||
+												item.label.toLowerCase().includes("mur"),
+										)
+										.slice(0, 2) // On se limite aux 2 premiers pour l'esthétique
+										.map((item: any, index: number) => (
+											<div
+												key={index}
+												className="border-l-2 border-primary pl-2"
+											>
+												<div className="flex items-baseline gap-1">
+													<Typography
+														variant="h2"
+														color="white"
+														className="leading-none"
+													>
+														{item.valeur.split(" ")[0]}
+													</Typography>
+													<Typography variant="xs" color="slate">
+														{item.valeur.split(" ")[1]}
+													</Typography>
+												</div>
+												<Typography
+													variant="xs"
+													color="slate"
+													className="text-[10px]"
+												>
+													{item.label}
+												</Typography>
+											</div>
+										))}
+
+									{/* Fallback : si aucun sol/mur n'est trouvé, on affiche le premier item dispos */}
+									{!simulation.data?.metreEstime?.items?.some(
+										(i: any) =>
+											i.label.toLowerCase().includes("sol") ||
+											i.label.toLowerCase().includes("mur"),
+									) &&
+										simulation.data?.metreEstime?.items?.[0] && (
+											<div>
+												<Typography variant="h2" color="white">
+													{simulation.data.metreEstime.items[0].valeur}
+												</Typography>
+												<Typography variant="xs" color="slate">
+													{simulation.data.metreEstime.items[0].label}
+												</Typography>
+											</div>
+										)}
+								</div>
 							</Callout>
 
 							{/* EXPERTISE - Bloc contrasté */}
 							<Callout className="md:col-span-2 flex items-center justify-between">
-								<div className="max-w-[65%]">
+								<div className="w-full">
 									<Typography className="mb-1 flex items-center gap-1">
 										<Info className="h-3 w-3" /> Synthèse Expertise
 									</Typography>

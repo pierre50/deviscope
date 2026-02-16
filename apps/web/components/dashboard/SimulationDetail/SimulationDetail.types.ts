@@ -12,7 +12,6 @@ export interface SimulationAnalysis {
 export interface SimulationData {
 	entete?: SimulationHeader;
 	expertiseVisuelle?: string;
-	devisMarkdown?: string;
 	conseilsTechniques?: string[];
 	scenariosDecouverte?: RiskScenario[];
 	metreEstime?: EstimatedMeasurements;
@@ -37,20 +36,24 @@ export interface RiskScenario {
 }
 
 export interface EstimatedMeasurements {
-	surfaceM2?: string;
-	lineaireMl?: string;
-	volumeM3?: string;
-	margePerte?: string;
+	items: MetreItem[]; // Le tableau d'objets (obligatoire pour boucler)
+	remarque?: string; // La mention globale (ex: "Perte 10%")
 }
 
+export interface MetreItem {
+	label: string; // ex: "Surface sol"
+	valeur: string; // ex: "12 m²"
+	precision?: string | null; // ex: "± 1 m²"
+	description?: string; // ex: "Analyse carrelage existant"
+}
 export interface FinancialSimulation {
-	tva?: number;
+	tva?: number; // Le montant en €
+	tauxTva?: number; // Le coefficient (ex: 0.055)
 	totalHtProbable?: number;
 	totalTtcProbable?: number;
 	fourchetteEstimation?: PriceRange;
 	detailsGeneraux?: SimulationItem[];
 }
-
 export interface PriceRange {
 	min?: number;
 	max?: number;

@@ -20,7 +20,7 @@ export function AuthForm({
 	const [mode, setMode] = useState<"login" | "signup">(defaultMode);
 
 	return (
-		<div className="space-y-6">
+		<div className="space-y-4">
 			{mode === "login" ? (
 				<LoginForm />
 			) : (
@@ -30,7 +30,7 @@ export function AuthForm({
 				/>
 			)}
 
-			<div className="relative flex justify-center">
+			<div className="relative flex pt-3 justify-center">
 				<Typography variant="xs" color="muted">
 					Ou
 				</Typography>

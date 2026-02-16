@@ -107,7 +107,7 @@ export function ComparisonDetailPodium({
 									</div>
 
 									{/* Points Forts / Faibles */}
-									<div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+									<div className="grid grid-cols-2 gap-4 text-sm">
 										<div className="space-y-2">
 											<Typography variant="p">Points forts</Typography>
 											<List items={devis.pointsForts || []} size="xs" />

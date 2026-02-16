@@ -132,7 +132,7 @@ export default function ProjectPage() {
 							{displayAmount}
 						</Typography>
 						{lastSimulation?.entete?.titreMetier && (
-							<Typography variant="p">
+							<Typography variant="xs" color="muted">
 								{lastSimulation?.entete?.titreMetier}
 							</Typography>
 						)}

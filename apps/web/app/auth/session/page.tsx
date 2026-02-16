@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { Typography } from "@/components/ui/Typography";
+import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 
 export default function AuthSessionPage() {
 	const router = useRouter();
+	const { login } = useUser();
 
 	useEffect(() => {
 		const handleAuthCallback = async () => {
@@ -45,8 +47,7 @@ export default function AuthSessionPage() {
 			}
 
 			if (type === "signup" && accessToken && refreshToken) {
-				localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, accessToken);
-				localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, refreshToken);
+				login(accessToken, refreshToken);
 				window.location.replace("/dashboard");
 				return;
 			}

@@ -16,19 +16,6 @@ export function SimulationDetailScenarios({
 }: SimulationDetailScenariosProps) {
 	if (!scenarios || scenarios.length === 0) return null;
 
-	const getProbabilityVariant = (val: string) => {
-		switch (val?.toLowerCase()) {
-			case "élevée":
-				return "destructiveGlass";
-			case "moyenne":
-				return "secondary";
-			case "faible":
-				return "successGlass";
-			default:
-				return "secondary";
-		}
-	};
-
 	return (
 		<AnalysisActionCard
 			title="Aléas et Scénarios de découverte"
@@ -46,7 +33,7 @@ export function SimulationDetailScenarios({
 						label: "Probabilité",
 						align: "left",
 						render: (val) => (
-							<Badge variant={getProbabilityVariant(val)}>{val || "—"}</Badge>
+							<Typography>{val || "—"}</Typography>
 						),
 					},
 					{

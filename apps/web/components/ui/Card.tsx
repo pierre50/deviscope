@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { Typography } from "./Typography";
 
 const cardVariants = cva(
-	"rounded-[var(--radius)] border shadow-sm transition-all duration-200 overflow-hidden",
+	"ds-card rounded-[var(--radius)] border shadow-sm transition-all duration-200 overflow-hidden",
 	{
 		variants: {
 			variant: {

@@ -2,7 +2,9 @@
 
 import { safe } from "@deviscope/shared";
 import { AlertTriangle, ShieldCheck } from "lucide-react";
+
 import { EmptyState } from "@/components/ui/EmptyState";
+import { PrintLayout } from "@/components/ui/PrintLayout";
 import { AnalysisActionCard } from "../AnalysisActionCard";
 import { QuoteAnalysisDetailAmount } from "./components/QuoteAnalysisDetailAmount";
 import { QuoteAnalysisDetailCompany } from "./components/QuoteAnalysisDetailCompany";
@@ -13,21 +15,10 @@ import { QuoteAnalysisDetailHealth } from "./components/QuoteAnalysisDetailHealt
 import { QuoteAnalysisDetailPostes } from "./components/QuoteAnalysisDetailPostes";
 import { QuoteAnalysisDetailTechnical } from "./components/QuoteAnalysisDetailTechnical";
 import { QuoteAnalysisDetailVerdict } from "./components/QuoteAnalysisDetailVerdict";
-import { buildingCaseCritical, buildingCaseGood, buildingCaseAverage } from "./mockData/buildingCase";
 import type { QuoteAnalysisProps } from "./QuoteAnalysisDetail.types";
 
 export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
-	const data = buildingCaseCritical?.analysis?.data || analysis?.data;
-
-	if (!data) {
-		return (
-			<EmptyState
-				icon={AlertTriangle}
-				title="Aucune donnée d'analyse disponible"
-				description="Le devis n'a pas pu être interprété."
-			/>
-		);
-	}
+	const data = analysis?.data || {};
 
 	const rawExtraction = data.rawExtraction ?? {};
 	const legalAudit = data.legalAudit ?? {};
@@ -40,51 +31,57 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 	const scoreColor =
 		globalScore >= 80 ? "success" : globalScore >= 60 ? "default" : "error";
 
+	if (!data) {
+		return (
+			<EmptyState
+				icon={AlertTriangle}
+				title="Aucune donnée d'analyse disponible"
+				description="Le devis n'a pas pu être interprété."
+			/>
+		);
+	}
+
 	return (
-		<div className="max-w-6xl mx-auto space-y-6 ">
-			{/* HEADER */}
-			<QuoteAnalysisDetailHeader
-				legalAudit={legalAudit}
-				rawExtraction={rawExtraction}
-				technicalAnalysis={technicalAnalysis}
-				globalScore={globalScore}
-			/>
+		<div className="max-w-6xl mx-auto space-y-6">
+			<PrintLayout headerRight="Rapport Deviscope" className="space-y-6">
+				<QuoteAnalysisDetailHeader
+					legalAudit={legalAudit}
+					rawExtraction={rawExtraction}
+					technicalAnalysis={technicalAnalysis}
+					globalScore={globalScore}
+				/>
 
-			{/* VERDICT */}
-			<QuoteAnalysisDetailVerdict scoreColor={scoreColor} verdict={verdict} />
+				<QuoteAnalysisDetailVerdict scoreColor={scoreColor} verdict={verdict} />
 
-			<AnalysisActionCard
-				title="Audit de conformité & Garanties"
-				icon={ShieldCheck}
-			>
-				<div className="flex flex-col gap-5">
-					<QuoteAnalysisDetailHealth legalAudit={legalAudit} />
+				<AnalysisActionCard
+					title="Audit de conformité & Garanties"
+					icon={ShieldCheck}
+				>
+					<div className="flex flex-col gap-5">
+						<QuoteAnalysisDetailHealth legalAudit={legalAudit} />
 
-					<QuoteAnalysisDetailControls
-						categoryControls={categoryControls}
-						legalAudit={legalAudit}
-					/>
-				</div>
-			</AnalysisActionCard>
+						<QuoteAnalysisDetailControls
+							categoryControls={categoryControls}
+							legalAudit={legalAudit}
+						/>
+					</div>
+				</AnalysisActionCard>
 
-			<QuoteAnalysisDetailTechnical technicalAnalysis={technicalAnalysis} />
+				<QuoteAnalysisDetailTechnical technicalAnalysis={technicalAnalysis} />
 
-			{/* INFOS ENTREPRISE */}
-			<QuoteAnalysisDetailCompany
-				rawExtraction={rawExtraction}
-				legalAudit={legalAudit}
-			/>
+				<QuoteAnalysisDetailCompany
+					rawExtraction={rawExtraction}
+					legalAudit={legalAudit}
+				/>
 
-			{/* MONTANTS */}
-			<QuoteAnalysisDetailAmount rawExtraction={rawExtraction} />
+				<QuoteAnalysisDetailAmount rawExtraction={rawExtraction} />
 
-			{/* POSTES */}
-			<QuoteAnalysisDetailPostes rawExtraction={rawExtraction} />
+				<QuoteAnalysisDetailPostes rawExtraction={rawExtraction} />
 
-			{/* DOCUMENTS SOURCES */}
-			{analysis?.groupId && (
-				<QuoteAnalysisDetailDocuments groupId={analysis.groupId} />
-			)}
+				{analysis?.groupId && (
+					<QuoteAnalysisDetailDocuments groupId={analysis.groupId} />
+				)}
+			</PrintLayout>
 		</div>
 	);
 }

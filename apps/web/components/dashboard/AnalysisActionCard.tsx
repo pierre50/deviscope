@@ -18,7 +18,7 @@ const cardVariants = cva("transition-all", {
 });
 
 interface AnalysisActionCardProps extends VariantProps<typeof cardVariants> {
-	title: string;
+	title?: string;
 	icon?: ElementType;
 	columns?: 1 | 2;
 	children: ReactNode;
@@ -34,9 +34,9 @@ export function AnalysisActionCard({
 }: AnalysisActionCardProps) {
 	return (
 		<Card>
-			<CardHeader>
+			{title && <CardHeader>
 				<CardTitle>{title}</CardTitle>
-			</CardHeader>
+			</CardHeader>}
 
 			<CardContent className={noPadding ? "p-0" : ""}>{children}</CardContent>
 			{footer && <CardFooter>{footer}</CardFooter>}

@@ -2,6 +2,7 @@
 
 import { AlertTriangle } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { PrintLayout } from "@/components/ui/PrintLayout";
 import { ComparisonDetailAlerts } from "./components/ComparisonDetailAlerts";
 import { ComparisonDetailHeader } from "./components/ComparisonDetailHeader";
 import { ComparisonDetailNextSteps } from "./components/ComparisonDetailNextSteps";
@@ -87,26 +88,28 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 
 	return (
 		<div className="max-w-6xl mx-auto space-y-6 ">
-			<ComparisonDetailHeader
-				classementFinal={classementFinal}
-				analyseParDevis={analyseParDevis}
-			/>
-			<ComparisonDetailSynthesis syntheseExecutive={data.syntheseExecutive} />
-			<ComparisonDetailAlerts alertesCritiques={alertesCritiques} />
-			<ComparisonDetailRecommendation
-				recommandationFinale={recommandationFinale}
-			/>
-			<ComparisonDetailPodium
-				classementFinal={classementFinal}
-				analyseParDevis={analyseParDevis}
-			/>
-			<ComparisonDetailTable
-				tableauComparatif={tableauComparatif}
-				colonnesDevis={colonnesDevis}
-			/>
-			{data.nextSteps && (
-				<ComparisonDetailNextSteps nextSteps={data.nextSteps} />
-			)}
+			<PrintLayout headerRight="Rapport Deviscope" className="space-y-6">
+				<ComparisonDetailHeader
+					classementFinal={classementFinal}
+					analyseParDevis={analyseParDevis}
+				/>
+				<ComparisonDetailSynthesis syntheseExecutive={data.syntheseExecutive} />
+				<ComparisonDetailAlerts alertesCritiques={alertesCritiques} />
+				<ComparisonDetailRecommendation
+					recommandationFinale={recommandationFinale}
+				/>
+				<ComparisonDetailPodium
+					classementFinal={classementFinal}
+					analyseParDevis={analyseParDevis}
+				/>
+				<ComparisonDetailTable
+					tableauComparatif={tableauComparatif}
+					colonnesDevis={colonnesDevis}
+				/>
+				{data.nextSteps && (
+					<ComparisonDetailNextSteps nextSteps={data.nextSteps} />
+				)}
+			</PrintLayout>
 		</div>
 	);
 }

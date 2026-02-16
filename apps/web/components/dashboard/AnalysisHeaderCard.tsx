@@ -28,7 +28,7 @@ export function AnalysisHeaderCard({
 	return (
 		<Card variant="dark">
 			<CardContent>
-				<div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
+				<div className="flex flex-row items-center justify-between gap-6 relative z-10">
 					<div className="flex-1">
 						<Typography variant="h2" color="white" className="mb-1">
 							{title}

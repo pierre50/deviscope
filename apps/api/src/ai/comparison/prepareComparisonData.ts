@@ -153,28 +153,28 @@ export function preGenerateComparisonData(quotes: ProjectAnalysis[]) {
 			(a, b) =>
 				(b.data.verdict?.globalScore || 0) - (a.data.verdict?.globalScore || 0),
 		)
-		.map((q, idx) => {
+		.map((q, index) => {
 			const extraction = q.data.rawExtraction;
 			const score = q.data.verdict?.globalScore || 0;
 
 			return {
-				rang: idx + 1,
-				devis: extraction?.entreprise || `Devis ${idx + 1}`,
+				rang: index + 1,
+				devis: extraction?.entreprise || `Devis ${index + 1}`,
 				note: parseFloat((score / 10).toFixed(1)),
 				justification: `${q.data.verdict?.expertVerdict?.substring(0, 150)}...`,
 			};
 		});
 
 	// 3. ANALYSE PAR DEVIS : Mapping direct de tes nouvelles interfaces
-	const analyseParDevis = quotes.map((q, idx) => {
+	const analyseParDevis = quotes.map((q, index) => {
 		const raw = q.data.rawExtraction;
 		const tech = q.data.technicalAnalysis;
 		const legal = q.data.legalAudit;
 		const score = q.data.verdict?.globalScore || 0;
 
 		return {
-			devisId: `Devis ${idx + 1}`,
-			entreprise: raw?.entreprise || `Devis ${idx + 1}`,
+			devisId: `Devis ${index + 1}`,
+			entreprise: raw?.entreprise || `Devis ${index + 1}`,
 			totalHt: raw?.totalHt || 0,
 			totalTtc: raw?.totalTtc || 0,
 			noteGlobale: parseFloat((score / 10).toFixed(1)),

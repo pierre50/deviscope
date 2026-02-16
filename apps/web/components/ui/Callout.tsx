@@ -8,7 +8,7 @@ import { IconBox } from "./IconBox";
 import { Typography } from "./Typography";
 
 const calloutVariants = cva(
-	"relative group w-full rounded-[var(--radius)] border flex gap-4 items-start backdrop-blur-sm transition-all",
+	"ds-callout relative group w-full rounded-[var(--radius)] border flex gap-4 items-start backdrop-blur-sm transition-all",
 	{
 		variants: {
 			variant: {

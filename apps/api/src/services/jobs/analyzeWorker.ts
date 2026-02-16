@@ -66,9 +66,7 @@ const FAKE_SIMULATION = {
 			surfaceM2: "7.5 ± 0.5",
 			lineaireMl: "0",
 		},
-		devisMarkdown:
-			"# Rapport complet\n\n## Détails du projet\n- **Localisation** : La Haye-Pesnel (50320), Normandie\n- **Surface** : 7.5 m²\n- **État actuel** : Traces d'humidité et décoloration\n\n## Chiffrage\n- **Dépose moquette** : 110 € HT\n- **Traitement humidité** : 375 € HT\n- **Peinture** : 215 € HT\n\n## Total estimé\n- **Total HT** : 700 €\n- **TVA (5.5%)** : 38.5 €\n- **Total TTC** : 738.5 €\n\n## Scénarios de découverte\n- **Humidité** : +500 € à +1500 €\n- **Isolation** : +300 € à +800 €\n\n## Conseils\n- Vérifier la source de l'humidité\n- Inspecter l'isolation",
-		expertiseVisuelle:
+			expertiseVisuelle:
 			"La pièce présente des traces d'humidité et une décoloration sur les murs en plâtre. Le plafond est en bois et le sol est recouvert de moquette. L'accès est facile au rez-de-chaussée.",
 		conseilsTechniques: [
 			"Vérifier la source de l'humidité avant de commencer les travaux.",
@@ -147,8 +145,6 @@ const FAKE_SIMULATION = {
 				surfaceM2: "7.5 ± 0.5",
 				lineaireMl: "0",
 			},
-			devisMarkdown:
-				"# Rapport complet\n\n## Détails du projet\n- **Localisation** : La Haye-Pesnel (50320), Normandie\n- **Surface** : 7.5 m²\n- **État actuel** : Traces d'humidité et décoloration\n\n## Chiffrage\n- **Dépose moquette** : 110 € HT\n- **Traitement humidité** : 375 € HT\n- **Peinture** : 215 € HT\n\n## Total estimé\n- **Total HT** : 700 €\n- **TVA (5.5%)** : 38.5 €\n- **Total TTC** : 738.5 €\n\n## Scénarios de découverte\n- **Humidité** : +500 € à +1500 €\n- **Isolation** : +300 € à +800 €\n\n## Conseils\n- Vérifier la source de l'humidité\n- Inspecter l'isolation",
 			fiabiliteDevis: {
 				indice: 0.7,
 				facteursLimitants: [
@@ -292,8 +288,6 @@ const FAKE_QUOTE_ANALYSIS = {
 			insuranceMention: true,
 			missingLegalFields: ["Délai de rétractation non mentionné"],
 		},
-		devisMarkdown:
-			"# 📋 Analyse de votre devis\n\n## ℹ️ Informations générales\n- **Entreprise** : SOCIETE LBG Coté pose Saint Lô ✅ Vérifié\n- **SIRET** : 40291540900021 - ✅ SIRET vérifié - RENOFA POSE (Actif)\n- **Montant total** : 3372.23 € TTC (3196.43 € HT)\n- **Validité** : Non renseigné\n\n### 🏢 Informations entreprise (INSEE)\n- **Nom officiel** : RENOFA POSE\n- **Adresse** : 76280 VERGETOT\n- **Code NAF** : 43.32A\n- **Date de création** : 11/6/1995\n- **Statut** : ✅ Active\n\n## 🔍 Notre analyse détaillée\n\n### 💰 Analyse tarifaire\nAnalyse basée sur les prix du marché actuel pour ce type de prestation.\n\n**Note globale : 85/100**\n\n### ✅ Points forts\n- Matériaux certifiés NF\n- Garantie étendue 15 ans\n- Devis très détaillé\n\n### ⚠️ Points d'attention\n- Pas de détail sur la main d'œuvre\n\n### 📝 Éléments manquants ou à clarifier\n- Frais de déplacement non mentionnés\n\n### ⚖️ Conformité légale\n**Statut** : ⚠️ Manques détectés\n\n**Champs manquants** :\n- Délai de rétractation non mentionné\n\n## 🎯 Notre verdict\n\nCe devis est globalement correct avec un bon rapport qualité/prix. Attention toutefois à l'absence de mention sur les frais de déplacement. Je recommande de demander ces précisions avant signature.\n\n---\n\n💡 **Nos recommandations** :\n1. Vérifiez les détails avec l'entreprise avant signature\n\n---\n*Analyse générée automatiquement - Vérifiez toujours les détails avec l'entreprise*",
 		expertVerdict:
 			"Ce devis est globalement correct avec un bon rapport qualité/prix. Attention toutefois à l'absence de mention sur les frais de déplacement. Je recommande de demander ces précisions avant signature.",
 		expertAnalysis: {
