@@ -50,7 +50,7 @@ export function QuoteAnalysisDetailCompany({
 			</div>
 
 			{/* Grille d'infos administratives et contact */}
-			<div className="grid grid-cols-2 gap-y-5 gap-x-4 pt-2">
+			<div className="grid grid-cols-2 gap-y-5 gap-x-4 pt-4">
 				<DataPoint
 					label="SIRET"
 					value={rawExtraction.siret}

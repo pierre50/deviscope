@@ -14,15 +14,7 @@ export function ComparisonDetailNextSteps({
 	if (!nextSteps?.length) return null;
 
 	return (
-		<AnalysisActionCard
-			title="Plan d'action conseillé"
-			footer={
-				<Typography variant="xs" color="primary">
-					<span className="w-1 h-1 rounded-full bg-primary" />
-					Accompagnement Deviscope activé
-				</Typography>
-			}
-		>
+		<AnalysisActionCard title="Plan d'action conseillé">
 			<List variant="number" items={nextSteps} color="primary" />
 		</AnalysisActionCard>
 	);

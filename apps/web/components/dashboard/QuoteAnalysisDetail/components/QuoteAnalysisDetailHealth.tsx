@@ -31,7 +31,9 @@ export function QuoteAnalysisDetailHealth({
 		<Callout
 			variant="minimal"
 			icon={ShieldAlert}
-			iconVariant={isCritical ? "error" : "muted"}
+			iconVariant={
+				isCritical || hasRecidive ? "error" : isUnknown ? "muted" : "success"
+			}
 		>
 			<Typography variant="h3" className="flex justify-between items-center">
 				Historique judiciaire (BODACC)
