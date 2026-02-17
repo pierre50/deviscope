@@ -29,7 +29,6 @@ export default function ProjectPage() {
 	const router = useRouter();
 	const { project, files, analyses } = useProject();
 
-	// Regroupe tes sélections d'analyses pour ne boucler qu'une seule fois
 	const { lastSimulation, lastComparison, lastQuoteAnalysis } = useMemo(() => {
 		if (!analyses)
 			return {
@@ -38,7 +37,6 @@ export default function ProjectPage() {
 				lastQuoteAnalysis: null,
 			};
 
-		// 1. On récupère la toute dernière simulation
 		const simulation = analyses
 			.filter((a) => a.type === "simulation")
 			.sort(
@@ -46,7 +44,6 @@ export default function ProjectPage() {
 					new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
 			)[0]?.data;
 
-		// 2. On récupère la comparaison (souvent unique par projet, mais on prend la plus récente)
 		const comparison = analyses
 			.filter((a) => a.type === "comparison")
 			.sort(
@@ -54,14 +51,12 @@ export default function ProjectPage() {
 					new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
 			)[0]?.data;
 
-		// 3. On récupère l'analyse de devis qui a le MEILLEUR SCORE (globalScore)
-		// C'est ça qui garantit que "Meilleure Offre" ne montre pas "la pire"
 		const quoteAnalysis = analyses
 			.filter((a) => a.type === "quote_analysis")
 			.sort((a, b) => {
 				const scoreA = a.data?.verdict?.globalScore ?? 0;
 				const scoreB = b.data?.verdict?.globalScore ?? 0;
-				return scoreB - scoreA; // Tri décroissant : le meilleur score en premier
+				return scoreB - scoreA;
 			})[0];
 
 		return {
@@ -96,13 +91,11 @@ export default function ProjectPage() {
 
 	return (
 		<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:h-[calc(100vh-140px)]">
-			{/* COLONNE GAUCHE : FORMULAIRE (Full width en mobile) */}
 			<div className="lg:col-span-8 flex flex-col min-h-0 lg:min-h-0 h-[calc(100vh-200px)] lg:h-auto order-first">
 				<ConversationalForm />
 			</div>
 
 			<div className="lg:col-span-4 flex flex-col gap-4 lg:pr-2 order-last">
-				{/* 1. CHIFFRE CLÉ (Header de l'expertise) */}
 				{(lastComparison || lastSimulation) && (
 					<Callout
 						iconVariant="primary"
@@ -159,7 +152,6 @@ export default function ProjectPage() {
 							</div>
 
 							<div className="flex flex-wrap gap-1.5">
-								{/* On va chercher dans data.technicalAnalysis.strengths */}
 								{lastQuoteAnalysis.data?.technicalAnalysis?.strengths
 									?.slice(0, 2)
 									.map((s: string, i: number) => (
@@ -174,7 +166,6 @@ export default function ProjectPage() {
 						</div>
 					</Callout>
 				)}
-				{/* 4. DOCUMENTS (Plus minimaliste) */}
 				<Sheet>
 					<SheetTrigger asChild>
 						<Callout isClickable icon={Files}>
@@ -206,7 +197,6 @@ export default function ProjectPage() {
 					</SheetContent>
 				</Sheet>
 
-				{/* 5. CONSEIL IA (Style Callout Orange) */}
 				<Callout icon={CheckCircle2}>
 					<Typography variant="p">Conseil Expert</Typography>
 					<Typography variant="xs" color="muted">

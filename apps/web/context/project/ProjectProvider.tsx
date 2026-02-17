@@ -111,11 +111,7 @@ export function ProjectProvider({
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll needs to trigger whenever messages array updates
 	useEffect(() => {
-		const hasPreviousValue =
-			prevProjectIdRef.current !== null &&
-			prevProjectIdRef.current !== undefined;
-
-		if (projectId && hasPreviousValue) {
+		if (projectId) {
 			refreshProject();
 		} else if (!projectId) {
 			setLoading(false);

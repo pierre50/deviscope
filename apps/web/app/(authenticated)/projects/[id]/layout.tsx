@@ -4,7 +4,6 @@ import {
 	AlertCircle,
 	Archive,
 	Files,
-	Loader2,
 	MessageSquare,
 	Settings,
 } from "lucide-react";
