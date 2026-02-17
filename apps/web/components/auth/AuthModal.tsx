@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/Dialog";
 import { AuthForm } from "./AuthForm";
 import { VerifyEmailMessage } from "./VerifyEmailMessage";
+import { Brand } from "../ui/Brand";
 
 export function AuthModal({
 	open,
@@ -39,14 +40,14 @@ export function AuthModal({
 
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
-			<DialogContent className="sm:max-w-[420px] rounded-[var(--radius)] p-8">
+			<DialogContent className="sm:max-w-[420px]">
 				{!isAwaitingEmail ? (
 					<>
 						<DialogHeader className="space-y-3">
-							<DialogTitle className="text-3xl font-black text-center tracking-tight">
-								Deviscope
+							<DialogTitle className="text-center">
+								<Brand/>
 							</DialogTitle>
-							<DialogDescription className="text-center text-muted-foreground font-medium">
+							<DialogDescription className="text-center">
 								Connectez-vous pour lancer votre expertise IA et sauvegarder vos
 								résultats.
 							</DialogDescription>

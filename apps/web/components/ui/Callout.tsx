@@ -1,59 +1,33 @@
 "use client";
 
-import { cva, type VariantProps } from "class-variance-authority";
 import { ArrowRight, type LucideIcon } from "lucide-react";
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { Card } from "./Card";
 import { IconBox } from "./IconBox";
 import { Typography } from "./Typography";
 
-const calloutVariants = cva(
-	"ds-callout relative group w-full rounded-[var(--radius)] border flex gap-4 items-start backdrop-blur-sm transition-all",
-	{
-		variants: {
-			variant: {
-				glass: "bg-white backdrop-blur-md border-white/40 shadow-sm",
-				muted: "bg-slate-50 border-slate-100 text-foreground",
-				"dark-glass":
-					"bg-white/10 backdrop-blur-md border-white/10 text-white shadow-2xl",
-				minimal: "bg-transparent border-transparent shadow-none p-0",
-			},
-			size: {
-				default: "p-3",
-				lg: "p-5",
-			},
-			isClickable: {
-				true: "cursor-pointer hover:bg-white/100 hover:border-slate-300 active:scale-[0.99] active:shadow-none",
-				false: "",
-			},
-		},
-		defaultVariants: {
-			variant: "glass",
-			size: "default",
-			isClickable: false,
-		},
-		compoundVariants: [
-			{
-				variant: "minimal", // ✅ Force p-0 uniquement pour minimal
-				className: "p-0",
-			},
-		],
-	},
-);
-
-interface CalloutProps
-	extends React.HTMLAttributes<HTMLDivElement>,
-		VariantProps<typeof calloutVariants> {
+interface CalloutProps extends React.HTMLAttributes<HTMLDivElement> {
+	variant?:
+		| "default"
+		| "muted"
+		| "dark"
+		| "dark-glass"
+		| "dashed"
+		| "error"
+		| "ghost"
+		| "minimal";
+	size?: "default" | "lg";
 	icon?: LucideIcon;
 	iconVariant?: "primary" | "error" | "success" | "warning" | "muted";
-	actionText?: string; // Nouvelle prop pour le texte avant la flèche
+	isClickable?: boolean;
+	actionText?: string;
 }
-
 export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 	(
 		{
 			className,
-			variant = "glass",
+			variant = "default",
 			size = "default",
 			iconVariant = "muted",
 			isClickable,
@@ -64,14 +38,17 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 		},
 		ref,
 	) => {
-		// On adapte la taille de l'IconBox selon la size du Callout
 		const iconBoxSize = size === "lg" ? "xl" : "md";
 
 		return (
-			<div
+			<Card
 				ref={ref}
+				variant={variant as any}
 				className={cn(
-					calloutVariants({ variant, size, isClickable }),
+					"flex flex-row items-start gap-4",
+					variant === "minimal" ? "p-0" : size === "default" ? "p-3" : "p-5",
+					isClickable &&
+						"cursor-pointer hover:border-slate-300 active:scale-[0.99]",
 					className,
 				)}
 				{...props}
@@ -107,7 +84,7 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 						/>
 					</div>
 				)}
-			</div>
+			</Card>
 		);
 	},
 );

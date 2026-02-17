@@ -59,6 +59,8 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
 
 				{onClose && (
 					<button
+						title="Fermer l'alerte"
+						type="button"
 						onClick={onClose}
 						className="flex-shrink-0 p-1 rounded-md hover:bg-black/5 transition-colors"
 					>

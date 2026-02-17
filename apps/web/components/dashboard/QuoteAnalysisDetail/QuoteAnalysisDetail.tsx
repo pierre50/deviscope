@@ -10,15 +10,17 @@ import { QuoteAnalysisDetailAmount } from "./components/QuoteAnalysisDetailAmoun
 import { QuoteAnalysisDetailCompany } from "./components/QuoteAnalysisDetailCompany";
 import { QuoteAnalysisDetailControls } from "./components/QuoteAnalysisDetailControls";
 import { QuoteAnalysisDetailDocuments } from "./components/QuoteAnalysisDetailDocuments";
+import { QuoteAnalysisDetailGaranties } from "./components/QuoteAnalysisDetailGaranties";
 import { QuoteAnalysisDetailHeader } from "./components/QuoteAnalysisDetailHeader";
 import { QuoteAnalysisDetailHealth } from "./components/QuoteAnalysisDetailHealth";
 import { QuoteAnalysisDetailPostes } from "./components/QuoteAnalysisDetailPostes";
 import { QuoteAnalysisDetailTechnical } from "./components/QuoteAnalysisDetailTechnical";
 import { QuoteAnalysisDetailVerdict } from "./components/QuoteAnalysisDetailVerdict";
+import { buildingCaseCritical } from "./mockData/buildingCase";
 import type { QuoteAnalysisProps } from "./QuoteAnalysisDetail.types";
 
 export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
-	const data = analysis?.data || {};
+	const data = buildingCaseCritical.analysis?.data || analysis?.data || {};
 
 	const rawExtraction = data.rawExtraction ?? {};
 	const legalAudit = data.legalAudit ?? {};
@@ -53,19 +55,10 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 
 				<QuoteAnalysisDetailVerdict scoreColor={scoreColor} verdict={verdict} />
 
-				<AnalysisActionCard
-					title="Audit de conformité & Garanties"
-					icon={ShieldCheck}
-				>
-					<div className="flex flex-col gap-5">
-						<QuoteAnalysisDetailHealth legalAudit={legalAudit} />
-
-						<QuoteAnalysisDetailControls
-							categoryControls={categoryControls}
-							legalAudit={legalAudit}
-						/>
-					</div>
-				</AnalysisActionCard>
+				<QuoteAnalysisDetailGaranties
+					legalAudit={legalAudit}
+					categoryControls={categoryControls}
+				/>
 
 				<QuoteAnalysisDetailTechnical technicalAnalysis={technicalAnalysis} />
 
@@ -77,11 +70,11 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 				<QuoteAnalysisDetailAmount rawExtraction={rawExtraction} />
 
 				<QuoteAnalysisDetailPostes rawExtraction={rawExtraction} />
-
-				{analysis?.groupId && (
-					<QuoteAnalysisDetailDocuments groupId={analysis.groupId} />
-				)}
 			</PrintLayout>
+
+			{analysis?.groupId && (
+				<QuoteAnalysisDetailDocuments groupId={analysis.groupId} />
+			)}
 		</div>
 	);
 }

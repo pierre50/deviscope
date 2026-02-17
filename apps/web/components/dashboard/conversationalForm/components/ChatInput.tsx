@@ -4,6 +4,7 @@ import type { FileType } from "@deviscope/shared";
 import { Paperclip, Send } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 import { useProject } from "@/context/project/ProjectProvider";
 import { cn } from "@/lib/utils";
 import { useConversationalForm } from "../context/ConversationalFormProvider";
@@ -123,15 +124,9 @@ export const ChatInput = () => {
 				size="icon"
 				onClick={() => fileInputRef.current?.click()}
 				disabled={!isFileAllowed}
-			></Button>
+			/>
 
-			<input
-				className={cn(
-					"flex-1 px-4 py-2 text-sm bg-gray-100 rounded-[var(--radius)] focus:outline-none focus:ring-2 transition-all",
-					!isTextAllowed
-						? "cursor-not-allowed opacity-60 text-gray-400 select-none"
-						: "focus:ring-black/5 text-gray-700",
-				)}
+			<Input
 				value={inputValue}
 				disabled={!isTextAllowed}
 				onChange={(evt) => setInputValue(evt.target.value)}
@@ -150,7 +145,7 @@ export const ChatInput = () => {
 				onClick={() => {
 					return handleSend();
 				}}
-			></Button>
+			/>
 		</div>
 	);
 };

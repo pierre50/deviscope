@@ -1,7 +1,7 @@
 "use client";
 
 import { validatePasswordFrontend } from "@deviscope/shared";
-import { Loader2, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
@@ -84,14 +84,13 @@ export function ChangePasswordDialog() {
 			<DialogContent className="sm:max-w-[400px]">
 				<form onSubmit={handleSubmit} className="space-y-4">
 					<DialogHeader>
-						<DialogTitle className="text-lg font-bold">Sécurité</DialogTitle>
-						<DialogDescription className="text-xs text-muted-foreground">
+						<DialogTitle>Sécurité</DialogTitle>
+						<DialogDescription>
 							Modifiez votre mot de passe pour sécuriser votre accès.
 						</DialogDescription>
 					</DialogHeader>
 
 					<div className="space-y-4 py-2">
-						{/* Mot de passe actuel */}
 						<FormField id="currentPassword" label="Mot de passe actuel">
 							<PasswordInput
 								id="currentPassword"
@@ -104,7 +103,6 @@ export function ChangePasswordDialog() {
 						<Separator className="opacity-50" />
 
 						<div className="space-y-4">
-							{/* Nouveau mot de passe */}
 							<FormField
 								id="newPassword"
 								label="Nouveau mot de passe"
@@ -119,13 +117,11 @@ export function ChangePasswordDialog() {
 									placeholder="Au moins 8 caractères"
 								/>
 
-								{/* ✅ Afficher les critères du mot de passe */}
 								{newPassword && (
 									<PasswordRequirements validation={passwordValidation} />
 								)}
 							</FormField>
 
-							{/* Confirmation */}
 							<FormField
 								id="confirmPassword"
 								label="Confirmation"
@@ -143,7 +139,7 @@ export function ChangePasswordDialog() {
 						</div>
 					</div>
 
-					<DialogFooter className="pt-2">
+					<DialogFooter>
 						<Button
 							type="submit"
 							loading={isLoading}

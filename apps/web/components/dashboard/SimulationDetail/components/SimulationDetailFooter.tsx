@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardCheck, Target } from "lucide-react";
+import { Target } from "lucide-react";
 import { Callout } from "@/components/ui/Callout";
 import { List } from "@/components/ui/List";
 import { Typography } from "@/components/ui/Typography";

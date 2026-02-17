@@ -2,30 +2,28 @@
 
 import { FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
 import {
-	Activity,
 	AlertTriangle,
 	BarChart3,
-	Calendar,
-	Construction,
-	Euro,
-	Globe,
-	Handshake,
-	Leaf,
-	Lock,
-	MapPin,
-	Ruler,
-	Scale,
 	Search,
 	ShieldCheck,
 	TrendingUp,
-	Wallet,
 } from "lucide-react";
 import { useState } from "react";
 import { AuthModal } from "@/components/auth/AuthModal";
+import { ComparisonDetailPodium } from "@/components/dashboard/ComparisonDetail/components/ComparisonDetailPodium";
+import { SCENARIO_1_GOOD_VS_BAD } from "@/components/dashboard/ComparisonDetail/mockData";
 import { ConversationalForm } from "@/components/dashboard/conversationalForm/ConversationalForm";
+import { QuoteAnalysisDetailGaranties } from "@/components/dashboard/QuoteAnalysisDetail/components/QuoteAnalysisDetailGaranties";
+import { buildingCaseCritical } from "@/components/dashboard/QuoteAnalysisDetail/mockData/buildingCase";
+import { SimulationDetailCost } from "@/components/dashboard/SimulationDetail/components/SimulationDetailCost";
+import { SimulationDetailTechnical } from "@/components/dashboard/SimulationDetail/components/SimulationDetailTechnical";
+import { SIMULATION_2_INSULATION_ATTIC } from "@/components/dashboard/SimulationDetail/mockData";
+import { AnalysisPreviewCard } from "@/components/marketing/AnalysisPreviewCard";
+import { MarketingSection } from "@/components/marketing/MarketingSection";
 import { SubscriptionPlanCard } from "@/components/pricing/SubscriptionPlanCard";
+import { Alert } from "@/components/ui/Alert";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Callout } from "@/components/ui/Callout";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import { IconBox } from "@/components/ui/IconBox";
 import { List } from "@/components/ui/List";
@@ -39,83 +37,81 @@ export default function MarketingPage() {
 		project?.chatState?.answers?.[project?.chatState?.activeGroupId]
 			?.LOCATION_UPDATE?.[0];
 
-	const controlPoints = [
-		{ label: "Validité SIRET", icon: Globe },
-		{ label: "Santé BODACC", icon: Activity },
-		{ label: "Labels RGE", icon: Leaf },
-		{ label: "Taux TVA", icon: Euro },
-		{ label: "Assurance Décennale", icon: ShieldCheck },
-		{ label: "Postes Manquants", icon: Search },
-		{ label: "Prix au m² local", icon: MapPin },
-		{ label: "Mentions Légales", icon: Scale },
-		{ label: "Délais d'exécution", icon: Calendar },
-		{ label: "Calcul des acomptes", icon: Wallet },
-		{ label: "Qualité Matériaux", icon: Construction },
-		{ label: "Risques de chantier", icon: AlertTriangle },
-		{ label: "Cohérence Métrés", icon: Ruler },
-		{ label: "Garanties offertes", icon: Handshake },
-		{ label: "Score Fiabilité", icon: TrendingUp },
-	];
-
 	return (
 		<div className="flex flex-col w-full scroll-mt-30">
 			{/* BLOCK 1 : HERO & CHAT */}
-			<section className="min-h-[80vh] flex items-center bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-primary/5 via-slate-50 to-white pt-10 pb-12 px-6">
+			<MarketingSection variant="gradient">
 				<div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
 					{/* COLONNE GAUCHE : Texte & Accroche */}
 					<div className="text-left space-y-6 animate-in fade-in slide-in-from-left-4 duration-1000">
 						<h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-foreground leading-[1.1]">
-							Ne signez plus vos devis <br />
-							<span className="text-primary italic">sans vérification.</span>
+							Analysez vos devis <br />
+							<span className="text-primary italic">
+								ou estimez vos travaux.
+							</span>
 						</h1>
 						<Typography
 							variant="p"
 							className="max-w-[500px] text-lg md:text-xl"
 						>
-							Analysez vos devis en 30 secondes. Détectez les prix anormaux, les
-							anomalies de TVA et les artisans non assurés.
+							Vous avez 3 devis pour votre salle de bain ? On vous dit lequel
+							choisir. Vous avez une idée de projet ? On vous estime le coût
+							avant de demander des devis.
 						</Typography>
 
 						{/* Trust signals */}
 						<div className="flex flex-col gap-3 pt-4 text-sm font-medium text-foreground">
 							<span className="flex items-center gap-2">
-								<Lock size={16} className="text-primary" />
-								Données chiffrées et sécurisées
-							</span>
-							<span className="flex items-center gap-2">
 								<ShieldCheck size={16} className="text-primary" />
-								Vérification instantanée SIREN & TVA
+								Vérification SIREN & TVA en temps réel
 							</span>
 							<span className="flex items-center gap-2">
-								✨ Essai gratuit, sans carte bancaire
+								<AlertTriangle size={16} className="text-primary" />
+								Détection des artisans non assurés
+							</span>
+							<span className="flex items-center gap-2">
+								✨ Inscription gratuite, aucune carte bancaire
 							</span>
 						</div>
 					</div>
 
-					{/* COLONNE DROITE : Le Tchat */}
+					{/* COLONNE DROITE : Le Chat */}
 					<ConversationalForm
 						className="h-[calc(100vh-200px)]"
 						preventStartAnalyze={() => setIsAuthModalOpen(true)}
 					/>
 				</div>
-			</section>
+			</MarketingSection>
+
+			{/* BLOCK 1B : INFO SIGNUP */}
+			<Alert variant="primary" className="rounded-none text-center">
+				<div className="flex items-center justify-center gap-3">
+					<div className="flex-shrink-0 mt-0.5">
+						<ShieldCheck size={20} className="text-primary" />
+					</div>
+					<div>
+						<Typography variant="p" className="text-primary" bold>
+							Le process : Répondez aux questions, uploadez vos devis ou
+							décrivez votre projet. Créez un compte gratuit pour voir l'analyse
+							complète.
+						</Typography>
+					</div>
+				</div>
+			</Alert>
 
 			{/* BLOCK 2 : FEATURES */}
-			<section id="features" className="py-24 bg-white px-6 scroll-mt-20">
+			<MarketingSection variant="white" id="features">
 				<div className="max-w-6xl mx-auto">
 					<div className="text-center mb-20 space-y-4">
-						<Typography variant="h1">
-							L'audit de chantier version haute précision
-						</Typography>
+						<Typography variant="h1">Ce que vous allez obtenir</Typography>
 						<Typography variant="p" className="max-w-3xl mx-auto text-lg">
-							Grâce à notre moteur d'IA spécialisé dans le bâtiment, nous
-							analysons plus de 50 points de données critiques pour sécuriser
-							votre investissement.
+							Chaque devis analysé en détail. Chaque projet estimé avec
+							précision.
 						</Typography>
 					</div>
 
 					<div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-						{/* GROUPE 1 : AUDIT LÉGAL (Ton type LegalAudit) */}
+						{/* GROUPE 1 : AUDIT LÉGAL */}
 						<Card variant="muted" className="border-none bg-slate-50/50">
 							<CardHeader>
 								<IconBox icon={Search} size="xl" variant="primary" />
@@ -126,23 +122,23 @@ export default function MarketingPage() {
 									Audit de Fiabilité
 								</Typography>
 								<Typography variant="p" className="mb-6">
-									Notre IA interroge en temps réel les bases d'État pour
-									certifier l'artisan.
+									Vérification instantanée de l'artisan auprès des registres
+									officiels.
 								</Typography>
 								<List
 									variant="checkCircle"
 									items={[
-										"Santé financière & BODACC",
-										"Validité temps réel du label RGE",
-										"Historique des procédures collectives",
-										"Vérification SIREN et activité (APE)",
+										"Artisan en liquidation ?",
+										"Assurance décennale valide ?",
+										"Label RGE à jour ?",
+										"SIREN et statut vérifiés",
 									]}
 								/>
 							</CardContent>
 						</Card>
 
-						{/* GROUPE 2 : PRIX ET SCÉNARIOS (Ton type FinancialSimulation + RiskScenario) */}
-						<Card className="border-2 border-[hsl(221,83%,53%)] relative shadow-xl shadow-blue-100">
+						{/* GROUPE 2 : PRIX ET SCÉNARIOS */}
+						<Card className="border-2 border-primary relative shadow-xl shadow-blue-100">
 							<CardHeader>
 								<IconBox icon={BarChart3} size="xl" variant="success" />
 							</CardHeader>
@@ -151,337 +147,228 @@ export default function MarketingPage() {
 									Estimation Financière
 								</Typography>
 								<Typography variant="p" className="mb-6">
-									Détection des coûts cachés et benchmarking des prix au m² par
-									région.
+									Détection des surcoûts et estimation avant de signer.
 								</Typography>
 								<List
 									variant="checkCircle"
 									items={[
-										"Estimation Probable (Fourchettes)",
-										"Détection des postes manquants",
-										"Analyse de probabilité des risques",
-										"Métré estimé par OCR intelligent",
+										"Prix anormaux détectés",
+										"Postes manquants identifiés",
+										"Scénarios de risque analysés",
+										"Fourchettes d'estimation",
 									]}
 								/>
 							</CardContent>
 						</Card>
 
-						{/* GROUPE 3 : COMPARAISON (Ton type AnalysisComparisonData) */}
+						{/* GROUPE 3 : COMPARAISON */}
 						<Card variant="ghost">
 							<CardHeader>
-								<IconBox icon={ShieldCheck} size="xl" variant="warning" />
+								<IconBox icon={TrendingUp} size="xl" variant="warning" />
 							</CardHeader>
 							<CardContent>
 								<Typography variant="h3" className="mb-3">
-									Verdict Comparatif
+									Lequel choisir ?
 								</Typography>
 								<Typography variant="p" className="mb-6">
-									Comparez jusqu'à 3 devis simultanément avec un arbitrage
-									neutre.
+									Comparaison objective de vos devis avec recommandation.
 								</Typography>
 								<List
 									variant="checkCircle"
 									items={[
-										"Tableau d'écart max par poste",
-										"Identification des alertes critiques",
-										"Score de conformité légale",
-										"Recommandation finale d'expert",
+										"Comparaison poste par poste",
+										"Alertes critiques mises en avant",
+										"Score de conformité",
+										"Recommandation d'expert",
 									]}
 								/>
 							</CardContent>
 						</Card>
 					</div>
 				</div>
-			</section>
+			</MarketingSection>
 
-			<section className="py-16 bg-slate-50 px-6 border-y border-slate-100">
-				<div className="max-w-6xl mx-auto">
-					<div className="flex flex-col md:flex-row items-center justify-between mb-12 gap-6">
-						<div>
-							<Typography variant="h3" className="mb-2">
-								Analyse exhaustive
+			{/* BLOCK 3 : HOW IT WORKS */}
+			<MarketingSection variant="white" id="how-it-works">
+				<div className="max-w-7xl mx-auto px-6 lg:px-8 space-y-7">
+					{/* ÉTAPE 1 : L'AUDIT LÉGAL */}
+					<div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+						{/* TEXTE */}
+						<div className="flex-1 space-y-8 w-full">
+							<div className="space-y-4">
+								<Badge size="lg" variant="destructiveGlass">
+									Sécurité Critique
+								</Badge>
+								<Typography variant="h1">
+									Vérifiez l'artisan <br className="hidden lg:block" /> avant de
+									signer.
+								</Typography>
+							</div>
+							<Typography variant="p" className="text-lg">
+								Vous avez un devis ? On vérifie immédiatement si l'entreprise
+								est fiable. Assurance décennale ? RGE ? SIREN valide ? On vous
+								le dit en 30 secondes.
 							</Typography>
-							<Typography variant="p" color="muted">
-								Chaque devis passe par un scan complet de 15 points de sécurité.
-							</Typography>
-						</div>
-						<div className="flex gap-2">
-							<div className="px-4 py-2 bg-white rounded-full border border-slate-200 shadow-sm flex items-center gap-2">
-								<div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-								<Typography variant="xs" bold>
-									Bases de données à jour
+							<div className="flex items-center gap-4 p-4 ">
+								<div className="h-10 w-10 rounded-full bg-white flex items-center justify-center shadow-sm flex-shrink-0">
+									<div className="h-3 w-3 rounded-full bg-primary" />
+								</div>
+								<Typography variant="p">
+									Vérification SIREN/BODACC/RGE en temps réel via APIs
+									officielles.
 								</Typography>
 							</div>
 						</div>
+
+						{/* VISUEL */}
+						<div className="flex-1 w-full relative">
+							<AnalysisPreviewCard className="w-full max-w-none">
+								<QuoteAnalysisDetailGaranties
+									legalAudit={
+										buildingCaseCritical.analysis?.data?.legalAudit || {}
+									}
+									categoryControls={
+										buildingCaseCritical.analysis?.data?.categoryControls
+									}
+								/>
+							</AnalysisPreviewCard>
+						</div>
 					</div>
 
-					<div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-						{controlPoints.map((item, index) => {
-							const Icon = item.icon;
-							return (
-								<Callout key={index}>
-									<div className="flex flex-col items-center justify-center gap-3">
-										<IconBox icon={Icon} variant="primary" size="lg" />
-										<Typography variant="xs" bold>
-											{item.label}
-										</Typography>
-									</div>
-								</Callout>
-							);
-						})}
-					</div>
-				</div>
-			</section>
-
-			<section id="how-it-works" className="py-24 bg-white space-y-32">
-				<div className="max-w-6xl mx-auto px-6">
-					{/* ÉTAPE 1 : L'AUDIT LÉGAL */}
-					<div className="flex flex-col md:flex-row items-center gap-16">
-						<div className="flex-1 space-y-6">
-							<div className="inline-flex items-center px-3 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold uppercase tracking-wider border border-red-100">
-								Sécurité Critique
+					{/* ÉTAPE 2 : LA COMPARAISON */}
+					<div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+						{/* TEXTE */}
+						<div className="flex-1 space-y-8 w-full lg:order-2">
+							<div className="space-y-4">
+								<Badge variant="successGlass" size="lg">
+									Comparaison Intelligente
+								</Badge>
+								<Typography variant="h1">
+									Comparez vos devis <br className="hidden lg:block" />{" "}
+									objectivement.
+								</Typography>
 							</div>
-							<Typography
-								variant="h2"
-								className="text-3xl md:text-4xl font-black leading-tight"
-							>
-								Ne signez plus avec un artisan en difficulté.
-							</Typography>
 							<Typography variant="p" className="text-lg">
-								Notre moteur interroge instantanément les registres officiels.
-								Si l'entreprise est en liquidation, si son assurance décennale
-								est expirée ou si son label RGE est invalide, vous êtes prévenu
-								immédiatement.
+								L'IA normalise les postes de chaque devis pour créer une
+								comparaison claire. Vous voyez d'un coup d'œil qui surfacture et
+								pourquoi.
 							</Typography>
-							<div className="pt-4">
-								<div className="flex items-start gap-4 mb-4">
-									<div className="h-6 w-6 rounded-full bg-blue-100 flex items-center justify-center mt-1">
-										<div className="h-2 w-2 rounded-full bg-[hsl(221,83%,53%)]" />
-									</div>
-									<Typography
-										variant="p"
-										className="text-slate-700 font-medium"
-									>
-										Scan automatique du BODACC et des bases INPI
-									</Typography>
-								</div>
-							</div>
 						</div>
 
-						<div className="flex-1 relative group">
-							<div className="absolute -inset-4 bg-slate-100 rounded-3xl scale-95 group-hover:scale-100 transition-transform duration-500" />
-							<div className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden transform group-hover:-translate-y-2 transition-transform duration-500">
-								{/* Simulation Screenshot Audit Légal */}
-								<div className="bg-slate-50 border-b p-3 flex items-center gap-2">
-									<div className="flex gap-1.5">
-										<div className="w-3 h-3 rounded-full bg-red-400" />
-										<div className="w-3 h-3 rounded-full bg-amber-400" />
-										<div className="w-3 h-3 rounded-full bg-emerald-400" />
-									</div>
-								</div>
-								<div className="p-6 space-y-4">
-									<div className="flex justify-between items-center border-b pb-4">
-										<Typography bold>SARL Construction Durable</Typography>
-										<span className="px-2 py-1 bg-red-100 text-red-700 text-[10px] font-bold rounded">
-											RISQUE ÉLEVÉ
-										</span>
-									</div>
-									<div className="space-y-3">
-										<div className="h-8 w-full bg-red-50 rounded border border-red-100 flex items-center px-3 gap-2">
-											<AlertTriangle className="h-4 w-4 text-red-600" />
-											<div className="h-2 w-24 bg-red-200 rounded" />
-										</div>
-										<div className="h-20 w-full bg-slate-50 rounded border border-slate-100 p-3 space-y-2">
-											<div className="h-2 w-1/2 bg-slate-200 rounded" />
-											<div className="h-2 w-full bg-slate-200 rounded opacity-50" />
-											<div className="h-2 w-3/4 bg-slate-200 rounded opacity-50" />
-										</div>
-									</div>
-								</div>
-							</div>
+						{/* VISUEL */}
+						<div className="flex-1 w-full relative lg:order-1">
+							<AnalysisPreviewCard className="w-full max-w-none">
+								<ComparisonDetailPodium
+									classementFinal={SCENARIO_1_GOOD_VS_BAD.classementFinal || []}
+									analyseParDevis={SCENARIO_1_GOOD_VS_BAD.analyseParDevis || []}
+								/>
+							</AnalysisPreviewCard>
 						</div>
 					</div>
 
-					{/* ÉTAPE 2 : LA COMPARAISON (IMAGE À GAUCHE) */}
-					<div className="flex flex-col md:flex-row-reverse items-center gap-16">
-						<div className="flex-1 space-y-6">
-							<div className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold uppercase tracking-wider border border-emerald-100">
-								Analyse Comparative
+					{/* ÉTAPE 3 : ESTIMATION */}
+					<div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+						{/* TEXTE */}
+						<div className="flex-1 space-y-8 w-full">
+							<div className="space-y-4">
+								<Badge size="lg" variant="primaryGlass">
+									Estimation Avant Devis
+								</Badge>
+								<Typography variant="h1">
+									Estimez avant de <br className="hidden lg:block" /> demander
+									des devis.
+								</Typography>
 							</div>
-							<Typography
-								variant="h2"
-								className="text-3xl md:text-4xl font-black leading-tight"
-							>
-								Comparez des pommes avec des pommes.
-							</Typography>
-							<Typography variant="p" className="text-slate-600 text-lg">
-								L'IA normalise les postes de vos différents devis pour créer un
-								tableau comparatif objectif. Détectez d'un coup d'œil quel
-								artisan surfacture la main d'œuvre ou les fournitures.
+							<Typography variant="p" className="text-lg">
+								Vous avez une photo de votre projet ? L'IA estime le coût
+								probable en fonction de votre région. Vous saurez tout de suite
+								si c'est dans votre budget.
 							</Typography>
 						</div>
 
-						<div className="flex-1 relative group">
-							<div className="absolute -inset-4 bg-emerald-50 rounded-3xl scale-95 group-hover:scale-100 transition-transform duration-500" />
-							<div className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden transform group-hover:-translate-y-2 transition-transform duration-500">
-								<div className="p-6">
-									<div className="grid grid-cols-3 gap-2 mb-4">
-										<div className="h-10 bg-slate-100 rounded flex items-center justify-center text-[10px] font-bold">
-											POSTE
-										</div>
-										<div className="h-10 bg-slate-100 rounded flex items-center justify-center text-[10px] font-bold">
-											DEVIS A
-										</div>
-										<div className="h-10 bg-slate-100 rounded flex items-center justify-center text-[10px] font-bold">
-											DEVIS B
-										</div>
-									</div>
-									<div className="space-y-2">
-										<div className="grid grid-cols-3 gap-2 items-center border-b pb-2 text-[10px]">
-											<span className="font-medium italic">Isolation</span>
-											<span className="text-center">2 400€</span>
-											<span className="text-center text-red-600 font-bold">
-												4 100€ ⚠️
-											</span>
-										</div>
-										<div className="grid grid-cols-3 gap-2 items-center border-b pb-2 text-[10px]">
-											<span className="font-medium italic">Placo</span>
-											<span className="text-center">1 200€</span>
-											<span className="text-center">1 150€</span>
-										</div>
-									</div>
+						{/* VISUEL */}
+						<div className="flex-1 w-full relative">
+							<AnalysisPreviewCard className="w-full max-w-none ">
+								<div className="space-y-6">
+									<SimulationDetailCost
+										chiffrage={
+											SIMULATION_2_INSULATION_ATTIC.data?.chiffrage || {}
+										}
+									/>
+									<SimulationDetailTechnical
+										details={
+											SIMULATION_2_INSULATION_ATTIC.data?.chiffrage
+												?.detailsGeneraux || []
+										}
+									/>
 								</div>
-							</div>
-						</div>
-					</div>
-
-					{/* ÉTAPE 3 : ESTIMATION IA */}
-					<div className="flex flex-col md:flex-row items-center gap-16">
-						<div className="flex-1 space-y-6">
-							<div className="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 text-[hsl(221,83%,53%)] text-xs font-bold uppercase tracking-wider border border-blue-100">
-								Intelligence Artificielle
-							</div>
-							<Typography
-								variant="h2"
-								className="text-3xl md:text-4xl font-black leading-tight"
-							>
-								Anticipez les oublis avant le premier coup de pioche.
-							</Typography>
-							<Typography variant="p" className="text-slate-600 text-lg">
-								Notre moteur de risque identifie les scénarios de travaux
-								imprévus. Si un artisan a "oublié" de chiffrer l'évacuation des
-								gravats ou la préparation des supports, Deviscope vous le dit.
-							</Typography>
-						</div>
-
-						<div className="flex-1 relative group">
-							<div className="absolute -inset-4 bg-blue-50 rounded-3xl scale-95 group-hover:scale-100 transition-transform duration-500" />
-							<div className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden transform group-hover:-translate-y-2 transition-transform duration-500">
-								<div className="p-6 space-y-4">
-									<div className="flex items-center gap-3">
-										<div className="h-10 w-10 rounded-full bg-[hsl(221,83%,53%)] flex items-center justify-center text-white">
-											🤖
-										</div>
-										<div className="space-y-1">
-											<div className="h-2 w-32 bg-slate-200 rounded" />
-											<div className="h-2 w-20 bg-slate-100 rounded" />
-										</div>
-									</div>
-									<div className="p-4 bg-[hsl(221,83%,53%)]/5 rounded-xl border border-[hsl(221,83%,53%)]/10 space-y-3">
-										<Typography bold variant="xs" color="primary">
-											ALERTE SCÉNARIO DE RISQUE
-										</Typography>
-										<Typography
-											variant="xs"
-											className="text-slate-600 leading-relaxed italic"
-										>
-											"Attention : La dépose du revêtement existant n'apparaît
-											pas dans ce devis. Prévoyez un surcoût potentiel de 1 200€
-											à 1 800€."
-										</Typography>
-									</div>
-								</div>
-							</div>
+							</AnalysisPreviewCard>
 						</div>
 					</div>
 				</div>
-			</section>
+			</MarketingSection>
 
-			{/* BLOCK 3 : PRICING */}
-			<section
-				id="pricing"
-				className="py-24 bg-slate-50 px-6 border-y border-slate-200"
-			>
+			{/* BLOCK 4 : PRICING */}
+			<MarketingSection variant="slate" id="pricing">
 				<div className="max-w-6xl mx-auto">
 					<div className="text-center mb-16 space-y-4">
-						<Typography variant="h1">Commencez gratuitement</Typography>
-						<Typography variant="p" className="max-w-2xl mx-auto">
-							Testez la puissance de l'IA pour analyser vos devis et simuler vos
-							projets. Aucune carte bancaire requise.
+						<Typography variant="h1">Plans de tarification</Typography>
+						<Typography variant="p" className="max-w-2xl text-lg mx-auto">
+							Commencez gratuitement. Passez à Pro si vous en avez besoin.
 						</Typography>
 					</div>
 
-					<div className="max-w-2xl mx-auto">
-						{/* Plan Gratuit - Full width, centré */}
-						<SubscriptionPlanCard
-							title={FREE_PLAN.title}
-							subtitle={FREE_PLAN.subtitle}
-							price={FREE_PLAN.price}
-							unit={FREE_PLAN.unit}
-							features={FREE_PLAN.features}
-							buttonText="Commencer gratuitement"
-							buttonVariant="default"
-							onAction={() =>
-								window.scrollTo({
-									top: 0,
-									behavior: "smooth",
-								})
-							}
-						/>
+					<div className="max-w-5xl mx-auto">
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+							{/* Plan Gratuit */}
+							<SubscriptionPlanCard
+								title={FREE_PLAN.title}
+								subtitle={FREE_PLAN.subtitle}
+								price={FREE_PLAN.price}
+								unit={FREE_PLAN.unit}
+								features={FREE_PLAN.features}
+								buttonText="Commencer gratuitement"
+								buttonVariant="default"
+								onAction={() =>
+									window.scrollTo({
+										top: 0,
+										behavior: "smooth",
+									})
+								}
+							/>
 
-						{/* Plan Pro - Petit badge "Plus tard" */}
-						{SUBSCRIPTION_PLANS.length > 0 && (
-							<div className="mt-12 pt-12 border-t border-slate-200">
-								<Typography variant="p" className="text-center mb-6">
-									Besoin de plus ? Découvrez nos offres premium pour les
-									professionnels.
-								</Typography>
-								<div className="grid grid-cols-1 gap-8">
-									{SUBSCRIPTION_PLANS.map((plan) => (
-										<SubscriptionPlanCard
-											key={plan.id}
-											{...plan}
-											buttonText={`Essayer ${plan.title}`}
-											buttonVariant="outline"
-											onAction={() => setIsAuthModalOpen(true)}
-											badge="Pour les pros"
-										/>
-									))}
-								</div>
-							</div>
-						)}
+							{/* Plan Pro */}
+							{SUBSCRIPTION_PLANS.length > 0 &&
+								SUBSCRIPTION_PLANS.map((plan) => (
+									<SubscriptionPlanCard
+										key={plan.id}
+										{...plan}
+										buttonText={`Passer à ${plan.title}`}
+										buttonVariant="outline"
+										onAction={() => setIsAuthModalOpen(true)}
+									/>
+								))}
+						</div>
 					</div>
 				</div>
-			</section>
+			</MarketingSection>
 
-			{/* BLOCK 4 : CTA FINAL */}
-			<section className="py-24 bg-secondary text-white overflow-hidden relative">
+			{/* BLOCK 5 : CTA FINAL */}
+			<MarketingSection variant="dark">
 				<div className="max-w-4xl mx-auto text-center px-6 space-y-8 relative z-10">
-					<h2 className="text-4xl md:text-5xl font-bold">
-						Prêt à sécuriser votre budget ?
-					</h2>
+					<h2 className="text-4xl md:text-5xl font-bold">Prêt à tester ?</h2>
 					<Typography variant="p" color="muted" className="text-lg">
-						Analysez vos devis en 30 secondes. Sans inscription préalable,
-						directement depuis le chat.
+						Créez un compte gratuit. Analysez vos premiers devis ou estimations.
+						Aucune limite de temps.
 					</Typography>
 					<Button
 						className="h-14 px-10 text-lg font-bold transition-all hover:scale-105"
 						onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
 					>
-						Analyser mon premier devis
+						Commencer maintenant
 					</Button>
 				</div>
-			</section>
+			</MarketingSection>
 
 			<AuthModal
 				open={isAuthModalOpen}

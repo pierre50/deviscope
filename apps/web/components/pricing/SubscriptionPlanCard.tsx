@@ -43,7 +43,7 @@ export function SubscriptionPlanCard({
 	badge,
 }: SubscriptionPlanCardProps) {
 	return (
-		<Card>
+		<Card className="flex flex-col">
 			{badge && (
 				<div className="absolute top-0 right-0 bg-secondary text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-widest">
 					{badge}
@@ -54,7 +54,7 @@ export function SubscriptionPlanCard({
 				{subtitle && <CardDescription>{subtitle}</CardDescription>}
 			</CardHeader>
 
-			<CardContent>
+			<CardContent className="flex-1">
 				<div className="mb-4 flex items-baseline gap-1">
 					<Typography variant="h1">{price}€</Typography>
 					<Typography variant="xs" color="muted">

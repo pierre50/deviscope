@@ -21,6 +21,7 @@ import {
 	DialogTrigger,
 } from "@/components/ui/Dialog";
 import { SecureMedia } from "@/components/ui/SecureMedia";
+import { Card } from "../ui/Card";
 import { Typography } from "../ui/Typography";
 
 interface FilePreviewProps {
@@ -49,13 +50,12 @@ export const FilePreview = ({
 	return (
 		<div className="flex flex-col gap-2 w-full max-w-[240px] group">
 			{showLabel && (
-				/* On utilise 'label' pour le tag au-dessus du fichier */
 				<Typography variant="p" color="muted">
 					{isBot ? "Document IA" : "Votre document"}
 				</Typography>
 			)}
 
-			<div className="relative rounded-[var(--radius)] border bg-white shadow-sm overflow-hidden border-slate-200 hover:border-primary transition-colors">
+			<Card>
 				{onDelete && (
 					<AlertDialog>
 						<AlertDialogTrigger asChild>
@@ -110,14 +110,10 @@ export const FilePreview = ({
 						</div>
 					</DialogTrigger>
 
-					<DialogContent className="max-w-4xl h-[85vh] flex flex-col p-0 gap-0">
-						<DialogHeader className="p-4 border-b bg-white shrink-0">
+					<DialogContent className="max-w-4xl h-[85vh]">
+						<DialogHeader>
 							<div className="flex items-center justify-between w-full">
-								<DialogTitle asChild>
-									<Typography variant="p" bold className="truncate pr-8">
-										{fileData.name}
-									</Typography>
-								</DialogTitle>
+								<DialogTitle>{fileData.name}</DialogTitle>
 								<div className="flex items-center gap-2 mr-8">
 									<Button
 										variant="outline"
@@ -130,11 +126,10 @@ export const FilePreview = ({
 							</div>
 						</DialogHeader>
 
-						<div className="flex-1 w-full bg-muted/50 overflow-y-auto p-4 flex justify-center items-start">
+						<div className="overflow-y-auto">
 							<SecureMedia
 								url={fileData.url}
 								type={fileData.type}
-								className="max-w-full h-auto shadow-2xl"
 							/>
 						</div>
 					</DialogContent>
@@ -161,7 +156,7 @@ export const FilePreview = ({
 						<Download className="h-4 w-4" />
 					</Button>
 				</div>
-			</div>
+			</Card>
 		</div>
 	);
 };

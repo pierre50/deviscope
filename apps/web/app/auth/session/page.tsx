@@ -12,6 +12,7 @@ export default function AuthSessionPage() {
 	const router = useRouter();
 	const { login } = useUser();
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll needs to trigger whenever messages array updates
 	useEffect(() => {
 		const handleAuthCallback = async () => {
 			const hash = window.location.hash.substring(1);

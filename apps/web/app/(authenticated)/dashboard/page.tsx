@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, Archive, FileText } from "lucide-react";
+import { AlertCircle, FileText } from "lucide-react";
 import { ProjectItem } from "@/components/dashboard/ProjectItem";
 import { ProjectListArchived } from "@/components/dashboard/ProjectListArchived";
 import { Callout } from "@/components/ui/Callout";
@@ -27,19 +27,9 @@ export default function DashboardHub() {
 			{/* 2. La section principale avec les onglets */}
 			<Tabs defaultValue="active" className="space-y-6">
 				<div className="flex items-center justify-between">
-					<TabsList className="bg-slate-200/50 p-1">
-						<TabsTrigger
-							value="active"
-							className="text-xs font-bold uppercase tracking-tight data-[state=active]:bg-white data-[state=active]:shadow-sm"
-						>
-							En cours
-						</TabsTrigger>
-						<TabsTrigger
-							value="archive"
-							className="text-xs font-bold uppercase tracking-tight gap-2 data-[state=active]:bg-white data-[state=active]:shadow-sm"
-						>
-							<Archive className="h-3 w-3" /> Archives
-						</TabsTrigger>
+					<TabsList>
+						<TabsTrigger value="active">En cours</TabsTrigger>
+						<TabsTrigger value="archive">Archives</TabsTrigger>
 					</TabsList>
 				</div>
 

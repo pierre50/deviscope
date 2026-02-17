@@ -14,10 +14,9 @@ export const FREE_PLAN = {
 	},
 	features: [
 		"5 projets gratuits",
-		"Simulation de devis par photo",
-		"Vérification SIREN & TVA",
-		"Analyse IA complète",
-		"Comparaison de devis",
+		"Analyse de devis",
+		"Estimation de travaux",
+		"Comparaison automatique",
 		"Export PDF",
 	],
 };
@@ -27,7 +26,7 @@ export const SUBSCRIPTION_PLANS = [
 		id: "pro",
 		title: "Expert Pro",
 		subtitle: "Pour les professionnels et investisseurs",
-		stripePriceId: "price_1SyNPBBEqMb6zoEN3lgerGZG", //"TESTprice_1SqMC5B86L3MFR9Xgyr0H3I4",
+		stripePriceId: "price_1SyNPBBEqMb6zoEN3lgerGZG",
 		price: "29",
 		unit: "/mois",
 		limits: {
@@ -40,10 +39,7 @@ export const SUBSCRIPTION_PLANS = [
 		},
 		features: [
 			"Projets illimités",
-			"Analyses illimitées par projet",
-			"Fichiers illimités par analyse",
-			"Export de rapports PDF",
-			"Comparaison multi-devis complète",
+			"Analyses illimitées",
 			"Support prioritaire",
 		],
 	},

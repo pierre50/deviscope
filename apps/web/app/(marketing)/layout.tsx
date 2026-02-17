@@ -81,19 +81,21 @@ export default function MarketingLayout({
 					</div>
 				</header>
 
-				{APP_CONFIG.IS_BETA && (
-					<Alert variant="warning" className="rounded-none text-center">
-						<strong>{APP_CONFIG.BETA_MESSAGE}</strong>{" "}
-						<a
-							href="/faq#is-beta"
-							className="underline font-medium hover:text-amber-900"
-						>
-							En savoir plus
-						</a>
-					</Alert>
-				)}
+				<main className="flex-1">
+					{APP_CONFIG.IS_BETA && (
+						<Alert variant="warning" className="absolute rounded-none text-center">
+							{APP_CONFIG.BETA_MESSAGE}{" "}
+							<a
+								href="/faq#is-beta"
+								className="underline font-medium hover:text-amber-900"
+							>
+								En savoir plus
+							</a>
+						</Alert>
+					)}
 
-				<main className="flex-1">{children}</main>
+					{children}
+				</main>
 
 				<Footer variant="marketing" />
 			</div>

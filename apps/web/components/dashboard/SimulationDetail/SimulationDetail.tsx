@@ -1,11 +1,12 @@
 "use client";
 
-import { AlertTriangle, TrendingDown, TrendingUp } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { Callout } from "@/components/ui/Callout";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PrintLayout } from "@/components/ui/PrintLayout";
 import { Typography } from "@/components/ui/Typography";
 import { SimulationDetailAdvice } from "./components/SimulationDetailAdvice";
+import { SimulationDetailCost } from "./components/SimulationDetailCost";
 import { SimulationDetailFooter } from "./components/SimulationDetailFooter";
 import { SimulationDetailHeader } from "./components/SimulationDetailHeader";
 import { SimulationDetailMetrics } from "./components/SimulationDetailMetrics";
@@ -38,41 +39,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 			<PrintLayout headerRight="Rapport Deviscope" className="space-y-6">
 				<SimulationDetailHeader data={data} metadata={metadata} />
 
-				<div className="grid grid-cols-3 gap-4">
-					<Callout>
-						<Typography bold>Estimation Probable</Typography>
-						<Typography variant="h2" color="primary">
-							{chiffrage.totalTtcProbable?.toLocaleString("fr-FR") ?? "—"} €
-						</Typography>
-						<Typography variant="xs" color="muted">
-							TTC (incluant TVA estimée)
-						</Typography>
-					</Callout>
-
-					<Callout>
-						<Typography bold className="flex items-center gap-2">
-							<TrendingDown className="text-success h-4 w-4" />
-							Fourchette Basse
-						</Typography>
-						<Typography variant="h2">
-							{chiffrage.fourchetteEstimation?.min?.toLocaleString("fr-FR") ??
-								"—"}{" "}
-							€
-						</Typography>
-					</Callout>
-
-					<Callout>
-						<Typography bold className="flex items-center gap-2">
-							<TrendingUp className="text-destructive h-4 w-4" />
-							Fourchette Haute
-						</Typography>
-						<Typography variant="h2">
-							{chiffrage.fourchetteEstimation?.max?.toLocaleString("fr-FR") ??
-								"—"}{" "}
-							€
-						</Typography>
-					</Callout>
-				</div>
+				<SimulationDetailCost chiffrage={chiffrage} />
 
 				<SimulationDetailTechnical details={details} />
 

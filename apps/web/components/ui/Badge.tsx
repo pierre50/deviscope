@@ -33,6 +33,7 @@ const badgeVariants = cva(
 			size: {
 				default: "px-2.5 py-0.5 text-xs font-normal",
 				xs: "text-xs font-normal px-1.5 py-0.5",
+				lg: "px-3 py-1 tex-sm font-normal",
 			},
 			fullWidth: {
 				true: "w-full justify-center",

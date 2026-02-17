@@ -3,7 +3,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Typography } from "./Typography";
 
-const cardVariants = cva(
+export const cardVariants = cva(
 	"ds-card rounded-[var(--radius)] border shadow-sm transition-all duration-200 overflow-hidden",
 	{
 		variants: {
@@ -11,19 +11,25 @@ const cardVariants = cva(
 				default: "bg-card text-card-foreground border-slate-200",
 				muted: "bg-slate-50 border-slate-100 shadow-none",
 				ghost: "bg-transparent border-none shadow-none",
-				primary: "bg-white border-slate-200 shadow-md md:-translate-y-2",
 				dark: "bg-secondary text-white border-slate-800 shadow-xl",
+				"dark-glass":
+					"bg-white/10 backdrop-blur-md border-white/10 text-white shadow-2xl",
 				dashed:
 					"bg-slate-50/50 border-2 border-dashed border-slate-200 shadow-none",
-				error: "bg-destructive/10 border-destructive/20 shadow-none text-red-900",
-				warning: "bg-orange-50 border-orange-100 shadow-none text-orange-900",
-				success:
-					"bg-success/10 border-success/20 shadow-none text-emerald-900",
+				error:
+					"bg-destructive/10 border-destructive/20 shadow-none text-red-900",
+				minimal: "bg-transparent border-transparent shadow-none p-0",
 			},
 		},
 		defaultVariants: {
 			variant: "default",
 		},
+		compoundVariants: [
+			{
+				variant: "minimal",
+				className: "p-0",
+			},
+		],
 	},
 );
 

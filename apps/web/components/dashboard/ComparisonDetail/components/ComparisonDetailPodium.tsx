@@ -68,7 +68,9 @@ export function ComparisonDetailPodium({
 										<Typography variant="p" bold>
 											{ranking.devis}
 										</Typography>
-										{isWinner && <Badge variant="primaryGlass">Recommandé</Badge>}
+										{isWinner && (
+											<Badge variant="primaryGlass">Recommandé</Badge>
+										)}
 									</div>
 									<Typography variant="p">{ranking.justification}</Typography>
 								</div>

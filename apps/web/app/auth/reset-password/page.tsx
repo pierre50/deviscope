@@ -1,13 +1,15 @@
 "use client";
 
 import { validatePasswordFrontend } from "@deviscope/shared";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { PasswordRequirements } from "@/components/auth/PasswordRequirement";
 import { Button } from "@/components/ui/Button";
+import { Card, CardContent } from "@/components/ui/Card";
 import { FormField } from "@/components/ui/FormField";
+import { IconBox } from "@/components/ui/IconBox";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Typography } from "@/components/ui/Typography";
 import { useUser } from "@/context/UserContext";
@@ -89,16 +91,16 @@ export default function ResetPasswordPage() {
 	if (isCompleted) {
 		return (
 			<div className="flex items-center justify-center min-h-screen bg-slate-50/50 px-4">
-				<div className="w-full max-w-md p-8 bg-white rounded-[var(--radius)] border border-slate-100 text-center space-y-4 shadow-sm animate-in fade-in zoom-in duration-300">
-					<div className="mx-auto w-12 h-12 bg-emerald-50 rounded-full flex items-center justify-center">
-						<CheckCircle2 className="w-8 h-8 text-emerald-600" />
-					</div>
-					<Typography variant="h2">Mot de passe mis à jour !</Typography>
-					<Typography variant="p" color="muted">
-						Votre nouveau mot de passe est prêt. Redirection vers la
-						connexion...
-					</Typography>
-				</div>
+				<Card className="w-full max-w-md">
+					<CardContent className="flex flex-col items-center justify-center gap-4 text-center">
+						<IconBox icon={CheckCircle2} variant="success" size="xl" />
+						<Typography variant="h2">Mot de passe mis à jour !</Typography>
+						<Typography variant="p" color="muted">
+							Votre nouveau mot de passe est prêt. Redirection vers la
+							connexion...
+						</Typography>
+					</CardContent>
+				</Card>
 			</div>
 		);
 	}
@@ -106,73 +108,74 @@ export default function ResetPasswordPage() {
 	if (error) {
 		return (
 			<div className="flex items-center justify-center min-h-screen bg-slate-50/50 px-4">
-				<div className="w-full max-w-md p-8 bg-white rounded-[var(--radius)] border border-slate-100 text-center space-y-4 shadow-sm">
-					<div className="mx-auto w-12 h-12 bg-red-50 rounded-full flex items-center justify-center">
-						<span className="text-xl">❌</span>
-					</div>
-					<Typography variant="h2">Lien expiré ou invalide</Typography>
-					<Typography variant="p" color="muted">
-						{error}
-					</Typography>
-					<Button onClick={() => router.push("/login")} fullWidth>
-						Retour à la connexion
-					</Button>
-				</div>
+				<Card className="w-full max-w-md">
+					<CardContent className="flex flex-col items-center justify-center gap-4 text-center">
+						<IconBox icon={X} variant="error" size="xl" />
+						<Typography variant="h2">Lien expiré ou invalide</Typography>
+						<Typography variant="p" color="muted">
+							{error}
+						</Typography>
+						<Button onClick={() => router.push("/login")} fullWidth>
+							Retour à la connexion
+						</Button>
+					</CardContent>
+				</Card>
 			</div>
 		);
 	}
 
 	return (
 		<div className="flex items-center justify-center min-h-screen bg-slate-50/50 px-4">
-			<div className="w-full max-w-md p-8 bg-white rounded-[var(--radius)] border border-slate-100 shadow-sm space-y-6 animate-in slide-in-from-bottom-4 duration-500">
-				<div className="text-center space-y-2">
-					<Typography variant="h2">Nouveau mot de passe</Typography>
-					<Typography variant="p" color="muted">
-						Choisissez un mot de passe sécurisé pour votre compte Deviscope.
-					</Typography>
-				</div>
-
-				{!token && (
-					<div className="p-3 bg-amber-50 border border-amber-100 rounded-[var(--radius)]">
-						<Typography variant="xs" color="warning">
-							Aucun jeton de récupération détecté. Assurez-vous d'avoir cliqué
-							sur le lien reçu par email.
+			<Card className="w-full max-w-md">
+				<CardContent className="space-y-5">
+					<div className="text-center space-y-2">
+						<Typography variant="h2">Nouveau mot de passe</Typography>
+						<Typography variant="p" color="muted">
+							Choisissez un mot de passe sécurisé pour votre compte Deviscope.
 						</Typography>
 					</div>
-				)}
 
-				<form onSubmit={handleReset} className="space-y-4">
-					<FormField
-						id="password"
-						label="Nouveau mot de passe"
-						error={passwordError}
-					>
-						<PasswordInput
+					{!token && (
+						<div className="p-3 bg-amber-50 border border-amber-100 rounded-[var(--radius)]">
+							<Typography variant="xs" color="warning">
+								Aucun jeton de récupération détecté. Assurez-vous d'avoir cliqué
+								sur le lien reçu par email.
+							</Typography>
+						</div>
+					)}
+
+					<form onSubmit={handleReset} className="space-y-4">
+						<FormField
 							id="password"
-							placeholder="Au moins 8 caractères"
-							required
-							value={password}
-							onChange={(e) => setPassword(e.target.value)}
-							error={!!passwordError}
-							className="h-11"
-						/>
+							label="Nouveau mot de passe"
+							error={passwordError}
+						>
+							<PasswordInput
+								id="password"
+								placeholder="Au moins 8 caractères"
+								required
+								value={password}
+								onChange={(e) => setPassword(e.target.value)}
+								error={!!passwordError}
+								className="h-11"
+							/>
 
-						{/* ✅ Afficher les critères */}
-						{password && (
-							<PasswordRequirements validation={passwordValidation} />
-						)}
-					</FormField>
+							{password && (
+								<PasswordRequirements validation={passwordValidation} />
+							)}
+						</FormField>
 
-					<Button
-						type="submit"
-						fullWidth
-						loading={loading}
-						disabled={!passwordValidation.isValid || !token}
-					>
-						Mettre à jour le mot de passe
-					</Button>
-				</form>
-			</div>
+						<Button
+							type="submit"
+							fullWidth
+							loading={loading}
+							disabled={!passwordValidation.isValid || !token}
+						>
+							Mettre à jour le mot de passe
+						</Button>
+					</form>
+				</CardContent>
+			</Card>
 		</div>
 	);
 }
