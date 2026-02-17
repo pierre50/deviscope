@@ -12,7 +12,7 @@ const alertVariants = cva(
 		variants: {
 			variant: {
 				default: "bg-slate-50 border-slate-200 text-foreground",
-				primary: "bg-primary/5 border-primary/20 text-primary-foreground",
+				primary: "bg-primary/5 border-primary/20 text-primary",
 				error: "bg-destructive/10 border-red-200 text-red-900",
 				success: "bg-success/10 border-emerald-200 text-emerald-900",
 				warning: "bg-amber-50 border-amber-200 text-amber-900",

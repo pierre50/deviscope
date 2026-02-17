@@ -3,6 +3,7 @@
 import { APP_CONFIG } from "@deviscope/shared";
 import { EyeOff, Lock, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import { Alert } from "@/components/ui/Alert";
 import { Card, CardContent } from "@/components/ui/Card";
 import { List } from "@/components/ui/List";
 import { Typography } from "@/components/ui/Typography";
@@ -16,7 +17,6 @@ export default function PrivacyPage() {
 
 	return (
 		<div className="space-y-12">
-			{/* Header */}
 			<div className="text-center space-y-4">
 				<Typography variant="h1">Politique de Confidentialité</Typography>
 				<Typography variant="p" color="muted">
@@ -24,7 +24,6 @@ export default function PrivacyPage() {
 				</Typography>
 			</div>
 
-			{/* Main Pillars */}
 			<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 				<Card>
 					<CardContent>
@@ -159,15 +158,13 @@ export default function PrivacyPage() {
 							"OpenAI : Analyse IA des documents et génération de rapports.",
 						]}
 					/>
-					<div className="text-sm italic bg-muted/50 p-3 rounded-[var(--radius)] border-l-4 border-slate-300 mt-3">
-						<Typography variant="xs" color="muted">
-							<span className="font-bold">Important :</span> Aucune donnée
-							personnelle permettant de vous identifier n'est conservée par ces
-							prestataires après traitement. Les données sont traitées de
-							manière anonymisée ou supprimées automatiquement selon les délais
-							contractuels.
-						</Typography>
-					</div>
+					<Alert variant="primary">
+						<span className="font-bold">Important :</span> Aucune donnée
+						personnelle permettant de vous identifier n'est conservée par ces
+						prestataires après traitement. Les données sont traitées de manière
+						anonymisée ou supprimées automatiquement selon les délais
+						contractuels.
+					</Alert>
 				</section>
 
 				{/* Section 5 */}

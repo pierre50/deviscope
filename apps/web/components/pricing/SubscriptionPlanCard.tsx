@@ -1,8 +1,6 @@
 "use client";
 
-import { PricingFeature } from "@/components/pricing/PricingFeature";
 import { Button } from "@/components/ui/Button";
-import { cn } from "@/lib/utils";
 import {
 	Card,
 	CardContent,
@@ -23,7 +21,7 @@ interface SubscriptionPlanCardProps {
 	highlighted?: boolean;
 	buttonText: string;
 	buttonVariant?: "default" | "outline";
-	onAction: () => void;
+	onAction?: () => void;
 	isLoading?: boolean;
 	disabled?: boolean;
 	badge?: string;
@@ -65,17 +63,19 @@ export function SubscriptionPlanCard({
 				<List variant="check" items={features} />
 			</CardContent>
 
-			<CardFooter>
-				<Button
-					variant={buttonVariant}
-					loading={isLoading}
-					disabled={isLoading}
-					fullWidth
-					onClick={onAction}
-				>
-					{buttonText}
-				</Button>
-			</CardFooter>
+			{onAction && (
+				<CardFooter>
+					<Button
+						variant={buttonVariant}
+						loading={isLoading}
+						disabled={isLoading}
+						fullWidth
+						onClick={onAction}
+					>
+						{buttonText}
+					</Button>
+				</CardFooter>
+			)}
 		</Card>
 	);
 }

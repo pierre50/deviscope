@@ -2,6 +2,7 @@
 
 import { FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
 import { AlertTriangle, CreditCard, Zap } from "lucide-react";
+import { SubscriptionPlanCard } from "@/components/pricing/SubscriptionPlanCard";
 import { Card, CardContent } from "@/components/ui/Card";
 import { List } from "@/components/ui/List";
 import { Typography } from "@/components/ui/Typography";
@@ -14,11 +15,6 @@ export default function TermsPage() {
 		month: "long",
 		day: "numeric",
 	});
-
-	const formatLimit = (limit: number | string): string => {
-		if (limit === -1) return "Illimité";
-		return String(limit);
-	};
 
 	return (
 		<div className="space-y-12">
@@ -94,90 +90,26 @@ export default function TermsPage() {
 					<Typography variant="h2">2. Plans et Limites</Typography>
 					<div className="bg-slate-50 p-6 rounded-[var(--radius)] space-y-6">
 						{/* Plan Gratuit */}
-						<div>
-							<Typography variant="h3">{FREE_PLAN.title}</Typography>
-							<div className="space-y-3 mt-3">
-								<div>
-									<Typography variant="xs" bold className="uppercase">
-										Projets
-									</Typography>
-									<Typography variant="p" color="muted">
-										{formatLimit(FREE_PLAN.limits.maxProjects)}
-									</Typography>
-								</div>
-								<div>
-									<Typography variant="xs" bold className="uppercase">
-										Analyses par projet
-									</Typography>
-									<Typography variant="p" color="muted">
-										{formatLimit(FREE_PLAN.limits.maxAnalysesPerProject)}
-									</Typography>
-								</div>
-								<div>
-									<Typography variant="xs" bold className="uppercase">
-										Fichiers par analyse
-									</Typography>
-									<Typography variant="p" color="muted">
-										{formatLimit(FREE_PLAN.limits.maxFilesPerAnalysis)}
-									</Typography>
-								</div>
-								<div>
-									<Typography
-										variant="xs"
-										bold
-										className="uppercase mb-2 block"
-									>
-										Fonctionnalités
-									</Typography>
-									<List variant="dot" size="sm" items={FREE_PLAN.features} />
-								</div>
-							</div>
-						</div>
+						<SubscriptionPlanCard
+							title={FREE_PLAN.title}
+							subtitle={FREE_PLAN.subtitle}
+							price={FREE_PLAN.price}
+							unit={FREE_PLAN.unit}
+							features={FREE_PLAN.features}
+							buttonText="Commencer gratuitement"
+							buttonVariant="default"
+						/>
 
 						{/* Plan Pro */}
-						{proPlan && (
-							<div className="border-t border-slate-200 pt-6">
-								<Typography variant="h3">
-									{proPlan.title} ({proPlan.price}€{proPlan.unit})
-								</Typography>
-								<div className="space-y-3 mt-3">
-									<div>
-										<Typography variant="xs" bold className="uppercase">
-											Projets
-										</Typography>
-										<Typography variant="p" color="muted">
-											{formatLimit(proPlan.limits.maxProjects)}
-										</Typography>
-									</div>
-									<div>
-										<Typography variant="xs" bold className="uppercase">
-											Analyses par projet
-										</Typography>
-										<Typography variant="p" color="muted">
-											{formatLimit(proPlan.limits.maxAnalysesPerProject)}
-										</Typography>
-									</div>
-									<div>
-										<Typography variant="xs" bold className="uppercase">
-											Fichiers par analyse
-										</Typography>
-										<Typography variant="p" color="muted">
-											{formatLimit(proPlan.limits.maxFilesPerAnalysis)}
-										</Typography>
-									</div>
-									<div>
-										<Typography
-											variant="xs"
-											bold
-											className="uppercase mb-2 block"
-										>
-											Fonctionnalités
-										</Typography>
-										<List variant="dot" size="sm" items={proPlan.features} />
-									</div>
-								</div>
-							</div>
-						)}
+						{SUBSCRIPTION_PLANS.length > 0 &&
+							SUBSCRIPTION_PLANS.map((plan) => (
+								<SubscriptionPlanCard
+									key={plan.id}
+									{...plan}
+									buttonText={`Passer à ${plan.title}`}
+									buttonVariant="outline"
+								/>
+							))}
 					</div>
 				</section>
 
