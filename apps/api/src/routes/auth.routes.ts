@@ -49,7 +49,6 @@ export async function authRoutes(fastify: FastifyInstance) {
 	fastify.post<{ Body: z.infer<typeof signUpSchema> }>(
 		"/signup",
 		async (request, reply) => {
-			// ✅ Valider les données
 			const validation = signUpSchema.safeParse(request.body);
 
 			if (!validation.success) {
@@ -60,16 +59,14 @@ export async function authRoutes(fastify: FastifyInstance) {
 			}
 
 			try {
-				await authService.signUp(validation.data);
-
-				return reply.status(201).send({
+				const data = await authService.signUp(validation.data);
+				return reply.status(200).send({
+					data,
 					success: true,
-					message: "Inscription réussie, vérifiez vos emails.",
 				});
 			} catch (error: any) {
 				fastify.log.error(error);
 
-				// ✅ Ne pas révéler les détails exacts
 				if (error.message.includes("already exists")) {
 					return reply.status(409).send({
 						message: "Cet email est déjà utilisé",
@@ -91,7 +88,6 @@ export async function authRoutes(fastify: FastifyInstance) {
 	fastify.post<{ Body: z.infer<typeof signInSchema> }>(
 		"/signin",
 		async (request, reply) => {
-			// ✅ Valider les données
 			const validation = signInSchema.safeParse(request.body);
 
 			if (!validation.success) {
@@ -111,7 +107,6 @@ export async function authRoutes(fastify: FastifyInstance) {
 			} catch (error: any) {
 				fastify.log.error(error);
 
-				// ✅ Message générique (sécurité: ne pas dire si email existe)
 				return reply.status(401).send({
 					message: "Identifiants invalides",
 				});
@@ -127,7 +122,6 @@ export async function authRoutes(fastify: FastifyInstance) {
 	fastify.post<{ Body: z.infer<typeof forgotPasswordSchema> }>(
 		"/forgot-password",
 		async (request, reply) => {
-			// ✅ Valider l'email
 			const validation = forgotPasswordSchema.safeParse(request.body);
 
 			if (!validation.success) {
@@ -142,7 +136,6 @@ export async function authRoutes(fastify: FastifyInstance) {
 
 				await authService.sendResetPasswordEmail(validation.data.email, origin);
 
-				// ✅ Réponse générique (sécurité: ne pas révéler si email existe)
 				return reply.status(200).send({
 					success: true,
 					message:
@@ -167,7 +160,6 @@ export async function authRoutes(fastify: FastifyInstance) {
 	fastify.post<{ Body: z.infer<typeof resetPasswordSchema> }>(
 		"/reset-password",
 		async (request, reply) => {
-			// ✅ Valider le mot de passe
 			const validation = resetPasswordSchema.safeParse(request.body);
 
 			if (!validation.success) {
@@ -177,7 +169,6 @@ export async function authRoutes(fastify: FastifyInstance) {
 				});
 			}
 
-			// ✅ Vérifier le token
 			const authHeader = request.headers.authorization;
 			const token = authHeader?.split(" ")[1];
 
@@ -200,7 +191,6 @@ export async function authRoutes(fastify: FastifyInstance) {
 			} catch (error: any) {
 				fastify.log.error(error);
 
-				// ✅ Distinc les erreurs
 				if (error.message.includes("expired")) {
 					return reply.status(401).send({
 						message: "Le lien a expiré, demandez une nouvelle réinitialisation",
@@ -239,7 +229,6 @@ export async function authRoutes(fastify: FastifyInstance) {
 			try {
 				const origin = request.headers.origin || fastify.config.FRONTEND_URL;
 
-				// ✅ Envoyer un lien de vérification (pas de reset password)
 				await authService.sendVerificationEmail(validation.data.email, origin);
 
 				return reply.status(200).send({

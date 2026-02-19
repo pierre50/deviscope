@@ -10,18 +10,18 @@ import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { PasswordInput } from "@/components/ui/PasswordInput";
+import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 import { IdentityFields } from "./IdentifyFields";
 import { LocationFields } from "./LocationFields";
 import { PasswordRequirements } from "./PasswordRequirement";
 
 export function SignUpForm({
-	onSuccess,
 	initialValues,
 }: {
-	onSuccess: (email: string) => void;
 	initialValues?: InitialSignupValues;
 }) {
+	const { login } = useUser();
 	const [loading, setLoading] = useState(false);
 	const [formData, setFormData] = useState({
 		email: "",
@@ -61,13 +61,16 @@ export function SignUpForm({
 
 		setLoading(true);
 		try {
-			await apiClient.post("/auth/signup", {
+			const response = await apiClient.post("/auth/signup", {
 				...formData,
 				country: "France",
 			});
 
-			toast.success("Vérifiez votre boîte mail !");
-			onSuccess(formData.email);
+			const { session } = response.data;
+
+			if (session?.accessToken) {
+				await login(session.accessToken, session.refreshToken);
+			}
 		} catch (error: any) {
 			toast.error(
 				error.response?.data?.message || "Erreur lors de l'inscription",
@@ -124,12 +127,7 @@ export function SignUpForm({
 				)}
 			</FormField>
 
-			<Button
-				type="submit"
-				fullWidth
-				loading={loading}
-				disabled={!canSubmit}
-			>
+			<Button type="submit" fullWidth loading={loading} disabled={!canSubmit}>
 				Créer mon compte
 			</Button>
 		</form>

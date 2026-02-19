@@ -7,7 +7,6 @@ const genericStructure = `
     "syntheseProjet": "Phrase courte résumant l'intervention"
   },`;
 
-// ✅ FORMAT STANDARDISÉ POUR TOUS LES MÉTRÉS
 const metreEstimeStructure = `
   "metreEstime": {
     "items": [

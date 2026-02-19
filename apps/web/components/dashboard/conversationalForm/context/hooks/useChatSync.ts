@@ -1,15 +1,11 @@
-import { STORAGE_KEYS, type SyncChatStateFn } from "@deviscope/shared";
+import type { SyncChatStateFn } from "@deviscope/shared";
 import { useCallback } from "react";
-import { useCreateProject } from "@/components/dashboard/hooks/useCreateProject";
 import { useProjects } from "@/context/ProjectsContext";
 import { useProject } from "@/context/project/ProjectProvider";
-import { useUser } from "@/context/UserContext";
 
 export const useChatSync = () => {
-	const { profile } = useUser();
-	const { updateProject, project, setProjectId } = useProject();
+	const { updateProject, project } = useProject();
 	const { setProjects } = useProjects();
-	const { createProject } = useCreateProject();
 
 	const syncChatState: SyncChatStateFn = useCallback(
 		async ({
@@ -23,6 +19,9 @@ export const useChatSync = () => {
 			name,
 			category,
 		}) => {
+			if (!project?.id) {
+				return;
+			}
 			const chatState = {
 				currentStep: stepId,
 				answers,
@@ -38,15 +37,6 @@ export const useChatSync = () => {
 				name: name && name.charAt(0).toUpperCase() + name.slice(1),
 				chatState,
 			};
-
-			if (!project?.id) {
-				const newProject = await createProject(payload);
-				setProjectId?.(newProject.id);
-				if (!profile) {
-					localStorage.setItem(STORAGE_KEYS.TEMP_PROJECT_ID, newProject.id);
-				}
-				return;
-			}
 			const updated = await updateProject(payload);
 			setProjects((prev) =>
 				prev.map((p) =>
@@ -61,14 +51,7 @@ export const useChatSync = () => {
 				),
 			);
 		},
-		[
-			project?.id,
-			profile,
-			updateProject,
-			setProjects,
-			createProject,
-			setProjectId,
-		],
+		[project?.id, updateProject, setProjects],
 	);
 
 	return {

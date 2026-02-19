@@ -1,6 +1,10 @@
 "use client";
 
-import type { ActionStep, Message } from "@deviscope/shared";
+import type {
+	ActionStep,
+	Message,
+	PreventStartAnalyzeFn,
+} from "@deviscope/shared";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
@@ -12,7 +16,7 @@ import { AnalyzeButton } from "./AnalyzeButton";
 import { ChatMessages } from "./ChatMessages";
 
 interface ChatContentFormProps {
-	preventStartAnalyze?: () => void;
+	preventStartAnalyze?: PreventStartAnalyzeFn;
 }
 
 export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
@@ -157,8 +161,7 @@ export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 				onDeleteMessage={onDeleteMessage}
 			/>
 
-			{/* ✅ Sticky buttons avec gradient */}
-			<div className="sticky bottom-0 bg-gradient-to-t from-white via-white to-transparent p-6 space-y-4">
+			<div className="sticky bottom-0 bg-gradient-to-t from-white via-white to-transparent p-6 space-y-4 z-[50]">
 				{stepData.actionLabel && <ActionButton />}
 				{stepData.actionStep === "START_ANALYZE" && (
 					<AnalyzeButton preventStartAnalyze={preventStartAnalyze} />

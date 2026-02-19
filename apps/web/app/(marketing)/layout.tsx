@@ -29,7 +29,7 @@ export default function MarketingLayout({
 	if (isLoading) return null;
 
 	return (
-		<ProjectProvider projectId={projectId} setProjectId={setProjectId}>
+		<ProjectProvider projectId={projectId}>
 			<div className="flex flex-col min-h-screen">
 				{/* HEADER - Sticky & Glassmorphism */}
 				<header className="p-4 flex justify-between items-center border-b bg-white/80 backdrop-blur-md sticky top-0 z-50">

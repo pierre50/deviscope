@@ -1,11 +1,10 @@
 "use client";
 
-import type { FileType } from "@deviscope/shared";
+import type { FileType, ProjectAnswers } from "@deviscope/shared";
 import { Paperclip, Send } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { useProject } from "@/context/project/ProjectProvider";
 import { cn } from "@/lib/utils";
 import { useConversationalForm } from "../context/ConversationalFormProvider";
 import { useFileHandling } from "../hooks/useFileHandling";
@@ -28,6 +27,7 @@ export const ChatInput = () => {
 	const {
 		currentStep,
 		stepData,
+		answers,
 		setAnswers,
 		activeGroupId,
 		addMessage,
@@ -56,32 +56,36 @@ export const ChatInput = () => {
 				return "Écrivez votre message ici...";
 			case "mixed":
 				return `Écrivez un message ou joignez ${fileTypeLabel}...`;
-			case "none":
 			default:
 				return "Sélectionnez une option ci-dessus...";
 		}
 	}, [currentStep, inputMode, stepData.allowedFileTypes]);
 
 	const sendMessage = async (text: string) => {
-		const updateAnswers = (text: string) => {
-			setAnswers((prev) => {
-				const currentGroupAnswers = prev[activeGroupId] || {};
-				const existing = currentGroupAnswers[currentStep] || [];
-				const currentArray = Array.isArray(existing) ? existing : [existing];
+		const addAnswer = (text: string): ProjectAnswers => {
+			const currentGroupAnswers = answers[activeGroupId] || {};
+			const existing = currentGroupAnswers[currentStep] || [];
+			const currentArray = Array.isArray(existing) ? existing : [existing];
 
-				return {
-					...prev,
-					[activeGroupId]: {
-						...currentGroupAnswers,
-						[currentStep]: [...currentArray, text],
-					},
-				};
-			});
+			const updatedAnswers = {
+				...answers,
+				[activeGroupId]: {
+					...currentGroupAnswers,
+					[currentStep]: [...currentArray, text],
+				},
+			};
+
+			setAnswers(updatedAnswers);
+			return updatedAnswers;
 		};
-		addMessage("user", { content: text });
-		updateAnswers(text);
+		const newMessages = addMessage("user", { content: text });
+		const newAnswers = addAnswer(text);
 		if (!stepData.actionLabel && stepData.nextStep) {
-			handleNext(stepData.nextStep, { value: text });
+			handleNext(stepData.nextStep, {
+				value: text,
+				messages: newMessages,
+				answers: newAnswers,
+			});
 		}
 	};
 
@@ -108,6 +112,7 @@ export const ChatInput = () => {
 				id="file-upload"
 				type="file"
 				className="hidden"
+				aria-label="Télécharger un fichier"
 				ref={fileInputRef}
 				onChange={async (evt) => {
 					await handleFileUpload(evt);

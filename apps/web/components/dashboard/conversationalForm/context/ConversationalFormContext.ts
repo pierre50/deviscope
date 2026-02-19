@@ -53,6 +53,7 @@ export type ConversationalFormContextType = {
 	};
 
 	// Func
+	onReset: () => void;
 	addMessage: AddMessageFn;
 	askStep: AskStepFn;
 	handleNext: HandleNextFn;
@@ -75,6 +76,7 @@ export const fallbackContext: ConversationalFormContextType = {
 	loopIndexes: {},
 	name: "",
 	category: "building",
+	onReset: () => {},
 	setMessages: () => {},
 	setCurrentStep: () => {},
 	setAnswers: () => {},
@@ -97,9 +99,7 @@ export const fallbackContext: ConversationalFormContextType = {
 		allowedFileTypes: "all",
 		question: "",
 	},
-	addMessage: async () => {
-		throw new Error("ConversationalFormProvider not found");
-	},
+	addMessage: () => [],
 	askStep: () => {
 		throw new Error("ConversationalFormProvider not found");
 	},

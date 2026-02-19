@@ -24,7 +24,10 @@ export const useFileHandling = () => {
 		addMessage,
 	} = useConversationalForm();
 
-	const completeFileChatInteraction = async (file: ProjectFile) => {
+	const completeFileChatInteraction = async (
+		file: ProjectFile,
+		tempMessageId: string,
+	) => {
 		const updatedAnswers = { ...answers };
 
 		if (!updatedAnswers[activeGroupId]) {
@@ -56,7 +59,10 @@ export const useFileHandling = () => {
 			},
 		};
 
-		const finalMessages = [...cleanMessages, userFileMsg];
+		const finalMessages = [
+			...cleanMessages.filter(({ id }) => id !== tempMessageId),
+			userFileMsg,
+		];
 
 		setMessages(finalMessages);
 
@@ -89,6 +95,26 @@ export const useFileHandling = () => {
 			return addMessage("bot", { content: validation.error });
 		}
 
+		const tempMessageId = crypto.randomUUID();
+
+		const optimisticFileMsg: Message = {
+			id: tempMessageId,
+			role: "user",
+			type: "file",
+			uploading: !!project?.id,
+			stepId: currentStep,
+			groupId: activeGroupId,
+			fileData: {
+				id: tempMessageId,
+				name: file.name,
+				size: file.size,
+				type: file.type,
+				url: URL.createObjectURL(file),
+			},
+		};
+
+		setMessages((prev) => [...prev, optimisticFileMsg]);
+
 		if (project?.id) {
 			try {
 				const formData = new FormData();
@@ -106,13 +132,40 @@ export const useFileHandling = () => {
 				const finalFile = data.file;
 
 				setFiles((prev) => [...prev, finalFile]);
-				await completeFileChatInteraction(finalFile);
+				await completeFileChatInteraction(finalFile, tempMessageId);
 			} catch (error) {
 				console.error("Erreur upload:", error);
 				return addMessage("bot", {
 					content: "Erreur lors de l'envoi du fichier au serveur.",
 				});
 			}
+		} else {
+			const previewProjectFile: ProjectFile = {
+				id: tempMessageId,
+				name: file.name,
+				url: URL.createObjectURL(file),
+				type: file.type,
+				size: file.size,
+				groupId: activeGroupId,
+				createdAt: new Date().toISOString(),
+				file: file,
+			};
+			const updatedAnswers = { ...answers };
+
+			if (!updatedAnswers[activeGroupId]) {
+				updatedAnswers[activeGroupId] = {};
+			}
+
+			const existing = updatedAnswers[activeGroupId][currentStep] || [];
+
+			updatedAnswers[activeGroupId][currentStep] = [
+				...(Array.isArray(existing) ? existing : [existing]),
+				tempMessageId,
+			];
+
+			setAnswers(updatedAnswers);
+
+			setFiles((prev) => [...prev, previewProjectFile]);
 		}
 	};
 

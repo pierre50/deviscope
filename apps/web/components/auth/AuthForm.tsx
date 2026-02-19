@@ -8,26 +8,22 @@ import { LoginForm } from "./LoginForm";
 import { SignUpForm } from "./SignupForm";
 
 interface AuthFormProps {
-	onSignupSuccess?: (email: string) => void;
 	defaultMode?: "login" | "signup";
 	initialSignupValues?: InitialSignupValues;
 }
 export function AuthForm({
-	onSignupSuccess,
 	initialSignupValues,
 	defaultMode = "login",
 }: AuthFormProps) {
 	const [mode, setMode] = useState<"login" | "signup">(defaultMode);
 
+	console.log("initialSignupValues", initialSignupValues);
 	return (
 		<div className="space-y-4">
 			{mode === "login" ? (
 				<LoginForm />
 			) : (
-				<SignUpForm
-					initialValues={initialSignupValues}
-					onSuccess={(email) => onSignupSuccess?.(email)}
-				/>
+				<SignUpForm initialValues={initialSignupValues} />
 			)}
 
 			<div className="relative flex pt-3 justify-center">

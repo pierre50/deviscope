@@ -1,9 +1,8 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 import { AuthForm } from "@/components/auth/AuthForm";
-import { VerifyEmailMessage } from "@/components/auth/VerifyEmailMessage";
 import { Brand } from "@/components/ui/Brand";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
@@ -15,34 +14,6 @@ function LoginContent() {
 
 	const mode = (searchParams.get("mode") as "login" | "signup") || "login";
 	const error = searchParams.get("error");
-
-	const [isAwaitingEmail, setIsAwaitingEmail] = useState(false);
-	const [userEmail, setUserEmail] = useState("");
-
-	const handleSignupSuccess = (email: string) => {
-		setUserEmail(email);
-		setIsAwaitingEmail(true);
-	};
-
-	const handleBackFromEmail = () => {
-		setIsAwaitingEmail(false);
-		router.push("/login?mode=login");
-	};
-
-	if (isAwaitingEmail) {
-		return (
-			<div className="w-full max-w-md">
-				<Card>
-					<CardContent>
-						<VerifyEmailMessage
-							email={userEmail}
-							onBack={handleBackFromEmail}
-						/>
-					</CardContent>
-				</Card>
-			</div>
-		);
-	}
 
 	return (
 		<div className="w-full max-w-md">
@@ -82,7 +53,7 @@ function LoginContent() {
 						</div>
 					)}
 
-					<AuthForm defaultMode={mode} onSignupSuccess={handleSignupSuccess} />
+					<AuthForm defaultMode={mode} />
 				</CardContent>
 			</Card>
 		</div>

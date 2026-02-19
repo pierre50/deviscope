@@ -1,18 +1,21 @@
 "use client";
 
+import type { PreventStartAnalyzeFn } from "@deviscope/shared";
 import { AlertCircle, Crown, Loader2, RefreshCw, Rocket } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { UpgradeModal } from "@/components/pricing/UpgradeModal";
 import { Button } from "@/components/ui/Button";
 import { Typography } from "@/components/ui/Typography";
 import { useProject } from "@/context/project/ProjectProvider";
 import { useUser } from "@/context/UserContext";
 import { cn } from "@/lib/utils";
+import { useConversationalForm } from "../context/ConversationalFormProvider";
 import { useExpertise } from "../hooks/useExpertise";
 
 interface AnalyzeButtonProps {
-	preventStartAnalyze?: () => void;
+	preventStartAnalyze?: PreventStartAnalyzeFn;
 }
 
 export const ANALYSIS_STEP_LABELS: Record<string, string> = {
@@ -32,9 +35,24 @@ export const ANALYSIS_STEP_LABELS: Record<string, string> = {
 
 export const AnalyzeButton = ({ preventStartAnalyze }: AnalyzeButtonProps) => {
 	const router = useRouter();
-	// On récupère resetJobs depuis ton context/hook pour nettoyer l'erreur au clic
-	const { analyzeJob, isAnalyzing, canCreateAnalysis, resetJobs } =
-		useProject();
+	const {
+		analyzeJob,
+		project,
+		isAnalyzing,
+		files,
+		canCreateAnalysis,
+		resetJobs,
+	} = useProject();
+	const {
+		currentStep,
+		answers,
+		path,
+		loopIndexes,
+		activeGroupId,
+		messages,
+		category,
+		name,
+	} = useConversationalForm();
 	const { profile } = useUser();
 	const { handleStartExpertise } = useExpertise();
 	const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
@@ -46,13 +64,28 @@ export const AnalyzeButton = ({ preventStartAnalyze }: AnalyzeButtonProps) => {
 		ANALYSIS_STEP_LABELS[statusKey] || "Expertise en cours...";
 
 	const onFinalClick = async () => {
-		// Si on est en erreur, on reset l'état des jobs avant de recommencer
 		if (isError && resetJobs) {
 			resetJobs();
 		}
-
 		if (!profile) {
-			preventStartAnalyze ? preventStartAnalyze() : router.push("/login");
+			const chatState = {
+				currentStep,
+				answers,
+				path,
+				loopIndexes,
+				activeGroupId,
+				messages: messages.filter((message) => message.type !== "options"),
+			};
+
+			const payload = {
+				category,
+				name: name && name.charAt(0).toUpperCase() + name.slice(1),
+				chatState,
+			};
+
+			preventStartAnalyze
+				? preventStartAnalyze(payload, files)
+				: router.push("/login");
 			return;
 		}
 		if (!canCreateAnalysis) {

@@ -37,6 +37,7 @@ export const ChatMessageItem = ({
 	type,
 	stepId,
 	options,
+	uploading,
 	fileData,
 	fromOptions,
 	activeGroupId,
@@ -51,7 +52,7 @@ export const ChatMessageItem = ({
 	const isPureFile = fileData && !content;
 	const isCurrentGroupAndStep =
 		groupId === activeGroupId && currentStep === stepId;
-	const canDelete = role === "user" && isCurrentGroupAndStep;
+	const canDelete = role === "user" && isCurrentGroupAndStep && !uploading;
 	!fromOptions && !isAnalyzing && onDeleteMessage;
 
 	if (role === "user" && fromOptions) {
@@ -120,7 +121,7 @@ export const ChatMessageItem = ({
 							<div
 								className={cn(content ? "border-b border-slate-100/10" : "")}
 							>
-								<FilePreview fileData={fileData} showLabel={false} />
+								<FilePreview fileData={fileData} uploading={uploading} />
 							</div>
 						)}
 

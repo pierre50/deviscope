@@ -1,6 +1,12 @@
 "use client";
 
-import { FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
+import {
+	FREE_PLAN,
+	type Project,
+	type ProjectFile,
+	STORAGE_KEYS,
+	SUBSCRIPTION_PLANS,
+} from "@deviscope/shared";
 import {
 	AlertTriangle,
 	BarChart3,
@@ -9,10 +15,12 @@ import {
 	TrendingUp,
 } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { ComparisonDetailPodium } from "@/components/dashboard/ComparisonDetail/components/ComparisonDetailPodium";
 import { SCENARIO_1_GOOD_VS_BAD } from "@/components/dashboard/ComparisonDetail/mockData";
 import { ConversationalForm } from "@/components/dashboard/conversationalForm/ConversationalForm";
+import { useCreateProject } from "@/components/dashboard/hooks/useCreateProject";
 import { QuoteAnalysisDetailGaranties } from "@/components/dashboard/QuoteAnalysisDetail/components/QuoteAnalysisDetailGaranties";
 import { buildingCaseCritical } from "@/components/dashboard/QuoteAnalysisDetail/mockData/buildingCase";
 import { SimulationDetailCost } from "@/components/dashboard/SimulationDetail/components/SimulationDetailCost";
@@ -32,10 +40,46 @@ import { useProject } from "@/context/project/ProjectProvider";
 
 export default function MarketingPage() {
 	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-	const { project } = useProject();
-	const zipCode =
-		project?.chatState?.answers?.[project?.chatState?.activeGroupId]
-			?.LOCATION_UPDATE?.[0];
+	const { project, setProject } = useProject();
+	const { createProject } = useCreateProject();
+	const [zipCode, setZipCode] = useState<string>();
+
+	const preventStartAnalyze = async (
+		projectToCreate: Partial<Project>,
+		files: ProjectFile[],
+	) => {
+		const zipCode =
+			projectToCreate?.chatState?.answers?.[
+				projectToCreate?.chatState?.activeGroupId
+			]?.LOCATION_UPDATE?.[0];
+		setZipCode(zipCode);
+		setIsAuthModalOpen(true);
+		if (!project) {
+			try {
+				const formData = new FormData();
+				const projectMetadata = {
+					...projectToCreate,
+					zipCode,
+					chatState: projectToCreate.chatState ?? { currentStep: "START" },
+					files: files.map(({ file, url, ...rest }) => rest),
+				};
+				formData.append("project", JSON.stringify(projectMetadata));
+
+				files.forEach((file) => {
+					if (file.file) {
+						formData.append("files", file.file);
+					}
+				});
+
+				const newProject = await createProject(formData);
+				setProject(newProject);
+				localStorage.setItem(STORAGE_KEYS.TEMP_PROJECT_ID, newProject.id);
+			} catch (error) {
+				console.error(error);
+				toast.error("Une erreur est survenue lors de la création du projet.");
+			}
+		}
+	};
 
 	return (
 		<div className="flex flex-col w-full scroll-mt-30">
@@ -78,7 +122,7 @@ export default function MarketingPage() {
 					{/* COLONNE DROITE : Le Chat */}
 					<ConversationalForm
 						className="h-[calc(100vh-200px)]"
-						preventStartAnalyze={() => setIsAuthModalOpen(true)}
+						preventStartAnalyze={preventStartAnalyze}
 					/>
 				</div>
 			</MarketingSection>
@@ -370,14 +414,16 @@ export default function MarketingPage() {
 				</div>
 			</MarketingSection>
 
-			<AuthModal
-				open={isAuthModalOpen}
-				initialSignupValues={{
-					zipCode,
-				}}
-				defaultMode="signup"
-				onOpenChange={setIsAuthModalOpen}
-			/>
+			{zipCode && (
+				<AuthModal
+					open={isAuthModalOpen}
+					initialSignupValues={{
+						zipCode,
+					}}
+					defaultMode="signup"
+					onOpenChange={setIsAuthModalOpen}
+				/>
+			)}
 		</div>
 	);
 }

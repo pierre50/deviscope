@@ -1,21 +1,12 @@
 "use client";
 
-import type {
-	ChatState,
-	CreateProjectBody,
-	ProjectListItem,
-} from "@deviscope/shared";
+import type { CreateProjectBody, ProjectListItem } from "@deviscope/shared";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useProjects } from "@/context/ProjectsContext";
 import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
-
-interface CreateProjectPayload {
-	name?: string;
-	chatState?: ChatState;
-}
 
 export const useCreateProject = () => {
 	const router = useRouter();
@@ -24,17 +15,25 @@ export const useCreateProject = () => {
 
 	const [isCreating, setIsCreating] = useState(false);
 
-	const createProject = async (payload?: CreateProjectPayload) => {
+	const createProject = async (payload?: CreateProjectBody | FormData) => {
 		setIsCreating(true);
 		try {
-			const finalPayload: CreateProjectBody = {
-				name: payload?.name,
-				chatState: {
-					...payload?.chatState,
-					currentStep: payload?.chatState?.currentStep || "START",
-				},
-			};
-			const response = await apiClient.post("/projects", finalPayload);
+			const data =
+				payload instanceof FormData
+					? payload
+					: {
+							...payload,
+							chatState: {
+								...payload?.chatState,
+								currentStep: payload?.chatState?.currentStep || "START",
+							},
+						};
+
+			const response = await apiClient.post(
+				"/projects",
+				data,
+				payload instanceof FormData,
+			);
 
 			const newProject = response.data;
 

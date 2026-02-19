@@ -20,7 +20,6 @@ export type ProjectContextType = {
 	analyses: ProjectAnalysis[];
 	completedResult: ProjectJobResult | null;
 	setProject: React.Dispatch<React.SetStateAction<Project | null>>;
-	setProjectId?: React.Dispatch<React.SetStateAction<string | null>>;
 	setJobs: React.Dispatch<React.SetStateAction<ProjectJob[]>>;
 	setFiles: React.Dispatch<React.SetStateAction<ProjectFile[]>>;
 	setAnalyses: React.Dispatch<React.SetStateAction<ProjectAnalysis[]>>;
@@ -35,7 +34,9 @@ export type ProjectContextType = {
 	refreshAnalyses: () => Promise<void>;
 	resetJobs: () => Promise<void>;
 	isUpdating?: boolean;
+	isDeleting?: boolean;
 	updateProject: (payload: Partial<Project>) => Promise<Project>;
+	deleteProject: () => Promise<void>;
 	deleteFile: (fileId: string) => Promise<true | undefined>;
 };
 
@@ -57,7 +58,6 @@ export const fallbackProjectContext: ProjectContextType = {
 	setFiles: () => {},
 	setAnalyses: () => {},
 	setCompletedResult: () => {},
-	setProjectId: () => {},
 	loading: false,
 	canCreateAnalysis: true,
 	refreshProject: async () => {},
@@ -66,11 +66,15 @@ export const fallbackProjectContext: ProjectContextType = {
 	refreshAnalyses: async () => {},
 	resetJobs: async () => {},
 	isUpdating: false,
+	isDeleting: false,
 
 	updateProject: async () => {
 		throw new Error("ProjectProvider not found");
 	},
 	deleteFile: async () => {
+		return undefined;
+	},
+	deleteProject: async () => {
 		return undefined;
 	},
 };

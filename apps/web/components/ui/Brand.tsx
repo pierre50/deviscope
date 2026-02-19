@@ -1,6 +1,7 @@
 export const Brand = () => (
-	<h1
+	<span
 		className="
+			block
 			origin-left
 			text-2xl font-black tracking-tighter text-foreground
 			transition-opacity duration-300 ease-in-out
@@ -11,5 +12,5 @@ export const Brand = () => (
 		"
 	>
 		DEVISCOPE<span className="text-primary">.</span>
-	</h1>
+	</span>
 );

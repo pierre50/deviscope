@@ -12,20 +12,17 @@ export class AuthService {
 		const { email, password, firstName, lastName, country, region, zipCode } =
 			payload;
 
-		const redirectUrl = `${this.fastify.config.FRONTEND_URL}/auth/session`;
-
 		const { data: authData, error: authError } =
 			await this.fastify.supabase.auth.signUp({
 				email,
 				password,
 				options: {
 					data: { first_name: firstName, last_name: lastName },
-					emailRedirectTo: redirectUrl,
 				},
 			});
 
 		if (authError) throw authError;
-		if (!authData.user)
+		if (!authData.user || !authData.session)
 			throw new Error("Erreur lors de la création de l'utilisateur");
 
 		try {
@@ -48,7 +45,16 @@ export class AuthService {
 
 			if (profileError) throw profileError;
 
-			return authData.user;
+			const profile = await this.profileService.getByUserId(authData.user.id);
+
+			return {
+				session: {
+					accessToken: authData.session.access_token,
+					refreshToken: authData.session.refresh_token,
+					expiresAt: authData.session.expires_at,
+				},
+				profile,
+			};
 		} catch (error) {
 			this.fastify.log.error(
 				error,

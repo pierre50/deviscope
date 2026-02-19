@@ -36,6 +36,7 @@ export function ProjectProvider({
 	const [project, setProject] = useState<Project | null>(null);
 	const [loading, setLoading] = useState(true);
 	const [isUpdating, setIsUpdating] = useState(false);
+	const [isDeleting, setIsDeleting] = useState(false);
 
 	const { files, setFiles, fetchFiles, deleteFile } =
 		useProjectFiles(projectId);
@@ -64,6 +65,20 @@ export function ProjectProvider({
 
 		return relevantAnalysesCount < plan.limits.maxAnalysesPerProject;
 	}, [analyses, plan]);
+
+	const deleteProject = useCallback(async () => {
+		setIsDeleting(true);
+		try {
+			await apiClient.delete(`/projects/${project?.id}`);
+			setProjectId?.(null);
+			setProject(null);
+			toast.success("Projet supprimé");
+		} catch (error) {
+			toast.error("Échec de la suppression");
+		} finally {
+			setIsDeleting(false);
+		}
+	}, [project?.id, setProjectId]);
 
 	const refreshProject = useCallback(async () => {
 		setLoading(true);
@@ -129,15 +144,16 @@ export function ProjectProvider({
 		files,
 		analyses,
 		isUpdating,
+		isDeleting,
 		canCreateAnalysis,
 		setProject,
-		setProjectId,
 		setJobs,
 		setFiles,
 		setAnalyses,
 		setCompletedResult,
 		loading,
 		refreshProject,
+		deleteProject,
 		refreshJobs: fetchJobs,
 		refreshFiles: fetchFiles,
 		refreshAnalyses: fetchAnalyses,

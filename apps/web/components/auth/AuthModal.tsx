@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
 	Dialog,
 	DialogContent,
@@ -8,9 +7,8 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/Dialog";
-import { AuthForm } from "./AuthForm";
-import { VerifyEmailMessage } from "./VerifyEmailMessage";
 import { Brand } from "../ui/Brand";
+import { AuthForm } from "./AuthForm";
 
 export function AuthModal({
 	open,
@@ -23,48 +21,26 @@ export function AuthModal({
 	onOpenChange: (open: boolean) => void;
 	initialSignupValues: any;
 }) {
-	const [isAwaitingEmail, setIsAwaitingEmail] = useState(false);
-	const [userEmail, setUserEmail] = useState("");
-
 	const handleOpenChange = (newOpen: boolean) => {
 		onOpenChange(newOpen);
-		if (!newOpen) {
-			setTimeout(() => setIsAwaitingEmail(false), 300);
-		}
-	};
-
-	const handleSignupSuccess = (email: string) => {
-		setUserEmail(email);
-		setIsAwaitingEmail(true);
 	};
 
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
 			<DialogContent className="sm:max-w-[420px]">
-				{!isAwaitingEmail ? (
-					<>
-						<DialogHeader className="space-y-3">
-							<DialogTitle className="text-center">
-								<Brand/>
-							</DialogTitle>
-							<DialogDescription className="text-center">
-								Connectez-vous pour lancer votre expertise IA et sauvegarder vos
-								résultats.
-							</DialogDescription>
-						</DialogHeader>
+				<DialogHeader className="space-y-3">
+					<DialogTitle className="text-center">
+						<Brand />
+					</DialogTitle>
+					<DialogDescription className="text-center">
+						Connectez-vous pour accéder à votre analyse complète.
+					</DialogDescription>
+				</DialogHeader>
 
-						<AuthForm
-							defaultMode={defaultMode}
-							initialSignupValues={initialSignupValues}
-							onSignupSuccess={handleSignupSuccess}
-						/>
-					</>
-				) : (
-					<VerifyEmailMessage
-						email={userEmail}
-						onBack={() => onOpenChange(false)}
-					/>
-				)}
+				<AuthForm
+					defaultMode={defaultMode}
+					initialSignupValues={initialSignupValues}
+				/>
 			</DialogContent>
 		</Dialog>
 	);

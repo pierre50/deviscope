@@ -68,8 +68,9 @@ export class ProjectService {
 	async create(payload: {
 		name?: string;
 		chatState?: Partial<ChatState>;
-		userId: string | null; // ✅ Peut être null
-		sessionId: string; // ✅ Toujours défini
+		zipCode?: string;
+		userId: string | null;
+		sessionId: string;
 		category?: ProjectCategory;
 	}) {
 		const { data, error } = await this.fastify.supabase
@@ -77,9 +78,10 @@ export class ProjectService {
 			.insert({
 				category: payload.category || "other",
 				name: payload.name,
+				zip_code: payload.zipCode,
 				chat_state: payload.chatState,
-				user_id: payload.userId, // null si anonyme
-				session_id: payload.sessionId, // ✅ Toujours défini
+				user_id: payload.userId,
+				session_id: payload.sessionId,
 			})
 			.select("*")
 			.single();

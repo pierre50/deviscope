@@ -225,19 +225,20 @@ export const useChatLogic = ({
 	};
 
 	const addMessage: AddMessageFn = (role, payload, type = "text") => {
-		setMessages((prev) => [
-			...prev,
-			{
-				id: crypto.randomUUID(),
-				groupId: activeGroupId,
-				role,
-				type,
-				content: payload.content,
-				options: payload.options,
-				fileData: payload.fileData,
-				stepId: currentStep,
-			},
-		]);
+		const newMessage = {
+			id: crypto.randomUUID(),
+			groupId: activeGroupId,
+			role,
+			type,
+			content: payload.content,
+			options: payload.options,
+			fileData: payload.fileData,
+			stepId: currentStep,
+		};
+
+		const updatedMessages = [...messages, newMessage];
+		setMessages(updatedMessages);
+		return updatedMessages;
 	};
 
 	const handleNext: HandleNextFn = async (nextStep, params = {}) => {
@@ -257,6 +258,8 @@ export const useChatLogic = ({
 		} else if (currentStep === "LOCATION_UPDATE") {
 			zipCode = value;
 		}
+
+		console.log("zipcode", zipCode, value);
 
 		let nextActiveGroupId = activeGroupId;
 

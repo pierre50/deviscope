@@ -18,7 +18,6 @@ import { Button } from "@/components/ui/Button";
 import { Typography } from "@/components/ui/Typography";
 import { useProject } from "@/context/project/ProjectProvider";
 import { useUser } from "@/context/UserContext";
-import { useCreateProject } from "../../hooks/useCreateProject";
 import { useConversationalForm } from "../context/ConversationalFormProvider";
 
 interface ChatHeaderProps {
@@ -27,19 +26,20 @@ interface ChatHeaderProps {
 
 export function ChatHeader({ projectId }: ChatHeaderProps) {
 	const { profile } = useUser();
-	const { project, setProjectId } = useProject();
-	const { messages } = useConversationalForm();
-	const { createProject } = useCreateProject();
+	const { project, isDeleting, deleteProject } = useProject();
+	const { messages, onReset } = useConversationalForm();
 
 	const messagesCount = messages.length;
 
-	const onReset = async () => {
-		const newProject = await createProject();
-		setProjectId?.(newProject.id);
-		if (!profile) {
-			localStorage.setItem(STORAGE_KEYS.TEMP_PROJECT_ID, newProject.id);
+	const handleReset = async () => {
+		if (project?.id) {
+			await deleteProject();
 		}
-		toast.success("La session a été réinitialisée.");
+		onReset();
+
+		if (!profile) {
+			localStorage.removeItem(STORAGE_KEYS.TEMP_PROJECT_ID);
+		}
 	};
 
 	return (
@@ -55,7 +55,11 @@ export function ChatHeader({ projectId }: ChatHeaderProps) {
 					{!projectId && !profile && messagesCount > 1 && (
 						<AlertDialog>
 							<AlertDialogTrigger asChild>
-								<Button leftIcon={RotateCcw} variant="ghost">
+								<Button
+									loading={isDeleting}
+									leftIcon={RotateCcw}
+									variant="ghost"
+								>
 									Recommencer
 								</Button>
 							</AlertDialogTrigger>
@@ -69,7 +73,7 @@ export function ChatHeader({ projectId }: ChatHeaderProps) {
 								</AlertDialogHeader>
 								<AlertDialogFooter className="gap-2 sm:gap-0">
 									<AlertDialogCancel>Continuer l'analyse</AlertDialogCancel>
-									<AlertDialogAction asChild onClick={onReset}>
+									<AlertDialogAction asChild onClick={handleReset}>
 										<Button variant="destructive">Oui, réinitialiser</Button>
 									</AlertDialogAction>
 								</AlertDialogFooter>

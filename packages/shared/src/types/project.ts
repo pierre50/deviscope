@@ -30,7 +30,7 @@ export type HandleNextFn = (
 		hideInChat?: boolean;
 		fromOptions?: boolean;
 		messages?: Message[];
-		answers?: ProjectAnswers[];
+		answers?: ProjectAnswers;
 	},
 ) => void;
 
@@ -52,13 +52,18 @@ export interface SyncChatStateParams {
 	loopIndexes: LoopIndexes;
 }
 
+export type PreventStartAnalyzeFn = (
+	project: Partial<Project>,
+	files: ProjectFile[],
+) => void;
+
 export type SyncChatStateFn = (params: SyncChatStateParams) => void;
 
 export type AddMessageFn = (
 	role: MessageRole,
 	payload: AddMessagePayload,
 	type?: Message["type"],
-) => void;
+) => Message[];
 
 export interface ProjectGroupAnswers {
 	[stepId: string]: string[];
@@ -84,6 +89,7 @@ export interface Message {
 	options?: StepConfigOption[];
 	createdAt?: string;
 	stepId: StepId;
+	uploading?: boolean;
 	fileData?: FileData;
 	groupId: string;
 }
@@ -166,6 +172,8 @@ export interface CreateProjectBody {
 	category?: ProjectCategory;
 	name?: string;
 	chatState: Partial<ChatState>;
+	files?: ProjectFile[];
+	zipCode?: string;
 }
 
 export interface Project {

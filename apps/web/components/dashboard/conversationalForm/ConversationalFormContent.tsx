@@ -1,5 +1,6 @@
 "use client";
 
+import type { PreventStartAnalyzeFn } from "@deviscope/shared";
 import { Card } from "@/components/ui/Card";
 import { useUser } from "@/context/UserContext";
 import { cn } from "@/lib/utils";
@@ -10,7 +11,7 @@ import { useAutoSync } from "./hooks/useAutoSync";
 import { useInitChat } from "./hooks/useInitChat";
 
 interface ConversationalFormProps {
-	preventStartAnalyze?: () => void;
+	preventStartAnalyze?: PreventStartAnalyzeFn;
 	className?: string;
 }
 

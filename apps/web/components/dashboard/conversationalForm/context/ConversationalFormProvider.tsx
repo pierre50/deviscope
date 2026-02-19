@@ -20,9 +20,11 @@ import { useChatSync } from "./hooks/useChatSync";
 
 export function ConversationalFormProvider({
 	children,
+	onReset,
 	initialData,
 }: {
 	ref?: string;
+	onReset: () => void;
 	children: React.ReactNode;
 	initialData?: Project | null;
 }) {
@@ -117,6 +119,7 @@ export function ConversationalFormProvider({
 				loopIndexes,
 				name,
 				category,
+				onReset,
 				setMessages,
 				setCurrentStep,
 				setAnswers,
