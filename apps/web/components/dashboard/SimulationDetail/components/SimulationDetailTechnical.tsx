@@ -1,6 +1,5 @@
 "use client";
 
-import { BarChart3 } from "lucide-react";
 import { Typography } from "@/components/ui/Typography";
 import { Table } from "../../../ui/Table";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
@@ -15,10 +14,7 @@ export function SimulationDetailTechnical({
 }: SimulationDetailTechnicalProps) {
 	if (details.length === 0) {
 		return (
-			<AnalysisActionCard
-				title="Décomposition des postes techniques"
-				icon={BarChart3}
-			>
+			<AnalysisActionCard title="Décomposition des postes techniques">
 				<div className="p-10 text-center">
 					<Typography variant="p" color="muted" italic>
 						Aucun poste détaillé fourni.
@@ -29,10 +25,7 @@ export function SimulationDetailTechnical({
 	}
 
 	return (
-		<AnalysisActionCard
-			title="Décomposition des postes techniques"
-			icon={BarChart3}
-		>
+		<AnalysisActionCard title="Décomposition des postes techniques">
 			<Table
 				columns={[
 					{

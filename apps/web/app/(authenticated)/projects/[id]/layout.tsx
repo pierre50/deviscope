@@ -17,6 +17,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { NavHeader } from "@/components/ui/NavHeader";
 import { useProjects } from "@/context/ProjectsContext";
 import { ProjectProvider, useProject } from "@/context/project/ProjectProvider";
+import { UIProvider } from "@/context/UIContext";
 
 function ProjectSkeleton() {
 	return (
@@ -110,11 +111,7 @@ function ProjectLayoutContent({
 				title={
 					<div className="flex items-center gap-2">
 						{project?.name || "Nouveau Projet"}
-						{isArchived && (
-							<Badge>
-								Archivé
-							</Badge>
-						)}
+						{isArchived && <Badge>Archivé</Badge>}
 					</div>
 				}
 				subtitle={`ID: ${projectId.slice(0, 8)}`}
@@ -165,9 +162,11 @@ export default function ProjectLayout({
 
 	return (
 		<ProjectProvider projectId={resolvedParams.id}>
-			<ProjectLayoutContent projectId={resolvedParams.id}>
-				{children}
-			</ProjectLayoutContent>
+			<UIProvider>
+				<ProjectLayoutContent projectId={resolvedParams.id}>
+					{children}
+				</ProjectLayoutContent>
+			</UIProvider>
 		</ProjectProvider>
 	);
 }

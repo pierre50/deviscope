@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, ShieldAlert } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Callout } from "@/components/ui/Callout";
 import { Typography } from "@/components/ui/Typography";
@@ -19,7 +19,6 @@ export function ComparisonDetailAlerts({
 	return (
 		<AnalysisActionCard
 			title={`Points de vigilance critiques (${alertesCritiques.length})`}
-			icon={ShieldAlert}
 		>
 			{alertesCritiques.map((alerte, i) => (
 				<div key={i} className="group relative flex items-start gap-5">

@@ -1,7 +1,6 @@
 "use client";
 
 import { safe } from "@deviscope/shared";
-import { FileText } from "lucide-react";
 import { Typography } from "@/components/ui/Typography";
 import { Table } from "../../../ui/Table";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
@@ -20,7 +19,6 @@ export function QuoteAnalysisDetailPostes({
 	return (
 		<AnalysisActionCard
 			title={`Détail des postes (${postes.length})`}
-			icon={FileText}
 		>
 			<Table
 				columns={[

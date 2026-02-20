@@ -1,7 +1,6 @@
 "use client";
 
 import { List } from "@/components/ui/List";
-import { Typography } from "@/components/ui/Typography";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
 
 interface ComparisonDetailNextStepsProps {

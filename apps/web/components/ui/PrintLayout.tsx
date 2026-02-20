@@ -25,7 +25,7 @@ export const PrintLayout = ({
 	const { printRef, handlePrint } = usePrint(fileName);
 
 	return (
-		<div className="flex flex-col gap-6">
+		<div>
 			<div ref={printRef} className="w-full bg-transparent">
 				<div className="print-only hidden w-full flex items-center justify-between border-b border-slate-200 pb-4 mb-8">
 					<Brand />
@@ -50,14 +50,16 @@ export const PrintLayout = ({
 			</div>
 
 			{showDownloadButton && (
-				<Button
-					className="no-print mt-4"
-					fullWidth
-					leftIcon={Download}
-					onClick={() => handlePrint()}
-				>
-					Télécharger au format PDF
-				</Button>
+				<div className="p-6 pt-0">
+					<Button
+						className="no-print"
+						fullWidth
+						leftIcon={Download}
+						onClick={() => handlePrint()}
+					>
+						Télécharger au format PDF
+					</Button>
+				</div>
 			)}
 		</div>
 	);

@@ -42,9 +42,14 @@ const sheetVariants = cva(
 				right:
 					"inset-y-0 right-0 h-full w-3/4  border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm",
 			},
+			variant: {
+				default: "p-6",
+				blank: "p-0 border-none",
+			},
 		},
 		defaultVariants: {
 			side: "right",
+			variant: "default",
 		},
 	},
 );
@@ -56,17 +61,24 @@ interface SheetContentProps
 const SheetContent = React.forwardRef<
 	React.ElementRef<typeof SheetPrimitive.Content>,
 	SheetContentProps
->(({ side = "right", className, children, ...props }, ref) => (
+>(({ side = "right", variant, className, children, ...props }, ref) => (
 	<SheetPortal>
 		<SheetOverlay />
 		<SheetPrimitive.Content
 			ref={ref}
-			className={cn(sheetVariants({ side }), className)}
+			className={cn(sheetVariants({ side, variant }), className)}
 			{...props}
 		>
 			{children}
-			<SheetPrimitive.Close className="absolute right-4 top-4 rounded-[var(--radius)] opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">
-				<X className="h-4 w-4" />
+			<SheetPrimitive.Close
+				className={cn(
+					"absolute right-4 top-4 z-10 rounded-full p-1 cursor-pointer transition-all hover:scale-110 active:scale-95 focus:outline-none disabled:pointer-events-none",
+					variant === "blank"
+						? "bg-black/20 text-white hover:bg-black/40 backdrop-blur-md border border-white/10"
+						: "bg-secondary/50 text-foreground hover:bg-secondary",
+				)}
+			>
+				<X className="h-4 w-4" strokeWidth={2.5} />{" "}
 				<span className="sr-only">Close</span>
 			</SheetPrimitive.Close>
 		</SheetPrimitive.Content>

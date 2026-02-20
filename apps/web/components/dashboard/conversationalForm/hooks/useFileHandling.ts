@@ -43,7 +43,6 @@ export const useFileHandling = () => {
 
 		setAnswers(updatedAnswers);
 
-		const cleanMessages = messages.filter((m) => m.type !== "options");
 		const userFileMsg: Message = {
 			id: crypto.randomUUID(),
 			role: "user",
@@ -60,7 +59,7 @@ export const useFileHandling = () => {
 		};
 
 		const finalMessages = [
-			...cleanMessages.filter(({ id }) => id !== tempMessageId),
+			...messages.filter(({ id }) => id !== tempMessageId),
 			userFileMsg,
 		];
 

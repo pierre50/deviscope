@@ -1,13 +1,6 @@
 "use client";
 
-import {
-	Building2,
-	Hash,
-	Mail,
-	MapPin,
-	Phone,
-	ShieldCheck,
-} from "lucide-react";
+import { Hash, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { DataPoint } from "@/components/ui/DataPoint";
 import { Typography } from "@/components/ui/Typography";
@@ -31,7 +24,7 @@ export function QuoteAnalysisDetailCompany({
 		: null;
 
 	return (
-		<AnalysisActionCard title="L'entreprise" icon={Building2}>
+		<AnalysisActionCard title="L'entreprise">
 			<div className="flex gap-3 items-center">
 				<Typography variant="p" bold>
 					{legalAudit.companyName || rawExtraction.entreprise}

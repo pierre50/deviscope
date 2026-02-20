@@ -7,6 +7,7 @@ export interface SimulationAnalysis {
 	data?: SimulationData;
 	metadata?: SimulationMetadata;
 	rawAnalysis?: any;
+	groupId?: string;
 }
 
 export interface SimulationData {
@@ -36,19 +37,19 @@ export interface RiskScenario {
 }
 
 export interface EstimatedMeasurements {
-	items: MetreItem[]; // Le tableau d'objets (obligatoire pour boucler)
-	remarque?: string; // La mention globale (ex: "Perte 10%")
+	items: MetreItem[];
+	remarque?: string;
 }
 
 export interface MetreItem {
-	label: string; // ex: "Surface sol"
-	valeur: string; // ex: "12 m²"
-	precision?: string | null; // ex: "± 1 m²"
-	description?: string; // ex: "Analyse carrelage existant"
+	label: string;
+	valeur: string;
+	precision?: string | null;
+	description?: string;
 }
 export interface FinancialSimulation {
-	tva?: number; // Le montant en €
-	tauxTva?: number; // Le coefficient (ex: 0.055)
+	tva?: number;
+	tauxTva?: number;
 	totalHtProbable?: number;
 	totalTtcProbable?: number;
 	fourchetteEstimation?: PriceRange;

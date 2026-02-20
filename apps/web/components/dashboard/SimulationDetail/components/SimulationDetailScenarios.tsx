@@ -1,7 +1,5 @@
 "use client";
 
-import { AlertTriangle } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
 import { Typography } from "@/components/ui/Typography";
 import { Table } from "../../../ui/Table";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
@@ -19,7 +17,6 @@ export function SimulationDetailScenarios({
 	return (
 		<AnalysisActionCard
 			title="Aléas et Scénarios de découverte"
-			icon={AlertTriangle}
 			footer={
 				<Typography variant="xs" color="muted" italic>
 					* Estimations basées sur les points critiques habituels du métier.
@@ -32,9 +29,7 @@ export function SimulationDetailScenarios({
 						key: "probabilite",
 						label: "Probabilité",
 						align: "left",
-						render: (val) => (
-							<Typography>{val || "—"}</Typography>
-						),
+						render: (val) => <Typography>{val || "—"}</Typography>,
 					},
 					{
 						key: "risque",

@@ -87,28 +87,32 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 	}
 
 	return (
-		<div className="max-w-6xl mx-auto space-y-6 ">
-			<PrintLayout headerRight="Rapport Deviscope" className="space-y-6">
+		<div className="max-w-6xl mx-auto">
+			<PrintLayout headerRight="Rapport Deviscope">
 				<ComparisonDetailHeader
 					classementFinal={classementFinal}
 					analyseParDevis={analyseParDevis}
 				/>
-				<ComparisonDetailSynthesis syntheseExecutive={data.syntheseExecutive} />
-				<ComparisonDetailAlerts alertesCritiques={alertesCritiques} />
-				<ComparisonDetailRecommendation
-					recommandationFinale={recommandationFinale}
-				/>
-				<ComparisonDetailPodium
-					classementFinal={classementFinal}
-					analyseParDevis={analyseParDevis}
-				/>
-				<ComparisonDetailTable
-					tableauComparatif={tableauComparatif}
-					colonnesDevis={colonnesDevis}
-				/>
-				{data.nextSteps && (
-					<ComparisonDetailNextSteps nextSteps={data.nextSteps} />
-				)}
+				<div className="p-6 space-y-6">
+					<ComparisonDetailSynthesis
+						syntheseExecutive={data.syntheseExecutive}
+					/>
+					<ComparisonDetailAlerts alertesCritiques={alertesCritiques} />
+					<ComparisonDetailRecommendation
+						recommandationFinale={recommandationFinale}
+					/>
+					<ComparisonDetailPodium
+						classementFinal={classementFinal}
+						analyseParDevis={analyseParDevis}
+					/>
+					<ComparisonDetailTable
+						tableauComparatif={tableauComparatif}
+						colonnesDevis={colonnesDevis}
+					/>
+					{data.nextSteps && (
+						<ComparisonDetailNextSteps nextSteps={data.nextSteps} />
+					)}
+				</div>
 			</PrintLayout>
 		</div>
 	);

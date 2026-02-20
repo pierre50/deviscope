@@ -26,7 +26,7 @@ export function AnalysisHeaderCard({
 	badges,
 }: AnalysisHeaderCardProps) {
 	return (
-		<Card variant="dark">
+		<Card variant="dark" className="border-0 rounded-none">
 			<CardContent>
 				<div className="flex flex-row items-center justify-between gap-6 relative z-10">
 					<div className="flex-1">

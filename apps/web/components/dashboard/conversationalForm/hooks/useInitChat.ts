@@ -32,7 +32,7 @@ export const useInitChat = () => {
 				currentStep !== "ANALYZE_CONFIRM"
 			) {
 				setMessages((prev) => [
-					...prev.filter((m) => m.type !== "options"),
+					...prev,
 					{
 						id: crypto.randomUUID(),
 						role: "bot" as const,

@@ -1,6 +1,5 @@
 "use client";
 
-import { ShieldCheck } from "lucide-react";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
 import type {
 	CategoryControls,
@@ -21,7 +20,6 @@ export function QuoteAnalysisDetailGaranties({
 	return (
 		<AnalysisActionCard
 			title="Audit de conformité & Garanties"
-			icon={ShieldCheck}
 		>
 			<div className="flex flex-col gap-5">
 				<QuoteAnalysisDetailHealth legalAudit={legalAudit} />

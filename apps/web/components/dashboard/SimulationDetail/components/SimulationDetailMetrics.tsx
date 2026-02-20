@@ -1,19 +1,10 @@
 "use client";
 
-import {
-	BarChart3,
-	Box,
-	HelpCircle,
-	Info,
-	Layers,
-	Ruler,
-	Square,
-} from "lucide-react";
+import { Box, HelpCircle, Layers, Ruler, Square } from "lucide-react";
 import { Callout } from "@/components/ui/Callout";
 import { Typography } from "@/components/ui/Typography";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
 
-// On définit l'interface pour un item du tableau
 interface MetreItem {
 	label: string;
 	valeur: string;
@@ -26,7 +17,6 @@ interface EstimatedMeasurements {
 	remarque?: string;
 }
 
-// 2. Les props du composant reçoivent cet objet
 interface SimulationDetailMetricsProps {
 	metrics: EstimatedMeasurements;
 }
@@ -38,7 +28,7 @@ export function SimulationDetailMetrics({
 
 	const { items } = metrics;
 	return (
-		<AnalysisActionCard title="Métrés estimatifs (IA)" icon={BarChart3}>
+		<AnalysisActionCard title="Métrés estimatifs (IA)">
 			<div className="space-y-6">
 				<div className="grid grid-cols-2 gap-4 md:gap-6">
 					{items.map((item, index) => (

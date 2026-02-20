@@ -1,6 +1,5 @@
 "use client";
 
-import { Target } from "lucide-react";
 import { Callout } from "@/components/ui/Callout";
 import { List } from "@/components/ui/List";
 import { Typography } from "@/components/ui/Typography";
@@ -18,7 +17,7 @@ export function SimulationDetailFooter({
 	if (!reliability?.facteursLimitants?.length) return null;
 
 	return (
-		<AnalysisActionCard title="Note de l'expert AI" icon={Target}>
+		<AnalysisActionCard title="Note de l'expert AI">
 			<div className="grid grid-cols-2 gap-8">
 				{/* Bloc Limites de l'analyse (Dynamique !) */}
 				<div>

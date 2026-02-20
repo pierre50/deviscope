@@ -1,18 +1,15 @@
 "use client";
 
 import { safe } from "@deviscope/shared";
-import { AlertTriangle, ShieldCheck } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PrintLayout } from "@/components/ui/PrintLayout";
-import { AnalysisActionCard } from "../AnalysisActionCard";
+import { AnalysisDocuments } from "../AnalysisDocuments";
 import { QuoteAnalysisDetailAmount } from "./components/QuoteAnalysisDetailAmount";
 import { QuoteAnalysisDetailCompany } from "./components/QuoteAnalysisDetailCompany";
-import { QuoteAnalysisDetailControls } from "./components/QuoteAnalysisDetailControls";
-import { QuoteAnalysisDetailDocuments } from "./components/QuoteAnalysisDetailDocuments";
 import { QuoteAnalysisDetailGaranties } from "./components/QuoteAnalysisDetailGaranties";
 import { QuoteAnalysisDetailHeader } from "./components/QuoteAnalysisDetailHeader";
-import { QuoteAnalysisDetailHealth } from "./components/QuoteAnalysisDetailHealth";
 import { QuoteAnalysisDetailPostes } from "./components/QuoteAnalysisDetailPostes";
 import { QuoteAnalysisDetailTechnical } from "./components/QuoteAnalysisDetailTechnical";
 import { QuoteAnalysisDetailVerdict } from "./components/QuoteAnalysisDetailVerdict";
@@ -52,29 +49,31 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 					technicalAnalysis={technicalAnalysis}
 					globalScore={globalScore}
 				/>
+				<div className="p-6 space-y-6">
+					<QuoteAnalysisDetailVerdict
+						scoreColor={scoreColor}
+						verdict={verdict}
+					/>
 
-				<QuoteAnalysisDetailVerdict scoreColor={scoreColor} verdict={verdict} />
+					<QuoteAnalysisDetailGaranties
+						legalAudit={legalAudit}
+						categoryControls={categoryControls}
+					/>
 
-				<QuoteAnalysisDetailGaranties
-					legalAudit={legalAudit}
-					categoryControls={categoryControls}
-				/>
+					<QuoteAnalysisDetailTechnical technicalAnalysis={technicalAnalysis} />
 
-				<QuoteAnalysisDetailTechnical technicalAnalysis={technicalAnalysis} />
+					<QuoteAnalysisDetailCompany
+						rawExtraction={rawExtraction}
+						legalAudit={legalAudit}
+					/>
 
-				<QuoteAnalysisDetailCompany
-					rawExtraction={rawExtraction}
-					legalAudit={legalAudit}
-				/>
+					<QuoteAnalysisDetailAmount rawExtraction={rawExtraction} />
 
-				<QuoteAnalysisDetailAmount rawExtraction={rawExtraction} />
-
-				<QuoteAnalysisDetailPostes rawExtraction={rawExtraction} />
+					<QuoteAnalysisDetailPostes rawExtraction={rawExtraction} />
+				</div>
 			</PrintLayout>
 
-			{analysis?.groupId && (
-				<QuoteAnalysisDetailDocuments groupId={analysis.groupId} />
-			)}
+			{analysis?.groupId && <AnalysisDocuments groupId={analysis.groupId} />}
 		</div>
 	);
 }

@@ -47,6 +47,7 @@ export type StepId =
 	// === Workflow Completion ===
 	| "FINAL_CONFIRM"
 	| "LOOP_WAITING"
+	| "ANALYZE_DONE"
 	// === Travaux - Scope Selection ===
 	| "TRAVAUX_START"
 	| "REPARATION_START"
@@ -183,7 +184,7 @@ export interface ConditionalStep {
 export interface StepConfig {
 	addToTitle?: boolean;
 	placeholder?: string;
-	question: string;
+	question?: string;
 	description?: string;
 	inputMode?: StepInputMode;
 	uploadSuccessMessage?: string;
@@ -197,4 +198,5 @@ export interface StepConfig {
 	optionsMode?: OptionsMode;
 	scope?: StepScope;
 	loopConfig?: LoopConfig;
+	removeAfterUse?: boolean;
 }

@@ -13,11 +13,11 @@ export const ActionButton = () => {
 	const isStepValid = useMemo(() => {
 		const currentAnswer = answers?.[activeGroupId]?.[currentStep];
 
-		if (!currentAnswer) {
-			return false;
-		}
 		if (stepData.isOptional) {
 			return true;
+		}
+		if (!currentAnswer) {
+			return false;
 		}
 
 		switch (stepData.inputMode) {

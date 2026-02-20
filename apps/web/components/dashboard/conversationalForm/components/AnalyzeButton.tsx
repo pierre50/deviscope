@@ -3,8 +3,7 @@
 import type { PreventStartAnalyzeFn } from "@deviscope/shared";
 import { AlertCircle, Crown, Loader2, RefreshCw, Rocket } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { useState } from "react";
 import { UpgradeModal } from "@/components/pricing/UpgradeModal";
 import { Button } from "@/components/ui/Button";
 import { Typography } from "@/components/ui/Typography";

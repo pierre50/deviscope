@@ -30,9 +30,12 @@ import {
 } from "@/components/ui/Sheet";
 import { Typography } from "@/components/ui/Typography";
 import { useProject } from "@/context/project/ProjectProvider";
+import { useUI } from "@/context/UIContext";
 
 export default function ExpertisePage() {
 	const { loading, analyses, files } = useProject();
+
+	const { openAnalysis } = useUI();
 
 	if (loading) {
 		return (
@@ -217,17 +220,9 @@ export default function ExpertisePage() {
 									</Typography>
 								</div>
 
-								<Sheet>
-									<SheetTrigger asChild>
-										<Button>Rapport complet</Button>
-									</SheetTrigger>
-									<SheetContent className="sm:max-w-[900px] overflow-y-auto">
-										<SheetHeader className="mb-6">
-											<SheetTitle>Expertise Détaillée</SheetTitle>
-										</SheetHeader>
-										<SimulationDetail analysis={simulation} />
-									</SheetContent>
-								</Sheet>
+								<Button onClick={() => openAnalysis(simulation)}>
+									Rapport complet
+								</Button>
 							</Callout>
 						</div>
 					</CardContent>
@@ -242,30 +237,18 @@ export default function ExpertisePage() {
 
 			{/* 2. SECTION COMPARAISON (S'IL Y A PLUSIEURS DEVIS) */}
 			{comparison && (
-				<Sheet>
-					<SheetTrigger asChild>
-						<Callout
-							icon={TrendingUp}
-							isClickable
-							size="lg"
-							actionText="Voir le comparatif"
-						>
-							<Typography variant="h3">Comparatif de Marché</Typography>
-							<Typography>
-								L'IA a comparé vos {quoteAnalyses.length} devis avec la
-								simulation.
-							</Typography>
-						</Callout>
-					</SheetTrigger>
-
-					<SheetContent className="sm:max-w-[900px] overflow-y-auto">
-						<SheetHeader className="mb-6">
-							<SheetTitle>Tableau comparatif global</SheetTitle>
-						</SheetHeader>
-
-						<ComparisonDetail analysis={comparison} />
-					</SheetContent>
-				</Sheet>
+				<Callout
+					icon={TrendingUp}
+					onClick={() => openAnalysis(comparison)}
+					isClickable
+					size="lg"
+					actionText="Voir le comparatif"
+				>
+					<Typography variant="h3">Comparatif de Marché</Typography>
+					<Typography>
+						L'IA a comparé vos {quoteAnalyses.length} devis avec la simulation.
+					</Typography>
+				</Callout>
 			)}
 
 			{/* 3. GRILLE : ANALYSES DE DEVIS VS PHOTOS */}
@@ -291,70 +274,61 @@ export default function ExpertisePage() {
 								const range = technical?.comparisonWithSimulation;
 
 								return (
-									<Sheet key={qa.id}>
-										<SheetTrigger asChild>
-											<Callout size="lg" icon={LayoutGrid} isClickable>
-												<div className="space-y-1">
-													<Typography bold>
-														{extraction?.entreprise ||
-															qa.metadata?.fileName ||
-															"Analyse Devis"}
+									<Callout
+										key={qa.id}
+										size="lg"
+										icon={LayoutGrid}
+										isClickable
+										onClick={() => openAnalysis(qa)}
+									>
+										<div className="space-y-1">
+											<Typography bold>
+												{extraction?.entreprise ||
+													qa.metadata?.fileName ||
+													"Analyse Devis"}
+											</Typography>
+
+											<div className="flex items-center gap-3">
+												<div className="flex items-center gap-1">
+													<Typography variant="xs">Score</Typography>
+													<Typography
+														variant="xs"
+														bold
+														color={
+															score >= 80
+																? "success"
+																: score >= 60
+																	? "default"
+																	: "error"
+														}
+													>
+														{score}/100
 													</Typography>
-
-													<div className="flex items-center gap-3">
-														<div className="flex items-center gap-1">
-															<Typography variant="xs">Score</Typography>
-															<Typography
-																variant="xs"
-																bold
-																color={
-																	score >= 80
-																		? "success"
-																		: score >= 60
-																			? "default"
-																			: "error"
-																}
-															>
-																{score}/100
-															</Typography>
-														</div>
-													</div>
-
-													<div className="flex items-center gap-3 text-xs">
-														{total ? (
-															<Typography variant="h3">
-																{total.toLocaleString("fr-FR")} €
-															</Typography>
-														) : (
-															<Typography variant="xs" color="muted" italic>
-																Prix non extrait
-															</Typography>
-														)}
-
-														{range?.itemsComparison && (
-															<>
-																<Typography color="muted">•</Typography>
-																<Typography color="muted">
-																	Simulation : {range?.verdict}
-																</Typography>
-															</>
-														)}
-													</div>
 												</div>
-											</Callout>
-										</SheetTrigger>
+											</div>
 
-										<SheetContent className="sm:max-w-[750px] overflow-y-auto">
-											<SheetHeader className="mb-6">
-												<SheetTitle>
-													Audit :{" "}
-													{extraction?.entreprise || "Analyse détaillée"}
-												</SheetTitle>
-											</SheetHeader>
+											<div className="flex items-center gap-3 text-xs">
+												{total ? (
+													<Typography variant="h3">
+														{total.toLocaleString("fr-FR")} €
+													</Typography>
+												) : (
+													<Typography variant="xs" color="muted" italic>
+														Prix non extrait
+													</Typography>
+												)}
 
-											<QuoteAnalysisDetail analysis={qa} />
-										</SheetContent>
-									</Sheet>
+												{range?.itemsComparison && (
+													<>
+														<Typography color="muted">•</Typography>
+														<Typography color="muted">
+															Simulation : {range?.verdict}
+														</Typography>
+													</>
+												)}
+											</div>
+										</div>
+									</Callout>
 								);
 							})
 						) : (

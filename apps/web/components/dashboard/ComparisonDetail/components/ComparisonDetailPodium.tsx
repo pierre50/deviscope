@@ -1,7 +1,6 @@
 "use client";
 
 import { CircularGauge } from "components/ui/CircularGauge";
-import { Award } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Callout } from "@/components/ui/Callout";
 import { IconBox } from "@/components/ui/IconBox";
@@ -35,7 +34,7 @@ export function ComparisonDetailPodium({
 	});
 
 	return (
-		<AnalysisActionCard title="Classement comparatif" icon={Award} noPadding>
+		<AnalysisActionCard title="Classement comparatif" noPadding>
 			<div className="divide-y divide-slate-100">
 				{classementFinal.map((ranking) => {
 					const devis = sortedDevis.find(

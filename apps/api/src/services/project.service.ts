@@ -609,171 +609,164 @@ export class ProjectService {
 			onProgress: (status: string) => Promise<void>;
 		},
 	) {
-		try {
-			const project = await this.verifyProjectOwnership(
-				projectId,
-				userId,
-				"id, zip_code",
-			);
+		const project = await this.verifyProjectOwnership(
+			projectId,
+			userId,
+			"id, zip_code",
+		);
 
-			const { chatState, type, category, onProgress } = context;
+		const { chatState, type, category, onProgress } = context;
 
-			if (!category) {
-				throw new Error("Erreur lors de l'analyse la categorie et manquante");
-			}
-
-			onProgress("DATA_FETCH");
-			const history = await this.extractChatHistory(chatState);
-			const files = await this.extractFileContent(
-				chatState.messages,
-				chatState.activeGroupId,
-				projectId,
-			);
-			const postalCode = project.zipCode;
-			let aiResult: any;
-			switch (type) {
-				case "simulation": {
-					const { pastAnalyses } = await this.prepareSimulationContext(
-						chatState,
-						projectId,
-						userId,
-					);
-
-					aiResult = await this.aiService.generateSimulation(
-						{
-							category,
-							history,
-							files,
-							pastAnalyses,
-							postalCode,
-						},
-						onProgress,
-					);
-
-					break;
-				}
-				case "quote_analysis": {
-					const { simulationResult } = await this.prepareQuoteAnalysisContext(
-						chatState,
-						projectId,
-						userId,
-					);
-
-					aiResult = await this.aiService.generateQuoteAnalysis(
-						{
-							category,
-							history,
-							simulation: simulationResult,
-							files,
-							postalCode,
-						},
-						onProgress,
-					);
-					break;
-				}
-				default:
-					throw new Error("Erreur lors de l'analyse le type et manquant");
-			}
-
-			if (aiResult.userError) {
-				return { userError: aiResult.userError };
-			}
-
-			if (!aiResult?.data) {
-				throw new Error("Erreur lors de l'analyse problème avec l'IA");
-			}
-
-			onProgress("SAVE_ANALYSIS");
-			const { data: analysis, error: analysisError } =
-				await this.fastify.supabase
-					.from("project_analyses")
-					.insert({
-						project_id: projectId,
-						type,
-						group_id: chatState.activeGroupId,
-						user_id: userId,
-						data: aiResult.data,
-						metadata: aiResult.metadata,
-						raw_analysis: aiResult.rawAnalysis,
-					})
-					.select()
-					.single();
-
-			if (analysisError) {
-				this.fastify.log.error(
-					{ err: analysisError },
-					"Erreur sauvegarde analyse",
-				);
-				throw new Error("Erreur lors de l'enregistrement de l'analyse");
-			}
-
-			// 🔥 COMPARAISON AUTOMATIQUE
-			const comparisonContext = await this.prepareComparisonContext(
-				projectId,
-				userId,
-			);
-
-			let analysisComparison: ProjectAnalysis | null = null;
-
-			if (
-				comparisonContext &&
-				this.shouldTriggerAutoComparison(comparisonContext)
-			) {
-				this.fastify.log.info(
-					{ projectId },
-					"✨ Déclenchement comparaison automatique",
-				);
-
-				try {
-					onProgress?.("Comparaison des analyses");
-					const autoComparison = await this.aiService.generateComparison({
-						category,
-						...comparisonContext,
-					});
-
-					onProgress("SAVE_COMPARISON");
-					const { data: newAnalysisComparison, error: analysisError } =
-						await this.fastify.supabase
-							.from("project_analyses")
-							.insert({
-								project_id: projectId,
-								type: "comparison",
-								group_id: chatState.activeGroupId,
-								user_id: userId,
-								data: autoComparison.data,
-								metadata: autoComparison.metadata,
-								raw_analysis: autoComparison.rawAnalysis,
-							})
-							.select()
-							.single();
-
-					analysisComparison = newAnalysisComparison;
-
-					if (analysisError) {
-						this.fastify.log.error(
-							{ err: analysisError },
-							"Erreur sauvegarde analyse",
-						);
-						throw new Error("Erreur lors de l'enregistrement de l'analyse");
-					}
-				} catch (error) {
-					this.fastify.log.error(
-						{ err: error },
-						"❌ Erreur comparaison automatique (non bloquante)",
-					);
-				}
-			}
-
-			return {
-				analysis: mapToCamel<ProjectAnalysis>(analysis),
-				autoComparison: analysisComparison
-					? mapToCamel<ProjectAnalysis>(analysisComparison)
-					: null,
-			};
-		} catch (e: any) {
-			console.log("🔴 generateSimulation threw:", e.message);
-			throw e; // re-throw pour que ça remonte
+		if (!category) {
+			throw new Error("Erreur lors de l'analyse la categorie et manquante");
 		}
+
+		onProgress("DATA_FETCH");
+		const history = await this.extractChatHistory(chatState);
+		const files = await this.extractFileContent(
+			chatState.messages,
+			chatState.activeGroupId,
+			projectId,
+		);
+		const postalCode = project.zipCode;
+		let aiResult: any;
+		switch (type) {
+			case "simulation": {
+				const { pastAnalyses } = await this.prepareSimulationContext(
+					chatState,
+					projectId,
+					userId,
+				);
+
+				aiResult = await this.aiService.generateSimulation(
+					{
+						category,
+						history,
+						files,
+						pastAnalyses,
+						postalCode,
+					},
+					onProgress,
+				);
+
+				break;
+			}
+			case "quote_analysis": {
+				const { simulationResult } = await this.prepareQuoteAnalysisContext(
+					chatState,
+					projectId,
+					userId,
+				);
+
+				aiResult = await this.aiService.generateQuoteAnalysis(
+					{
+						category,
+						history,
+						simulation: simulationResult,
+						files,
+						postalCode,
+					},
+					onProgress,
+				);
+				break;
+			}
+			default:
+				throw new Error("Erreur lors de l'analyse le type et manquant");
+		}
+
+		if (aiResult.userError) {
+			return { userError: aiResult.userError };
+		}
+
+		if (!aiResult?.data) {
+			throw new Error("Erreur lors de l'analyse problème avec l'IA");
+		}
+
+		onProgress("SAVE_ANALYSIS");
+		const { data: analysis, error: analysisError } = await this.fastify.supabase
+			.from("project_analyses")
+			.insert({
+				project_id: projectId,
+				type,
+				group_id: chatState.activeGroupId,
+				user_id: userId,
+				data: aiResult.data,
+				metadata: aiResult.metadata,
+				raw_analysis: aiResult.rawAnalysis,
+			})
+			.select()
+			.single();
+
+		if (analysisError) {
+			this.fastify.log.error(
+				{ err: analysisError },
+				"Erreur sauvegarde analyse",
+			);
+			throw new Error("Erreur lors de l'enregistrement de l'analyse");
+		}
+
+		const comparisonContext = await this.prepareComparisonContext(
+			projectId,
+			userId,
+		);
+
+		let analysisComparison: ProjectAnalysis | null = null;
+
+		if (
+			comparisonContext &&
+			this.shouldTriggerAutoComparison(comparisonContext)
+		) {
+			this.fastify.log.info(
+				{ projectId },
+				"✨ Déclenchement comparaison automatique",
+			);
+
+			try {
+				onProgress?.("Comparaison des analyses");
+				const autoComparison = await this.aiService.generateComparison({
+					category,
+					...comparisonContext,
+				});
+
+				onProgress("SAVE_COMPARISON");
+				const { data: newAnalysisComparison, error: analysisError } =
+					await this.fastify.supabase
+						.from("project_analyses")
+						.insert({
+							project_id: projectId,
+							type: "comparison",
+							group_id: chatState.activeGroupId,
+							user_id: userId,
+							data: autoComparison.data,
+							metadata: autoComparison.metadata,
+							raw_analysis: autoComparison.rawAnalysis,
+						})
+						.select()
+						.single();
+
+				analysisComparison = newAnalysisComparison;
+
+				if (analysisError) {
+					this.fastify.log.error(
+						{ err: analysisError },
+						"Erreur sauvegarde analyse",
+					);
+					throw new Error("Erreur lors de l'enregistrement de l'analyse");
+				}
+			} catch (error) {
+				this.fastify.log.error(
+					{ err: error },
+					"❌ Erreur comparaison automatique (non bloquante)",
+				);
+			}
+		}
+
+		return {
+			analysis: mapToCamel<ProjectAnalysis>(analysis),
+			autoComparison: analysisComparison
+				? mapToCamel<ProjectAnalysis>(analysisComparison)
+				: null,
+		};
 	}
 
 	async getProjectAnalyses(

@@ -6,7 +6,6 @@ import {
 	Banknote,
 	Calendar,
 	Clock,
-	Euro,
 	FileText,
 } from "lucide-react";
 import { Callout } from "@/components/ui/Callout";
@@ -23,7 +22,7 @@ export function QuoteAnalysisDetailAmount({
 	rawExtraction,
 }: QuoteAnalysisDetailAmountProps) {
 	return (
-		<AnalysisActionCard title="Conditions Financières" icon={Euro}>
+		<AnalysisActionCard title="Conditions Financières">
 			<div className="space-y-5">
 				<div className="space-y-2">
 					<Callout

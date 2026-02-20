@@ -31,10 +31,7 @@ ${synthese} à **${lieu}**.
 * **Budget Probable :** **${budget}**
 * **Surface estimée :** ~${surface}
 
-> 💡 **Conseil :** ${conseil}
-
----
-👉 Cliquez sur le bouton **"Détails"** à droite pour consulter le rapport complet et les scénarios de risques.`;
+> 💡 **Conseil :** ${conseil}`;
 		}
 		case "quote_analysis": {
 			// Dans ton JSON, l'objet racine a une propriété "data"
@@ -90,10 +87,7 @@ ${legalStatus}. Le montant total est de **${totalDevis}**.
 * **Estimation tarifaire :** **${priceFeeling}**
 * **Point fort :** ${pointFort}
 
-> ⚖️ **L'avis de l'IA :** ${avisExpert.slice(0, 160)}${avisExpert.length > 160 ? "..." : ""}
-
----
-👉 Cliquez sur le bouton **"Détails"** à droite pour voir l'audit légal complet et les éléments manquants.`;
+> ⚖️ **L'avis de l'IA :** ${avisExpert.slice(0, 160)}${avisExpert.length > 160 ? "..." : ""}`;
 		}
 	}
 }

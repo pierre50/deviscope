@@ -17,7 +17,6 @@ export function AuthForm({
 }: AuthFormProps) {
 	const [mode, setMode] = useState<"login" | "signup">(defaultMode);
 
-	console.log("initialSignupValues", initialSignupValues);
 	return (
 		<div className="space-y-4">
 			{mode === "login" ? (

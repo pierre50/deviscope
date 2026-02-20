@@ -6,11 +6,12 @@ import type {
 	StepConfigOption,
 	StepId,
 } from "@deviscope/shared";
-import { Check, Trash2 } from "lucide-react";
+import { Check, ExternalLink, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
 import { Typography } from "@/components/ui/Typography";
 import { useProject } from "@/context/project/ProjectProvider";
+import { useUI } from "@/context/UIContext";
 import { cn } from "@/lib/utils";
 import { FilePreview } from "../../FilePreview";
 import { useConversationalForm } from "../context/ConversationalFormProvider";
@@ -42,13 +43,16 @@ export const ChatMessageItem = ({
 	fromOptions,
 	activeGroupId,
 	groupId,
+	metadata,
 	onSelect,
 	onMultipleSelect,
 	onDeleteMessage,
 }: ChatMessageItemProps) => {
-	const { isAnalyzing } = useProject();
+	const { isAnalyzing, analyses } = useProject();
 	const { currentStep } = useConversationalForm();
+	const { openAnalysis } = useUI();
 
+	const linkedAnalysis = analyses.find((a) => a.id === metadata?.analysisId);
 	const isPureFile = fileData && !content;
 	const isCurrentGroupAndStep =
 		groupId === activeGroupId && currentStep === stepId;
@@ -131,6 +135,19 @@ export const ChatMessageItem = ({
 									<div className="text-left max-w-none wrap-break-words">
 										{/* Le MarkdownRenderer doit idéalement utiliser tes variants Typo en interne */}
 										<MarkdownRenderer content={(content as string) || ""} />
+
+										{linkedAnalysis && (
+											<div className="mt-4 pt-4 border-t border-slate-100 flex justify-end">
+												<Button
+													fullWidth
+													variant="default"
+													onClick={() => openAnalysis(linkedAnalysis)}
+												>
+													<ExternalLink size={14} />
+													Consulter l'expertise
+												</Button>
+											</div>
+										)}
 
 										{description && (
 											<div className="mt-3 pt-3 border-t border-slate-100">

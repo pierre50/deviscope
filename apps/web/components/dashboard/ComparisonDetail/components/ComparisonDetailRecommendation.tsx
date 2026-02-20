@@ -1,7 +1,5 @@
 "use client";
 
-import { CheckCircle2 } from "lucide-react";
-import { Callout } from "@/components/ui/Callout";
 import { List } from "@/components/ui/List";
 import { Typography } from "@/components/ui/Typography";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
@@ -18,7 +16,6 @@ export function ComparisonDetailRecommendation({
 	return (
 		<AnalysisActionCard
 			title={`Notre recommandation : ${recommandationFinale.devisRecommande}`}
-			icon={CheckCircle2}
 			footer={
 				recommandationFinale.alternatives && (
 					<Typography variant="p">

@@ -193,6 +193,7 @@ export const useChatLogic = ({
 			id: crypto.randomUUID(),
 			role: "bot",
 			groupId,
+			removeAfterUse: step.removeAfterUse,
 			content: formatQuestion(step, {
 				groupAnswers: answers[groupId] ?? {},
 				loopIndexes,
@@ -245,7 +246,7 @@ export const useChatLogic = ({
 		const { label, value } = params;
 		const finalValue = value;
 		const cleanMessages = (params?.messages || messages).filter(
-			(m) => m.type !== "options",
+			(message) => message.type !== "options" && !message.removeAfterUse,
 		);
 
 		let zipCode: string | undefined;
@@ -258,8 +259,6 @@ export const useChatLogic = ({
 		} else if (currentStep === "LOCATION_UPDATE") {
 			zipCode = value;
 		}
-
-		console.log("zipcode", zipCode, value);
 
 		let nextActiveGroupId = activeGroupId;
 

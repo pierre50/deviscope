@@ -92,6 +92,8 @@ export interface Message {
 	uploading?: boolean;
 	fileData?: FileData;
 	groupId: string;
+	removeAfterUse?: boolean;
+	metadata?: any;
 }
 
 export interface AISimulationResult {

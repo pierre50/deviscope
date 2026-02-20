@@ -80,14 +80,12 @@ export const useExpertise = () => {
 
 		if (!newJob?.id) throw new Error("DB Job ID non reçu");
 
-		// Refetch les jobs au lieu de mettre à jour le state manuellement
 		await refreshJobs();
 
 		return newJob.id;
 	};
 
 	const handleCompleteAnalysis = (result: any) => {
-		const newMessages = [...messages];
 		const successMessage: Message = {
 			id: crypto.randomUUID(),
 			role: "bot",
@@ -95,14 +93,28 @@ export const useExpertise = () => {
 				result.userError ||
 				getAnalyseMessage(result.analysis.type, result.analysis.data),
 			type: "text",
+			metadata: { 
+				analysisId: result.analysis.id, 
+				type: result.analysis.type
+			},
 			stepId: currentStep,
 			groupId: activeGroupId,
 		};
-		newMessages.push(successMessage);
-		handleNext(stepData.nextStep, {
-			value: "ANALYZE_DONE",
-			messages: newMessages,
-		});
+		const newMessages = [...messages, successMessage];
+		if (result.userError) {
+			const getLastInputStepId =
+				answers?.[activeGroupId]?.["START"]?.[0] === "HAS_DOCS"
+					? "DEVIS_START"
+					: "GLOBAL_COLLECT";
+			handleNext(getLastInputStepId, {
+				messages: newMessages,
+			});
+		} else {
+			handleNext(stepData.nextStep, {
+				value: result.analysis.id,
+				messages: newMessages,
+			});
+		}
 	};
 
 	const handleStartExpertise = async () => {

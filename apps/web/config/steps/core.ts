@@ -158,6 +158,13 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 		question:
 			"Parfait, j'ai réuni toutes les informations nécessaires pour votre expertise. On lance l'analyse ?",
 		actionStep: "START_ANALYZE",
+		removeAfterUse: true,
+		nextStep: "ANALYZE_DONE",
+	},
+
+	ANALYZE_DONE: {
+		actionLabel: "Continuer le projet",
+		isOptional: true,
 		nextStep: "AFTER_ANALYSIS_HUB",
 	},
 
