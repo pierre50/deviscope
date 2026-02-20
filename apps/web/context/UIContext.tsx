@@ -42,6 +42,10 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
 
 export const useUI = () => {
 	const context = useContext(UIContext);
-	if (!context) throw new Error("useUI must be used within UIProvider");
+	if (!context) {
+		return {
+			openAnalysis: () => {},
+		};
+	}
 	return context;
 };
