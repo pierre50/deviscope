@@ -13,11 +13,10 @@ import { QuoteAnalysisDetailHeader } from "./components/QuoteAnalysisDetailHeade
 import { QuoteAnalysisDetailPostes } from "./components/QuoteAnalysisDetailPostes";
 import { QuoteAnalysisDetailTechnical } from "./components/QuoteAnalysisDetailTechnical";
 import { QuoteAnalysisDetailVerdict } from "./components/QuoteAnalysisDetailVerdict";
-import { buildingCaseCritical } from "./mockData/buildingCase";
 import type { QuoteAnalysisProps } from "./QuoteAnalysisDetail.types";
 
 export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
-	const data = buildingCaseCritical.analysis?.data || analysis?.data || {};
+	const data = analysis?.data || {};
 
 	const rawExtraction = data.rawExtraction ?? {};
 	const legalAudit = data.legalAudit ?? {};
