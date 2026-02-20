@@ -239,6 +239,7 @@ export interface ComparisonContext {
 export type ProjectJobResult = {
 	analysis: ProjectAnalysis;
 	autoComparison?: ComparisonContext;
+	userError: string;
 };
 
 export interface AIContext {

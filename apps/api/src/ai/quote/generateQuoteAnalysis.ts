@@ -16,7 +16,7 @@ export async function generateQuoteAnalysis(
 		bodacc: BodaccService;
 	},
 	onProgress: (status: string) => Promise<void>,
-): Promise<ProjectAnalysis> {
+): Promise<ProjectAnalysis | { userError: string }> {
 	const { openai, sirene, bodacc, rge } = apis;
 	const { category } = ctx;
 
@@ -27,6 +27,10 @@ export async function generateQuoteAnalysis(
 
 		onProgress("FILE_ANALYSIS");
 		const technicalAnalysis = await extractAndAnalyzeQuote(ctx, openai);
+
+		if (technicalAnalysis?.userError) {
+			return { userError: technicalAnalysis.userError };
+		}
 
 		// ========================================
 		// VÉRIFICATION LÉGALE (SANS APPEL IA)

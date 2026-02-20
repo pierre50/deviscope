@@ -7,7 +7,8 @@ import type OpenAI from "openai";
 import { categoryGuidelines } from "./categoryGuidelines";
 
 interface VisualAnalysisResult {
-	technicalObservations: {
+	userError: string;
+	technicalObservations?: {
 		materials: string[];
 		dimensionsEstimated: {
 			length?: string;
@@ -19,17 +20,17 @@ interface VisualAnalysisResult {
 		currentState: string;
 		defectsVisible: string[];
 		accessConstraints: string[];
-		workComplexity: "simple" | "moyenne" | "complexe"; // ✅ Nouveau
+		workComplexity: "simple" | "moyenne" | "complexe";
 	};
-	environmentalContext: {
+	environmentalContext?: {
 		locationType: string;
 		weatherExposure: string;
 		accessibility: string;
-		proximity: string[]; // ✅ Ex: ["Mitoyenneté", "Réseaux apparents"]
+		proximity: string[];
 	};
 	notVisibleButCritical?: string[];
-	estimatedWorkDuration?: string; // ✅ Ex: "2-3 jours"
-	confidenceVisual: number;
+	estimatedWorkDuration?: string;
+	confidenceVisual?: number;
 }
 
 export async function analyzeVisualContext(
@@ -51,6 +52,12 @@ MÉTHODOLOGIE D'ANALYSE :
 2. 🔍 DÉTAILS : Note chaque défaut, contrainte, particularité
 3. 🎯 COMPLEXITÉ : Évalue honnêtement la difficulté des travaux
 4. ⚠️ LIMITES : Signale ce qui n'est PAS visible mais critique
+
+🚨 VALIDATION PRÉALABLE OBLIGATOIRE :
+Avant toute analyse, évalue si les inputs sont suffisants.
+- Si la description est vide, absurde ou trop courte (< 5 mots utiles) ET qu'il n'y a pas d'images : réponds UNIQUEMENT {"error": "INSUFFICIENT_INPUT", "message": "Description insuffisante pour générer une estimation fiable."}
+- Si les images sont inexploitables (trop floues, hors-sujet) ET la description inutile : même réponse d'erreur.
+- Ne génère JAMAIS d'analyse fictive ou basée sur les exemples du prompt.
 
 RÈGLES STRICTES :
 ✅ Sois précis : "Fissure 2mm sur 40cm" > "Quelques fissures"
@@ -131,24 +138,36 @@ Réponds UNIQUEMENT en JSON au format imposé.`,
 
 	try {
 		const response = await openai.chat.completions.create({
-			model: "gpt-4o", // ✅ Upgraded pour meilleure analyse visuelle
+			model: "gpt-4o",
 			messages: messages as any,
 			response_format: { type: "json_object" },
 			temperature: 0.1,
-			max_tokens: 2000, // ✅ Augmenté pour analyses détaillées
+			max_tokens: 2000,
 		});
 
 		const content = response.choices[0]?.message?.content;
-		if (!content) throw new Error("Analyse visuelle échouée : réponse vide");
+		if (!content) {
+			throw new Error("Analyse visuelle échouée : réponse vide");
+		}
 
-		const parsed = JSON.parse(content);
+		let result: any;
+		try {
+			result = JSON.parse(content);
+		} catch (parseError) {
+			throw new Error(
+				`JSON invalide renvoyé par l'IA : ${parseError instanceof Error ? parseError.message : "erreur inconnue"}`,
+			);
+		}
 
-		// ✅ Validation basique du format
-		if (!parsed.technicalObservations || !parsed.environmentalContext) {
+		if (result.error === "INSUFFICIENT_INPUT") {
+			return { userError: result.message };
+		}
+
+		if (!result.technicalObservations || !result.environmentalContext) {
 			throw new Error("Analyse visuelle : format JSON invalide");
 		}
 
-		return parsed;
+		return result;
 	} catch (error) {
 		console.error("❌ Erreur analyse visuelle:", error);
 		throw new Error(

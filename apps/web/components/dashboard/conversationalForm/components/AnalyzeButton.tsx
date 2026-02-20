@@ -35,14 +35,8 @@ export const ANALYSIS_STEP_LABELS: Record<string, string> = {
 
 export const AnalyzeButton = ({ preventStartAnalyze }: AnalyzeButtonProps) => {
 	const router = useRouter();
-	const {
-		analyzeJob,
-		project,
-		isAnalyzing,
-		files,
-		canCreateAnalysis,
-		resetJobs,
-	} = useProject();
+	const { analyzeJob, isAnalyzing, files, canCreateAnalysis, resetJobs } =
+		useProject();
 	const {
 		currentStep,
 		answers,

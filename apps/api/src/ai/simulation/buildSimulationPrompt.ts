@@ -59,6 +59,12 @@ export function buildSimulationPrompt(
 
 	const basePrompt = `Tu es Expert Consultant Senior pour le secteur "${category}".
 
+   🚨 VALIDATION PRÉALABLE OBLIGATOIRE :
+Avant toute analyse, évalue si les inputs sont suffisants.
+- Si la description est vide, absurde ou trop courte (< 5 mots utiles) ET qu'il n'y a pas d'images : réponds UNIQUEMENT {"error": "INSUFFICIENT_INPUT", "message": "Description insuffisante pour générer une estimation fiable."}
+- Si les images sont inexploitables (trop floues, hors-sujet) ET la description inutile : même réponse d'erreur.
+- Ne génère JAMAIS d'analyse fictive ou basée sur les exemples du prompt.
+
 ${
 	visualAnalysis
 		? `

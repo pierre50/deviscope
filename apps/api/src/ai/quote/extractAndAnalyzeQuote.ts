@@ -5,7 +5,7 @@ import { getCategorySpecificGuidelines } from "./categoryGuidelines";
 
 export async function extractAndAnalyzeQuote(ctx: AIContext, openai: OpenAI) {
 	if (!ctx.files?.length) {
-		throw Error("Fichier requis pour une analyse de devis");
+		return { userError: "Fichier requis pour une analyse de devis" };
 	}
 
 	// Sépare texte et images
@@ -70,35 +70,45 @@ Réponds uniquement en JSON valide.`,
 		throw new Error("OpenAI n'a renvoyé aucun contenu pour le devis");
 	}
 
-	const parsed = JSON.parse(content);
+	let result: any;
+	try {
+		result = JSON.parse(content);
+	} catch (parseError) {
+		throw new Error(
+			`JSON invalide renvoyé par l'IA : ${parseError instanceof Error ? parseError.message : "erreur inconnue"}`,
+		);
+	}
 
-	if (parsed.extraction?.siret) {
-		const siret = parsed.extraction.siret.replace(/\s/g, "").replace("FR", "");
+	if (result.error === "INSUFFICIENT_INPUT") {
+		return { userError: result.message };
+	}
+
+	if (result.extraction?.siret) {
+		const siret = result.extraction.siret.replace(/\s/g, "").replace("FR", "");
 
 		if (siret.length === 13) {
-			parsed.extraction.siret = null;
-			parsed.legalAudit = {
-				...parsed.legalAudit,
+			result.extraction.siret = null;
+			result.legalAudit = {
+				...result.legalAudit,
 				siretValid: false,
 				siretMessage:
 					"⚠️ SIRET incomplet (13 chiffres au lieu de 14) - Impossible à vérifier",
 			};
-		}
-		else if (siret.length !== 14 || !/^\d+$/.test(siret)) {
-			parsed.extraction.siret = null;
-			parsed.legalAudit = {
-				...parsed.legalAudit,
+		} else if (siret.length !== 14 || !/^\d+$/.test(siret)) {
+			result.extraction.siret = null;
+			result.legalAudit = {
+				...result.legalAudit,
 				siretValid: false,
 				siretMessage: "❌ SIRET invalide - Format incorrect",
 			};
 		} else {
-			parsed.extraction.siret = siret;
+			result.extraction.siret = siret;
 		}
 	}
 
 	const categoryControls = getControlsForCategory(ctx.category);
 	const extractedControls = extractCategoryControls(
-		parsed.extraction,
+		result.extraction,
 		ctx.category,
 	);
 	const missingControls = findMissingControls(
@@ -106,14 +116,14 @@ Réponds uniquement en JSON valide.`,
 		extractedControls,
 	);
 
-	parsed.categoryControls = {
+	result.categoryControls = {
 		category: ctx.category,
 		availableControls: categoryControls,
 		detected: extractedControls,
 		missing: missingControls,
 	};
 
-	return parsed;
+	return result;
 }
 
 /**
@@ -128,7 +138,6 @@ function extractCategoryControls(
 
 	const text = JSON.stringify(extraction).toLowerCase();
 
-	// Mots-clés pour chaque contrôle
 	const keywords: Record<string, string[]> = {
 		rge: ["rge", "reconnu garant", "environnement"],
 		assuranceDecennale: [
@@ -194,6 +203,12 @@ export function buildExpertSystemPrompt(
 	return `Tu es un expert technique en analyse de devis pour le secteur "${category}"${postalCode ? ` dans la région ${postalCode}` : ""}.
 
 MISSION : Analyser UNIQUEMENT les aspects techniques et tarifaires du devis.
+
+🚨 VALIDATION PRÉALABLE OBLIGATOIRE :
+Avant toute analyse, évalue si les inputs sont suffisants.
+- Si aucun fichier (PDF/image) n'est fourni ET que la description est vide ou absurde : réponds UNIQUEMENT {"error": "INSUFFICIENT_INPUT", "message": "Merci de fournir un devis (PDF ou photo) pour pouvoir l'analyser."}
+- Si le fichier fourni n'est pas un devis (photo de vacances, document hors-sujet) : réponds UNIQUEMENT {"error": "INSUFFICIENT_INPUT", "message": "Le document fourni ne semble pas être un devis. Merci de fournir un devis valide."}
+- Ne génère JAMAIS d'analyse fictive basée sur les exemples du prompt.
 
 ⚠️ IMPORTANT - PHASE 1 TECHNIQUE SEULEMENT:
 - N'analyse QUE les aspects techniques et tarifaires

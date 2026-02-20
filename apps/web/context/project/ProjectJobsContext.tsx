@@ -58,12 +58,16 @@ export const useProjectJobs = (
 					processedAt: new Date().toISOString(),
 				});
 
-				const { analysis, autoComparison } =
+				const { analysis, autoComparison, userError } =
 					typeof job.result === "string"
 						? JSON.parse(job.result)
 						: job.result || {};
 
-				const result: ProjectJobResult = { analysis, autoComparison };
+				const result: ProjectJobResult = {
+					analysis,
+					autoComparison,
+					userError,
+				};
 
 				setCompletedResult(result);
 

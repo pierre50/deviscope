@@ -45,7 +45,7 @@ export async function enqueueAnalysis(
 	if (!analyzeQueue) throw new Error("Queue not initialized");
 
 	const job = await analyzeQueue.add(data, {
-		attempts: 3,
+		attempts: 2,
 		backoff: { type: "exponential", delay: 2000 },
 		removeOnComplete: false,
 		removeOnFail: false,
@@ -55,44 +55,25 @@ export async function enqueueAnalysis(
 }
 
 export async function getJobStatus(jobId: string): Promise<JobResult> {
-	try {
-		const job = await analyzeQueue.getJob(Number(jobId));
+	const { data: record, error } = await fastifyInstance.supabase
+		.from("project_jobs")
+		.select("*")
+		.eq("job_id", jobId)
+		.single();
 
-		if (job) {
-			const statusKey = job.data.currentStep || "START";
-			return {
-				jobId: job.id.toString(),
-				status: statusKey as any,
-				progress: job.progress(),
-				result: job.returnvalue,
-			};
-		}
-
-		const { data: record, error } = await fastifyInstance.supabase
-			.from("project_jobs")
-			.select("*")
-			.eq("job_id", jobId)
-			.single();
-
-		if (error) {
-			fastifyInstance.log.error({ error }, `Supabase error for job ${jobId}:`);
-			throw new Error(`Job ${jobId} not found: ${error.message}`);
-		}
-
-		if (!record) {
-			throw new Error(`Job ${jobId} not found in database`);
-		}
-
-		return {
-			jobId,
-			progress: record.data.progress,
-			status: record.data.status,
-			result: record.data.result,
-		};
-	} catch (err) {
-		fastifyInstance.log.error({ err }, `getJobStatus error:`);
-		throw err;
+	if (error || !record) {
+		throw new Error(`Job ${jobId} not found`);
 	}
+
+	const job = await analyzeQueue.getJob(Number(jobId));
+
+	return {
+		jobId,
+		status: record.status,
+		progress: record.progress,
+		result: job?.returnvalue ?? record.result ?? null,
+		error: record.error ?? null,
+	};
 }
 
 export async function waitForJob(

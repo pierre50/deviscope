@@ -5,7 +5,7 @@ export const FREE_PLAN = {
 	price: "0",
 	unit: "/toujours",
 	limits: {
-		maxProjects: 5,
+		maxProjects: 25,
 		maxAnalysesPerProject: 10,
 		maxFilesPerAnalysis: 10,
 		canExportPdf: true,

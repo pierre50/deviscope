@@ -16,7 +16,6 @@ export async function generateSimulation(
 		context.history
 			?.map((h) => `Q: ${h.question}\nR: ${h.answer}`)
 			.join("\n\n"),
-		context.postalCode ? `📍 Localisation : ${context.postalCode}` : null,
 	]
 		.filter(Boolean)
 		.join("\n\n");
@@ -29,7 +28,13 @@ export async function generateSimulation(
 			image_url: { url: `data:${f.mimeType};base64,${f.value}` },
 		}));
 
-	// 3️⃣ Analyse visuelle si images présentes
+	if (
+		images.length === 0 &&
+		(!userDescription || userDescription.trim().length < 20)
+	) {
+		return { userError: "pas bon" };
+	}
+
 	let visualAnalysis = null;
 	if (images.length > 0) {
 		await onProgress("FILE_ANALYSIS");
@@ -42,13 +47,11 @@ export async function generateSimulation(
 				userDescription,
 			);
 
-			console.log(
-				"✅ Analyse visuelle réussie - Indice confiance:",
-				visualAnalysis.confidenceVisual,
-			);
+			if (visualAnalysis?.userError) {
+				return { userError: visualAnalysis.userError };
+			}
 		} catch (error) {
 			console.warn("⚠️ Analyse visuelle échouée, continue sans:", error);
-			// On continue quand même, mais le devis sera moins précis
 		}
 	}
 
@@ -168,87 +171,52 @@ ${userDescription || "Aucune description textuelle fournie. Base-toi uniquement 
 Prends le temps de bien vérifier avant de renvoyer le JSON.
   `.trim();
 
-	// 8️⃣ Appel à l'API avec retry en cas d'échec
-	let attempts = 0;
-	const maxAttempts = 2;
-	let lastError: Error | null = null;
+	try {
+		const response = await openai.chat.completions.create({
+			model: "gpt-4o",
+			messages: [
+				{ role: "system", content: systemPrompt },
+				{ role: "user", content: userPrompt },
+			],
+			response_format: { type: "json_object" },
+			temperature: 0.15,
+			max_tokens: 4500,
+		});
 
-	while (attempts < maxAttempts) {
-		try {
-			const response = await openai.chat.completions.create({
-				model: "gpt-4o", // ✅ Modèle plus performant pour calculs
-				messages: [
-					{ role: "system", content: systemPrompt },
-					{ role: "user", content: userPrompt },
-				],
-				response_format: { type: "json_object" },
-				temperature: 0.15, // ✅ Réduit pour plus de cohérence
-				max_tokens: 4500, // ✅ Augmenté pour devis détaillés
-			});
-
-			const content = response.choices[0]?.message?.content;
-			if (!content) {
-				throw new Error("Réponse vide de l'IA");
-			}
-
-			// 9️⃣ Parsing et validation basique
-			let result: any;
-			try {
-				result = JSON.parse(content);
-			} catch (parseError) {
-				throw new Error(
-					`JSON invalide renvoyé par l'IA : ${parseError instanceof Error ? parseError.message : "erreur inconnue"}`,
-				);
-			}
-
-			// Validation structure minimale
-			if (
-				!result.entete ||
-				!result.chiffrage ||
-				!result.chiffrage.detailsGeneraux
-			) {
-				throw new Error(
-					"Structure JSON incomplète (manque entete ou chiffrage)",
-				);
-			}
-
-			// 🔟 Normalisation ET correction automatique
-			const normalized = normalizeSimulationResult(
-				result,
-				visualAnalysis,
-				context,
-			);
-
-			console.log("✅ Simulation générée avec succès");
-			console.log(
-				`   - Nombre de postes : ${normalized.data.chiffrage.detailsGeneraux.length}`,
-			);
-			console.log(
-				`   - Total TTC : ${normalized.data.chiffrage.totalTtcProbable.toFixed(2)} €`,
-			);
-			console.log(
-				`   - Fiabilité : ${(normalized.data.fiabilite.indice * 100).toFixed(0)}%`,
-			);
-
-			return normalized;
-		} catch (error) {
-			attempts++;
-			lastError = error instanceof Error ? error : new Error("Erreur inconnue");
-
-			console.error(
-				`❌ Tentative ${attempts}/${maxAttempts} échouée:`,
-				lastError.message,
-			);
-
-			if (attempts < maxAttempts) {
-				console.log("🔄 Nouvelle tentative...");
-				await new Promise((resolve) => setTimeout(resolve, 1000)); // Attente 1s
-			}
+		const content = response.choices[0]?.message?.content;
+		if (!content) {
+			throw new Error("Réponse vide de l'IA");
 		}
-	}
 
-	// Si on arrive ici, toutes les tentatives ont échoué
-	throw new Error(
-		`Simulation échouée après ${maxAttempts} tentatives : ${lastError?.message || "erreur inconnue"}`,
-	);
+		let result: any;
+		try {
+			result = JSON.parse(content);
+		} catch (parseError) {
+			throw new Error(
+				`JSON invalide renvoyé par l'IA : ${parseError instanceof Error ? parseError.message : "erreur inconnue"}`,
+			);
+		}
+
+		if (result.error === "INSUFFICIENT_INPUT") {
+			return { userError: result.message };
+		}
+
+		if (
+			!result.entete ||
+			!result.chiffrage ||
+			!result.chiffrage.detailsGeneraux
+		) {
+			throw new Error("Structure JSON incomplète (manque entete ou chiffrage)");
+		}
+
+		const normalized = normalizeSimulationResult(
+			result,
+			visualAnalysis,
+			context,
+		);
+
+		return normalized;
+	} catch (error) {
+		throw error instanceof Error ? error : new Error("Erreur inconnue");
+	}
 }

@@ -91,7 +91,9 @@ export const useExpertise = () => {
 		const successMessage: Message = {
 			id: crypto.randomUUID(),
 			role: "bot",
-			content: getAnalyseMessage(result.analysis.type, result.analysis.data),
+			content:
+				result.userError ||
+				getAnalyseMessage(result.analysis.type, result.analysis.data),
 			type: "text",
 			stepId: currentStep,
 			groupId: activeGroupId,
@@ -101,11 +103,12 @@ export const useExpertise = () => {
 			value: "ANALYZE_DONE",
 			messages: newMessages,
 		});
-		toast.success("Expertise terminée !");
 	};
 
 	const handleStartExpertise = async () => {
-		if (!project?.id) return toast.error("Erreur de session");
+		if (!project?.id) {
+			return toast.error("Erreur de session");
+		}
 
 		try {
 			toast.info("Analyse lancée...");
