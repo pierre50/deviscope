@@ -94,8 +94,8 @@ export const useExpertise = () => {
 				getAnalyseMessage(result.analysis.type, result.analysis.data),
 			type: "text",
 			metadata: { 
-				analysisId: result.analysis.id, 
-				type: result.analysis.type
+				analysisId: result.analysis?.id, 
+				type: result.analysis?.type
 			},
 			stepId: currentStep,
 			groupId: activeGroupId,

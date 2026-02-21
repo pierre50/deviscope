@@ -98,9 +98,9 @@ export default function MarketingPage() {
 							variant="p"
 							className="max-w-[500px] text-lg md:text-xl"
 						>
-							Vous avez 3 devis pour votre salle de bain ? On vous dit lequel
-							choisir. Vous avez une idée de projet ? On vous estime le coût
-							avant de demander des devis.
+							Vous avez des devis pour votre rénovation, toiture ou isolation ?
+							On vous dit lequel choisir. Vous avez une idée de travaux ? On
+							vous estime le coût avant de demander des devis.
 						</Typography>
 
 						{/* Trust signals */}

@@ -14,6 +14,7 @@ import {
 	AlertDialogTitle,
 	AlertDialogTrigger,
 } from "@/components/ui/AlertDialog";
+import { Brand } from "@/components/ui/Brand";
 import { Button } from "@/components/ui/Button";
 import { Typography } from "@/components/ui/Typography";
 import { useProject } from "@/context/project/ProjectProvider";
@@ -46,9 +47,7 @@ export function ChatHeader({ projectId }: ChatHeaderProps) {
 		<div className="flex-none w-full bg-white border-b relative">
 			<div className="px-6 py-4 flex justify-between items-center">
 				<div className="flex items-center gap-2 flex-1">
-					<Typography variant="p">
-						{project?.name ? "Projet Actif" : "Simulation IA"}
-					</Typography>
+					<Brand />
 				</div>
 
 				<div className="flex justify-end flex-1">

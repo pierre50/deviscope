@@ -1,0 +1,2 @@
+ALTER TABLE profiles 
+ADD COLUMN analyses_remaining INTEGER NOT NULL DEFAULT 3;

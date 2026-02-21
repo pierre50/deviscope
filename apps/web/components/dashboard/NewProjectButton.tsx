@@ -1,7 +1,6 @@
 "use client";
 
-import { Crown, Loader2, Plus } from "lucide-react";
-import { useState } from "react";
+import { Loader2, Plus } from "lucide-react";
 import { useCreateProject } from "@/components/dashboard/hooks/useCreateProject";
 import { Button } from "@/components/ui/Button";
 import {
@@ -9,9 +8,7 @@ import {
 	SidebarMenuButton,
 	SidebarMenuItem,
 } from "@/components/ui/Sidebar";
-import { useProjects } from "@/context/ProjectsContext";
 import { cn } from "@/lib/utils";
-import { UpgradeModal } from "../pricing/UpgradeModal";
 
 interface NewProjectButtonProps {
 	variant?: "sidebar" | "default";
@@ -23,8 +20,6 @@ export function NewProjectButton({
 	className,
 }: NewProjectButtonProps) {
 	const { createProject, isCreating } = useCreateProject();
-	const { canCreateProject } = useProjects();
-	const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
 
 	const label = isCreating ? "Création..." : "Nouveau Projet";
 
@@ -32,20 +27,14 @@ export function NewProjectButton({
 		<>
 			{isCreating ? (
 				<Loader2 className="h-4 w-4 animate-spin" />
-			) : canCreateProject ? (
-				<Plus className="h-4 w-4" />
 			) : (
-				<Crown className="h-4 w-4 text-primary" />
+				<Plus className="h-4 w-4" />
 			)}
 			<span>{label}</span>
 		</>
 	);
 
 	const handleClick = () => {
-		if (!canCreateProject) {
-			setIsUpgradeModalOpen(true);
-			return;
-		}
 		createProject();
 	};
 
@@ -69,17 +58,11 @@ export function NewProjectButton({
 					onClick={handleClick}
 					disabled={isCreating}
 					className={cn("gap-2 shadow-sm", className)}
-					variant={canCreateProject ? "default" : "secondary"}
+					variant="default"
 				>
 					{content}
 				</Button>
 			)}
-
-			<UpgradeModal
-				isOpen={isUpgradeModalOpen}
-				onClose={() => setIsUpgradeModalOpen(false)}
-				reason="limit_reached"
-			/>
 		</>
 	);
 }

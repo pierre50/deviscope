@@ -1,6 +1,7 @@
 "use client";
 
 import { Download } from "lucide-react";
+import { useUser } from "@/context/UserContext";
 import { usePrint } from "@/hooks/usePrint";
 import { cn } from "@/lib/utils";
 import { Brand } from "./Brand";
@@ -22,6 +23,7 @@ export const PrintLayout = ({
 	showDownloadButton = true,
 	className,
 }: PrintLayoutProps) => {
+	const { plan } = useUser();
 	const { printRef, handlePrint } = usePrint(fileName);
 
 	return (
@@ -49,7 +51,7 @@ export const PrintLayout = ({
 				</div>
 			</div>
 
-			{showDownloadButton && (
+			{showDownloadButton && plan.limits.canExportPdf && (
 				<div className="p-6 pt-0">
 					<Button
 						className="no-print"

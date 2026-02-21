@@ -66,7 +66,7 @@ export async function projectRoutes(fastify: FastifyInstance) {
 			}
 		}
 
-		await guardProjectLimit(request, reply, projectService, profileService);
+		await guardProjectLimit(request, reply, projectService);
 		try {
 			const newProject = await projectService.create({
 				name: projectData.name,
@@ -295,7 +295,7 @@ export async function projectRoutes(fastify: FastifyInstance) {
 	fastify.post<{ Body: { projectId: string } }>(
 		"/migrate-from-session",
 		async (request, reply) => {
-			await guardProjectLimit(request, reply, projectService, profileService);
+			await guardProjectLimit(request, reply, projectService);
 
 			if (!request.user?.id) {
 				return reply.status(401).send({ message: "Non authentifié" });
@@ -449,13 +449,7 @@ export async function projectRoutes(fastify: FastifyInstance) {
 
 				// 3. Vérifier la limite d'analyses (quota du plan)
 				// On passe profileService (ou userService) pour checker le plan Pro/Free
-				await guardAnalysisLimit(
-					request,
-					reply,
-					projectService,
-					profileService,
-					projectId,
-				);
+				await guardAnalysisLimit(request, reply, profileService);
 
 				// 4. Lancer l'analyse via la queue
 				const job = await projectService.analyzeViaQueue(

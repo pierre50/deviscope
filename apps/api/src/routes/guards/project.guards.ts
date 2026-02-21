@@ -141,11 +141,9 @@ export async function guardProjectLimit(
 	request: FastifyRequest,
 	reply: FastifyReply,
 	projectService: any,
-	profileService: any,
 ) {
 	const identifiers = getIdentifiers(request);
 
-	// 1. Gestion des anonymes : Max 1 projet par session
 	if (!identifiers.userId) {
 		const sessionCount = await projectService.countBySession(
 			identifiers.sessionId,
@@ -153,33 +151,8 @@ export async function guardProjectLimit(
 
 		if (sessionCount >= 1) {
 			throw reply.status(403).send({
-				error: "Veuillez créer un compte pour gérer plusieurs projets.",
+				error: "Veuillez créer un compte pour continuer.",
 				code: "AUTH_REQUIRED",
-				limitReached: true,
-			});
-		}
-		return identifiers;
-	}
-
-	// 2. Récupérer le profil pour identifier le plan (Utilisateurs connectés)
-	const profile = await profileService.getByUserId(identifiers.userId);
-	const userPlanId = profile?.planType || "free";
-
-	const planConfig =
-		userPlanId === "pro"
-			? SUBSCRIPTION_PLANS.find((p) => p.id === "pro")
-			: FREE_PLAN;
-
-	const maxProjects = planConfig?.limits.maxProjects ?? 5;
-
-	// 3. Vérification de la limite pour les plans non-illimités
-	if (maxProjects !== -1) {
-		const currentCount = await projectService.countByUserId(identifiers.userId);
-
-		if (currentCount >= maxProjects) {
-			throw reply.status(403).send({
-				error: `Limite de ${maxProjects} projets atteinte.`,
-				code: "LIMIT_REACHED",
 				limitReached: true,
 			});
 		}
@@ -195,40 +168,20 @@ export async function guardProjectLimit(
 export async function guardAnalysisLimit(
 	request: FastifyRequest,
 	reply: FastifyReply,
-	projectService: any,
 	profileService: any,
-	projectId: string,
 ) {
 	const identifiers = getIdentifiers(request);
 
-	// 1. On récupère le plan (si pas d'user, on considère "free" par défaut)
-	let maxAnalyses = FREE_PLAN.limits.maxAnalysesPerProject;
+	if (!identifiers.userId) return identifiers;
 
-	if (identifiers.userId) {
-		const profile = await profileService.getByUserId(identifiers.userId);
-		const userPlanId = profile?.planType || "free";
-		const planConfig =
-			userPlanId === "pro"
-				? SUBSCRIPTION_PLANS.find((p) => p.id === "pro")
-				: FREE_PLAN;
+	const profile = await profileService.getByUserId(identifiers.userId);
 
-		maxAnalyses = planConfig?.limits.maxAnalysesPerProject ?? 10;
-	}
+	// Pro = illimité
+	if (profile?.planType === "pro") return identifiers;
 
-	// 2. Si maxAnalyses est -1, c'est illimité (Plan Pro)
-	if (maxAnalyses === -1) return identifiers;
-
-	// 3. Compter les analyses existantes du projet (hors comparaisons)
-	const currentAnalysisCount = await projectService.countAnalysesByProjectId(
-		projectId,
-		{
-			excludeTypes: ["comparison"],
-		},
-	);
-
-	if (currentAnalysisCount >= maxAnalyses) {
+	if ((profile?.analysesRemaining ?? 0) <= 0) {
 		throw reply.status(403).send({
-			error: `Limite de ${maxAnalyses} analyses par projet atteinte.`,
+			error: "Vous avez atteint votre limite de 3 analyses.",
 			code: "ANALYSIS_LIMIT_REACHED",
 			limitReached: true,
 		});

@@ -51,7 +51,7 @@ const faqCategories = [
 			{
 				id: "file-limits",
 				question: "Combien de fichiers je peux uploader par projet ?",
-				answer: `Plan Gratuit : ${FREE_PLAN.limits.maxProjects} projets max, ${FREE_PLAN.limits.maxAnalysesPerProject} analyses par projet, ${FREE_PLAN.limits.maxFilesPerAnalysis} fichiers par analyse. Plan Pro : Illimité. Chaque fichier est limité à 10 MB.`,
+				answer: `Plan Gratuit : 3 analyses offertes, ${FREE_PLAN.limits.maxFilesPerAnalysis} fichiers par analyse. Plan Pro : Illimité. Chaque fichier est limité à 10 MB.`,
 			},
 			{
 				id: "modify-files",
@@ -63,13 +63,13 @@ const faqCategories = [
 				id: "archived-projects",
 				question: "Qu'est-ce qu'un projet 'archivé' ? Je peux le réactiver ?",
 				answer:
-					"Les projets archivés sont masqués de votre liste principale mais restent accessibles dans l'onglet 'Archivés' du dashboard. Vous pouvez les réactiver à tout moment sans perdre vos données. Important : Les projets archivés comptent dans votre limite gratuite de 3 projets.",
+					"Les projets archivés sont masqués de votre liste principale mais restent accessibles dans l'onglet 'Archivés' du dashboard. Vous pouvez les réactiver à tout moment sans perdre vos données.",
 			},
 			{
 				id: "delete-project",
 				question: "Comment supprimer un projet que je ne veux plus ?",
 				answer:
-					"Vous pouvez archiver un projet pour le masquer de votre liste principale. Les projets archivés restent accessibles dans l'onglet 'Archivés' du dashboard. Pour l'instant, la suppression définitive n'est pas disponible. Si vous avez vraiment besoin de supprimer un projet, contactez-nous directement.",
+					"Vous pouvez archiver un projet pour le masquer de votre liste principale, ou le supprimer définitivement depuis l'onglet 'Archivés'. Attention : la suppression est irréversible et entraîne la perte de tous les fichiers et analyses associés.",
 			},
 		],
 	},
@@ -79,13 +79,13 @@ const faqCategories = [
 		questions: [
 			{
 				id: "free-limit",
-				question: `J'ai atteint mes ${FREE_PLAN.limits.maxProjects} projets gratuits, que faire ?`,
-				answer: `Vous avez deux solutions : passer au plan ${SUBSCRIPTION_PLANS[0]?.title || "Pro"} pour créer des projets illimités, ou archiver les anciens projets que vous n'utilisez plus (ils resteront accessibles dans votre historique).`,
+				question: "J'ai utilisé mes 3 analyses gratuites, que faire ?",
+				answer: `Passez au plan ${SUBSCRIPTION_PLANS[0]?.title || "Pro"} pour des analyses illimitées.`,
 			},
 			{
 				id: "plan-difference",
 				question: "Quelle est la différence entre Plan Gratuit et Pro ?",
-				answer: `Plan Gratuit : ${FREE_PLAN.limits.maxProjects} projets, ${FREE_PLAN.limits.maxAnalysesPerProject} analyses par projet, ${FREE_PLAN.limits.maxFilesPerAnalysis} fichiers par analyse, accès complet aux fonctionnalités. Plan Pro (${SUBSCRIPTION_PLANS[0]?.price}€${SUBSCRIPTION_PLANS[0]?.unit}) : Projets, analyses et fichiers illimités. Aucune limite sur la fonctionnalité IA.`,
+				answer: `Plan Gratuit : 3 analyses offertes, accès complet aux fonctionnalités. Plan Pro (${SUBSCRIPTION_PLANS[0]?.price}€${SUBSCRIPTION_PLANS[0]?.unit}) : Analyses illimitées. Aucune limite sur la fonctionnalité IA.`,
 			},
 			{
 				id: "change-plan",

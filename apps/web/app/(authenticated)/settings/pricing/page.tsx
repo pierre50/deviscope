@@ -19,23 +19,21 @@ import {
 import { IconBox } from "@/components/ui/IconBox";
 import { Progress } from "@/components/ui/Progress";
 import { Typography } from "@/components/ui/Typography";
-import { useProjects } from "@/context/ProjectsContext";
 import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 
 export default function PricingSettings() {
 	const hasShownToast = useRef(false);
 	const { profile, isPro, plan: currentPlan } = useUser();
-	const { activeProjects } = useProjects();
 	const [loadingId, setLoadingId] = useState<string | null>(null);
 
-	const maxProjects = currentPlan.limits.maxProjects;
-	const currentProjectsCount = activeProjects?.length ?? 0;
-
-	const isUnlimited = maxProjects === -1;
-	const percentage = isUnlimited
-		? 100
-		: Math.min((currentProjectsCount / maxProjects) * 100, 100);
+	const analysesRemaining = profile?.analysesRemaining ?? 0;
+	const isUnlimited = isPro;
+	const maxAnalyses = 3;
+	const percentage = Math.min(
+		((maxAnalyses - analysesRemaining) / maxAnalyses) * 100,
+		100,
+	);
 
 	const searchParams = useSearchParams();
 
@@ -100,13 +98,13 @@ export default function PricingSettings() {
 										<InfinityIcon className="h-8 w-8 inline-block" />
 									) : (
 										<Typography variant="h1" color="primary">
-											{currentProjectsCount}
+											{analysesRemaining}
 										</Typography>
 									)}
 									<Typography bold>
 										{isUnlimited
-											? "Projets créés (Illimité)"
-											: `/ ${maxProjects} projets utilisés`}
+											? "Analyses illimitées"
+											: `analyse(s) restante(s) sur ${maxAnalyses}`}
 									</Typography>
 								</div>
 								{!isUnlimited && (
@@ -126,9 +124,9 @@ export default function PricingSettings() {
 				<CardFooter>
 					<Typography variant="xs" color="muted" italic>
 						{isPro ? (
-							<>Vous profitez de toutes les fonctionnalités sans limites.</>
+							<>Vous profitez d'analyses illimitées.</>
 						) : (
-							<>Passez au plan Pro pour créer des projets en illimité.</>
+							<>Passez au plan Pro pour des analyses illimitées.</>
 						)}
 					</Typography>
 				</CardFooter>

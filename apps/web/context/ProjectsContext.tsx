@@ -9,7 +9,7 @@ import {
 	useCallback,
 	useContext,
 	useEffect,
-	useMemo, // ✅ Ajouté
+	useMemo,
 	useState,
 } from "react";
 import { apiClient } from "@/lib/api-client";
@@ -22,7 +22,6 @@ interface ProjectsContextType {
 	setProjects: Dispatch<SetStateAction<ProjectListItem[]>>;
 	loading: boolean;
 	refreshProjects: () => Promise<void>;
-	canCreateProject: boolean;
 }
 
 export const fallbackProjectsContext: ProjectsContextType = {
@@ -32,7 +31,6 @@ export const fallbackProjectsContext: ProjectsContextType = {
 	setProjects: () => {},
 	loading: false,
 	refreshProjects: async () => {},
-	canCreateProject: false,
 };
 
 const ProjectsContext = createContext<ProjectsContextType | undefined>(
@@ -42,7 +40,7 @@ const ProjectsContext = createContext<ProjectsContextType | undefined>(
 export function ProjectsProvider({ children }: { children: ReactNode }) {
 	const [projects, setProjects] = useState<ProjectListItem[]>([]);
 	const [loading, setLoading] = useState(false);
-	const { profile, plan } = useUser();
+	const { profile } = useUser();
 
 	const refreshProjects = useCallback(async () => {
 		setLoading(true);
@@ -66,16 +64,6 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
 		[projects],
 	);
 
-	const canCreateProject = useMemo(() => {
-		if (!profile) {
-			return true;
-		}
-		if (plan.limits.maxProjects === -1) {
-			return true;
-		}
-		return projects.length < plan.limits.maxProjects;
-	}, [projects, plan, profile]);
-
 	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll needs to trigger whenever messages array updates
 	useEffect(() => {
 		refreshProjects();
@@ -85,7 +73,6 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
 		<ProjectsContext.Provider
 			value={{
 				projects,
-				canCreateProject,
 				activeProjects,
 				archivedProjects,
 				setProjects,

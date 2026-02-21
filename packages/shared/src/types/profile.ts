@@ -18,6 +18,7 @@ export interface UserProfile {
 		| "inactive";
 	stripeCustomerId?: string;
 	nextResetDate?: string;
+	analysesRemaining: number;
 }
 
 export type InitialSignupValues = {

@@ -31,7 +31,7 @@ export function ProjectProvider({
 	projectId?: string | null;
 	setProjectId?: React.Dispatch<React.SetStateAction<string | null>>;
 }) {
-	const { plan } = useUser();
+	const { isPro, profile } = useUser();
 	const prevProjectIdRef = useRef<string | null | undefined>(undefined);
 	const [project, setProject] = useState<Project | null>(null);
 	const [loading, setLoading] = useState(true);
@@ -55,16 +55,9 @@ export function ProjectProvider({
 	} = useProjectJobs(setAnalyses, projectId);
 
 	const canCreateAnalysis = useMemo(() => {
-		if (plan.limits.maxAnalysesPerProject === -1) {
-			return true;
-		}
-
-		const relevantAnalysesCount = analyses.filter(
-			(analyse) => analyse.type !== "comparison",
-		).length;
-
-		return relevantAnalysesCount < plan.limits.maxAnalysesPerProject;
-	}, [analyses, plan]);
+		if (isPro) return true;
+		return (profile?.analysesRemaining ?? 0) > 0;
+	}, [isPro, profile?.analysesRemaining]);
 
 	const deleteProject = useCallback(async () => {
 		setIsDeleting(true);

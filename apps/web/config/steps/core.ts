@@ -4,7 +4,7 @@ import { simulationSteps } from "./simulation";
 
 export const coreSteps: Partial<Record<string, StepConfig>> = {
 	START: {
-		question: "Par quoi souhaitez-vous commencer ?",
+		question: "Par où on commence ?",
 		description:
 			"Ce choix définit uniquement la première étape. Vous pourrez ensuite ajouter des devis ou lancer une estimation.",
 		addToTitle: true,
@@ -22,13 +22,13 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 				value: "SIMULATION",
 				label: "Faire une estimation",
 				description:
-					"Obtenir une estimation IA des travaux à partir de photos ou d’informations, avant ou après réception de devis.",
+					"Obtenez une estimation IA de vos travaux à partir de photos ou d'une description.",
 				iconName: "Calculator",
 				colorScheme: "blue",
 				tag: "Estimation",
 			},
 		],
-		nextStep: "CATEGORY_SELECTION",
+		nextStep: "GLOBAL_COLLECT",
 	},
 
 	CATEGORY_SELECTION: {

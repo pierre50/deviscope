@@ -572,6 +572,16 @@ export class ProjectService {
 	) {
 		await this.verifyProjectOwnership(id, userId);
 
+		const { error: errorPricing } = await this.fastify.supabase
+			.from("profiles")
+			.update({
+				analyses_remaining: this.fastify.supabase.rpc("decrement", { x: 1 }),
+			})
+			.eq("id", userId)
+			.gt("analyses_remaining", 0);
+
+		if (errorPricing) throw new Error("Impossible de décrémenter les analyses");
+
 		const job = await enqueueAnalysis({
 			projectId: id,
 			userId,

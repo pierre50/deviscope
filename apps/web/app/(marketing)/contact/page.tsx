@@ -19,8 +19,8 @@ export default function ContactPage() {
 						Une question sur vos devis ?
 					</Typography>
 					<Typography variant="h3" color="slate">
-						Travaux, automobile, jardin ou services pro : je suis là pour vous
-						aider à décrypter vos factures et simulations.
+						Rénovation, isolation, toiture ou salle de bain : je suis là pour
+						vous aider à vérifier et estimer vos devis de travaux.
 					</Typography>
 				</div>
 			</div>
