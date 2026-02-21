@@ -2,7 +2,7 @@ import { createContext, useContext, useState } from "react";
 import { ComparisonDetail } from "@/components/dashboard/ComparisonDetail/ComparisonDetail";
 import { QuoteAnalysisDetail } from "@/components/dashboard/QuoteAnalysisDetail/QuoteAnalysisDetail";
 import { SimulationDetail } from "@/components/dashboard/SimulationDetail/SimulationDetail";
-import { Sheet, SheetContent } from "@/components/ui/Sheet";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/Sheet";
 
 const UIContext = createContext<{
 	openAnalysis: (analysis: any) => void;
@@ -25,6 +25,8 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
 					variant="blank"
 					className="sm:max-w-[800px] overflow-y-auto"
 				>
+					<SheetTitle className="sr-only">Détail de l’analyse</SheetTitle>
+
 					{activeAnalysis?.type === "simulation" && (
 						<SimulationDetail analysis={activeAnalysis} />
 					)}

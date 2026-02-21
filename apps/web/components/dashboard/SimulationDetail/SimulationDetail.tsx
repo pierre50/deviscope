@@ -37,7 +37,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 
 	return (
 		<div className="max-w-6xl mx-auto">
-			<PrintLayout headerRight="Rapport Deviscope" className="space-y-6">
+			<PrintLayout headerRight="Rapport Deviscope">
 				<SimulationDetailHeader data={data} metadata={metadata} />
 				<div className="p-6 space-y-6">
 					<SimulationDetailCost chiffrage={chiffrage} />

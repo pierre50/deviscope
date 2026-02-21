@@ -24,10 +24,12 @@ import {
 } from "@/components/ui/Sheet";
 import { Typography } from "@/components/ui/Typography";
 import { useProject } from "@/context/project/ProjectProvider";
+import { useUI } from "@/context/UIContext";
 
 export default function ProjectPage() {
 	const router = useRouter();
 	const { project, files, analyses } = useProject();
+	const { openAnalysis } = useUI();
 
 	const { lastSimulation, lastComparison, lastQuoteAnalysis } = useMemo(() => {
 		if (!analyses)
@@ -42,14 +44,14 @@ export default function ProjectPage() {
 			.sort(
 				(a, b) =>
 					new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-			)[0]?.data;
+			)[0];
 
 		const comparison = analyses
 			.filter((a) => a.type === "comparison")
 			.sort(
 				(a, b) =>
 					new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-			)[0]?.data;
+			)[0];
 
 		const quoteAnalysis = analyses
 			.filter((a) => a.type === "quote_analysis")
@@ -67,16 +69,16 @@ export default function ProjectPage() {
 	}, [analyses]);
 
 	const displayAmount = useMemo(() => {
-		const topDevisName = lastComparison?.classementFinal?.[0]?.devis;
-		const topDevisData = lastComparison?.analyseParDevis?.find(
+		const topDevisName = lastComparison?.data?.classementFinal?.[0]?.devis;
+		const topDevisData = lastComparison?.data?.analyseParDevis?.find(
 			(d: any) => d.entreprise === topDevisName,
 		);
 
 		const amount =
 			topDevisData?.totalTtc ??
-			lastComparison?.analyseParDevis?.[0]?.totalTtc ??
+			lastComparison?.data?.analyseParDevis?.[0]?.totalTtc ??
 			lastQuoteAnalysis?.data?.rawExtraction?.totalTtc ??
-			lastSimulation?.chiffrage?.totalTtcProbable ??
+			lastSimulation?.data?.chiffrage?.totalTtcProbable ??
 			0;
 
 		return new Intl.NumberFormat("fr-FR", {
@@ -101,21 +103,22 @@ export default function ProjectPage() {
 						iconVariant="primary"
 						icon={Calculator}
 						isClickable
-						onClick={() => router.push(`/projects/${project.id}/expertise`)}
+						onClick={() => openAnalysis(lastComparison || lastSimulation)}
 					>
 						{lastComparison ? "Meilleure Offre" : "Budget Estimé"}
 
 						{lastComparison && (
 							<>
 								<Typography variant="p" bold>
-									{lastComparison.recommandationFinale?.devisRecommande
-										? `L'offre de ${lastComparison.recommandationFinale.devisRecommande.toUpperCase()} est préconisée.`
-										: lastComparison.syntheseExecutive}
+									{lastComparison.data?.recommandationFinale?.devisRecommande
+										? `L'offre de ${lastComparison.data?.recommandationFinale.devisRecommande.toUpperCase()} est préconisée.`
+										: lastComparison.data?.syntheseExecutive}
 								</Typography>
-								{lastComparison.syntheseExecutive &&
-									lastComparison.recommandationFinale?.devisRecommande && (
+								{lastComparison.data?.syntheseExecutive &&
+									lastComparison.data?.recommandationFinale
+										?.devisRecommande && (
 										<Typography italic variant="xs" className="line-clamp-3">
-											"{lastComparison.syntheseExecutive}"
+											"{lastComparison.data?.syntheseExecutive}"
 										</Typography>
 									)}
 							</>
@@ -124,9 +127,9 @@ export default function ProjectPage() {
 						<Typography variant="h2" color="primary">
 							{displayAmount}
 						</Typography>
-						{lastSimulation?.entete?.titreMetier && (
+						{lastSimulation?.data?.entete?.titreMetier && (
 							<Typography variant="xs" color="muted">
-								{lastSimulation?.entete?.titreMetier}
+								{lastSimulation?.data?.entete?.titreMetier}
 							</Typography>
 						)}
 					</Callout>
@@ -138,7 +141,7 @@ export default function ProjectPage() {
 						isClickable
 						icon={Calculator}
 						iconVariant="primary"
-						onClick={() => router.push(`/projects/${project.id}/expertise`)}
+						onClick={() => openAnalysis(lastQuoteAnalysis)}
 					>
 						<div className="flex flex-col gap-2">
 							<div className="flex justify-between">
@@ -200,7 +203,7 @@ export default function ProjectPage() {
 				<Callout icon={CheckCircle2}>
 					<Typography variant="p">Conseil Expert</Typography>
 					<Typography variant="xs" color="muted">
-						{lastSimulation?.conseilsTechniques?.[0] ||
+						{lastSimulation?.data?.conseilsTechniques?.[0] ||
 							"Vérifiez bien la date de validité de l'assurance."}
 					</Typography>
 				</Callout>

@@ -111,19 +111,11 @@ export async function waitForJob(
 export async function cleanupOldJobs(daysOld = 7) {
 	if (!analyzeQueue) throw new Error("Queue not initialized");
 
-	const completed = await analyzeQueue.clean(
-		daysOld * 24 * 60 * 1000,
-		"completed",
-	);
-	const failed = await analyzeQueue.clean(daysOld * 24 * 60 * 1000, "failed");
-
 	await fastifyInstance.supabase
 		.from("project_jobs")
 		.delete()
 		.lt("processed_at", new Date(Date.now() - daysOld * 24 * 60 * 1000))
 		.not("processed_at", "is", null);
-
-	console.log(`✅ Cleaned ${completed.length + failed.length} old jobs`);
 }
 
 export function getQueue(): Bull.Queue<AnalyzeJobData> {

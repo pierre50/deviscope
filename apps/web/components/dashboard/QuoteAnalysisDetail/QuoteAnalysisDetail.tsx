@@ -40,8 +40,8 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
 	}
 
 	return (
-		<div className="max-w-6xl mx-auto space-y-6">
-			<PrintLayout headerRight="Rapport Deviscope" className="space-y-6">
+		<div className="max-w-6xl mx-auto">
+			<PrintLayout headerRight="Rapport Deviscope">
 				<QuoteAnalysisDetailHeader
 					legalAudit={legalAudit}
 					rawExtraction={rawExtraction}

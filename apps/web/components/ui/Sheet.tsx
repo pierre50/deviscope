@@ -73,9 +73,7 @@ const SheetContent = React.forwardRef<
 			<SheetPrimitive.Close
 				className={cn(
 					"absolute right-4 top-4 z-10 rounded-full p-1 cursor-pointer transition-all hover:scale-110 active:scale-95 focus:outline-none disabled:pointer-events-none",
-					variant === "blank"
-						? "bg-black/20 text-white hover:bg-black/40 backdrop-blur-md border border-white/10"
-						: "bg-secondary/50 text-foreground hover:bg-secondary",
+					variant === "blank" && " text-white",
 				)}
 			>
 				<X className="h-4 w-4" strokeWidth={2.5} />{" "}
