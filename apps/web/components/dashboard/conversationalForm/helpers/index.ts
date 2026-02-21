@@ -31,9 +31,9 @@ export function getAnalyseMessage(type: ProjectAnalysisType, data: any) {
 
 			const surfaces =
 				metreEstime?.items
-					?.filter((i) => i.label?.toLowerCase().includes("surface"))
+					?.filter((i: any) => i.label?.toLowerCase().includes("surface"))
 					.map(
-						(i) =>
+						(i: any) =>
 							`* **${i.label} :** ${i.valeur}${i.precision ? ` (${i.precision})` : ""}`,
 					)
 					.join("\n") || "* Surfaces non précisées";
