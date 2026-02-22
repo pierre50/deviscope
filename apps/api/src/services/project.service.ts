@@ -567,15 +567,24 @@ export class ProjectService {
 	) {
 		await this.verifyProjectOwnership(id, userId);
 
-		const { error: errorPricing } = await this.fastify.supabase
-			.from("profiles")
-			.update({
-				analyses_remaining: this.fastify.supabase.rpc("decrement", { x: 1 }),
-			})
-			.eq("id", userId)
-			.gt("analyses_remaining", 0);
+		const { error: errorPricing } = await this.fastify.supabase.rpc(
+			"decrement_analyses",
+			{ user_id: userId },
+		);
 
-		if (errorPricing) throw new Error("Impossible de décrémenter les analyses");
+		if (errorPricing) {
+			throw new Error("Impossible de décrémenter les analyses");
+		}
+
+		const { data: profile, error: profileError } = await this.fastify.supabase
+			.from("profiles")
+			.select("analyses_remaining")
+			.eq("id", userId)
+			.single();
+
+		if (profileError || !profile) {
+			throw new Error("Impossible de récupérer le compteur");
+		}
 
 		const job = await enqueueAnalysis({
 			projectId: id,
@@ -598,10 +607,14 @@ export class ProjectService {
 			.select()
 			.single();
 
-		if (error || !jobRecord)
+		if (error || !jobRecord) {
 			throw new Error("Impossible de créer le job en DB");
+		}
 
-		return mapToCamel<ProjectJob>(jobRecord);
+		return {
+			job: mapToCamel<ProjectJob>(jobRecord),
+			analysesRemaining: profile.analyses_remaining,
+		};
 	}
 
 	async analyze(

@@ -8,11 +8,13 @@ import type {
 import { useEffect, useMemo } from "react";
 import { toast } from "sonner";
 import { useProject } from "@/context/project/ProjectProvider";
+import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 import { useConversationalForm } from "../context/ConversationalFormProvider";
 import { getAnalyseMessage } from "../helpers";
 
 export const useExpertise = () => {
+	const { setProfile } = useUser();
 	const {
 		refreshJobs,
 		project,
@@ -76,13 +78,26 @@ export const useExpertise = () => {
 			`/projects/${project.id}/analyze`,
 			projectPayload,
 		);
-		const newJob: ProjectJob = enqueueResponse.data as ProjectJob;
 
-		if (!newJob?.id) throw new Error("DB Job ID non reçu");
+		const { job, analysesRemaining } = enqueueResponse.data as {
+			job: ProjectJob;
+			analysesRemaining: number;
+		};
+
+		if (!job?.id) throw new Error("DB Job ID non reçu");
+
+		setProfile((prev) => {
+			if (!prev) return prev;
+
+			return {
+				...prev,
+				analysesRemaining,
+			};
+		});
 
 		await refreshJobs();
 
-		return newJob.id;
+		return job.id;
 	};
 
 	const handleCompleteAnalysis = (result: any) => {

@@ -21,16 +21,18 @@ function LoginContent() {
 				<CardHeader>
 					<div className="flex flex-col items-center space-y-2">
 						<Brand />
-						<Typography variant="p">
-							{mode === "signup"
-								? "Créez votre compte expert en quelques secondes"
-								: "Heureux de vous revoir !"}
-						</Typography>
+						{!error && (
+							<Typography variant="p">
+								{mode === "signup"
+									? "Créez votre compte expert en quelques secondes"
+									: "Heureux de vous revoir !"}
+							</Typography>
+						)}
 					</div>
 				</CardHeader>
 				<CardContent>
-					{error && (
-						<div className="mb-6">
+					{error ? (
+						<div>
 							<Typography variant="p">
 								{error === "otp_expired"
 									? "Le lien de vérification a expiré. Demandez un nouveau lien."
@@ -51,9 +53,9 @@ function LoginContent() {
 								</Button>
 							)}
 						</div>
+					) : (
+						<AuthForm defaultMode={mode} />
 					)}
-
-					<AuthForm defaultMode={mode} />
 				</CardContent>
 			</Card>
 		</div>

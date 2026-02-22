@@ -441,27 +441,20 @@ export async function projectRoutes(fastify: FastifyInstance) {
 			const projectId = request.params.id;
 
 			try {
-				// 1. Vérifier que l'utilisateur est connecté
 				const { userId } = guardAuthenticated(request, reply);
 
-				// 2. Vérifier que le projet appartient bien à cet utilisateur
 				await guardProjectOwnership(request, reply, projectService, projectId);
 
-				// 3. Vérifier la limite d'analyses (quota du plan)
-				// On passe profileService (ou userService) pour checker le plan Pro/Free
 				await guardAnalysisLimit(request, reply, profileService);
 
-				// 4. Lancer l'analyse via la queue
-				const job = await projectService.analyzeViaQueue(
+				const result = await projectService.analyzeViaQueue(
 					projectId,
 					userId,
 					request.body,
 				);
 
-				// 202 Accepted : Le traitement a commencé en arrière-plan
-				return reply.status(202).send({ data: job });
+				return reply.status(202).send({ data: result });
 			} catch (error: any) {
-				// Si une erreur a été jetée par un Guard (401, 403, 404), on la renvoie telle quelle
 				if (error.statusCode) {
 					return error;
 				}
