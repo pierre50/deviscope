@@ -243,7 +243,7 @@ export const useChatLogic = ({
 	};
 
 	const handleNext: HandleNextFn = async (nextStep, params = {}) => {
-		const { label, value } = params;
+		const { label, value, name: updatedName } = params;
 		const finalValue = value;
 		const cleanMessages = (params?.messages || messages).filter(
 			(message) => message.type !== "options" && !message.removeAfterUse,
@@ -269,16 +269,7 @@ export const useChatLogic = ({
 
 		const safeGroupId = nextActiveGroupId ?? "default_session";
 
-		let newName: string = name ?? "";
-		if (stepData.addToTitle) {
-			const option = stepData.options?.find((opt) => opt.value === value);
-			const nameValue: string =
-				option?.tag ?? option?.label ?? value?.toString() ?? "";
-			if (nameValue) {
-				newName = !newName ? nameValue : `${newName} ${nameValue}`;
-			}
-			setName(newName);
-		}
+		const newName: string = updatedName ?? name ?? "";
 
 		const userMsg =
 			label && !params.hideInChat

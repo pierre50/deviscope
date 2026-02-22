@@ -9,6 +9,7 @@ import { categoryGuidelines } from "./categoryGuidelines";
 interface VisualAnalysisResult {
 	userError: string;
 	technicalObservations?: {
+		workTypes?: string[];
 		materials: string[];
 		dimensionsEstimated: {
 			length?: string;
@@ -70,6 +71,7 @@ RÈGLES STRICTES :
 FORMAT JSON STRICT (respecte le camelCase) :
 {
   "technicalObservations": {
+  	"workTypes": ["amenagement_interieur", "isolation"]
     "materials": ["Carrelage grès cérame", "Faïence blanche"],
     "dimensionsEstimated": {
       "length": "3.8m ± 0.2m (13 carreaux de 30cm)",

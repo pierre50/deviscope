@@ -19,7 +19,6 @@ export const autoSteps: Partial<Record<string, StepConfig>> = {
 
 	AUTO_MODELE: {
 		question: "Quel véhicule souhaitez-vous faire réparer ?",
-		addToTitle: true,
 		description:
 			"Marque et modèle (ex: Audi A3) ou l'immatriculation pour plus de précision.",
 		inputMode: "text-only",

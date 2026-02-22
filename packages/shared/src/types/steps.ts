@@ -182,7 +182,6 @@ export interface ConditionalStep {
 }
 
 export interface StepConfig {
-	addToTitle?: boolean;
 	placeholder?: string;
 	question?: string;
 	description?: string;

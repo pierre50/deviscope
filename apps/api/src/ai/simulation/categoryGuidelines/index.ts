@@ -4,6 +4,21 @@ export const categoryGuidelines: Record<ProjectCategory, string> = {
 	building: `
 🏗️ ANALYSE VISUELLE BÂTIMENT :
 
+PRIORITÉ 0 - TYPE DE TRAVAUX (DÉTECTION EN PREMIER) :
+Identifie le type avant tout :
+- "renovation_interieure" : rénovation complète, peinture, carrelage, parquet
+- "salle_de_bain" : création ou rénovation salle de bain, douche, WC
+- "cuisine" : création ou rénovation cuisine
+- "extension" : véranda, sas, pergola, agrandissement, construction accolée
+- "toiture" : toiture, charpente, zinguerie, couverture
+- "facade" : ravalement, enduit, traitement fissures
+- "isolation" : combles, murs intérieurs/extérieurs (ITE), plancher bas
+- "menuiserie" : fenêtres, portes, baies vitrées, volets
+- "gros_oeuvre" : démolition, terrassement, fondations, dalle, murs porteurs
+- "amenagement_interieur" : cloisons, placo, faux plafond, redistribution pièces
+- "plomberie" : chauffage, chaudière, plancher chauffant, tuyauteries
+- "electricite" : tableau électrique, mise aux normes, domotique
+
 PRIORITÉ 1 - DIMENSIONS ET SURFACES :
 - Mesure approximative (utilise des indices visuels : carrelage, interrupteurs, portes)
 - Surface totale en m² (±marge d'erreur)

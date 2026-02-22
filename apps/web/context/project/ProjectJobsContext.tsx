@@ -12,6 +12,7 @@ export const useProjectJobs = (
 	projectId?: string | null,
 ) => {
 	const { profile } = useUser();
+
 	const [jobs, setJobs] = useState<ProjectJob[]>([]);
 	const [completedResult, setCompletedResult] =
 		useState<ProjectJobResult | null>(null);
@@ -58,7 +59,7 @@ export const useProjectJobs = (
 					processedAt: new Date().toISOString(),
 				});
 
-				const { analysis, autoComparison, userError } =
+				const { analysis, autoComparison, updatedName, userError } =
 					typeof job.result === "string"
 						? JSON.parse(job.result)
 						: job.result || {};
@@ -67,6 +68,7 @@ export const useProjectJobs = (
 					analysis,
 					autoComparison,
 					userError,
+					updatedName,
 				};
 
 				setCompletedResult(result);

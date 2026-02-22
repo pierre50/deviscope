@@ -2,6 +2,7 @@ import type { ProjectCategory } from "@deviscope/shared";
 
 const genericStructure = `
   "entete": {
+    "titre": "Titre court du projet (max 5 mots, ex: 'Ravalement façade 80m²')",
     "titreMetier": "Titre professionnel (ex: 'Artisan Carreleur Qualifié')",
     "localisationStylisee": "Ville (CP), Région",
     "syntheseProjet": "Phrase courte résumant l'intervention"

@@ -93,9 +93,9 @@ export const useExpertise = () => {
 				result.userError ||
 				getAnalyseMessage(result.analysis.type, result.analysis.data),
 			type: "text",
-			metadata: { 
-				analysisId: result.analysis?.id, 
-				type: result.analysis?.type
+			metadata: {
+				analysisId: result.analysis?.id,
+				type: result.analysis?.type,
 			},
 			stepId: currentStep,
 			groupId: activeGroupId,
@@ -113,6 +113,7 @@ export const useExpertise = () => {
 			handleNext(stepData.nextStep, {
 				value: result.analysis.id,
 				messages: newMessages,
+				name: result.updatedName,
 			});
 		}
 	};

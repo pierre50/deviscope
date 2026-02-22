@@ -3,7 +3,7 @@ import type { FastifyInstance } from "fastify";
 import { ProjectService } from "../project.service";
 import { getQueue } from "./jobQueue";
 
-const USE_FAKE = true;
+const USE_FAKE = false;
 const FAKE_SIMULATION = {
 	id: "0c57480c-5bf7-4c13-a915-cbddf702a8e5",
 	data: {
@@ -205,7 +205,7 @@ const FAKE_SIMULATION = {
 const FAKE_QUOTE_ANALYSIS = {
 	id: "98ffe31a-461c-4b44-925a-243728927b1e",
 	data: {
-		category: "other",
+		category: "building",
 		chiffrage: {
 			detailsGeneraux: [
 				{
@@ -314,7 +314,7 @@ const FAKE_QUOTE_ANALYSIS = {
 		conseilsTechniques: [],
 	},
 	metadata: {
-		domain: "other",
+		domain: "building",
 		location: "Non renseigné",
 		analyzedAt: "2026-01-26T20:05:32.981Z",
 		confidenceIndex: 0.9,

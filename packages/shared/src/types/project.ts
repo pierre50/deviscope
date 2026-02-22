@@ -31,6 +31,7 @@ export type HandleNextFn = (
 		fromOptions?: boolean;
 		messages?: Message[];
 		answers?: ProjectAnswers;
+		name?: string;
 	},
 ) => void;
 
@@ -242,6 +243,7 @@ export type ProjectJobResult = {
 	analysis: ProjectAnalysis;
 	autoComparison?: ComparisonContext;
 	userError: string;
+	updatedName?: string;
 };
 
 export interface AIContext {

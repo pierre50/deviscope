@@ -1,15 +1,12 @@
-// services/ai/helpers/regionHelper.ts
-
 interface RegionTarifs {
   region: string;
-  coefficientTarif: number; // 1.0 = tarif de base, 1.15 = +15%, 0.95 = -5%
+  coefficientTarif: number;
   ville?: string;
 }
 
 export function getRegionFromPostalCode(postalCode: string): RegionTarifs {
   const dept = postalCode.substring(0, 2);
   
-  // Mapping départements → régions avec coefficients
   const regionMapping: Record<string, RegionTarifs> = {
     // Île-de-France (75, 77, 78, 91, 92, 93, 94, 95) - Tarifs élevés
     "75": { region: "Île-de-France (Paris)", coefficientTarif: 1.25 },
@@ -85,7 +82,6 @@ export function getRegionFromPostalCode(postalCode: string): RegionTarifs {
     "976": { region: "Mayotte", coefficientTarif: 1.25 },
   };
   
-  // Cherche département 3 chiffres (DOM-TOM), puis 2 chiffres
   const region = regionMapping[postalCode.substring(0, 3)] || 
                  regionMapping[dept] || 
                  { region: "France métropolitaine", coefficientTarif: 1.0 };
@@ -98,7 +94,6 @@ export function adjustTarif(tarifBase: number, postalCode: string): number {
   return Math.round(tarifBase * coefficientTarif);
 }
 
-// Fonction helper pour formatter une fourchette de tarifs
 export function formatTarifRange(min: number, max: number, postalCode: string): string {
   const { coefficientTarif } = getRegionFromPostalCode(postalCode);
   const minAdjusted = Math.round(min * coefficientTarif);

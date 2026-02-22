@@ -7,7 +7,6 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 		question: "Par où on commence ?",
 		description:
 			"Ce choix définit uniquement la première étape. Vous pourrez ensuite ajouter des devis ou lancer une estimation.",
-		addToTitle: true,
 		options: [
 			{
 				value: "HAS_DOCS",
@@ -35,7 +34,6 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 		question: "Quel est le domaine de votre projet ?",
 		description:
 			"Sélectionnez une catégorie pour obtenir une expertise adaptée.",
-		addToTitle: true,
 		options: [
 			{
 				value: "building",

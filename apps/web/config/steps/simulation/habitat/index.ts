@@ -7,7 +7,6 @@ export const habitatSteps: Record<string, StepConfig> = {
 		question:
 			"S'agit-il d'une réparation précise ou d'une rénovation globale ?",
 		inputMode: "none",
-		addToTitle: true,
 		options: [
 			{
 				label: "🛠 Réparation / Dépannage",

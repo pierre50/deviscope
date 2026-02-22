@@ -52,7 +52,6 @@ export default function SettingsPage() {
 			const updated = await updateProject({
 				name: formData.name.trim(),
 				zipCode: formData.zipCode,
-				isManualName: true,
 			});
 
 			if (updated) {

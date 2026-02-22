@@ -45,7 +45,7 @@ export function SimulationDetailTechnical({
 										<Typography
 											variant="xs"
 											color="muted"
-											className="truncate max-w-[200px]"
+											className="max-w-[200px]"
 										>
 											{row.remarque}
 										</Typography>

@@ -76,7 +76,7 @@ export class ProjectService {
 		const { data, error } = await this.fastify.supabase
 			.from("projects")
 			.insert({
-				category: payload.category || "other",
+				category: payload.category || "building",
 				name: payload.name,
 				zip_code: payload.zipCode,
 				chat_state: payload.chatState,
@@ -108,29 +108,24 @@ export class ProjectService {
 			status?: string;
 		},
 	) {
-		const { name, chatState, isManualName, status, category, zipCode } =
-			payload;
+		const { name, chatState, status, category, zipCode } = payload;
 
 		const { data: currentProject, error: fetchError } =
 			await this.fastify.supabase
 				.from("projects")
-				.select("is_manual_name")
+				.select("id")
 				.eq("id", id)
 				.single();
 
 		if (fetchError || !currentProject) throw new Error("Projet introuvable");
 
 		const updateData: any = {};
-		if (name !== undefined) {
-			if (isManualName === true || !currentProject.is_manual_name) {
-				updateData.name = name;
-			}
-		}
 
 		if (chatState !== undefined) updateData.chat_state = chatState;
 		if (status !== undefined) updateData.status = status;
 		if (category !== undefined) updateData.category = category;
 		if (zipCode !== undefined) updateData.zip_code = zipCode;
+		if (name !== undefined) updateData.name = name;
 
 		if (Object.keys(updateData).length === 0) return null;
 
@@ -622,7 +617,7 @@ export class ProjectService {
 		const project = await this.verifyProjectOwnership(
 			projectId,
 			userId,
-			"id, zip_code",
+			"id, zip_code, name",
 		);
 
 		const { chatState, type, category, onProgress } = context;
@@ -631,7 +626,7 @@ export class ProjectService {
 			throw new Error("Erreur lors de l'analyse la categorie et manquante");
 		}
 
-		onProgress("DATA_FETCH");
+		await onProgress("DATA_FETCH");
 		const history = await this.extractChatHistory(chatState);
 		const files = await this.extractFileContent(
 			chatState.messages,
@@ -692,7 +687,16 @@ export class ProjectService {
 			throw new Error("Erreur lors de l'analyse problème avec l'IA");
 		}
 
-		onProgress("SAVE_ANALYSIS");
+		let updatedName: string | undefined;
+		if (aiResult.data?.entete?.titre && !project.name) {
+			updatedName = aiResult.data.entete.titre;
+			await this.fastify.supabase
+				.from("projects")
+				.update({ name: aiResult.data.entete.titre })
+				.eq("id", projectId);
+		}
+
+		await onProgress("SAVE_ANALYSIS");
 		const { data: analysis, error: analysisError } = await this.fastify.supabase
 			.from("project_analyses")
 			.insert({
@@ -732,13 +736,13 @@ export class ProjectService {
 			);
 
 			try {
-				onProgress?.("Comparaison des analyses");
+				await onProgress?.("Comparaison des analyses");
 				const autoComparison = await this.aiService.generateComparison({
 					category,
 					...comparisonContext,
 				});
 
-				onProgress("SAVE_COMPARISON");
+				await onProgress("SAVE_COMPARISON");
 				const { data: newAnalysisComparison, error: analysisError } =
 					await this.fastify.supabase
 						.from("project_analyses")
@@ -776,6 +780,7 @@ export class ProjectService {
 			autoComparison: analysisComparison
 				? mapToCamel<ProjectAnalysis>(analysisComparison)
 				: null,
+			updatedName,
 		};
 	}
 
@@ -834,11 +839,11 @@ export class ProjectService {
 					step: stepId as string,
 					question: botMsg.content,
 					answer: userMsgs
-						.map(
-							(m) =>
-								m.content ||
-								(m.fileData ? `[Fichier: ${m.fileData.name}]` : ""),
-						)
+						.map((m) => {
+							if (m.fileData) return "";
+							return m.content || "";
+						})
+						.filter(Boolean)
 						.join(" / "),
 				};
 			})

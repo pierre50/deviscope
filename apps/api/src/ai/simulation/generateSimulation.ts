@@ -3,6 +3,7 @@ import type OpenAI from "openai";
 import { normalizeSimulationResult } from "../formatters/normalizeSimulationResult";
 import { analyzeVisualContext } from "./analyzeVisualContext";
 import { buildSimulationPrompt } from "./buildSimulationPrompt";
+import { detectWorkTypeFromText } from "./getWorkTypes";
 
 export async function generateSimulation(
 	context: AIContext,
@@ -74,8 +75,17 @@ export async function generateSimulation(
 					.join("\n---\n")
 			: "";
 
+	const visualWorkTypes =
+		visualAnalysis?.technicalObservations?.workTypes ?? [];
+	const textWorkTypes = detectWorkTypeFromText(userDescription);
+	const workTypes = [...new Set([...visualWorkTypes, ...textWorkTypes])];
+
 	// 6️⃣ Construction du prompt système enrichi
-	const systemPrompt = buildSimulationPrompt(context, visualAnalysis);
+	const systemPrompt = buildSimulationPrompt(
+		context,
+		workTypes,
+		visualAnalysis,
+	);
 
 	// 7️⃣ Construction du message utilisateur contextualisé
 	const userPrompt = `
@@ -197,10 +207,6 @@ Prends le temps de bien vérifier avant de renvoyer le JSON.
 			);
 		}
 
-		if (result.error === "INSUFFICIENT_INPUT") {
-			return { userError: result.message };
-		}
-
 		if (
 			!result.entete ||
 			!result.chiffrage ||
@@ -212,6 +218,7 @@ Prends le temps de bien vérifier avant de renvoyer le JSON.
 		const normalized = normalizeSimulationResult(
 			result,
 			visualAnalysis,
+			workTypes,
 			context,
 		);
 

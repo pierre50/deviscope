@@ -1,5 +1,80 @@
 import type { AIContext } from "@deviscope/shared";
 
+const checklistParWorkType: Record<string, { terme: string; label: string }[]> =
+	{
+		menuiserie: [
+			{ terme: "dépose", label: "Dépose / démolition" },
+			{ terme: "finition", label: "Finitions / rebouchage" },
+		],
+		salle_de_bain: [
+			{ terme: "dépose", label: "Dépose / démolition" },
+			{ terme: "évacuation", label: "Évacuation déchets" },
+			{ terme: "étanchéité", label: "Étanchéité (SEL/SPEC)" },
+			{ terme: "plomberie", label: "Plomberie" },
+			{ terme: "électric", label: "Électricité" },
+			{ terme: "finition", label: "Finitions" },
+		],
+		cuisine: [
+			{ terme: "dépose", label: "Dépose ancienne cuisine" },
+			{ terme: "plomberie", label: "Plomberie" },
+			{ terme: "électric", label: "Électricité" },
+			{ terme: "finition", label: "Finitions" },
+		],
+		extension: [
+			{ terme: "fondation", label: "Fondations / dalle" },
+			{ terme: "étanchéité", label: "Étanchéité raccordement façade" },
+			{ terme: "couverture", label: "Couverture / toiture" },
+			{ terme: "finition", label: "Finitions intérieures" },
+		],
+		toiture: [
+			{ terme: "échafaudage", label: "Échafaudage" },
+			{ terme: "dépose", label: "Dépose ancienne couverture" },
+			{ terme: "zinguerie", label: "Zinguerie / gouttières" },
+			{ terme: "évacuation", label: "Évacuation déchets" },
+		],
+		facade: [
+			{ terme: "échafaudage", label: "Échafaudage" },
+			{ terme: "nettoyage", label: "Nettoyage haute pression" },
+			{ terme: "finition", label: "Finitions" },
+		],
+		isolation: [
+			{ terme: "pare-vapeur", label: "Pare-vapeur" },
+			{ terme: "finition", label: "Finitions" },
+		],
+		amenagement_interieur: [
+			{ terme: "charpente", label: "Vérification charpente" },
+			{ terme: "isolation", label: "Isolation thermique" },
+			{ terme: "pare-vapeur", label: "Pare-vapeur" },
+			{ terme: "électric", label: "Électricité" },
+			{ terme: "finition", label: "Finitions" },
+		],
+		gros_oeuvre: [
+			{ terme: "terrassement", label: "Terrassement" },
+			{ terme: "fondation", label: "Fondations" },
+			{ terme: "évacuation", label: "Évacuation déchets" },
+		],
+		plomberie: [
+			{ terme: "dépose", label: "Dépose installation existante" },
+			{ terme: "test", label: "Tests étanchéité" },
+		],
+		electricite: [
+			{ terme: "tableau", label: "Tableau électrique" },
+			{ terme: "test", label: "Tests et mise en service" },
+		],
+		renovation_interieure: [
+			{ terme: "dépose", label: "Dépose / démolition" },
+			{ terme: "évacuation", label: "Évacuation déchets" },
+			{ terme: "finition", label: "Finitions" },
+			{ terme: "nettoyage", label: "Nettoyage chantier" },
+		],
+	};
+
+const checklistDefaut = [
+	{ terme: "dépose", label: "Dépose / démolition" },
+	{ terme: "évacuation", label: "Évacuation déchets" },
+	{ terme: "finition", label: "Finitions" },
+];
+
 function parseAmount(value: string | number): number {
 	if (typeof value === "number") return value;
 	if (!value) return 0;
@@ -20,6 +95,7 @@ function formatAmount(value: number): string {
 export function normalizeSimulationResult(
 	result: any,
 	visualAnalysis: any,
+	workTypes: string[],
 	context: AIContext,
 ) {
 	const chiffrage = result.chiffrage || {};
@@ -97,17 +173,10 @@ export function normalizeSimulationResult(
 	const postesManquantsPotentiels: string[] = [];
 	if (context.category === "building") {
 		const postes = detailsGeneraux.map((d: any) => d.item.toLowerCase());
-
-		const checklistBatiment = [
-			{ terme: "dépose", label: "Dépose / démolition" },
-			{ terme: "évacuation", label: "Évacuation déchets" },
-			{ terme: "étanchéité", label: "Étanchéité (SEL/SPEC)" },
-			{ terme: "plomberie", label: "Plomberie" },
-			{ terme: "électric", label: "Électricité" },
-			{ terme: "finition", label: "Finitions" },
-		];
-
-		for (const check of checklistBatiment) {
+		const primaryWorkType = workTypes?.[0];
+		const checklist =
+			checklistParWorkType[primaryWorkType ?? ""] ?? checklistDefaut;
+		for (const check of checklist) {
 			if (!postes.some((p: any) => p.includes(check.terme))) {
 				postesManquantsPotentiels.push(check.label);
 			}
@@ -135,6 +204,7 @@ export function normalizeSimulationResult(
 
 	return {
 		data: {
+			workTypes,
 			entete: result.entete,
 			expertiseVisuelle:
 				result.expertiseVisuelle ||
