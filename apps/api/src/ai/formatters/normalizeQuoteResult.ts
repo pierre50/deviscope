@@ -97,7 +97,6 @@ export interface QuoteAnalysisResult {
 		domain: ProjectCategory;
 		location: string;
 		analyzedAt: string;
-		confidenceIndex: number;
 	};
 }
 
@@ -108,7 +107,6 @@ export function normalizeQuoteResult(
 ): QuoteAnalysisResult {
 	const { category, postalCode } = context;
 	const now = new Date().toISOString();
-	const confidenceIndex = calculateConfidence(finalAnalysis, companyInfo);
 
 	return {
 		// 1️⃣ DONNÉES BRUTES
@@ -189,7 +187,6 @@ export function normalizeQuoteResult(
 			domain: category,
 			location: postalCode || "Non renseigné",
 			analyzedAt: now,
-			confidenceIndex,
 		},
 	};
 }

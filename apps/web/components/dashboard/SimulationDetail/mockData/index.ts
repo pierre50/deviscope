@@ -134,7 +134,6 @@ export const SIMULATION_1_BATHROOM_RENOVATION: SimulationAnalysis = {
 		domain: "building",
 		location: "50320",
 		analyzedAt: "2026-02-17T10:30:00Z",
-		confidenceIndex: 0.65,
 	},
 };
 
@@ -250,7 +249,6 @@ export const SIMULATION_2_INSULATION_ATTIC: SimulationAnalysis = {
 		domain: "building",
 		location: "75010",
 		analyzedAt: "2026-02-17T11:15:00Z",
-		confidenceIndex: 0.82,
 	},
 };
 
@@ -366,7 +364,6 @@ export const SIMULATION_3_WINDOW_REPLACEMENT: SimulationAnalysis = {
 		domain: "building",
 		location: "13013",
 		analyzedAt: "2026-02-17T12:00:00Z",
-		confidenceIndex: 0.78,
 	},
 };
 

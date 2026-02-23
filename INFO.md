@@ -1,99 +1,71 @@
-# DEVISCOPE - Résumé Complet du Projet
+# 🏗️ DEVISCOPE - Fiche Identité Projet
 
-## PRODUIT
-Deviscope est une **plateforme IA de vérification et estimation de devis travaux** pour les propriétaires en France. Spécialisée **Bâtiment uniquement** en phase de validation.
+## 💎 PRODUIT
+Deviscope est une **plateforme IA de vérification et d'estimation de devis travaux** destinée aux propriétaires en France. L'outil est strictement spécialisé dans le secteur du **Bâtiment**.
 
-### Deux modes principaux :
+### 1. Analyse de Devis (Audit)
+* **Upload** : PDF ou Image de devis existants.
+* **Intelligence** : Extraction OCR + Analyse technique par IA.
+* **Vérification Légale (APIs)** : 
+    * SIRET (Existence légale).
+    * BODACC (Santé financière / Procédures).
+    * RGE (Certifications énergétiques via DataGouv).
+    * Assurance décennale & TVA.
+* **Comparaison** : Multi-devis automatique (jusqu'à 3) gratuite et non décomptée du quota.
 
-**1. ANALYSE DE DEVIS**
-- L'utilisateur upload un devis (PDF/image)
-- OCR + extraction automatique des données
-- Vérification légale via APIs officielles :
-  - SIREN/SIRET validation
-  - BODACC (procédures judiciaires)
-  - RGE certification (via datagouv)
-  - TVA validation
-  - Assurance décennale
-- Analyse technique du devis
-- Comparaison multi-devis (jusqu'à 3, gratuite et automatique)
-- Export PDF
+### 2. Estimation de Projet (Simulation)
+* **Input** : Description textuelle + Photos du chantier (OCR intelligent sur images).
+* **Moteur de calcul hybride** : 
+    * L'IA identifie les postes techniques et définit la **Gamme** (`bas`, `moyen`, `haut`).
+    * Le code (`normalize`) applique les coefficients régionaux et les multiplicateurs de gamme.
+* **Précision Métier (Hardcoded Rules)** :
+    * **Loi des parois** : Surface peinture calculée sur `Surface Sol × 3`.
+    * **Logique de Gamme** : Coeffs dynamiques (0.9 à 1.35) appliqués sur la Main d'œuvre et les Fournitures.
+    * **Garde-fou Paris** : Seuil de sécurité à 1 300 € HT / m² pour le standing Haussmannien.
 
-**2. ESTIMATION DE PROJET**
-- L'utilisateur upload photo(s) + description textuelle
-- OCR intelligent sur les images
-- IA génère estimation complète :
-  - Prix TTC probable (avec fourchettes min/max)
-  - Décomposition des postes
-  - Scénarios de risque (aléas)
-  - Métrés estimatifs
-  - Score de fiabilité
-- Basée sur zipcode (coefficients régionaux dynamiques)
+---
 
-### Données de vérification
-- Coefficients régionaux par département (75, 77... 974)
-- APIs SIREN/BODACC/RGE en temps réel
-- Catégorie active : **Bâtiment uniquement** (Auto, Jardin, IT supprimés du scope)
+## 🛠️ STACK TECHNIQUE
+* **Frontend** : React / Next.js (TypeScript).
+* **UI** : Tailwind CSS + Composants Custom.
+* **Backend** : Fastify + Supabase (DB & Auth).
+* **IA** : Modèles génératifs avec prompts structurés pour extraction JSON.
+* **Calculs** : Logique métier exécutée côté client pour garantir des totaux mathématiques exacts (Zéro hallucination de calcul par l'IA).
 
-## STACK TECHNIQUE
-- Frontend : React/Next.js (TypeScript)
-- UI : Tailwind CSS + composants custom
-- Prompts IA : 2 gros prompts pour génération (analyse + estimation)
-- Authentification : AuthModal (signup obligatoire pour voir résultats)
-- Exportation : PDF
-- Backend : Fastify + Supabase
+---
 
-## PRICING
-**FREE PLAN :**
-- 3 analyses offertes (analyse ou estimation, comparaison gratuite et non comptée)
-- Toutes fonctionnalités incluses
-- Export PDF
+## 📊 LOGIQUE MÉTIER & PRIX
+### Coefficients Régionaux
+* Basés sur le Code Postal (ex: Paris 75 = ×1.76).
+* Taux horaires ajustés dynamiquement selon la zone géographique (DataHelper).
 
-**PRO PLAN :**
-- 29€/mois
-- Analyses illimitées
-- Support prioritaire
+### Crédibilité "Expert"
+* **Arrondis intelligents** : Les taux horaires sont arrondis à la tranche de **5 €** la plus proche (ex: 130 €, 135 €) via `Math.round(valeur / 5) * 5`.
+* **TVA Intelligente** : 5.5% (énergétique), 10% (rénovation standard), 20% (neuf/agrandissement).
 
-### Logique du compteur
-- `analyses_remaining` stocké sur la table `profiles` (Supabase)
-- Décrémenté à chaque analyse/estimation lancée (hors comparaison)
-- Plan Pro = colonne ignorée, illimité
-- Pas de concept de "limite par projet", limite globale par utilisateur
+---
 
-## UX/FLOW
-1. Utilisateur arrive sur landing
-2. Voit hero + chat conversationnel
-3. Chat affiche "Par où on commence ?" avec 2 options :
-   - "Analyser des devis" → vérifier les prix, repérer les oublis et comparer les offres
-   - "Faire une estimation" → obtenir une estimation IA à partir de photos ou d'une description
-4. Remplit ses infos via chat (location via zipcode)
-5. Upload devis/photos
-6. Appuie sur "Analyser" → Modal signup obligatoire
-7. Après signup → Redirect dashboard avec son projet
-8. Voit analyse/estimation complète
-9. Peut exporter en PDF
-10. Peut supprimer un projet définitivement ou l'archiver
+## 💰 MODÈLE ÉCONOMIQUE (PRICING)
+| Plan | Prix | Services |
+| :--- | :--- | :--- |
+| **FREE** | 0 € | 3 analyses offertes (Analyse ou Estimation) |
+| **PRO** | 29 € / mois | Analyses & Estimations illimitées + Support prioritaire |
 
-## LANDING
-- **Hero** : "Analysez vos devis / ou estimez vos travaux" + Chat conversationnel
-- **Chat header** : Logo Deviscope à gauche + bouton "Recommencer" à droite
-- **Paragraph hero** : exemples bâtiment explicites (rénovation, toiture, isolation)
-- **Features** : 3 cartes (Audit de fiabilité, Estimation, Comparaison)
-- **How it works** : 3 sections 50/50
-- **Pricing** : Gratuit vs Pro côte à côte
-- **CTA final** : "Prêt à tester ?"
+* **Compteur** : `analyses_remaining` stocké dans la table `profiles` (Supabase). Décrémenté à chaque nouvelle simulation.
 
-## ÉTAT DU PROJET
-- ✅ Produit terminé et fonctionnel
-- ✅ Landing en ligne
-- ❌ 0 clients pour l'instant
-- ❌ 0 pub lancée
-- 🎯 Cible : Propriétaires en France (B2C)
-- 🧪 Phase : Validation/test utilisateurs
-- 🎯 Acquisition prévue : démarchage groupes communautaires (travaux, rénovation)
+---
 
-## NOTES IMPORTANTES
-- Seul le Bâtiment est actif, les autres catégories sont retirées du wording
-- La comparaison est automatique si > 1 devis uploadé, gratuite et non comptée
-- `analyses_remaining` est la source de vérité pour les limites (pas de COUNT dynamique)
-- La suppression de projet est disponible (définitive, depuis l'onglet Archivés)
-- La landing utilise les vrais composants de l'app (pas des screenshots)
+## 🎨 UX & FLOW UTILISATEUR
+1. **Landing** : Chat conversationnel "Par où on commence ?".
+2. **Collecte** : Code postal + Type de travaux + Photos/Devis.
+3. **Signup Wall** : Inscription obligatoire (`AuthModal`) pour générer le résultat.
+4. **Dashboard** : Visualisation du projet, des risques (scénarios d'aléas) et conseils d'expert.
+5. **Export** : Génération de rapport PDF professionnel.
+
+---
+
+## 📈 ÉTAT & STRATÉGIE
+* **Phase** : Validation / Test utilisateurs (MVP 100% fonctionnel).
+* **Cible** : Propriétaires particuliers (B2C) en phase de signature de devis ou de chiffrage.
+* **Acquisition** : Démarchage organique sur les groupes communautaires (rénovation, immobilier).
+* **KPI Prioritaire** : Rétention utilisateur et passage au plan PRO.

@@ -1,155 +1,149 @@
-import type { AIContext } from "@deviscope/shared";
-
-const checklistParWorkType: Record<string, { terme: string; label: string }[]> =
-	{
-		menuiserie: [
-			{ terme: "dépose", label: "Dépose / démolition" },
-			{ terme: "finition", label: "Finitions / rebouchage" },
-		],
-		salle_de_bain: [
-			{ terme: "dépose", label: "Dépose / démolition" },
-			{ terme: "évacuation", label: "Évacuation déchets" },
-			{ terme: "étanchéité", label: "Étanchéité (SEL/SPEC)" },
-			{ terme: "plomberie", label: "Plomberie" },
-			{ terme: "électric", label: "Électricité" },
-			{ terme: "finition", label: "Finitions" },
-		],
-		cuisine: [
-			{ terme: "dépose", label: "Dépose ancienne cuisine" },
-			{ terme: "plomberie", label: "Plomberie" },
-			{ terme: "électric", label: "Électricité" },
-			{ terme: "finition", label: "Finitions" },
-		],
-		extension: [
-			{ terme: "fondation", label: "Fondations / dalle" },
-			{ terme: "étanchéité", label: "Étanchéité raccordement façade" },
-			{ terme: "couverture", label: "Couverture / toiture" },
-			{ terme: "finition", label: "Finitions intérieures" },
-		],
-		toiture: [
-			{ terme: "échafaudage", label: "Échafaudage" },
-			{ terme: "dépose", label: "Dépose ancienne couverture" },
-			{ terme: "zinguerie", label: "Zinguerie / gouttières" },
-			{ terme: "évacuation", label: "Évacuation déchets" },
-		],
-		facade: [
-			{ terme: "échafaudage", label: "Échafaudage" },
-			{ terme: "nettoyage", label: "Nettoyage haute pression" },
-			{ terme: "finition", label: "Finitions" },
-		],
-		isolation: [
-			{ terme: "pare-vapeur", label: "Pare-vapeur" },
-			{ terme: "finition", label: "Finitions" },
-		],
-		amenagement_interieur: [
-			{ terme: "charpente", label: "Vérification charpente" },
-			{ terme: "isolation", label: "Isolation thermique" },
-			{ terme: "pare-vapeur", label: "Pare-vapeur" },
-			{ terme: "électric", label: "Électricité" },
-			{ terme: "finition", label: "Finitions" },
-		],
-		gros_oeuvre: [
-			{ terme: "terrassement", label: "Terrassement" },
-			{ terme: "fondation", label: "Fondations" },
-			{ terme: "évacuation", label: "Évacuation déchets" },
-		],
-		plomberie: [
-			{ terme: "dépose", label: "Dépose installation existante" },
-			{ terme: "test", label: "Tests étanchéité" },
-		],
-		electricite: [
-			{ terme: "tableau", label: "Tableau électrique" },
-			{ terme: "test", label: "Tests et mise en service" },
-		],
-		renovation_interieure: [
-			{ terme: "dépose", label: "Dépose / démolition" },
-			{ terme: "évacuation", label: "Évacuation déchets" },
-			{ terme: "finition", label: "Finitions" },
-			{ terme: "nettoyage", label: "Nettoyage chantier" },
-		],
-	};
-
-const checklistDefaut = [
-	{ terme: "dépose", label: "Dépose / démolition" },
-	{ terme: "évacuation", label: "Évacuation déchets" },
-	{ terme: "finition", label: "Finitions" },
-];
+import type { AIContext, AideFinanciere } from "@deviscope/shared";
+import { workTypePricing } from "../simulation/getWorkTypes";
+import { aidesParWorkType } from "../simulation/workTypePricing";
 
 function parseAmount(value: string | number): number {
 	if (typeof value === "number") return value;
 	if (!value) return 0;
-
 	const cleaned = value.toString().replace(/[€\s]/g, "").replace(/,/g, ".");
-
 	const parsed = parseFloat(cleaned);
 	return Number.isNaN(parsed) ? 0 : parsed;
-}
-
-function formatAmount(value: number): string {
-	return new Intl.NumberFormat("fr-FR", {
-		style: "currency",
-		currency: "EUR",
-	}).format(value);
 }
 
 export function normalizeSimulationResult(
 	result: any,
 	visualAnalysis: any,
 	workTypes: string[],
+	fullPrompt: { system: string; user: string },
 	context: AIContext,
 ) {
 	const chiffrage = result.chiffrage || {};
+	const primaryWorkType = workTypes?.[0];
+	const pricing = primaryWorkType
+		? workTypePricing?.[primaryWorkType]
+		: undefined;
 
-	const detailsGeneraux = (chiffrage.detailsGeneraux || []).map((d: any) => ({
-		item: d.item || d.poste || "Poste non défini",
-		quantite: d.quantite || "N/A",
-		remarque: d.remarque || "",
-		totalHt: d.totalHt || "0 €",
-		fournitures: d.fournitures || "0 €",
-		tauxHoraire: d.tauxHoraire || "N/A",
-		tempsEstime: d.tempsEstime || "N/A",
-		estimationPaliers: d.estimationPaliers || d.totalHt || "Non chiffré",
-	}));
+	const repartition = result.repartition || [];
+	const hasRepartition =
+		repartition.length > 0 && repartition.some((r: any) => r.pourcentage > 0);
 
-	const totalHtCalcule = detailsGeneraux.reduce((sum: number, item: any) => {
+	// ─────────────────────────────────────────────
+	// 1. Normalisation des détails — calcul côté code
+	// ─────────────────────────────────────────────
+	const detailsGeneraux = (chiffrage.detailsGeneraux || []).map((d: any) => {
+		const h = parseAmount(d.tempsEstime);
+		const taux = parseAmount(d.tauxHoraire);
+		const matos = parseAmount(d.fournitures);
+
+		const gammes = { bas: 0.9, moyen: 1.0, haut: 1.35 } as const;
+		const coefGamme = gammes[d.gamme as keyof typeof gammes] ?? gammes.moyen;
+
+		const hAjuste = Math.round(h * coefGamme);
+
+		const tauxBrut = taux * coefGamme;
+		const tauxAjuste = Math.round(tauxBrut / 5) * 5;
+
+		const matosAjuste = Math.round(matos * coefGamme);
+
+		const totalLigneCalcule = hAjuste * tauxAjuste + matosAjuste;
+
+		return {
+			item: d.item || d.poste || "Poste non défini",
+			quantite: d.quantite || "N/A",
+			remarque: d.remarque || "",
+			totalHt: totalLigneCalcule,
+			fournitures: matosAjuste,
+			tauxHoraire: tauxAjuste,
+			tempsEstime: hAjuste,
+			estimationPaliers: d.estimationPaliers || totalLigneCalcule,
+			gamme: d.gamme || "moyen",
+		};
+	});
+
+	// ─────────────────────────────────────────────
+	// 2. Totaux HT
+	// ─────────────────────────────────────────────
+	let totalHtCalcule = detailsGeneraux.reduce((sum: number, item: any) => {
 		return sum + parseAmount(item.totalHt);
 	}, 0);
 
-	const tauxTva = context.category === "building" ? 0.055 : 0.2;
+	// ─────────────────────────────────────────────
+	// 3. TVA — priorité au workType, fallback category
+	// ─────────────────────────────────────────────
+	const tauxFinal =
+		pricing?.tva || (context.category === "building" ? 0.1 : 0.2);
 
-	const tvaOriginale = parseAmount(chiffrage.tva);
-	const tauxTvaDetecte =
-		totalHtCalcule > 0 ? tvaOriginale / totalHtCalcule : tauxTva;
+	let tvaCalculee = totalHtCalcule * tauxFinal;
+	let totalTtcCalcule = totalHtCalcule + tvaCalculee;
 
-	const tauxFinal = [0.055, 0.1, 0.2].includes(
-		Math.round(tauxTvaDetecte * 1000) / 1000,
-	)
-		? tauxTvaDetecte
-		: tauxTva;
+	// ─────────────────────────────────────────────
+	// 4. Correction plancher de prix
+	// Utilise uniquement les workTypes actifs (répartition > 10%)
+	// pour éviter les faux positifs des workTypes détectés mais absents du devis
+	// ─────────────────────────────────────────────
+	const surfaceTotale =
+		result.metreEstime?.surface ??
+		visualAnalysis?.technicalObservations?.dimensionsEstimated?.surface;
 
-	const tvaCalculee = totalHtCalcule * tauxFinal;
-	const totalTtcCalcule = totalHtCalcule + tvaCalculee;
+	let correctionPricingApplied = false;
 
-	let fourchetteEstimation = chiffrage.fourchetteEstimation || {
-		min: 0,
-		max: 0,
-	};
+	const workTypesForPlancher = hasRepartition
+		? workTypes.filter((wt) => {
+				const p = repartition.find((r: any) => r.type === wt)?.pourcentage || 0;
+				return p > 10;
+			})
+		: workTypes;
 
-	const minFourni = parseAmount(fourchetteEstimation.min);
-	const maxFourni = parseAmount(fourchetteEstimation.max);
+	const budgetPlancherTtc = workTypesForPlancher.reduce((max, wt) => {
+		const p = workTypePricing[wt];
+		if (!p) return max;
+		let currentMin = 0;
+		if (surfaceTotale && p.prixM2) {
+			currentMin = surfaceTotale * p.prixM2.min;
+		} else {
+			currentMin = p.budgetTypique?.min || 0;
+		}
+		return Math.max(max, currentMin);
+	}, 0);
+
+	const ratioCorrection =
+		budgetPlancherTtc > 0 ? totalTtcCalcule / budgetPlancherTtc : 1;
 
 	if (
-		minFourni === 0 ||
-		maxFourni === 0 ||
-		minFourni > totalTtcCalcule ||
-		maxFourni < totalTtcCalcule
+		totalTtcCalcule < budgetPlancherTtc &&
+		ratioCorrection > 0.4 &&
+		ratioCorrection < 1
 	) {
-		fourchetteEstimation = {
-			min: Math.round(totalTtcCalcule * 0.85),
-			max: Math.round(totalTtcCalcule * 1.15),
-		};
+		totalTtcCalcule = budgetPlancherTtc;
+		totalHtCalcule = totalTtcCalcule / (1 + tauxFinal);
+		tvaCalculee = totalTtcCalcule - totalHtCalcule;
+		correctionPricingApplied = true;
 	}
 
+	// ─────────────────────────────────────────────
+	// 5. Fourchette selon niveau de risque IA
+	// ─────────────────────────────────────────────
+	const niveauRisque = result.fiabiliteDevis?.niveauRisque || "INCERTAIN";
+
+	const configRisque = {
+		STABLE: { min: 0.9, max: 1.1 },
+		INCERTAIN: { min: 0.85, max: 1.2 },
+		RISQUÉ: { min: 0.8, max: 1.4 },
+	};
+
+	const marge =
+		configRisque[niveauRisque as keyof typeof configRisque] ||
+		configRisque["INCERTAIN"];
+
+	const fourchetteEstimation = {
+		min: Math.round(totalTtcCalcule * marge.min),
+		max: Math.round(totalTtcCalcule * marge.max),
+		remarque: `Niveau de risque : ${niveauRisque.toLowerCase()}.`,
+	};
+
+	// ─────────────────────────────────────────────
+	// 6. Écarts pour logs
+	// ─────────────────────────────────────────────
 	const ecartHt = Math.abs(
 		totalHtCalcule - parseAmount(chiffrage.totalHtProbable),
 	);
@@ -157,55 +151,86 @@ export function normalizeSimulationResult(
 		totalTtcCalcule - parseAmount(chiffrage.totalTtcProbable),
 	);
 
-	if (ecartHt > 10 || ecartTtc > 10) {
-		console.warn("⚠️ Corrections appliquées sur les totaux :");
-		console.warn(
-			`  - HT IA: ${chiffrage.totalHtProbable} → Recalculé: ${formatAmount(totalHtCalcule)}`,
-		);
-		console.warn(
-			`  - TVA IA: ${chiffrage.tva} → Recalculée: ${formatAmount(tvaCalculee)} (taux ${(tauxFinal * 100).toFixed(1)}%)`,
-		);
-		console.warn(
-			`  - TTC IA: ${chiffrage.totalTtcProbable} → Recalculé: ${formatAmount(totalTtcCalcule)}`,
-		);
+	if (ecartHt > 100) {
+		console.warn("⚠️ Écart HT significatif :", {
+			htIA: chiffrage.totalHtProbable,
+			htRecalcule: totalHtCalcule,
+		});
 	}
 
-	const postesManquantsPotentiels: string[] = [];
-	if (context.category === "building") {
-		const postes = detailsGeneraux.map((d: any) => d.item.toLowerCase());
-		const primaryWorkType = workTypes?.[0];
-		const checklist =
-			checklistParWorkType[primaryWorkType ?? ""] ?? checklistDefaut;
-		for (const check of checklist) {
-			if (!postes.some((p: any) => p.includes(check.terme))) {
-				postesManquantsPotentiels.push(check.label);
-			}
-		}
-	}
+	// ─────────────────────────────────────────────
+	// 7. Aides financières — filtrées par répartition
+	// ─────────────────────────────────────────────
+	const aidesFinancieres: AideFinanciere[] = (
+		hasRepartition
+			? workTypes.filter((wt) => {
+					const poids =
+						repartition.find((r: any) => r.type === wt)?.pourcentage || 0;
+					return poids > 20;
+				})
+			: workTypes
+	)
+		.flatMap((wt) => aidesParWorkType[wt] ?? [])
+		.filter(
+			(aide, index, self) =>
+				self.findIndex((a) => a.nom === aide.nom) === index,
+		);
 
-	let indice = result.fiabiliteDevis?.indice || 0.5;
+	// ─────────────────────────────────────────────
+	// 8. Indice de fiabilité — hybride IA + malus code
+	//
+	// L'IA évalue la qualité contextuelle (description, complexité, risques)
+	// Le code sanctionne uniquement les anomalies techniques objectives et mesurables
+	// Pas de malus sur postesManquants (trop de faux positifs)
+	// ─────────────────────────────────────────────
+	let indice = result.fiabiliteDevis?.indice ?? 0.75;
 	const facteursLimitants = [
 		...(result.fiabiliteDevis?.facteursLimitants || []),
 	];
 
-	if (ecartHt > 50) {
-		indice = Math.max(0.3, indice - 0.15);
+	// Malus : aucune fourniture chiffrée
+	const totalFournitures = detailsGeneraux.reduce(
+		(sum: number, d: any) => sum + d.fournitures,
+		0,
+	);
+	const ratioFournitures =
+		totalHtCalcule > 0 ? totalFournitures / totalHtCalcule : 0;
+
+	if (ratioFournitures === 0 && totalHtCalcule > 0) {
+		indice = Math.max(0.35, indice - 0.2);
+		facteursLimitants.push("Fournitures non chiffrées");
+	}
+
+	// Malus : prix initial sous le plancher de marché
+	if (correctionPricingApplied) {
+		indice = Math.max(0.35, indice - 0.1);
 		facteursLimitants.push(
-			"Calculs corrigés automatiquement (écart significatif)",
+			"Prix initial sous le seuil minimum du marché (corrigé automatiquement)",
 		);
 	}
 
-	if (postesManquantsPotentiels.length > 0) {
-		indice = Math.max(0.4, indice - 0.1);
-		facteursLimitants.push(
-			`Postes potentiellement manquants : ${postesManquantsPotentiels.join(", ")}`,
-		);
+	// Malus : aucun scénario de découverte
+	if (!result.scenariosDecouverte?.length) {
+		indice = Math.max(0.35, indice - 0.05);
+		facteursLimitants.push("Aucun scénario de découverte renseigné");
 	}
 
+	// Bonus : analyse visuelle disponible
+	if (visualAnalysis) {
+		indice = Math.min(0.98, indice + 0.05);
+	}
+
+	const indiceFinal = Math.min(0.98, Math.max(0.1, indice));
+
+	// ─────────────────────────────────────────────
+	// 9. Retour normalisé
+	// ─────────────────────────────────────────────
 	return {
 		data: {
 			workTypes,
+			repartition,
 			entete: result.entete,
+			aidesFinancieres,
 			expertiseVisuelle:
 				result.expertiseVisuelle ||
 				visualAnalysis?.technicalObservations?.currentState ||
@@ -213,44 +238,24 @@ export function normalizeSimulationResult(
 			conseilsTechniques: result.conseilsTechniques || [],
 			scenariosDecouverte: result.scenariosDecouverte || [],
 			metreEstime: result.metreEstime || null,
-
 			chiffrage: {
-				totalHtProbable: totalHtCalcule,
-				tva: tvaCalculee,
-				totalTtcProbable: totalTtcCalcule,
+				totalHtProbable: Math.round(totalHtCalcule * 100) / 100,
+				tva: Math.round(tvaCalculee * 100) / 100,
+				totalTtcProbable: Math.round(totalTtcCalcule),
 				tauxTva: tauxFinal,
-				fourchetteEstimation: {
-					min: fourchetteEstimation.min,
-					max: fourchetteEstimation.max,
-				},
+				fourchetteEstimation,
 				detailsGeneraux,
 			},
-
 			fiabilite: {
-				indice,
+				indice: indiceFinal,
 				facteursLimitants,
-				postesManquantsPotentiels,
 			},
 		},
 		metadata: {
-			domain: context.category,
-			location: context.postalCode || "Non renseigné",
-			analyzedAt: new Date().toISOString(),
-			confidenceIndex: indice,
-			correctionApplied: ecartHt > 10 || ecartTtc > 10,
-		},
-		rawAnalysis: {
-			visualAnalysis,
-			fullSimulation: result,
-			correctionDetails:
-				ecartHt > 10
-					? {
-							htOriginal: chiffrage.totalHtProbable,
-							htRecalcule: totalHtCalcule,
-							tvaOriginale: chiffrage.tva,
-							tvaRecalculee: tvaCalculee,
-						}
-					: null,
+			generatedAt: new Date().toISOString(),
+			fullPrompt,
+			visualAnalysisUsed: !!visualAnalysis,
+			version: "2.0",
 		},
 	};
 }

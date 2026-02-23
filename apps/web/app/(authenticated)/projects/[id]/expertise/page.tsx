@@ -11,23 +11,13 @@ import {
 	MapPin,
 	TrendingUp,
 } from "lucide-react";
-import { ComparisonDetail } from "@/components/dashboard/ComparisonDetail/ComparisonDetail";
 import { DocumentGrid } from "@/components/dashboard/DocumentGrid";
-import { QuoteAnalysisDetail } from "@/components/dashboard/QuoteAnalysisDetail/QuoteAnalysisDetail";
-import { SimulationDetail } from "@/components/dashboard/SimulationDetail/SimulationDetail";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
 import { Card, CardContent } from "@/components/ui/Card";
 import { ConfidenceBadge } from "@/components/ui/ConfidenceBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
-import {
-	Sheet,
-	SheetContent,
-	SheetHeader,
-	SheetTitle,
-	SheetTrigger,
-} from "@/components/ui/Sheet";
 import { Typography } from "@/components/ui/Typography";
 import { useProject } from "@/context/project/ProjectProvider";
 import { useUI } from "@/context/UIContext";
@@ -50,7 +40,9 @@ export default function ExpertisePage() {
 	const comparison = analyses.find((a) => a.type === "comparison");
 	const photos = files?.filter((f) => f.type.startsWith("image/")) || [];
 
-	const confidence = simulation?.metadata?.confidenceIndex || 0;
+	const confidence = Math.round(
+		(simulation?.data?.fiabilite?.indice ?? 0) * 100,
+	);
 
 	return (
 		<div className="max-w-7xl mx-auto space-y-8">
@@ -64,7 +56,6 @@ export default function ExpertisePage() {
 								<div className="flex items-center gap-2 mb-2">
 									<Badge variant="glass">
 										{simulation.data?.entete?.titreMetier ||
-											simulation.metadata?.domain ||
 											"Analyse Technique"}
 									</Badge>
 
@@ -82,7 +73,6 @@ export default function ExpertisePage() {
 								>
 									<MapPin className="h-3 w-3" />{" "}
 									{simulation.data?.entete?.localisationStylisee ||
-										simulation.metadata?.location ||
 										"Localisation non précisée"}
 								</Typography>
 							</div>
@@ -283,9 +273,7 @@ export default function ExpertisePage() {
 									>
 										<div className="space-y-1">
 											<Typography bold>
-												{extraction?.entreprise ||
-													qa.metadata?.fileName ||
-													"Analyse Devis"}
+												{extraction?.entreprise || "Analyse Devis"}
 											</Typography>
 
 											<div className="flex items-center gap-3">

@@ -78,6 +78,7 @@ export async function generateSimulation(
 	const visualWorkTypes =
 		visualAnalysis?.technicalObservations?.workTypes ?? [];
 	const textWorkTypes = detectWorkTypeFromText(userDescription);
+
 	const workTypes = [...new Set([...visualWorkTypes, ...textWorkTypes])];
 
 	// 6️⃣ Construction du prompt système enrichi
@@ -100,15 +101,14 @@ ${JSON.stringify(visualAnalysis, null, 2)}
 ⚠️ IMPORTANT : 
 - Utilise ces données techniques comme base de ton chiffrage
 - Les dimensions sont estimées (±10-15% d'erreur possible)
-- La complexité détectée doit influencer tes tarifs horaires
-- Liste dans "notVisibleButCritical" doit apparaître dans scenariosDecouverte
+- La complexité détectée doit influencer tes temps de pose
+- Liste dans "notVisibleButCritical" doit apparaître impérativement dans "scenariosDecouverte"
 
 `
 		: `
 ⚠️ PAS D'ANALYSE VISUELLE DISPONIBLE
 → Travaille uniquement avec la description textuelle ci-dessous
 → Sois plus prudent sur les quantités (fourchettes larges)
-→ Augmente les facteurs limitants dans fiabiliteDevis
 `
 }
 
@@ -119,12 +119,6 @@ ${
 📊 HISTORIQUE D'ANALYSES PRÉCÉDENTES
 ═══════════════════════════════════════════════════════════════
 ${pastAnalysesText}
-
-💡 Utilise cet historique pour :
-- Détecter des évolutions (ex: aggravation d'une fissure)
-- Capitaliser sur des infos validées précédemment
-- Maintenir la cohérence si c'est le même projet
-
 `
 		: ""
 }
@@ -144,42 +138,29 @@ ${textFromFiles}
 ═══════════════════════════════════════════════════════════════
 💬 DEMANDE UTILISATEUR
 ═══════════════════════════════════════════════════════════════
-${userDescription || "Aucune description textuelle fournie. Base-toi uniquement sur l'analyse visuelle."}
+${userDescription || "Aucune description textuelle fournie."}
 
 ═══════════════════════════════════════════════════════════════
-🎯 INSTRUCTIONS FINALES
+🎯 MISSION : EXPERT MÉTREUR & CONSEILLER
 ═══════════════════════════════════════════════════════════════
 
-1. Produis un chiffrage RÉALISTE par paliers :
-   - totalHtProbable = scénario le plus probable
-   - fourchetteEstimation.min = scénario optimiste (-15%)
-   - fourchetteEstimation.max = scénario pessimiste (+15% + aléas)
+1. DÉCOMPOSITION TECHNIQUE (ZÉRO CALCUL IA) :
+   - Fournis impérativement pour CHAQUE ligne : "tempsEstime", "tauxHoraire", "fournitures".
+   - ⚠️ METS LES TOTAUX HT À 0 (le système s'en occupe).
 
-2. VÉRIFIE TES CALCULS ligne par ligne avant envoi :
-   ✓ Chaque totalHt = (temps × taux) + fournitures
-   ✓ Somme des totalHt = totalHtProbable
-   ✓ TVA correctement appliquée (5.5% ou 20%)
-   ✓ TTC = HT + TVA (au centime près)
+2. ANALYSE & RISQUES (OBLIGATOIRE) :
+   - "expertiseVisuelle" : Rédige une analyse technique de l'état actuel et des contraintes (2-3 phrases).
+   - "scenariosDecouverte" : Liste 3 risques concrets (ex: support instable, humidité cachée). 
+     Chaque scénario doit avoir un "risque", une "action", un "impact" et une "probabilite".
+   - "conseilsTechniques" : Liste 3 à 5 conseils d'expert actionnables (DTU, matériaux, entretien).
 
-3. Sois EXHAUSTIF sur les postes :
-   - Ne manque aucune étape du chantier
-   - Inclus les "petits" postes (finitions, nettoyage)
-   - Anticipe les découvertes probables
-
-4. Adapte les TARIFS selon la complexité détectée :
-   - Simple : taux bas de fourchette
-   - Moyenne : taux médian
-   - Complexe : taux haut + majoration
-
-5. Fournis des CONSEILS TECHNIQUES actionnables :
-   - Conformité règlementaire
-   - Meilleures pratiques métier
-   - Pièges à éviter
-   - Timing optimal
-
-⚠️ SI UN SEUL CALCUL EST FAUX, LE DEVIS ENTIER EST INUTILISABLE.
-Prends le temps de bien vérifier avant de renvoyer le JSON.
+⚠️ RÈGLE D'OR : Ne laisse AUCUN de ces champs vide. Ton expertise textuelle est aussi importante que tes chiffres.
   `.trim();
+
+	const fullPromptCapture = {
+		system: systemPrompt,
+		user: userPrompt,
+	};
 
 	try {
 		const response = await openai.chat.completions.create({
@@ -189,8 +170,8 @@ Prends le temps de bien vérifier avant de renvoyer le JSON.
 				{ role: "user", content: userPrompt },
 			],
 			response_format: { type: "json_object" },
-			temperature: 0.15,
-			max_tokens: 4500,
+			temperature: 0.05,
+			max_tokens: 3000,
 		});
 
 		const content = response.choices[0]?.message?.content;
@@ -219,6 +200,7 @@ Prends le temps de bien vérifier avant de renvoyer le JSON.
 			result,
 			visualAnalysis,
 			workTypes,
+			fullPromptCapture,
 			context,
 		);
 

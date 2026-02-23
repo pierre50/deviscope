@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils";
 
 interface ConfidenceBadgeProps {
-	confidence: number; // entre 0 et 1
+	confidence: number;
 	className?: string;
 }
 
@@ -12,9 +12,8 @@ export function ConfidenceBadge({
 	confidence,
 	className,
 }: ConfidenceBadgeProps) {
-	// Logique de niveau
-	const isHigh = confidence >= 0.8;
-	const isMedium = confidence >= 0.5;
+	const isHigh = confidence >= 80;
+	const isMedium = confidence >= 50;
 
 	const label = isHigh
 		? "Haute Précision"
@@ -22,7 +21,6 @@ export function ConfidenceBadge({
 			? "Indicatif"
 			: "Exploratoire";
 
-	// On choisit la couleur du point
 	const dotColor = isHigh
 		? "bg-success"
 		: isMedium
@@ -39,7 +37,7 @@ export function ConfidenceBadge({
 		>
 			<div className={cn("h-1.5 w-1.5 rounded-full animate-pulse", dotColor)} />
 			<span className="text-white">
-				{label} ({(confidence * 100).toFixed(0)}%)
+				{label} ({confidence}%)
 			</span>
 		</Badge>
 	);

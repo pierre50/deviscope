@@ -226,7 +226,7 @@ export function preGenerateComparisonData(quotes: ProjectAnalysis[]) {
 			});
 		}
 
-		if (!legal?.isRge && q.metadata?.domain === "building") {
+		if (!legal?.isRge) {
 			alertesCritiques.push({
 				type: "conformite",
 				gravite: "moyenne",

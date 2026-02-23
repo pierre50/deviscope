@@ -44,7 +44,7 @@ export function getAnalyseMessage(type: ProjectAnalysisType, data: any) {
 
 			const fiabilitePct =
 				typeof fiabilite?.indice === "number"
-					? Math.round(fiabilite.indice * 100)
+					? Math.round((fiabilite.indice ?? 0) * 100)
 					: null;
 
 			return `### 🏠 Analyse terminée : **${metier}**

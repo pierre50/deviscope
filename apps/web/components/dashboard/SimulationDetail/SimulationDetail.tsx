@@ -7,6 +7,7 @@ import { PrintLayout } from "@/components/ui/PrintLayout";
 import { Typography } from "@/components/ui/Typography";
 import { AnalysisDocuments } from "../AnalysisDocuments";
 import { SimulationDetailAdvice } from "./components/SimulationDetailAdvice";
+import { SimulationDetailAides } from "./components/SimulationDetailAides";
 import { SimulationDetailCost } from "./components/SimulationDetailCost";
 import { SimulationDetailFooter } from "./components/SimulationDetailFooter";
 import { SimulationDetailHeader } from "./components/SimulationDetailHeader";
@@ -23,6 +24,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 	const scenariosDecouverte = data?.scenariosDecouverte ?? [];
 	const metreEstime = data?.metreEstime ?? {};
 	const reliability = data?.fiabilite;
+	const aidesFinancieres = data?.aidesFinancieres;
 
 	const details = chiffrage.detailsGeneraux ?? [];
 
@@ -78,6 +80,9 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 						<SimulationDetailMetrics metrics={metreEstime} />
 					</div>
 
+					{!!aidesFinancieres?.length && (
+						<SimulationDetailAides aidesFinancieres={aidesFinancieres} />
+					)}
 					<SimulationDetailFooter reliability={reliability} />
 				</div>
 			</PrintLayout>

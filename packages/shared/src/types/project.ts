@@ -280,3 +280,11 @@ export interface SireneCompany {
 	isClosed: boolean;
 	creationDate: string;
 }
+
+export type AideFinanciere = {
+	nom: string;
+	montantMin: number;
+	montantMax: number;
+	condition: string;
+	source: string;
+};

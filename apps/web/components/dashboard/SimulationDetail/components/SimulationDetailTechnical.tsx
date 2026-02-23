@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/Badge";
 import { Typography } from "@/components/ui/Typography";
 import { Table } from "../../../ui/Table";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
@@ -8,6 +9,17 @@ import type { SimulationItem } from "../SimulationDetail.types";
 interface SimulationDetailTechnicalProps {
 	details: SimulationItem[];
 }
+
+// Helper pour le formatage monétaire propre
+const formatEuro = (amount: number | string) => {
+	const val = typeof amount === "string" ? parseFloat(amount) : amount;
+	if (!val || isNaN(val)) return "—";
+	return new Intl.NumberFormat("fr-FR", {
+		style: "currency",
+		currency: "EUR",
+		maximumFractionDigits: 0,
+	}).format(val);
+};
 
 export function SimulationDetailTechnical({
 	details,
@@ -33,21 +45,21 @@ export function SimulationDetailTechnical({
 						label: "Désignation / Quantité",
 						align: "left",
 						render: (item, row) => (
-							<div className="space-y-1">
-								<Typography variant="xs" bold>
+							<div className="space-y-1 py-1">
+								<Typography variant="xs" bold className="leading-tight">
 									{item || "—"}
 								</Typography>
-								<div className="flex items-center gap-2">
-									<span className="bg-muted/50 px-1.5 py-0.5 rounded-[var(--radius)] text-[10px] italic">
+								<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+									<Badge variant="primaryGlass">
 										Qté: {row.quantite || "—"}
-									</span>
+									</Badge>
 									{row.remarque && (
 										<Typography
 											variant="xs"
 											color="muted"
-											className="max-w-[200px]"
+											className="max-w-[250px]"
 										>
-											{row.remarque}
+											• {row.remarque}
 										</Typography>
 									)}
 								</div>
@@ -60,17 +72,12 @@ export function SimulationDetailTechnical({
 						align: "center",
 						render: (temps, row) => (
 							<div className="flex flex-col items-center">
-								<Typography variant="xs" bold className="uppercase">
-									{temps || "—"}
+								<Typography variant="xs" bold>
+									{temps ? `${temps}h` : "—"}
 								</Typography>
 								{row.tauxHoraire && (
-									<Typography
-										variant="xs"
-										color="muted"
-										italic
-										className="font-mono"
-									>
-										{row.tauxHoraire}
+									<Typography variant="xs" color="muted">
+										à {row.tauxHoraire}€/h
 									</Typography>
 								)}
 							</div>
@@ -81,9 +88,7 @@ export function SimulationDetailTechnical({
 						label: "Fournitures",
 						align: "right",
 						render: (val) => (
-							<Typography variant="xs" bold>
-								{val || "—"}
-							</Typography>
+							<Typography variant="xs">{formatEuro(val)}</Typography>
 						),
 					},
 					{
@@ -91,8 +96,8 @@ export function SimulationDetailTechnical({
 						label: "Total HT",
 						align: "right",
 						render: (val) => (
-							<Typography variant="p" bold color="primary">
-								{val || "—"}
+							<Typography variant="xs" bold color="primary">
+								{formatEuro(val)}
 							</Typography>
 						),
 					},

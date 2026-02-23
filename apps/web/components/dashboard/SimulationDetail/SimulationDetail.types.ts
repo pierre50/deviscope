@@ -1,3 +1,5 @@
+import type { AideFinanciere } from "@deviscope/shared";
+
 export interface SimulationProps {
 	analysis?: SimulationAnalysis;
 }
@@ -18,6 +20,7 @@ export interface SimulationData {
 	metreEstime?: EstimatedMeasurements;
 	chiffrage?: FinancialSimulation;
 	fiabilite?: ReliabilityInfo;
+	aidesFinancieres?: AideFinanciere[];
 }
 
 // --- Sous-sections ---
@@ -80,5 +83,4 @@ export interface SimulationMetadata {
 	domain?: string;
 	location?: string;
 	analyzedAt?: string;
-	confidenceIndex?: number;
 }

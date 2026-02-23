@@ -4,7 +4,6 @@ import type {
 	ProjectCategory,
 } from "@deviscope/shared";
 import type OpenAI from "openai";
-import { categoryGuidelines } from "./categoryGuidelines";
 
 interface VisualAnalysisResult {
 	userError: string;
@@ -45,8 +44,6 @@ export async function analyzeVisualContext(
 		content: `Tu es un expert en analyse visuelle technique pour le secteur "${category}".
 
 MISSION : Extraire TOUTES les données techniques observables pour faciliter un chiffrage précis.
-
-${categoryGuidelines[category]}
 
 MÉTHODOLOGIE D'ANALYSE :
 1. 📏 DIMENSIONS : Utilise les indices visuels (carrelage, portes, prises) pour estimer
