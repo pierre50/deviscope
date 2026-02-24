@@ -18,7 +18,6 @@ interface AnalyzeButtonProps {
 }
 
 export const ANALYSIS_STEP_LABELS: Record<string, string> = {
-	TECHNICAL_ANALYSIS: "Analyse technique et tarifaire...",
 	SIRET_CHECK: "Vérification du SIRET et de l'entreprise...",
 	BODACC_CHECK: "Vérification de la santé légale (BODACC)...",
 	FINAL_VERDICT: "Génération du score final et verdict...",
@@ -29,6 +28,7 @@ export const ANALYSIS_STEP_LABELS: Record<string, string> = {
 	DATA_FETCH: "Récupération des données d'expertise...",
 	SAVE_ANALYSIS: "Finalisation du rapport...",
 	SAVE_COMPARISON: "Sauvegarde de la comparaison...",
+	PROJECT_ANALYSIS: "Analyse des données fournis...",
 	ERROR: "Une erreur est survenue lors de l'analyse.",
 };
 

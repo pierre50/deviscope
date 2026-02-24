@@ -1486,6 +1486,114 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 		verification:
 			"Peinture seule (murs + plafond 2 couches) : 18-40€/m². Maison complète (100m² de murs) : minimum 3000€ TTC. En dessous c'est une seule couche ou peinture discount.",
 	},
+	// ─────────────────────────────────────────────
+	// CHEMINÉE / INSERT / POÊLE
+	// TVA 10% rénovation standard
+	// ─────────────────────────────────────────────
+	cheminee: {
+		label: "Cheminée / Insert / Poêle",
+		tva: 0.1,
+		tvaRaison: "Rénovation logement > 2 ans",
+		budgetTypique: {
+			min: 1500,
+			max: 12000,
+			description:
+				"Vitre insert : 200-400€. Pose insert complet : 3-6k€. Poêle à granulés : 5-12k€",
+		},
+		tauxHoraire: [
+			{ min: 55, max: 72, metier: "Fumiste / Installateur" },
+			{ min: 45, max: 60, metier: "Maçon (habillage)" },
+		],
+		postesObligatoires: [
+			"Vérification et ramonage conduit (obligatoire avant pose)",
+			"Fourniture et pose équipement (insert, poêle, vitre...)",
+			"Raccordement conduit de fumée (tubage si nécessaire)",
+			"Test étanchéité et mise en service",
+		],
+		postesOptionnels: [
+			"Tubage inox flexible (150-250€/ml posé)",
+			"Habillage maçonné ou bois",
+			"Thermostat / régulation",
+			"Trappe de visite",
+		],
+		prixUnitaires: [
+			{
+				label: "Vitre céramique insert (fournie posée)",
+				min: 150,
+				max: 400,
+				unite: "€/unité",
+			},
+			{
+				label: "Joint d'étanchéité porte insert",
+				min: 30,
+				max: 80,
+				unite: "€/unité",
+			},
+			{
+				label: "Insert bois classique posé",
+				min: 2500,
+				max: 5000,
+				unite: "€ tout compris",
+			},
+			{
+				label: "Insert bois haut rendement posé",
+				min: 4000,
+				max: 8000,
+				unite: "€ tout compris",
+			},
+			{
+				label: "Poêle à granulés posé",
+				min: 4500,
+				max: 12000,
+				unite: "€ tout compris",
+			},
+			{ label: "Tubage inox flexible posé", min: 150, max: 250, unite: "€/ml" },
+			{ label: "Ramonage conduit", min: 80, max: 150, unite: "€/unité" },
+		],
+		verification:
+			"Remplacement vitre seule : 150-400€ TTC posée. Insert complet : minimum 2500€ TTC. Toujours vérifier le conduit avant installation.",
+	},
+
+	// ─────────────────────────────────────────────
+	// RÉPARATION / REMPLACEMENT PONCTUEL
+	// TVA 10% rénovation standard
+	// ─────────────────────────────────────────────
+	reparation: {
+		label: "Réparation / Remplacement ponctuel",
+		tva: 0.1,
+		tvaRaison: "Rénovation logement > 2 ans",
+		budgetTypique: {
+			min: 80,
+			max: 1500,
+			description:
+				"Petite réparation ou remplacement d'élément simple (robinet, serrure, vitre...)",
+		},
+		tauxHoraire: [{ min: 45, max: 65, metier: "Artisan multi-métiers" }],
+		postesObligatoires: [
+			"Diagnostic et dépose de l'élément défectueux",
+			"Fourniture et pose du nouvel élément",
+			"Test et vérification",
+		],
+		postesOptionnels: ["Déplacement / mise en service"],
+		prixUnitaires: [
+			{ label: "Remplacement robinet", min: 150, max: 350, unite: "€ posé" },
+			{ label: "Remplacement serrure", min: 150, max: 400, unite: "€ posée" },
+			{
+				label: "Remplacement vitre simple",
+				min: 80,
+				max: 300,
+				unite: "€ posée",
+			},
+			{
+				label: "Débouchage canalisation",
+				min: 150,
+				max: 400,
+				unite: "€ forfait",
+			},
+		],
+		verification:
+			"Budget max 1500€ TTC. Si le devis dépasse 1500€ pour une réparation simple, vérifier que le poste n'a pas été sur-dimensionné.",
+	},
 };
 
 // ============================================================
@@ -1574,6 +1682,39 @@ export const getSingleWorkTypeInstruction = (
 	return lines.join(`\n`);
 };
 
+export const getRepairTypeInstructions = (
+	workType: string,
+	coefficientTarif: number = 1.0,
+): string => {
+	const pricing = workTypePricing[workType];
+	if (!pricing) return "";
+
+	const coef = coefficientTarif;
+	const lines = [
+		`🔧 TYPE DE RÉPARATION : ${pricing.label}`,
+		`- TVA : ${(pricing.tva * 100).toFixed(1)}%`,
+		``,
+		`Tarifs main d'œuvre :`,
+	];
+
+	for (const tarif of pricing.tauxHoraire) {
+		lines.push(
+			`- ${tarif.metier} : ${Math.round(tarif.min * coef)}-${Math.round(tarif.max * coef)} €/h`,
+		);
+	}
+
+	if (pricing.prixUnitaires?.length) {
+		lines.push(``, `Prix unitaires de référence :`);
+		for (const pu of pricing.prixUnitaires) {
+			lines.push(
+				`- ${pu.label} : ${Math.round(pu.min * coef)}-${Math.round(pu.max * coef)} ${pu.unite}`,
+			);
+		}
+	}
+
+	return lines.join(`\n`);
+};
+
 export const getWorkTypeInstructions = (
 	workTypes: string[],
 	coefficientTarif: number = 1.0,
@@ -1604,53 +1745,20 @@ export const getWorkTypeInstructions = (
 	return instructions + globalCheck;
 };
 
-export function detectWorkTypeFromText(description?: string): string[] {
-	if (!description) return [];
-	const text = description.toLowerCase();
-	const types: string[] = [];
-
-	if (text.match(/combles|velux|mansarde|lucarne/))
-		types.push("amenagement_interieur");
-	if (text.match(/sas|véranda|veranda|extension|agrandissement|ossature bois/))
-		types.push("extension");
-	if (text.match(/salle de bain|douche|baignoire|sdb/))
-		types.push("salle_de_bain");
-	if (text.match(/toiture|toit|tuile|ardoise|charpente|couverture/))
-		types.push("toiture");
-	if (text.match(/façade|facade|ravalement|enduit extérieur/))
-		types.push("facade");
-	if (text.match(/fenêtre|fenetre|porte|volet|baie vitr|menuiserie/))
-		types.push("menuiserie");
-	if (text.match(/isolat|isoler|laine de verre|laine de roche|ite|iti/))
-		types.push("isolation");
-	if (text.match(/cuisine/)) types.push("cuisine");
-	if (
-		text.match(
-			/électricité|electricite|tableau électrique|câblage|mise aux normes elec/,
-		)
-	)
-		types.push("electricite");
-	if (
-		text.match(
-			/plomberie|chaudière|pompe à chaleur|pac air|chauffage central|plancher chauffant/,
-		)
-	)
-		types.push("plomberie");
-	if (
-		text.match(/démolition|mur porteur|ipn|terrassement|fondation|dalle béton/)
-	)
-		types.push("gros_oeuvre");
-	if (text.match(/cloison|placo|faux plafond/))
-		types.push("amenagement_interieur");
-	if (text.match(/terrasse|allée|pavé|dallage extérieur/))
-		types.push("amenagement_exterieur");
-	if (text.match(/peinture|peindre|papier peint/)) types.push("peinture");
-	if (
-		text.match(/parquet|carrelage|sol/) &&
-		!types.includes("salle_de_bain") &&
-		!types.includes("cuisine")
-	)
-		types.push("renovation_interieure");
-
-	return types.length > 0 ? [...new Set(types)] : ["renovation_interieure"];
-}
+export const AVAILABLE_WORKTYPES = [
+	"amenagement_interieur",
+	"extension",
+	"salle_de_bain",
+	"toiture",
+	"facade",
+	"menuiserie",
+	"isolation",
+	"cuisine",
+	"electricite",
+	"plomberie",
+	"gros_oeuvre",
+	"amenagement_exterieur",
+	"peinture",
+	"renovation_interieure",
+	"cheminee",
+];

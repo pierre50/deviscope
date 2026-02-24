@@ -1,48 +1,118 @@
 import type { AIContext, AideFinanciere } from "@deviscope/shared";
+import type {
+	AnalyzeProjectResult,
+	ProjectClassification,
+} from "../simulation/analyzeProjectContext";
 import { workTypePricing } from "../simulation/getWorkTypes";
 import { aidesParWorkType } from "../simulation/workTypePricing";
 
-function parseAmount(value: string | number): number {
-	if (typeof value === "number") return value;
+// ─────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────
+
+function parseAmount(value: string | number | undefined | null): number {
+	if (typeof value === "number") return isNaN(value) ? 0 : value;
 	if (!value) return 0;
 	const cleaned = value.toString().replace(/[€\s]/g, "").replace(/,/g, ".");
 	const parsed = parseFloat(cleaned);
-	return Number.isNaN(parsed) ? 0 : parsed;
+	return isNaN(parsed) ? 0 : parsed;
 }
+
+/**
+ * Dérive les slugs workType depuis classification.activeWorkTypes
+ * Filtre les workTypes avec confidence trop basse (< 0.35)
+ */
+function deriveWorkTypes(classification: ProjectClassification): string[] {
+	return classification.activeWorkTypes
+		.filter((wt) => wt.confidence >= 0.35)
+		.sort((a, b) => b.confidence - a.confidence)
+		.map((wt) => wt.workType);
+}
+
+/**
+ * Calcule le coefficient de gamme selon standing du projet
+ */
+function getGammeCoef(
+	lineGamme: string | undefined,
+	projectStanding: "BAS" | "STANDARD" | "LUXE",
+): number {
+	// Si la ligne a une gamme explicite, elle prime
+	if (lineGamme === "bas") return 0.9;
+	if (lineGamme === "haut") return 1.35;
+
+	// Sinon, on s'aligne sur le standing projet
+	if (projectStanding === "LUXE") return 1.35;
+	if (projectStanding === "BAS") return 0.9;
+	return 1.0; // STANDARD ou gamme "moyen"
+}
+
+/**
+ * Choisit le taux TVA selon les workTypes actifs
+ * Priorité aux workTypes à TVA réduite si présents en majorité
+ */
+function resolveTvaRate(
+	workTypes: string[],
+	repartition: { type: string; pourcentage: number }[],
+	category: string,
+): number {
+	if (!workTypes.length) return category === "building" ? 0.1 : 0.2;
+
+	// Si on a une répartition fiable, on calcule un taux pondéré
+	if (repartition.length > 0) {
+		let totalPct = 0;
+		let tvaSum = 0;
+		for (const wt of workTypes) {
+			const pricing = workTypePricing[wt];
+			if (!pricing) continue;
+			const pct = repartition.find((r) => r.type === wt)?.pourcentage ?? 0;
+			tvaSum += pricing.tva * pct;
+			totalPct += pct;
+		}
+		if (totalPct > 0) return tvaSum / totalPct;
+	}
+
+	// Fallback : TVA du premier workType (le plus confiant)
+	const primaryPricing = workTypePricing[workTypes[0]];
+	return primaryPricing?.tva ?? 0.1;
+}
+
+// ─────────────────────────────────────────────
+// FONCTION PRINCIPALE
+// ─────────────────────────────────────────────
 
 export function normalizeSimulationResult(
 	result: any,
-	visualAnalysis: any,
-	workTypes: string[],
+	visualAnalysis: AnalyzeProjectResult | null,
+	classification: ProjectClassification,
 	fullPrompt: { system: string; user: string },
 	context: AIContext,
 ) {
 	const chiffrage = result.chiffrage || {};
-	const primaryWorkType = workTypes?.[0];
-	const pricing = primaryWorkType
-		? workTypePricing?.[primaryWorkType]
-		: undefined;
 
-	const repartition = result.repartition || [];
+	// ✅ Fix critique : dériver workTypes depuis classification
+	const workTypes = deriveWorkTypes(classification);
+
+	const repartition = classification.activeWorkTypes.map((wt) => ({
+		type: wt.workType,
+		pourcentage: wt.pourcentage,
+	}));
+
 	const hasRepartition =
-		repartition.length > 0 && repartition.some((r: any) => r.pourcentage > 0);
+		repartition.length > 0 && repartition.some((r) => r.pourcentage > 0);
 
 	// ─────────────────────────────────────────────
 	// 1. Normalisation des détails — calcul côté code
+	//    Le coef gamme tient compte du standing global si la ligne n'a pas de gamme
 	// ─────────────────────────────────────────────
 	const detailsGeneraux = (chiffrage.detailsGeneraux || []).map((d: any) => {
 		const h = parseAmount(d.tempsEstime);
 		const taux = parseAmount(d.tauxHoraire);
 		const matos = parseAmount(d.fournitures);
 
-		const gammes = { bas: 0.9, moyen: 1.0, haut: 1.35 } as const;
-		const coefGamme = gammes[d.gamme as keyof typeof gammes] ?? gammes.moyen;
+		const coefGamme = getGammeCoef(d.gamme, classification.standing);
 
 		const hAjuste = Math.round(h * coefGamme);
-
-		const tauxBrut = taux * coefGamme;
-		const tauxAjuste = Math.round(tauxBrut / 5) * 5;
-
+		const tauxAjuste = Math.round((taux * coefGamme) / 5) * 5;
 		const matosAjuste = Math.round(matos * coefGamme);
 
 		const totalLigneCalcule = hAjuste * tauxAjuste + matosAjuste;
@@ -55,7 +125,6 @@ export function normalizeSimulationResult(
 			fournitures: matosAjuste,
 			tauxHoraire: tauxAjuste,
 			tempsEstime: hAjuste,
-			estimationPaliers: d.estimationPaliers || totalLigneCalcule,
 			gamme: d.gamme || "moyen",
 		};
 	});
@@ -63,48 +132,57 @@ export function normalizeSimulationResult(
 	// ─────────────────────────────────────────────
 	// 2. Totaux HT
 	// ─────────────────────────────────────────────
-	let totalHtCalcule = detailsGeneraux.reduce((sum: number, item: any) => {
-		return sum + parseAmount(item.totalHt);
-	}, 0);
+	let totalHtCalcule = detailsGeneraux.reduce(
+		(sum: number, item: any) => sum + item.totalHt,
+		0,
+	);
 
 	// ─────────────────────────────────────────────
-	// 3. TVA — priorité au workType, fallback category
+	// 3. TVA pondérée selon répartition workTypes
 	// ─────────────────────────────────────────────
-	const tauxFinal =
-		pricing?.tva || (context.category === "building" ? 0.1 : 0.2);
-
+	const tauxFinal = resolveTvaRate(workTypes, repartition, context.category);
 	let tvaCalculee = totalHtCalcule * tauxFinal;
 	let totalTtcCalcule = totalHtCalcule + tvaCalculee;
 
 	// ─────────────────────────────────────────────
 	// 4. Correction plancher de prix
-	// Utilise uniquement les workTypes actifs (répartition > 10%)
-	// pour éviter les faux positifs des workTypes détectés mais absents du devis
+	//    Utilise uniquement les workTypes actifs (répartition > 10%)
+	//    Pondère le plancher par le standing (BAS = -10%, LUXE = +35%)
 	// ─────────────────────────────────────────────
 	const surfaceTotale =
-		result.metreEstime?.surface ??
-		visualAnalysis?.technicalObservations?.dimensionsEstimated?.surface;
+		parseFloat(
+			result.metreEstime?.items?.find((i: any) =>
+				i.label?.toLowerCase().includes("surface"),
+			)?.valeur ??
+				visualAnalysis?.technicalObservations?.dimensionsEstimated?.surface ??
+				"0",
+		) || undefined;
 
 	let correctionPricingApplied = false;
 
 	const workTypesForPlancher = hasRepartition
-		? workTypes.filter((wt) => {
-				const p = repartition.find((r: any) => r.type === wt)?.pourcentage || 0;
-				return p > 10;
-			})
+		? workTypes.filter(
+				(wt) => (repartition.find((r) => r.type === wt)?.pourcentage ?? 0) > 10,
+			)
 		: workTypes;
 
-	const budgetPlancherTtc = workTypesForPlancher.reduce((max, wt) => {
-		const p = workTypePricing[wt];
-		if (!p) return max;
-		let currentMin = 0;
-		if (surfaceTotale && p.prixM2) {
-			currentMin = surfaceTotale * p.prixM2.min;
-		} else {
-			currentMin = p.budgetTypique?.min || 0;
-		}
-		return Math.max(max, currentMin);
-	}, 0);
+	const standingMultiplier =
+		classification.standing === "LUXE"
+			? 1.2
+			: classification.standing === "BAS"
+				? 0.85
+				: 1.0;
+
+	const budgetPlancherTtc =
+		workTypesForPlancher.reduce((max, wt) => {
+			const p = workTypePricing[wt];
+			if (!p) return max;
+			const currentMin =
+				surfaceTotale && p.prixM2
+					? surfaceTotale * p.prixM2.min
+					: (p.budgetTypique?.min ?? 0);
+			return Math.max(max, currentMin);
+		}, 0) * standingMultiplier;
 
 	const ratioCorrection =
 		budgetPlancherTtc > 0 ? totalTtcCalcule / budgetPlancherTtc : 1;
@@ -112,7 +190,8 @@ export function normalizeSimulationResult(
 	if (
 		totalTtcCalcule < budgetPlancherTtc &&
 		ratioCorrection > 0.4 &&
-		ratioCorrection < 1
+		ratioCorrection < 1 &&
+		classification.intent !== "REPARATION"
 	) {
 		totalTtcCalcule = budgetPlancherTtc;
 		totalHtCalcule = totalTtcCalcule / (1 + tauxFinal);
@@ -122,6 +201,8 @@ export function normalizeSimulationResult(
 
 	// ─────────────────────────────────────────────
 	// 5. Fourchette selon niveau de risque IA
+	//    Élargie si isEmergency (urgence = prix majoré)
+	//    Élargie si estimatedSize GROS
 	// ─────────────────────────────────────────────
 	const niveauRisque = result.fiabiliteDevis?.niveauRisque || "INCERTAIN";
 
@@ -132,13 +213,30 @@ export function normalizeSimulationResult(
 	};
 
 	const marge =
-		configRisque[niveauRisque as keyof typeof configRisque] ||
+		configRisque[niveauRisque as keyof typeof configRisque] ??
 		configRisque["INCERTAIN"];
 
+	// Majoration urgence : le min monte (pas de discount en urgence)
+	const urgenceFacteur = classification.isEmergency ? 1.15 : 1.0;
+	// Projet GROS → fourchette haute plus large
+	const grossFacteurMax = classification.estimatedSize === "GROS" ? 1.1 : 1.0;
+
 	const fourchetteEstimation = {
-		min: Math.round(totalTtcCalcule * marge.min),
-		max: Math.round(totalTtcCalcule * marge.max),
-		remarque: `Niveau de risque : ${niveauRisque.toLowerCase()}.`,
+		min: Math.round(totalTtcCalcule * marge.min * urgenceFacteur),
+		max: Math.round(
+			totalTtcCalcule * marge.max * urgenceFacteur * grossFacteurMax,
+		),
+		remarque: [
+			`Niveau de risque : ${niveauRisque.toLowerCase()}.`,
+			classification.isEmergency
+				? "Majoration urgence appliquée (+15% min)."
+				: "",
+			classification.estimatedSize === "GROS"
+				? "Projet de grande envergure : fourchette haute élargie."
+				: "",
+		]
+			.filter(Boolean)
+			.join(" "),
 	};
 
 	// ─────────────────────────────────────────────
@@ -146,9 +244,6 @@ export function normalizeSimulationResult(
 	// ─────────────────────────────────────────────
 	const ecartHt = Math.abs(
 		totalHtCalcule - parseAmount(chiffrage.totalHtProbable),
-	);
-	const ecartTtc = Math.abs(
-		totalTtcCalcule - parseAmount(chiffrage.totalTtcProbable),
 	);
 
 	if (ecartHt > 100) {
@@ -161,15 +256,14 @@ export function normalizeSimulationResult(
 	// ─────────────────────────────────────────────
 	// 7. Aides financières — filtrées par répartition
 	// ─────────────────────────────────────────────
-	const aidesFinancieres: AideFinanciere[] = (
-		hasRepartition
-			? workTypes.filter((wt) => {
-					const poids =
-						repartition.find((r: any) => r.type === wt)?.pourcentage || 0;
-					return poids > 20;
-				})
-			: workTypes
-	)
+	const WORKTYPES_AIDES_PRIORITAIRES = ["menuiserie", "isolation", "facade"];
+
+	const workTypesForAides = workTypes.filter((wt) => {
+		if (WORKTYPES_AIDES_PRIORITAIRES.includes(wt)) return true;
+		return (repartition.find((r) => r.type === wt)?.pourcentage ?? 0) > 20;
+	});
+
+	const aidesFinancieres: AideFinanciere[] = workTypesForAides
 		.flatMap((wt) => aidesParWorkType[wt] ?? [])
 		.filter(
 			(aide, index, self) =>
@@ -177,11 +271,7 @@ export function normalizeSimulationResult(
 		);
 
 	// ─────────────────────────────────────────────
-	// 8. Indice de fiabilité — hybride IA + malus code
-	//
-	// L'IA évalue la qualité contextuelle (description, complexité, risques)
-	// Le code sanctionne uniquement les anomalies techniques objectives et mesurables
-	// Pas de malus sur postesManquants (trop de faux positifs)
+	// 8. Indice de fiabilité hybride — IA + malus code
 	// ─────────────────────────────────────────────
 	let indice = result.fiabiliteDevis?.indice ?? 0.75;
 	const facteursLimitants = [
@@ -215,6 +305,12 @@ export function normalizeSimulationResult(
 		facteursLimitants.push("Aucun scénario de découverte renseigné");
 	}
 
+	// Malus : confidence de classification faible
+	if (classification.confidence < 0.5) {
+		indice = Math.max(0.35, indice - 0.1);
+		facteursLimitants.push("Classification projet incertaine");
+	}
+
 	// Bonus : analyse visuelle disponible
 	if (visualAnalysis) {
 		indice = Math.min(0.98, indice + 0.05);
@@ -223,12 +319,20 @@ export function normalizeSimulationResult(
 	const indiceFinal = Math.min(0.98, Math.max(0.1, indice));
 
 	// ─────────────────────────────────────────────
-	// 9. Retour normalisé
+	// 9. Retour normalisé — aucune donnée perdue
 	// ─────────────────────────────────────────────
 	return {
 		data: {
-			workTypes,
-			repartition,
+			// Classification complète conservée pour le dashboard
+			classification: {
+				intent: classification.intent,
+				standing: classification.standing,
+				isEmergency: classification.isEmergency,
+				estimatedSize: classification.estimatedSize,
+				confidence: classification.confidence,
+				commentaire: classification.commentaire,
+				activeWorkTypes: classification.activeWorkTypes,
+			},
 			entete: result.entete,
 			aidesFinancieres,
 			expertiseVisuelle:
@@ -248,14 +352,17 @@ export function normalizeSimulationResult(
 			},
 			fiabilite: {
 				indice: indiceFinal,
+				niveauRisque,
 				facteursLimitants,
+				recommandations: result.fiabiliteDevis?.recommandations || [],
 			},
 		},
 		metadata: {
 			generatedAt: new Date().toISOString(),
 			fullPrompt,
 			visualAnalysisUsed: !!visualAnalysis,
-			version: "2.0",
+			correctionPricingApplied,
+			version: "2.1",
 		},
 	};
 }

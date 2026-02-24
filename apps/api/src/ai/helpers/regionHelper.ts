@@ -15,8 +15,8 @@ export function getRegionFromPostalCode(postalCode: string): RegionTarifs {
 
 	const regionMapping: Record<string, RegionTarifs> = {
 		// Île-de-France (75, 77, 78, 91, 92, 93, 94, 95) - Tarifs élevés
-		"75": { region: "Île-de-France (Paris)", coefficientTarif: 1.6 }, // +40% (logistique + rareté)
-		"92": { region: "Île-de-France (Hauts-de-Seine)", coefficientTarif: 1.45 },
+		"75": { region: "Île-de-France (Paris)", coefficientTarif: 1.35 },
+		"92": { region: "Île-de-France (Hauts-de-Seine)", coefficientTarif: 1.25 },
 		"93": {
 			region: "Île-de-France (Seine-Saint-Denis)",
 			coefficientTarif: 1.2,
@@ -46,7 +46,7 @@ export function getRegionFromPostalCode(postalCode: string): RegionTarifs {
 		"73": { region: "Auvergne-Rhône-Alpes (Savoie)", coefficientTarif: 1.08 },
 		"74": {
 			region: "Auvergne-Rhône-Alpes (Haute-Savoie)",
-			coefficientTarif: 1.45,
+			coefficientTarif: 1.2,
 		},
 
 		// Bretagne (22, 29, 35, 56) - Tarifs modérés

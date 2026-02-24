@@ -14,6 +14,7 @@ import type {
 	ProjectListItem,
 	QuoteAnalysisContext,
 	SimulationContext,
+	StepId,
 } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import { PDFParse } from "pdf-parse";
@@ -640,7 +641,7 @@ export class ProjectService {
 		}
 
 		await onProgress("DATA_FETCH");
-		const history = await this.extractChatHistory(chatState);
+		const history = await this.extractChatHistory(chatState, type);
 		const files = await this.extractFileContent(
 			chatState.messages,
 			chatState.activeGroupId,
@@ -833,34 +834,22 @@ export class ProjectService {
 		return mapToCamel<ProjectAnalysis[]>(data);
 	}
 
-	private extractChatHistory(chatState: ChatState): AIHistoryItem[] {
-		const { path, messages, activeGroupId } = chatState;
-		const groupMessages = messages.filter((m) => m.groupId === activeGroupId);
-
-		return path
-			.map((stepId) => {
-				const botMsg = groupMessages.find(
-					(m) => m.stepId === stepId && m.role === "bot",
-				);
-				const userMsgs = groupMessages.filter(
-					(m) => m.stepId === stepId && m.role === "user",
-				);
-
-				if (!botMsg?.content || userMsgs.length === 0) return null;
-
-				return {
-					step: stepId as string,
-					question: botMsg.content,
-					answer: userMsgs
-						.map((m) => {
-							if (m.fileData) return "";
-							return m.content || "";
-						})
-						.filter(Boolean)
-						.join(" / "),
-				};
-			})
-			.filter((item): item is AIHistoryItem => item !== null);
+	private extractChatHistory(
+		chatState: ChatState,
+		type: ProjectAnalysisType,
+	): string {
+		const neededStepId: StepId =
+			type === "simulation" ? "GLOBAL_COLLECT" : "DEVIS_START";
+		const { messages, activeGroupId } = chatState;
+		return messages
+			.filter(
+				(message) =>
+					message.groupId === activeGroupId &&
+					message.stepId === neededStepId &&
+					message.role === "user",
+			)
+			.map((message) => message.content)
+			.join("\n");
 	}
 
 	private extractFileContent = async (

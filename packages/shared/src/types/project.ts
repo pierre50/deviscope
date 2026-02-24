@@ -248,7 +248,7 @@ export type ProjectJobResult = {
 
 export interface AIContext {
 	postalCode?: string;
-	history?: AIHistoryItem[];
+	history?: string;
 	simulation?: ProjectAnalysis | null;
 	files?: ExtractedContent[];
 	category: ProjectCategory;

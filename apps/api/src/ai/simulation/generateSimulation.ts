@@ -1,9 +1,11 @@
 import type { AIContext } from "@deviscope/shared";
 import type OpenAI from "openai";
 import { normalizeSimulationResult } from "../formatters/normalizeSimulationResult";
-import { analyzeVisualContext } from "./analyzeVisualContext";
+import {
+	type AnalyzeProjectResult,
+	analyzeProjectContext,
+} from "./analyzeProjectContext";
 import { buildSimulationPrompt } from "./buildSimulationPrompt";
-import { detectWorkTypeFromText } from "./getWorkTypes";
 
 export async function generateSimulation(
 	context: AIContext,
@@ -12,16 +14,8 @@ export async function generateSimulation(
 ) {
 	const { openai } = apis;
 
-	// 1️⃣ Construction de la description utilisateur enrichie
-	const userDescription = [
-		context.history
-			?.map((h) => `Q: ${h.question}\nR: ${h.answer}`)
-			.join("\n\n"),
-	]
-		.filter(Boolean)
-		.join("\n\n");
+	const userDescription = context.history;
 
-	// 2️⃣ Extraction des images
 	const images = (context.files || [])
 		.filter((f) => f.type === "image_url")
 		.map((f) => ({
@@ -33,82 +27,83 @@ export async function generateSimulation(
 		images.length === 0 &&
 		(!userDescription || userDescription.trim().length < 20)
 	) {
-		return { userError: "pas bon" };
+		return { userError: "Manque d'information" };
 	}
 
-	let visualAnalysis = null;
-	if (images.length > 0) {
-		await onProgress("FILE_ANALYSIS");
+	// 1️⃣ Analyse projet complète (texte + image)
+	await onProgress("PROJECT_ANALYSIS");
 
-		try {
-			visualAnalysis = await analyzeVisualContext(
-				images,
-				context.category,
-				openai,
-				userDescription,
-			);
+	let projectAnalysis: AnalyzeProjectResult;
+	try {
+		projectAnalysis = await analyzeProjectContext(
+			images,
+			context.category,
+			openai,
+			userDescription,
+		);
 
-			if (visualAnalysis?.userError) {
-				return { userError: visualAnalysis.userError };
-			}
-		} catch (error) {
-			console.warn("⚠️ Analyse visuelle échouée, continue sans:", error);
+		if (projectAnalysis?.userError) {
+			return { userError: projectAnalysis.userError };
 		}
+	} catch (error) {
+		console.warn("⚠️ Analyse projet échouée :", error);
+		return { userError: "Analyse du projet impossible." };
 	}
 
-	await onProgress("SIMULATION_GEN");
+	const classification = projectAnalysis.classification;
 
-	// 4️⃣ Extraction documents texte
+	if (!classification?.activeWorkTypes?.length) {
+		return { userError: "Impossible de déterminer les corps de métier." };
+	}
+
+	// 2️⃣ Extraction documents texte
 	const textFromFiles = (context.files || [])
 		.filter((f) => f.type === "text")
 		.map((f) => f.value)
 		.join("\n\n");
 
-	// 5️⃣ Historique d'analyses passées
+	// 3️⃣ Historique d'analyses passées
 	const pastAnalysesText =
 		(context.pastAnalyses || []).length > 0
 			? (context.pastAnalyses || [])
 					.map(
 						(a, i) =>
-							`ANALYSE ${i + 1} (${new Date(a.createdAt).toLocaleDateString("fr-FR")}):\n${JSON.stringify(a.data, null, 2)}`,
+							`ANALYSE ${i + 1} (${new Date(a.createdAt).toLocaleDateString(
+								"fr-FR",
+							)}):\n${JSON.stringify(a.data, null, 2)}`,
 					)
 					.join("\n---\n")
 			: "";
 
-	const visualWorkTypes =
-		visualAnalysis?.technicalObservations?.workTypes ?? [];
-	const textWorkTypes = detectWorkTypeFromText(userDescription);
+	await onProgress("SIMULATION_GEN");
 
-	const workTypes = [...new Set([...visualWorkTypes, ...textWorkTypes])];
-
-	// 6️⃣ Construction du prompt système enrichi
+	// 4️⃣ Construction prompt système
 	const systemPrompt = buildSimulationPrompt(
 		context,
-		workTypes,
-		visualAnalysis,
+		classification,
+		projectAnalysis,
 	);
 
-	// 7️⃣ Construction du message utilisateur contextualisé
+	// 5️⃣ Construction prompt utilisateur
 	const userPrompt = `
 ${
-	visualAnalysis
+	projectAnalysis
 		? `
 ═══════════════════════════════════════════════════════════════
-📸 ANALYSE VISUELLE TECHNIQUE DISPONIBLE
+📊 ANALYSE TECHNIQUE PROJET
 ═══════════════════════════════════════════════════════════════
-${JSON.stringify(visualAnalysis, null, 2)}
+${JSON.stringify(projectAnalysis, null, 2)}
 
-⚠️ IMPORTANT : 
-- Utilise ces données techniques comme base de ton chiffrage
-- Les dimensions sont estimées (±10-15% d'erreur possible)
-- La complexité détectée doit influencer tes temps de pose
-- Liste dans "notVisibleButCritical" doit apparaître impérativement dans "scenariosDecouverte"
-
+⚠️ IMPORTANT :
+- Utilise ces données comme base de ton chiffrage.
+- Les dimensions sont estimées (±10-15%).
+- La complexité détectée doit influencer les temps.
+- "notVisibleButCritical" doit apparaître dans "scenariosDecouverte".
 `
 		: `
-⚠️ PAS D'ANALYSE VISUELLE DISPONIBLE
-→ Travaille uniquement avec la description textuelle ci-dessous
-→ Sois plus prudent sur les quantités (fourchettes larges)
+⚠️ AUCUNE ANALYSE TECHNIQUE DISPONIBLE
+→ Travaille uniquement avec la description textuelle.
+→ Sois plus prudent sur les quantités.
 `
 }
 
@@ -116,7 +111,7 @@ ${
 	pastAnalysesText
 		? `
 ═══════════════════════════════════════════════════════════════
-📊 HISTORIQUE D'ANALYSES PRÉCÉDENTES
+📊 HISTORIQUE D'ANALYSES
 ═══════════════════════════════════════════════════════════════
 ${pastAnalysesText}
 `
@@ -127,10 +122,9 @@ ${
 	textFromFiles
 		? `
 ═══════════════════════════════════════════════════════════════
-📄 DOCUMENTS FOURNIS PAR L'UTILISATEUR
+📄 DOCUMENTS FOURNIS
 ═══════════════════════════════════════════════════════════════
 ${textFromFiles}
-
 `
 		: ""
 }
@@ -145,17 +139,16 @@ ${userDescription || "Aucune description textuelle fournie."}
 ═══════════════════════════════════════════════════════════════
 
 1. DÉCOMPOSITION TECHNIQUE (ZÉRO CALCUL IA) :
-   - Fournis impérativement pour CHAQUE ligne : "tempsEstime", "tauxHoraire", "fournitures".
-   - ⚠️ METS LES TOTAUX HT À 0 (le système s'en occupe).
+   - Fournis pour CHAQUE ligne : "tempsEstime", "tauxHoraire", "fournitures".
+   - Mets les totaux HT à 0.
 
 2. ANALYSE & RISQUES (OBLIGATOIRE) :
-   - "expertiseVisuelle" : Rédige une analyse technique de l'état actuel et des contraintes (2-3 phrases).
-   - "scenariosDecouverte" : Liste 3 risques concrets (ex: support instable, humidité cachée). 
-     Chaque scénario doit avoir un "risque", une "action", un "impact" et une "probabilite".
-   - "conseilsTechniques" : Liste 3 à 5 conseils d'expert actionnables (DTU, matériaux, entretien).
+   - "expertiseVisuelle" : 2-3 phrases techniques.
+   - "scenariosDecouverte" : 3 risques détaillés.
+   - "conseilsTechniques" : 3 à 5 conseils actionnables.
 
-⚠️ RÈGLE D'OR : Ne laisse AUCUN de ces champs vide. Ton expertise textuelle est aussi importante que tes chiffres.
-  `.trim();
+⚠️ Ne laisse aucun champ vide.
+`.trim();
 
 	const fullPromptCapture = {
 		system: systemPrompt,
@@ -164,47 +157,36 @@ ${userDescription || "Aucune description textuelle fournie."}
 
 	try {
 		const response = await openai.chat.completions.create({
-			model: "gpt-4o",
+			model: classification.intent === "REPARATION" ? "gpt-4o-mini" : "gpt-4o",
 			messages: [
 				{ role: "system", content: systemPrompt },
 				{ role: "user", content: userPrompt },
 			],
 			response_format: { type: "json_object" },
-			temperature: 0.05,
-			max_tokens: 3000,
+			temperature: 0.25,
+			max_tokens: classification.intent === "REPARATION" ? 1500 : 3000,
 		});
 
 		const content = response.choices[0]?.message?.content;
-		if (!content) {
-			throw new Error("Réponse vide de l'IA");
-		}
+		if (!content) throw new Error("Réponse vide de l'IA");
 
-		let result: any;
-		try {
-			result = JSON.parse(content);
-		} catch (parseError) {
-			throw new Error(
-				`JSON invalide renvoyé par l'IA : ${parseError instanceof Error ? parseError.message : "erreur inconnue"}`,
-			);
-		}
+		const result = JSON.parse(content);
 
 		if (
 			!result.entete ||
 			!result.chiffrage ||
 			!result.chiffrage.detailsGeneraux
 		) {
-			throw new Error("Structure JSON incomplète (manque entete ou chiffrage)");
+			throw new Error("Structure JSON incomplète");
 		}
 
-		const normalized = normalizeSimulationResult(
+		return normalizeSimulationResult(
 			result,
-			visualAnalysis,
-			workTypes,
+			projectAnalysis,
+			classification,
 			fullPromptCapture,
 			context,
 		);
-
-		return normalized;
 	} catch (error) {
 		throw error instanceof Error ? error : new Error("Erreur inconnue");
 	}
