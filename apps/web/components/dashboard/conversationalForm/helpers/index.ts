@@ -3,8 +3,7 @@ import type { ProjectAnalysisType } from "@deviscope/shared";
 export function getAnalyseMessage(type: ProjectAnalysisType, data: any) {
 	switch (type) {
 		case "simulation": {
-			const { entete, chiffrage, metreEstime, conseilsTechniques, fiabilite } =
-				data || {};
+			const { entete, chiffrage, metreEstime, conseilsTechniques } = data || {};
 
 			const metier = entete?.titreMetier || "Expertise Technique";
 			const synthese = entete?.syntheseProjet || "Analyse de votre projet";
@@ -36,35 +35,28 @@ export function getAnalyseMessage(type: ProjectAnalysisType, data: any) {
 						(i: any) =>
 							`* **${i.label} :** ${i.valeur}${i.precision ? ` (${i.precision})` : ""}`,
 					)
-					.join("\n") || "* Surfaces non précisées";
+					.join("\n") || null;
 
 			const conseil =
 				conseilsTechniques?.[0] ||
 				"Vérifiez les assurances de votre artisan avant de signer.";
 
-			const fiabilitePct =
-				typeof fiabilite?.indice === "number"
-					? Math.round((fiabilite.indice ?? 0) * 100)
-					: null;
+			return `### Analyse terminée : **${metier}**
 
-			return `### 🏠 Analyse terminée : **${metier}**
+${synthese} **${lieu}**.
 
-${synthese} à **${lieu}**.
-
-#### 📊 Estimation budgétaire
+#### Estimation budgétaire
 * **Budget estimatif :** ${budgetLine}
-
-#### 📐 Métrés estimés
-${surfaces}
-
 ${
-	fiabilitePct !== null
-		? `#### 🔎 Fiabilité
-* **Indice de confiance :** ${fiabilitePct}%`
+	surfaces
+		? `
+		
+#### Métrés estimés
+${surfaces}`
 		: ""
 }
 
-> 💡 **Conseil :** ${conseil}`;
+> **Conseil :** ${conseil}`;
 		}
 		case "quote_analysis": {
 			const { rawExtraction, legalAudit, technicalAnalysis, verdict } =
@@ -104,16 +96,16 @@ ${
 				technicalAnalysis?.strengths?.[0] || "Analyse disponible";
 			const avisExpert = verdict?.expertVerdict || "Aucun avis disponible.";
 
-			return `### 📄 Analyse de devis : **${entreprise}**
+			return `### Analyse de devis : **${entreprise}**
 
 ${legalStatus}. Le montant total est de **${totalDevis}**.
 
-#### 🎯 Verdict de l'expert
+#### Verdict de l'expert
 * **Note Globale :** **${score}/100**
 * **Estimation tarifaire :** **${priceFeeling}**
 * **Point fort :** ${pointFort}
 
-> ⚖️ **L'avis de l'IA :** ${avisExpert.slice(0, 160)}${avisExpert.length > 160 ? "..." : ""}`;
+> **L'avis de l'IA :** ${avisExpert.slice(0, 160)}${avisExpert.length > 160 ? "..." : ""}`;
 		}
 	}
 }

@@ -11,11 +11,11 @@ import { aidesParWorkType } from "../simulation/workTypePricing";
 // ─────────────────────────────────────────────
 
 function parseAmount(value: string | number | undefined | null): number {
-	if (typeof value === "number") return isNaN(value) ? 0 : value;
+	if (typeof value === "number") return Number.isNaN(value) ? 0 : value;
 	if (!value) return 0;
 	const cleaned = value.toString().replace(/[€\s]/g, "").replace(/,/g, ".");
 	const parsed = parseFloat(cleaned);
-	return isNaN(parsed) ? 0 : parsed;
+	return Number.isNaN(parsed) ? 0 : parsed;
 }
 
 /**
@@ -36,14 +36,12 @@ function getGammeCoef(
 	lineGamme: string | undefined,
 	projectStanding: "BAS" | "STANDARD" | "LUXE",
 ): number {
-	// Si la ligne a une gamme explicite, elle prime
 	if (lineGamme === "bas") return 0.9;
 	if (lineGamme === "haut") return 1.35;
 
-	// Sinon, on s'aligne sur le standing projet
 	if (projectStanding === "LUXE") return 1.35;
 	if (projectStanding === "BAS") return 0.9;
-	return 1.0; // STANDARD ou gamme "moyen"
+	return 1.0;
 }
 
 /**
@@ -71,9 +69,12 @@ function resolveTvaRate(
 		if (totalPct > 0) return tvaSum / totalPct;
 	}
 
-	// Fallback : TVA du premier workType (le plus confiant)
-	const primaryPricing = workTypePricing[workTypes[0]];
-	return primaryPricing?.tva ?? 0.1;
+	const firstWorkType = workTypes[0];
+	if (firstWorkType && workTypePricing[firstWorkType]) {
+		return workTypePricing[firstWorkType].tva;
+	}
+
+	return category === "building" ? 0.1 : 0.2;
 }
 
 // ─────────────────────────────────────────────
@@ -204,35 +205,38 @@ export function normalizeSimulationResult(
 	//    Élargie si isEmergency (urgence = prix majoré)
 	//    Élargie si estimatedSize GROS
 	// ─────────────────────────────────────────────
-	const niveauRisque = result.fiabiliteDevis?.niveauRisque || "INCERTAIN";
+	// ─────────────────────────────────────────────
+	// 5. Fourchette (Version Corrigée)
+	// ─────────────────────────────────────────────
+	const niveauRisque = result.fiabiliteEstimation?.niveauRisque || "INCERTAIN";
 
 	const configRisque = {
-		STABLE: { min: 0.9, max: 1.1 },
-		INCERTAIN: { min: 0.85, max: 1.2 },
-		RISQUÉ: { min: 0.8, max: 1.4 },
+		STABLE: { min: 0.85, max: 1.15 },
+		INCERTAIN: { min: 0.8, max: 1.25 },
+		RISQUÉ: { min: 0.7, max: 1.5 },
 	};
 
 	const marge =
 		configRisque[niveauRisque as keyof typeof configRisque] ??
 		configRisque["INCERTAIN"];
 
-	// Majoration urgence : le min monte (pas de discount en urgence)
-	const urgenceFacteur = classification.isEmergency ? 1.15 : 1.0;
-	// Projet GROS → fourchette haute plus large
-	const grossFacteurMax = classification.estimatedSize === "GROS" ? 1.1 : 1.0;
+	const urgenceFacteurMax = classification.isEmergency ? 1.25 : 1.0;
+	const grossFacteurMax = classification.estimatedSize === "GROS" ? 1.15 : 1.0;
 
 	const fourchetteEstimation = {
-		min: Math.round(totalTtcCalcule * marge.min * urgenceFacteur),
+		min: Math.round(totalTtcCalcule * marge.min),
+
 		max: Math.round(
-			totalTtcCalcule * marge.max * urgenceFacteur * grossFacteurMax,
+			totalTtcCalcule * marge.max * urgenceFacteurMax * grossFacteurMax,
 		),
+
 		remarque: [
 			`Niveau de risque : ${niveauRisque.toLowerCase()}.`,
 			classification.isEmergency
-				? "Majoration urgence appliquée (+15% min)."
+				? "Contexte d'urgence : les tarifs incluent une mobilisation prioritaire."
 				: "",
 			classification.estimatedSize === "GROS"
-				? "Projet de grande envergure : fourchette haute élargie."
+				? "Projet d'envergure : fourchette haute adaptée aux aléas de chantier."
 				: "",
 		]
 			.filter(Boolean)
@@ -240,21 +244,7 @@ export function normalizeSimulationResult(
 	};
 
 	// ─────────────────────────────────────────────
-	// 6. Écarts pour logs
-	// ─────────────────────────────────────────────
-	const ecartHt = Math.abs(
-		totalHtCalcule - parseAmount(chiffrage.totalHtProbable),
-	);
-
-	if (ecartHt > 100) {
-		console.warn("⚠️ Écart HT significatif :", {
-			htIA: chiffrage.totalHtProbable,
-			htRecalcule: totalHtCalcule,
-		});
-	}
-
-	// ─────────────────────────────────────────────
-	// 7. Aides financières — filtrées par répartition
+	// 6. Aides financières — filtrées par répartition
 	// ─────────────────────────────────────────────
 	const WORKTYPES_AIDES_PRIORITAIRES = ["menuiserie", "isolation", "facade"];
 
@@ -271,11 +261,10 @@ export function normalizeSimulationResult(
 		);
 
 	// ─────────────────────────────────────────────
-	// 8. Indice de fiabilité hybride — IA + malus code
+	// 7. Indice de fiabilité hybride — IA + malus code
 	// ─────────────────────────────────────────────
-	let indice = result.fiabiliteDevis?.indice ?? 0.75;
 	const facteursLimitants = [
-		...(result.fiabiliteDevis?.facteursLimitants || []),
+		...(result.fiabiliteEstimation?.facteursLimitants || []),
 	];
 
 	// Malus : aucune fourniture chiffrée
@@ -287,13 +276,11 @@ export function normalizeSimulationResult(
 		totalHtCalcule > 0 ? totalFournitures / totalHtCalcule : 0;
 
 	if (ratioFournitures === 0 && totalHtCalcule > 0) {
-		indice = Math.max(0.35, indice - 0.2);
 		facteursLimitants.push("Fournitures non chiffrées");
 	}
 
 	// Malus : prix initial sous le plancher de marché
 	if (correctionPricingApplied) {
-		indice = Math.max(0.35, indice - 0.1);
 		facteursLimitants.push(
 			"Prix initial sous le seuil minimum du marché (corrigé automatiquement)",
 		);
@@ -301,22 +288,13 @@ export function normalizeSimulationResult(
 
 	// Malus : aucun scénario de découverte
 	if (!result.scenariosDecouverte?.length) {
-		indice = Math.max(0.35, indice - 0.05);
 		facteursLimitants.push("Aucun scénario de découverte renseigné");
 	}
 
 	// Malus : confidence de classification faible
 	if (classification.confidence < 0.5) {
-		indice = Math.max(0.35, indice - 0.1);
 		facteursLimitants.push("Classification projet incertaine");
 	}
-
-	// Bonus : analyse visuelle disponible
-	if (visualAnalysis) {
-		indice = Math.min(0.98, indice + 0.05);
-	}
-
-	const indiceFinal = Math.min(0.98, Math.max(0.1, indice));
 
 	// ─────────────────────────────────────────────
 	// 9. Retour normalisé — aucune donnée perdue
@@ -351,10 +329,7 @@ export function normalizeSimulationResult(
 				detailsGeneraux,
 			},
 			fiabilite: {
-				indice: indiceFinal,
-				niveauRisque,
 				facteursLimitants,
-				recommandations: result.fiabiliteDevis?.recommandations || [],
 			},
 		},
 		metadata: {

@@ -70,6 +70,9 @@ Format JSON strict :
 			activeWorkTypes: [],
 			confidence: 0,
 			commentaire: "Parsing failed",
+			isEmergency: false,
+			standing: "STANDARD",
+			estimatedSize: "MOYEN",
 		};
 	}
 }

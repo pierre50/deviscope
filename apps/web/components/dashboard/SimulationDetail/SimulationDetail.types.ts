@@ -75,7 +75,6 @@ export interface SimulationItem {
 }
 
 export interface ReliabilityInfo {
-	indice?: number;
 	facteursLimitants?: string[];
 }
 

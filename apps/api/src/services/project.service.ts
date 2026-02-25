@@ -640,7 +640,7 @@ export class ProjectService {
 			throw new Error("Erreur lors de l'analyse la categorie et manquante");
 		}
 
-		await onProgress("DATA_FETCH");
+		onProgress("DATA_FETCH");
 		const history = await this.extractChatHistory(chatState, type);
 		const files = await this.extractFileContent(
 			chatState.messages,
@@ -651,18 +651,12 @@ export class ProjectService {
 		let aiResult: any;
 		switch (type) {
 			case "simulation": {
-				const { pastAnalyses } = await this.prepareSimulationContext(
-					chatState,
-					projectId,
-					userId,
-				);
 
 				aiResult = await this.aiService.generateSimulation(
 					{
 						category,
 						history,
 						files,
-						pastAnalyses,
 						postalCode,
 					},
 					onProgress,
@@ -710,7 +704,7 @@ export class ProjectService {
 				.eq("id", projectId);
 		}
 
-		await onProgress("SAVE_ANALYSIS");
+		onProgress("SAVE_ANALYSIS");
 		const { data: analysis, error: analysisError } = await this.fastify.supabase
 			.from("project_analyses")
 			.insert({
@@ -750,13 +744,13 @@ export class ProjectService {
 			);
 
 			try {
-				await onProgress?.("Comparaison des analyses");
+				onProgress("Comparaison des analyses");
 				const autoComparison = await this.aiService.generateComparison({
 					category,
 					...comparisonContext,
 				});
 
-				await onProgress("SAVE_COMPARISON");
+				onProgress("SAVE_COMPARISON");
 				const { data: newAnalysisComparison, error: analysisError } =
 					await this.fastify.supabase
 						.from("project_analyses")

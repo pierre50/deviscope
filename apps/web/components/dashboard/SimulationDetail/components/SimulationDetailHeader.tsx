@@ -14,7 +14,6 @@ interface SimulationDetailHeaderProps {
 }
 
 export function SimulationDetailHeader({ data }: SimulationDetailHeaderProps) {
-	const confidence = Math.round((data?.fiabilite?.indice ?? 0) * 100);
 	const badges = (
 		<>
 			{data?.entete?.localisationStylisee && (
@@ -30,8 +29,6 @@ export function SimulationDetailHeader({ data }: SimulationDetailHeaderProps) {
 		<AnalysisHeaderCard
 			title={data?.entete?.titreMetier || "Simulation Budgétaire"}
 			description={data?.entete?.syntheseProjet}
-			score={confidence}
-			scoreLabel="Indice de Fiabilité"
 			badges={badges}
 		/>
 	);

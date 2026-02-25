@@ -41,35 +41,51 @@ export const aidesParWorkType: Record<string, AideFinanciere[]> = {
 			source: "CEE",
 		},
 	],
-	plomberie: [
+	chauffage: [
 		{
 			nom: "MaPrimeRénov' PAC air/eau",
 			montantMin: 2000,
-			montantMax: 7000,
-			condition: "PAC air/eau COP ≥ 4, artisan RGE, logement > 2 ans",
+			montantMax: 9000,
+			condition:
+				"PAC air/eau COP ≥ 4, artisan RGE, remplacement chaudière fossile",
 			source: "ANAH",
 		},
 		{
 			nom: "MaPrimeRénov' Chaudière biomasse",
 			montantMin: 2000,
-			montantMax: 8000,
-			condition: "Chaudière bois/granulés uniquement, artisan RGE",
+			montantMax: 10000,
+			condition: "Chaudière bois/granulés, artisan RGE, flamme verte 7*",
 			source: "ANAH",
 		},
 		{
 			nom: "CEE Chauffage",
 			montantMin: 500,
-			montantMax: 3000,
-			condition:
-				"Artisan RGE, remplacement chaudière fioul/gaz par système renouvelable",
+			montantMax: 5000,
+			condition: "Coup de pouce chauffage, artisan RGE",
 			source: "CEE",
 		},
 		{
 			nom: "Éco-PTZ Chauffage",
 			montantMin: 0,
-			montantMax: 50000,
+			montantMax: 30000,
 			condition: "Logement > 2 ans, sans conditions de revenus",
 			source: "Banques partenaires",
+		},
+	],
+	cheminee: [
+		{
+			nom: "MaPrimeRénov' Poêle à bois/granulés",
+			montantMin: 1000,
+			montantMax: 3500,
+			condition: "Équipement labellisé Flamme Verte, artisan RGE",
+			source: "ANAH",
+		},
+		{
+			nom: "CEE Poêle",
+			montantMin: 200,
+			montantMax: 800,
+			condition: "Artisan RGE, selon zone géographique",
+			source: "CEE",
 		},
 	],
 	facade: [
@@ -87,6 +103,40 @@ export const aidesParWorkType: Record<string, AideFinanciere[]> = {
 			montantMax: 5000,
 			condition: "Artisan RGE, isolation extérieure conforme",
 			source: "CEE",
+		},
+	],
+	toiture: [
+		{
+			nom: "MaPrimeRénov' Isolation toiture terrasse",
+			montantMin: 1500,
+			montantMax: 6000,
+			condition: "Artisan RGE, performance thermique certifiée",
+			source: "ANAH",
+		},
+		{
+			nom: "MaPrimeRénov' Forfait Rénovation Globale",
+			montantMin: 5000,
+			montantMax: 35000,
+			condition: "Audit énergétique préalable, gain minimal de 35% d'énergie",
+			source: "ANAH",
+		},
+	],
+	salle_de_bain: [
+		{
+			nom: "MaPrimeAdapt'",
+			montantMin: 2000,
+			montantMax: 15000,
+			condition:
+				"Adaptation logement seniors ou handicap, plafonds de ressources",
+			source: "ANAH",
+		},
+		{
+			nom: "Crédit d'impôt Accessibilité",
+			montantMin: 0,
+			montantMax: 5000,
+			condition:
+				"Remplacement baignoire par douche sécurisée, handicap/seniors",
+			source: "Fisc",
 		},
 	],
 	amenagement_interieur: [

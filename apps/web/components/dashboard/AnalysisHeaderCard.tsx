@@ -8,7 +8,7 @@ import { Typography } from "../ui/Typography";
 interface AnalysisHeaderCardProps {
 	title: string;
 	subtitle?: string;
-	score: number;
+	score?: number;
 	scoreLabel?: string;
 	description?: string;
 	scoreBottomDetail?: ReactNode;
@@ -35,11 +35,7 @@ export function AnalysisHeaderCard({
 						</Typography>
 
 						{subtitle && (
-							<Typography
-								variant="p"
-								color="slate"
-								className="mb-6 block"
-							>
+							<Typography variant="p" color="slate" className="mb-6 block">
 								{subtitle}
 							</Typography>
 						)}
@@ -55,17 +51,19 @@ export function AnalysisHeaderCard({
 						<div className="flex flex-wrap gap-3">{badges}</div>
 					</div>
 
-					<div className="flex flex-col items-center gap-2 shrink-0">
-						<CircularGauge score={score} size="lg" />
-						<div className="text-center">
-							<Typography variant="xs" color="slate" className="block">
-								{scoreLabel}
-							</Typography>
-							{scoreBottomDetail && (
-								<div className="mt-1">{scoreBottomDetail}</div>
-							)}
+					{score && (
+						<div className="flex flex-col items-center gap-2 shrink-0">
+							<CircularGauge score={score} size="lg" />
+							<div className="text-center">
+								<Typography variant="xs" color="slate" className="block">
+									{scoreLabel}
+								</Typography>
+								{scoreBottomDetail && (
+									<div className="mt-1">{scoreBottomDetail}</div>
+								)}
+							</div>
 						</div>
-					</div>
+					)}
 				</div>
 			</CardContent>
 		</Card>

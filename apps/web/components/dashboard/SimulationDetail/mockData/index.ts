@@ -121,7 +121,6 @@ export const SIMULATION_1_BATHROOM_RENOVATION: SimulationAnalysis = {
 			],
 		},
 		fiabilite: {
-			indice: 0.65,
 			facteursLimitants: [
 				"Pas de visite technique sur place",
 				"État chape non vérifiable avant dépose",
@@ -238,7 +237,6 @@ export const SIMULATION_2_INSULATION_ATTIC: SimulationAnalysis = {
 			],
 		},
 		fiabilite: {
-			indice: 0.82,
 			facteursLimitants: [
 				"Vérification structurelle sur site requise",
 				"Présence éventuellement d'amiante si construction avant 1997",
@@ -353,7 +351,6 @@ export const SIMULATION_3_WINDOW_REPLACEMENT: SimulationAnalysis = {
 			],
 		},
 		fiabilite: {
-			indice: 0.78,
 			facteursLimitants: [
 				"État maçonnerie à confirmer après dépose",
 				"Dimensions fenêtres estimées (relevé sur site requis)",

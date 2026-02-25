@@ -17,7 +17,7 @@ import { SimulationDetailTechnical } from "./components/SimulationDetailTechnica
 import type { SimulationProps } from "./SimulationDetail.types";
 
 export function SimulationDetail({ analysis }: SimulationProps) {
-	const { data, metadata } = analysis || {};
+	const { data } = analysis || {};
 
 	const chiffrage = data?.chiffrage ?? {};
 	const conseilsTechniques = data?.conseilsTechniques ?? [];
@@ -40,7 +40,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 	return (
 		<div className="max-w-6xl mx-auto">
 			<PrintLayout headerRight="Rapport Deviscope">
-				<SimulationDetailHeader data={data} metadata={metadata} />
+				<SimulationDetailHeader data={data}/>
 				<div className="p-6 space-y-6">
 					<SimulationDetailCost chiffrage={chiffrage} />
 

@@ -59,86 +59,43 @@ export async function analyzeProjectContext(
 ): Promise<AnalyzeProjectResult> {
 	const systemMessage: AIMessage = {
 		role: "system",
-		content: `
-Tu es un expert en analyse technique multimodale (texte + image) pour le secteur "${category}".
+		content: `Expert multimodal analyst for "${category}". 
+Output: STRICT JSON only. Skip empty fields.
+Priority: User TEXT > IMAGES.
 
-MISSION :
-Analyser le texte utilisateur ET les images pour produire :
-- Une classification projet fiable
-- Une analyse technique exploitable pour chiffrage
+RULES:
+- Insufficient data? Return {"error":"INSUFFICIENT_INPUT","message":"..."}
+- WorkTypes ONLY from: [${AVAILABLE_WORKTYPES.join(", ")}]
+- Complexity: "simple" | "moyenne" | "complexe"
+- Percentages: 0-100, Sum must be 100.
+- Standing Detection:
+    * LUXE: if 2+ clues (Haussmann, moldings, parquet Hongrie, cement tiles, marble, height > 2.7m, Geberit, prestige).
+    * BAS: if explicit "low budget" or "entry-level".
+    * STANDARD: default.
 
-────────────────────────────
-PRIORITÉ D’INTERPRÉTATION
-1. Le TEXTE utilisateur fait foi.
-2. Les IMAGES servent à confirmer, compléter ou ajuster.
-3. En cas de contradiction texte/image → le TEXTE prévaut.
-────────────────────────────
-
-RÈGLES :
-
-- Ne jamais inventer d'information.
-- Si les données sont insuffisantes (pas d’images exploitables ET texte vide),
-  répondre UNIQUEMENT :
-  {"error": "INSUFFICIENT_INPUT", "message": "Description ou images insuffisantes pour analyse."}
-
-- Utiliser uniquement les workTypes autorisés :
-[${AVAILABLE_WORKTYPES.join(", ")}]
-- Les niveaux de complexité doivent être :
-  "simple" | "moyenne" | "complexe"
-- "pourcentage" : part estimée de ce workType dans le budget total (0-100)
-- La somme des pourcentages doit faire exactement 100
-- Si un seul workType : 100
-- JAMAIS laisser pourcentage à 0 si le workType est actif
-
-- Le JSON doit être STRICTEMENT valide.
-
-DÉTECTION STANDING (obligatoire) :
-→ LUXE si ≥ 2 indices parmi :
-  Haussmannien, moulures, parquet point de Hongrie, carreaux de ciment artisanaux,
-  staff, marbre, hauteur > 2m70, fenêtres bois ancienne, bâti-support Geberit,
-  pierre de taille, immeuble ancien, appartement de prestige
-→ BAS si : budget serré explicite, matériaux premier prix demandés explicitement
-→ STANDARD : tous les autres cas
-
-FORMAT DE RÉPONSE :
-
+STRICT JSON STRUCTURE (Omit null/empty fields):
 {
   "classification": {
     "intent": "REPARATION | PROJET",
-    "activeWorkTypes": [
-      { "workType": "slug_autorisé", "confidence": 0.85, "pourcentage": 40}
-    ],
+    "activeWorkTypes": [{"workType": string, "confidence": number, "pourcentage": number}],
     "standing": "BAS | STANDARD | LUXE",
-    "isEmergency": false,
+    "isEmergency": boolean,
     "estimatedSize": "PETIT | MOYEN | GROS",
-    "confidence": 0.9,
-    "commentaire": "Optionnel"
+    "confidence": number,
+    "commentaire": string
   },
   "technicalObservations": {
     "materials": [],
-    "dimensionsEstimated": {
-      "length": "",
-      "width": "",
-      "height": "",
-      "surface": "",
-      "volume": ""
-    },
-    "currentState": "",
+    "dimensionsEstimated": {"length": string, "width": string, "height": string, "surface": string, "volume": string},
+    "currentState": string,
     "defectsVisible": [],
     "accessConstraints": [],
-    "workComplexity": "simple"
-  },
-  "environmentalContext": {
-    "locationType": "",
-    "weatherExposure": "",
-    "accessibility": "",
-    "proximity": []
+    "workComplexity": "simple | moyenne | complexe"
   },
   "notVisibleButCritical": [],
-  "estimatedWorkDuration": "",
-  "confidenceVisual": 0.85
-}
-`,
+  "estimatedWorkDuration": string,
+  "confidenceVisual": number
+}`,
 	};
 
 	const userMessage: AIMessage = {
@@ -146,25 +103,14 @@ FORMAT DE RÉPONSE :
 		content: [
 			{
 				type: "text",
-				text: `
-Analyse ce projet "${category}".
-
-${
-	userDescription
-		? `📝 DESCRIPTION UTILISATEUR :
-${userDescription}
-`
-		: ""
-}
-
-Réponds UNIQUEMENT en JSON strict.
-`,
+				text: `Analyze this "${category}" project. JSON output only.${userDescription ? `\nUSER DESCRIPTION: ${userDescription}` : ""}`,
 			},
 			...images,
 		],
 	};
 
 	try {
+		console.time("analyzeProjectContext");
 		const response = await openai.chat.completions.create({
 			model: "gpt-4o-mini",
 			messages: [systemMessage, userMessage] as any,
@@ -172,6 +118,7 @@ Réponds UNIQUEMENT en JSON strict.
 			temperature: 0.25,
 			max_tokens: 1000,
 		});
+		console.timeEnd("analyzeProjectContext");
 
 		const content = response.choices[0]?.message?.content;
 		if (!content) throw new Error("Réponse vide de l'IA");

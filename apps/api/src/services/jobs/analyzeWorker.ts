@@ -144,7 +144,7 @@ const FAKE_SIMULATION = {
 				surfaceM2: "7.5 ± 0.5",
 				lineaireMl: "0",
 			},
-			fiabiliteDevis: {
+			fiabiliteEstimation: {
 				indice: 0.7,
 				facteursLimitants: [
 					"Pas de visite sur place",
@@ -465,9 +465,9 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 			let result: any;
 
 			if (USE_FAKE && fastify.config.NODE_ENV !== "production") {
-				await updateProgress(10, "DATA_FETCH");
+				updateProgress(10, "DATA_FETCH");
 				await new Promise((resolve) => setTimeout(resolve, 500));
-				await updateProgress(50, "SIMULATION_GEN");
+				updateProgress(50, "SIMULATION_GEN");
 				await new Promise((resolve) => setTimeout(resolve, 800));
 				if (type === "simulation") {
 					result = {
@@ -481,12 +481,14 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 					};
 				}
 			} else {
+				console.time("analyze");
 				result = await projectService.analyze(projectId, userId, {
 					chatState,
 					type,
 					category,
 					onProgress: (status: string) => updateProgress(50, status),
 				});
+				console.timeEnd("analyze");
 			}
 
 			await updateProgress(100, "COMPLETED", { result });
