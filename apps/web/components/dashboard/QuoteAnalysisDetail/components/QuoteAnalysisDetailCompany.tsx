@@ -1,15 +1,15 @@
 "use client";
 
+import type { QuoteAnalysis } from "@deviscope/shared";
 import { Hash, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { DataPoint } from "@/components/ui/DataPoint";
 import { Typography } from "@/components/ui/Typography";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
-import type { LegalAudit, RawExtraction } from "../QuoteAnalysisDetail.types";
 
 export interface QuoteAnalysisDetailCompanyProps {
-	rawExtraction: RawExtraction;
-	legalAudit: LegalAudit;
+	rawExtraction: QuoteAnalysis.RawExtraction;
+	legalAudit: QuoteAnalysis.LegalAudit;
 }
 
 export function QuoteAnalysisDetailCompany({
@@ -22,6 +22,9 @@ export function QuoteAnalysisDetailCompany({
 					(365.25 * 24 * 60 * 60 * 1000),
 			)
 		: null;
+
+	// SIRET officiel validé par Sirene, sinon celui extrait du devis
+	const siretDisplay = legalAudit.siret || rawExtraction.siret;
 
 	return (
 		<AnalysisActionCard title="L'entreprise">
@@ -46,7 +49,7 @@ export function QuoteAnalysisDetailCompany({
 			<div className="grid grid-cols-2 gap-y-5 gap-x-4 pt-4">
 				<DataPoint
 					label="SIRET"
-					value={rawExtraction.siret}
+					value={siretDisplay}
 					icon={ShieldCheck}
 					className="font-mono tracking-tighter"
 				/>

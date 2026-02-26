@@ -1,12 +1,12 @@
 "use client";
 
+import type { SimulationAnalysis } from "@deviscope/shared";
 import { Typography } from "@/components/ui/Typography";
 import { Table } from "../../../ui/Table";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
-import type { RiskScenario } from "../SimulationDetail.types";
 
 interface SimulationDetailScenariosProps {
-	scenarios: RiskScenario[];
+	scenarios: SimulationAnalysis.RiskScenario[];
 }
 
 export function SimulationDetailScenarios({

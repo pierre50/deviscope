@@ -1,3 +1,5 @@
+import type { QuoteAnalysis } from "./analysis/quote/index.js";
+import type { SimulationAnalysis } from "./analysis/simulation/index.js";
 import type { StepConfigOption, StepId } from "./steps";
 
 export type MessageRole = "user" | "bot" | "assistant";
@@ -97,34 +99,6 @@ export interface Message {
 	metadata?: any;
 }
 
-export interface AISimulationResult {
-	metadata: {
-		domain: string;
-		detected_location: string;
-		confidence_index: number;
-	};
-	expertise_visuelle: string;
-	chiffrage: {
-		main_d_oeuvre: Array<{
-			tache: string;
-			heures: number;
-			taux_horaire: number;
-			total: number;
-		}>;
-		fournitures_et_pieces: Array<{
-			nom: string;
-			quantite: number;
-			prix_unitaire: number;
-			type: string;
-		}>;
-		total_ht: number;
-		tva: number;
-		total_ttc: number;
-	};
-	devis_markdown: string;
-	conseils_techniques: string[];
-}
-
 export interface ProjectFile {
 	id: string;
 	name: string;
@@ -199,10 +173,12 @@ export type ProjectListItem = Pick<
 	"id" | "status" | "createdAt" | "name"
 >;
 
-export interface ProjectAnalysis {
+export type AnalysisData = QuoteAnalysis.Data | SimulationAnalysis.Data;
+
+export interface ProjectAnalysis<T = AnalysisData> {
 	id: string;
 	type: ProjectAnalysisType;
-	data?: any;
+	data: T;
 	metadata?: any;
 	groupId: string;
 	createdAt: string;
@@ -280,11 +256,3 @@ export interface SireneCompany {
 	isClosed: boolean;
 	creationDate: string;
 }
-
-export type AideFinanciere = {
-	nom: string;
-	montantMin: number;
-	montantMax: number;
-	condition: string;
-	source: string;
-};

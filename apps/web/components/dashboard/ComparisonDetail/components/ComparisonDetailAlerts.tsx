@@ -37,7 +37,7 @@ export function ComparisonDetailAlerts({
 								{alerte.devisConcerne}
 							</Typography>
 							<Badge
-								variant={alerte.gravite === "haute" ? "destructive" : "outline"}
+								variant={alerte.gravite === "haute" ? "destructiveGlass" : "outline"}
 							>
 								{alerte.gravite === "haute" ? "CRITIQUE" : "MODÉRÉ"}
 							</Badge>

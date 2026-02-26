@@ -1,6 +1,10 @@
 "use client";
 
-import { safe } from "@deviscope/shared";
+import {
+	type ProjectAnalysis,
+	type QuoteAnalysis,
+	safe,
+} from "@deviscope/shared";
 import { AlertTriangle } from "lucide-react";
 
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -13,9 +17,12 @@ import { QuoteAnalysisDetailHeader } from "./components/QuoteAnalysisDetailHeade
 import { QuoteAnalysisDetailPostes } from "./components/QuoteAnalysisDetailPostes";
 import { QuoteAnalysisDetailTechnical } from "./components/QuoteAnalysisDetailTechnical";
 import { QuoteAnalysisDetailVerdict } from "./components/QuoteAnalysisDetailVerdict";
-import type { QuoteAnalysisProps } from "./QuoteAnalysisDetail.types";
 
-export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisProps) {
+interface QuoteAnalysisDetailProps {
+	analysis: ProjectAnalysis<QuoteAnalysis.Data>;
+}
+
+export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisDetailProps) {
 	const data = analysis?.data || {};
 
 	const rawExtraction = data.rawExtraction ?? {};

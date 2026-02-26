@@ -1,16 +1,13 @@
 "use client";
 
+import type { QuoteAnalysis } from "@deviscope/shared";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
-import type {
-	CategoryControls,
-	LegalAudit,
-} from "../QuoteAnalysisDetail.types";
 import { QuoteAnalysisDetailControls } from "./QuoteAnalysisDetailControls";
 import { QuoteAnalysisDetailHealth } from "./QuoteAnalysisDetailHealth";
 
 export interface QuoteAnalysisDetailGarantiesProps {
-	categoryControls?: CategoryControls;
-	legalAudit: LegalAudit;
+	categoryControls?: QuoteAnalysis.CategoryControls;
+	legalAudit: QuoteAnalysis.LegalAudit;
 }
 
 export function QuoteAnalysisDetailGaranties({
@@ -18,9 +15,7 @@ export function QuoteAnalysisDetailGaranties({
 	categoryControls,
 }: QuoteAnalysisDetailGarantiesProps) {
 	return (
-		<AnalysisActionCard
-			title="Audit de conformité & Garanties"
-		>
+		<AnalysisActionCard title="Audit de conformité & Garanties">
 			<div className="flex flex-col gap-5">
 				<QuoteAnalysisDetailHealth legalAudit={legalAudit} />
 

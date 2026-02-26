@@ -1,12 +1,12 @@
 "use client";
 
+import type { SimulationAnalysis } from "@deviscope/shared";
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { Callout } from "@/components/ui/Callout";
 import { Typography } from "@/components/ui/Typography";
-import type { FinancialSimulation } from "../SimulationDetail.types";
 
 interface SimulationDetailCostProps {
-	chiffrage: FinancialSimulation;
+	chiffrage: SimulationAnalysis.FinancialSimulation;
 }
 
 export function SimulationDetailCost({ chiffrage }: SimulationDetailCostProps) {

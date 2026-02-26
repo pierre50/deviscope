@@ -1,10 +1,10 @@
+import type { AIContext } from "@deviscope/shared";
 import type OpenAI from "openai";
 
 export async function generateFinalAnalysisAndReport({
 	technicalAnalysis,
 	openai,
 	healthInfo,
-	simulation,
 	rgeInfo,
 	ctx,
 }: {
@@ -13,282 +13,188 @@ export async function generateFinalAnalysisAndReport({
 	healthInfo?: {
 		siretValid: boolean;
 		healthStatus: "OK" | "CRITICAL";
-		message: string;
 		lastProcedureType?: string;
-		historique?: Array<{
-			type: string;
-			date: string;
-			daysAgo: number;
-		}>;
+		historique?: Array<{ type: string; date: string; daysAgo: number }>;
 	};
-	simulation?: any;
 	rgeInfo?: { isRge: boolean; message: string; certifications: any[] };
-	ctx: any;
+	ctx: AIContext;
 }) {
-	const systemPrompt = buildCombinedPrompt({
-		technicalAnalysis,
-		healthInfo,
-		rgeInfo,
-		simulation,
-		category: ctx.category,
-	});
+	if (!technicalAnalysis?.extraction) {
+		throw new Error("Invalid technicalAnalysis payload");
+	}
 
-	const messages = [
-		{ role: "system" as const, content: systemPrompt },
-		{
-			role: "user" as const,
-			content: `Analyse technique complète:
-${JSON.stringify(technicalAnalysis, null, 2)}
+	const insuranceMention =
+		typeof technicalAnalysis.legalAudit?.insuranceMention === "boolean"
+			? technicalAnalysis.legalAudit.insuranceMention
+			: false;
 
-Données légales et certifications:
-${JSON.stringify({ healthInfo, rgeInfo }, null, 2)}
+	const scoringData = {
+		// ===== Classification =====
+		classification: technicalAnalysis.classification,
+		intent: technicalAnalysis.classification?.intent,
+		standing: technicalAnalysis.classification?.standing,
+		complexity: technicalAnalysis.classification?.complexity,
+		activeWorkTypes: technicalAnalysis.classification?.activeWorkTypes ?? [],
 
-Génère le score global final et le verdict final. Réponds UNIQUEMENT en JSON valide.`,
+		// ===== Financial & Structure =====
+		totalTtc: technicalAnalysis.extraction?.totalTtc,
+		totalHt: technicalAnalysis.extraction?.totalHt,
+		delaiExecution: technicalAnalysis.extraction?.delaiExecution,
+		conditionsPaiement: technicalAnalysis.extraction?.conditionsPaiement,
+		validite: technicalAnalysis.extraction?.validite,
+		garanties: technicalAnalysis.extraction?.garanties,
+
+		postes:
+			technicalAnalysis.extraction?.postes
+				?.filter(
+					(p: any) => p.prixUnitaireHt !== 0 && p.label && p.label.length < 80,
+				)
+				.map((p: any) => ({
+					label: p.label,
+					prixUnitaireHt: p.prixUnitaireHt,
+				})) ?? [],
+
+		// ===== Technical =====
+		visualSummary: technicalAnalysis.technicalAnalysis?.visualSummary,
+		materialQuality: technicalAnalysis.technicalAnalysis?.materialQuality,
+
+		// ===== Legal =====
+		insuranceMention,
+		missingLegalFields: technicalAnalysis.legalAudit?.missingLegalFields ?? [],
+		categoryControls: technicalAnalysis.categoryControls?.missing ?? [],
+
+		legal: {
+			siretValid: healthInfo?.siretValid ?? false,
+			healthStatus: healthInfo?.healthStatus ?? "OK",
+			procedureCount: healthInfo?.historique?.length ?? 0,
+			lastProcedureType: healthInfo?.lastProcedureType,
+			isRge: rgeInfo?.isRge ?? false,
 		},
-	];
+
+		// ===== Context =====
+		postalCode: ctx.postalCode,
+	};
+
+	const systemPrompt = buildCombinedPrompt(
+		ctx,
+		technicalAnalysis.classification,
+	);
+	const userPrompt = JSON.stringify(scoringData);
 
 	const res = await openai.chat.completions.create({
 		model: "gpt-4o-mini",
-		messages: messages as any,
+		messages: [
+			{ role: "system", content: systemPrompt },
+			{ role: "user", content: userPrompt },
+		],
 		response_format: { type: "json_object" },
 		temperature: 0.2,
+		max_tokens: 1200,
 	});
 
 	const content = res.choices[0]?.message?.content;
 	if (!content) {
-		throw new Error("OpenAI n'a renvoyé aucun contenu pour l'analyse finale");
+		throw new Error("No content returned from OpenAI");
 	}
 
 	const result = JSON.parse(content);
 
 	return {
-		...technicalAnalysis,
-		expertAnalysis: {
-			...technicalAnalysis.expertAnalysis,
-			globalScore: result.globalScore,
+		result: {
+			...technicalAnalysis,
+			titre: result.titre,
+			expertAnalysis: {
+				globalScore: result.globalScore,
+				priceFeeling: result.priceFeeling,
+				materialQuality: result.materialQuality,
+				strengths: result.strengths ?? [],
+				redFlags: result.redFlags ?? [],
+				missingItems: result.missingItems ?? [],
+			},
+			expertVerdict: result.expertVerdict,
 		},
-		expertVerdict: result.expertVerdict,
+		fullPromptCapture: {
+			system: systemPrompt,
+			user: userPrompt,
+		},
 	};
 }
 
-const CATEGORY_RULESETS: Record<string, string> = {
-	building: `
-🚨 CATÉGORIE HABITAT (RÉNOVATION ÉNERGÉTIQUE) :
-- Le label RGE est CRUCIAL. Si isRge est FALSE :
-    - Applique un MALUS de 20 points sur le score global.
-    - Le verdict DOIT mentionner l'inéligibilité aux aides (MaPrimeRénov, CEE).
-- Si isRge est TRUE : Bonus de 5 points et confirmer l'éligibilité aux aides.`,
+export function buildCombinedPrompt(
+	context: AIContext,
+	classification?: any,
+): string {
+	const { category, postalCode } = context;
 
-	garden: `
-🚨 CATÉGORIE JARDIN / EXTÉRIEUR :
-- Le label RGE peut s'appliquer (ex: abris solaires, forage). Si pertinent et absent :
-    - Applique un MALUS de 10 points.
-    - Mentionne la perte potentielle d'aides locales.`,
+	const workTypesStr =
+		classification?.activeWorkTypes?.map((w: any) => w.workType).join(", ") ||
+		"General";
 
-	auto: `
-🚨 CATÉGORIE AUTOMOBILE :
-- Ignore totalement le statut RGE.
-- Concentre-toi sur la cohérence des pièces détachées et le taux horaire de la main d'œuvre par rapport aux standards du marché.`,
+	return `Expert Auditor in ${category.toUpperCase()}.
+Specialized in: ${workTypesStr}.
 
-	it: `
-🚨 CATÉGORIE IT / DIGITAL :
-- Ignore totalement le statut RGE.
-- Vérifie la clarté des livrables et les clauses de maintenance/support.`,
-};
+Detected Project Context:
+- Intent: ${classification?.intent || "PROJET"}
+- Standing: ${classification?.standing || "STANDARD"}
+- Complexity: ${classification?.complexity || "moyenne"}
 
-export function buildCombinedPrompt({
-	technicalAnalysis,
-	healthInfo,
-	rgeInfo,
-	simulation,
-	category,
-}: {
-	technicalAnalysis: any;
-	healthInfo?: {
-		siretValid: boolean;
-		healthStatus: "OK" | "CRITICAL";
-		message: string;
-		lastProcedureType?: string;
-		historique?: Array<{
-			type: string;
-			date: string;
-			daysAgo: number;
-		}>;
-	};
-	rgeInfo?: { isRge: boolean; message: string; certifications: any[] };
-	simulation?: any;
-	category: string;
-}) {
-	const isCritical = healthInfo?.healthStatus === "CRITICAL";
-	const noHealthCheck = !healthInfo || !healthInfo.siretValid;
-	const isRge = rgeInfo?.isRge || false;
-	const hasRecidive = (healthInfo?.historique?.length || 0) > 1;
-	const categoryRules =
-		CATEGORY_RULESETS[category] || "Ignore le statut RGE pour cette catégorie.";
+LANGUAGE: ALL text fields must be in French. No English anywhere.
 
-	// ✅ NOUVEAU: Récupérer les contrôles manquants
-	const missingMandatoryControls = (
-		technicalAnalysis.categoryControls?.missing || []
-	)
-		.filter((m: any) => m.obligatoire)
-		.map((m: any) => m.label);
+SCORING RULES:
+- Critical Legal Issue: score=0-30.
+- Missing RGE (if work needs it): -15 pts.
+- Missing Insurance: -8 pts.
+- Clean History & SIRET Valid: +10 pts.
 
-	let historiqueTxt = "";
-	if (healthInfo?.historique && healthInfo.historique.length > 0) {
-		historiqueTxt = `
+TECHNICAL ANALYSIS (Adjust severity based on Standing):
+- PRICE EVALUATION:
+  * High price ACCEPTABLE if Standing = LUXE.
+  * High price RED FLAG if Standing = BAS.
+- CONSISTENCY:
+  * Ensure materialQuality aligns with Standing.
 
-HISTORIQUE BODACC (${healthInfo.historique.length} procédures):
-${healthInfo.historique
-	.map((h) => `  - ${h.type} le ${h.date} (${h.daysAgo} jours)`)
-	.join("\n")}
+strengths (2-3 points forts factuels, uniquement si applicable):
+- SIRET valide et entreprise saine → "Entreprise vérifiée et active."
+- Assurance décennale mentionnée → "Assurance décennale présente."
+- Délai d'exécution précisé → "Délai de réalisation clairement indiqué."
+- Conditions de paiement claires → "Modalités de paiement détaillées."
+- Garanties mentionnées → "Garanties produits/pose précisées."
+- Postes bien détaillés → "Devis détaillé avec prix unitaires."
+- RGE si travaux éligibles → "Certification RGE validée."
 
-${hasRecidive ? "⚠️ RÉCIDIVE DÉTECTÉE - L'entreprise a eu PLUSIEURS procédures" : ""}`;
-	}
+redFlags (courte phrase descriptive uniquement si applicable):
+- AGGRESSIVE SALES:
+  Si remise > 10% du totalHt.
+  Texte : "Remise commerciale anormalement élevée (risque de vente agressive)."
+- STANDING MISMATCH:
+  Si prix élevé mais Standing = BAS.
+  Texte : "Le tarif est élevé par rapport à la gamme annoncée."
+- ABNORMAL RATIO:
+  Si total disproportionné pour ${workTypesStr} dans ${postalCode || "cette région"}.
+  Texte : "Montant global incohérent avec les standards du secteur."
 
-	// ✅ NOUVEAU: Texte pour contrôles manquants
-	let controlsMissingTxt = "";
-	if (missingMandatoryControls.length > 0) {
-		controlsMissingTxt = `
+missingItems:
+- TECHNIQUE : Vérifier "Dépose", "Évacuation", "Nettoyage" selon ${workTypesStr}.
+- NORMES : Mentionner DTU ou normes manquantes pour ${workTypesStr}.
+- AIDES : Si travaux éligibles aux aides et isRge = false.
 
-CONTRÔLES OBLIGATOIRES MANQUANTS :
-${missingMandatoryControls.map((c) => `  ⚠️ ${c}`).join("\n")}
+expertVerdict (2-3 phrases max, en français) :
+- Inclure : Recommandation (Signer/Négocier/Fuir)
+- Mentionner : Point fort principal + Risque critique.
+- Justifier le prix selon Standing et Intent.
 
-Ces contrôles sont LÉGALEMENT OBLIGATOIRES pour la catégorie "${category}".
-`;
-	}
-
-	return `Tu es un expert qui finalise une analyse de devis pour la catégorie : ${category.toUpperCase()}.
-
-DONNÉES TECHNIQUES ANALYSÉES :
-${JSON.stringify(technicalAnalysis, null, 2)}
-
-VÉRIFICATIONS LÉGALES :
-${
-	healthInfo
-		? `
-- Santé légale : ${isCritical ? "🔴 CRITIQUE" : "✅ OK"}
-- Message : ${healthInfo.message}
-- Type de procédure : ${healthInfo.lastProcedureType || "Aucune"}
-${historiqueTxt}
-`
-		: "⚠️ Aucune vérification SIRET effectuée (SIRET absent ou invalide)"
-}
-- Détails RGE : ${rgeInfo?.message || "Non vérifié"}
-- Statut RGE : ${isRge ? "✅ OUI" : "❌ NON"}
-${isRge ? `- Certifications : ${JSON.stringify(rgeInfo?.certifications)}` : ""}
-
-${controlsMissingTxt}
-
-${
-	simulation
-		? `
-SIMULATION DISPONIBLE :
-- Min: ${simulation.chiffrage?.fourchetteEstimation?.min || "N/A"} €
-- Max: ${simulation.chiffrage?.fourchetteEstimation?.max || "N/A"} €
-- Devis reçu: ${technicalAnalysis.extraction?.totalTtc || "N/A"} €
-`
-		: ""
-}
-
----
-RÈGLES MÉTIERS SPÉCIFIQUES À LA CATÉGORIE :
-${categoryRules}
----
-
-MISSION : Générer un SCORE GLOBAL et un VERDICT FINAL en prenant en compte :
-1. La qualité technique du devis (prix, matériaux, détails)
-2. La santé légale de l'entreprise (CRITICAL vs OK)
-3. L'historique BODACC (récidive = très risqué)
-4. Les contrôles obligatoires manquants (RGE, assurance, etc)
-5. Les certifications RGE si applicables
-6. Les comparaisons avec simulation si disponible
-
-RÈGLES DE SCORING :
-${
-	isCritical && hasRecidive
-		? `
-🚨 RÉCIDIVE + SANTÉ CRITIQUE :
-- globalScore = 0 OBLIGATOIREMENT
-- expertVerdict = alerte très sévère
-- L'entreprise a DÉJÀ eu des problèmes et EN A ACTUELLEMENT
-- Recommande de NE PAS SIGNER
-`
-		: isCritical
-			? `
-🔴 SANTÉ LÉGALE CRITIQUE :
-- globalScore = 0 OBLIGATOIREMENT
-- expertVerdict doit être une alerte forte
-- Recommande de NE PAS SIGNER
-- Explique le risque de perte financière
-`
-			: hasRecidive
-				? `
-⚠️ RÉCIDIVE DÉTECTÉE (mais santé OK maintenant):
-- Pénalise le score de 20-30 points
-- C'est un signal d'alerte majeur
-- La note ne peut pas dépasser 60/100
-`
-				: missingMandatoryControls.length > 0
-					? `
-⚠️ CONTRÔLES OBLIGATOIRES MANQUANTS (${missingMandatoryControls.join(", ")}):
-- Pénalise le score de 20-40 points selon le nombre et la criticité
-- Ces contrôles sont LÉGALEMENT OBLIGATOIRES
-- La note ne peut pas dépasser 65/100
-- Le verdict DOIT mentionner lesquels manquent et leur impact:
-  * RGE manquant → Inéligibilité aux aides publiques
-  * Assurance décennale manquante → Risque légal et financier
-  * Autres contrôles → Impact selon la catégorie
-`
-					: noHealthCheck
-						? `
-⚠️ VÉRIFICATION LÉGALE IMPOSSIBLE :
-- Pénaliser le score de 10 à 20 points
-- Indiquer que la santé légale n'a pas pu être vérifiée
-- Recommander une vérification manuelle
-`
-						: `
-✅ SANTÉ LÉGALE OK (pas de récidive, tous les contrôles présents):
-- Score basé UNIQUEMENT sur aspects techniques
-- 60-100 selon qualité, prix, détails
-- Verdict peut être positif si tout ok techniquement
-`
-}
-
-FORMAT RÉPONSE JSON OBLIGATOIRE :
-
+STRICT JSON FORMAT:
 {
-  "globalScore": 0,
-  "expertVerdict": "Explication claire et actionnable du verdict"
+  "titre": string,
+  "globalScore": number (0-100),
+  "expertVerdict": string,
+  "priceFeeling": "COHERENT"|"ELEVE"|"BAS"|"NON_EVALUABLE",
+  "materialQuality": "HAUTE"|"CORRECTE"|"BASSE"|"NON_PRECISÉE",
+  "strengths": string[],
+  "redFlags": string[],
+  "missingItems": string[]
 }
 
-EXEMPLES DE VERDICT :
-
-Si score = 0 (CRITICAL + RÉCIDIVE) :
-"Cette entreprise est en redressement judiciaire ET a déjà eu des procédures par le passé. NE PAS SIGNER - Risque de perte totale des fonds."
-
-Si score = 0 (CRITICAL seul) :
-"Cette entreprise est en redressement judiciaire. Toute signature ou versement d'acompte présente un risque très élevé de perte totale des fonds. Nous déconseillons FORMELLEMENT ce devis."
-
-Si score = 40 (CONTRÔLES MANQUANTS) :
-"Le devis présente plusieurs manques légaux obligatoires pour la catégorie. Notamment l'absence de certification RGE rend le projet inéligible aux aides publiques, et l'absence d'assurance décennale pose un risque légal. Exigez ces garanties avant de signer."
-
-Si score = 40 (RÉCIDIVE sans santé critique) :
-"L'entreprise a eu une ou plusieurs procédures légales par le passé. Bien que le devis soit techniquement correct, cet historique présente un risque. Exigez des garanties solides."
-
-Si score = 85 (OK, RGE valide) :
-"Ce devis est de bonne qualité avec une entreprise vérifiée, en bonne santé, et certifiée RGE. Vous pouvez signer en confiance et bénéficier des aides (MaPrimeRénov, CEE)."
-
-Si score = 50 (OK légal, devis moyen) :
-"L'entreprise est sérieuse, mais le devis manque de détails et présente quelques alertes techniques. Demandez des précisions avant signature."
-
-RÈGLES CRITIQUES :
-- ⚠️ Si CRITICAL → score = 0
-- ⚠️ Si RÉCIDIVE → score ≤ 60
-- ⚠️ Si contrôles obligatoires manquants → score ≤ 65
-- ⚠️ Applique les malus RGE selon la catégorie
-- ⚠️ Le verdict doit être HONNÊTE et ACTIONNABLE
-- ⚠️ Ne cache jamais les risques
-- ⚠️ Mentionne TOUJOURS les contrôles manquants dans le verdict
-- ⚠️ Réponds UNIQUEMENT en JSON valide
-`;
+Final Instruction:
+Sois strict. Si aucun problème, retourner des tableaux vides [].`;
 }

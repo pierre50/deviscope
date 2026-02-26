@@ -651,7 +651,6 @@ export class ProjectService {
 		let aiResult: any;
 		switch (type) {
 			case "simulation": {
-
 				aiResult = await this.aiService.generateSimulation(
 					{
 						category,
@@ -833,7 +832,7 @@ export class ProjectService {
 		type: ProjectAnalysisType,
 	): string {
 		const neededStepId: StepId =
-			type === "simulation" ? "GLOBAL_COLLECT" : "DEVIS_START";
+			type === "simulation" ? "INFO_COLLECT" : "QUOTE_COLLECT";
 		const { messages, activeGroupId } = chatState;
 		return messages
 			.filter(
@@ -875,21 +874,24 @@ export class ProjectService {
 					) {
 						const results: ExtractedContent[] = [];
 
-						const parser = new PDFParse({ data: buffer });
+						/*const parser = new PDFParse({ data: buffer });
 						const result = await parser.getText();
+
 						await parser.destroy();
 
 						results.push({
 							type: "text",
 							value: `[CONTENU TEXTUEL DU PDF : ${msg.fileData.name}]\n${result.text}`,
-						});
+						});*/
 
 						const options = {
-							density: 150,
+							density: 300,
 							saveFilename: `page_${Date.now()}`,
 							savePath: "./tmp",
 							format: "png",
-							width: 1200,
+							width: 1654,
+							height: 2339,
+							preserveAspectRatio: true,
 						};
 
 						try {

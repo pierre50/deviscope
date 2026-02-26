@@ -64,7 +64,6 @@ export const useChatLogic = ({
 	activeGroupId,
 	setActiveGroupId,
 	name,
-	setName,
 	path,
 	setPath,
 	stepData,

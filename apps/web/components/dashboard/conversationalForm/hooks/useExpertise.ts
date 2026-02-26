@@ -35,28 +35,13 @@ export const useExpertise = () => {
 	} = useConversationalForm();
 
 	const currentAction = useMemo<ProjectAnalysisType>(() => {
-		const SIMULATION_CATEGORIES = ["GLOBAL_COLLECT"];
-
-		const lastDevisIndex = path.lastIndexOf("DEVIS_START");
-
-		let lastSimuIndex = -1;
-		for (let i = path.length - 1; i >= 0; i--) {
-			if (SIMULATION_CATEGORIES.includes(path[i] as ProjectCategory)) {
-				lastSimuIndex = i;
-				break;
-			}
-		}
-
-		if (lastDevisIndex !== -1 && lastDevisIndex > lastSimuIndex) {
-			return "quote_analysis";
-		}
-
-		if (lastSimuIndex !== -1) {
-			return "simulation";
-		}
-
-		return "initial";
-	}, [path]);
+		const firstAnswsers =
+			answers?.[activeGroupId]?.["START"] ||
+			answers?.[activeGroupId]?.["AFTER_ANALYSIS_HUB"];
+		return firstAnswsers?.[0] === "QUOTE_ANALYZE"
+			? "quote_analysis"
+			: "simulation";
+	}, [answers, activeGroupId]);
 
 	const createAnalysisJob = async (): Promise<string> => {
 		if (!project?.id) throw new Error("Project ID manquant");
@@ -117,10 +102,13 @@ export const useExpertise = () => {
 		};
 		const newMessages = [...messages, successMessage];
 		if (result.userError) {
+			const firstAnswsers =
+				answers?.[activeGroupId]?.["START"] ||
+				answers?.[activeGroupId]?.["AFTER_ANALYSIS_HUB"];
 			const getLastInputStepId =
-				answers?.[activeGroupId]?.["START"]?.[0] === "HAS_DOCS"
-					? "DEVIS_START"
-					: "GLOBAL_COLLECT";
+				firstAnswsers?.[0] === "QUOTE_ANALYZE"
+					? "QUOTE_COLLECT"
+					: "INFO_COLLECT";
 			handleNext(getLastInputStepId, {
 				messages: newMessages,
 			});

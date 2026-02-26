@@ -1,382 +1,231 @@
 import type { AIContext, AIMessage, ProjectCategory } from "@deviscope/shared";
 import type OpenAI from "openai";
-import { getControlsForCategory } from "./categoryControls";
-import { getCategorySpecificGuidelines } from "./categoryGuidelines";
+import { AVAILABLE_WORKTYPES } from "../helpers/getWorkTypes";
+import { BUILDING_CONTROLS } from "./categoryControls";
 
 export async function extractAndAnalyzeQuote(ctx: AIContext, openai: OpenAI) {
 	if (!ctx.files?.length) {
 		return { userError: "Fichier requis pour une analyse de devis" };
 	}
-
-	// Sépare texte et images
-	const text = ctx.files
-		.filter((f) => f.type === "text")
-		.map((f) => f.value)
-		.join("\n\n");
-
 	const images = ctx.files
-		.filter((f) => f.type === "image_url")
-		.map((f) => ({
+		.filter((file) => file.type === "image_url")
+		.map((file) => ({
 			type: "image_url" as const,
 			image_url: {
-				url: `data:${f.mimeType};base64,${f.value}`,
+				url: `data:${file.mimeType};base64,${file.value}`,
 				detail: "high" as const,
 			},
 		}));
 
-	const systemPrompt = buildExpertSystemPrompt(
-		ctx.category,
-		ctx.simulation,
-		ctx.history,
-		ctx.postalCode,
-	);
-
 	const messages: AIMessage[] = [
-		{ role: "system", content: systemPrompt },
+		{
+			role: "system",
+			content: buildExpertSystemPrompt(ctx.category, ctx.postalCode),
+		},
 		{
 			role: "user",
 			content: [
-				{
-					type: "text",
-					text: `Analyse ce devis et extrais les informations.
-
-⚠️ IMPORTANT: Le SIRET DOIT faire 14 chiffres exactement. Compte bien les chiffres avant de répondre.
-
-Réponds uniquement en JSON valide.`,
-				},
-				...(text
-					? [
-							{
-								type: "text" as const,
-								text: `TEXTE OCR EXTRAIT:\n${text}`,
-							},
-						]
-					: []),
+				{ type: "text", text: "Extract structured data. JSON only." },
 				...images,
 			],
 		},
 	];
 
 	const res = await openai.chat.completions.create({
-		model: "gpt-4o-mini",
+		model: "gpt-4o",
 		messages,
 		response_format: { type: "json_object" },
 		temperature: 0.1,
+		max_tokens: 2500,
 	});
 
 	const content = res.choices[0]?.message?.content;
-
-	if (!content) {
-		throw new Error("OpenAI n'a renvoyé aucun contenu pour le devis");
-	}
+	if (!content) throw new Error("No content returned from OpenAI");
 
 	let result: any;
 	try {
 		result = JSON.parse(content);
-	} catch (parseError) {
-		throw new Error(
-			`JSON invalide renvoyé par l'IA : ${parseError instanceof Error ? parseError.message : "erreur inconnue"}`,
-		);
+	} catch {
+		throw new Error("Invalid JSON returned by OpenAI");
 	}
 
 	if (result.error === "INSUFFICIENT_INPUT") {
 		return { userError: result.message };
 	}
 
+	// Backend SIRET normalization
 	if (result.extraction?.siret) {
-		const siret = result.extraction.siret.replace(/\s/g, "").replace("FR", "");
-
-		if (siret.length === 13) {
+		result.extraction.siret = result.extraction.siret.replace(/\D/g, "");
+		if (result.extraction.siret.length !== 14) {
 			result.extraction.siret = null;
-			result.legalAudit = {
-				...result.legalAudit,
-				siretValid: false,
-				siretMessage:
-					"⚠️ SIRET incomplet (13 chiffres au lieu de 14) - Impossible à vérifier",
-			};
-		} else if (siret.length !== 14 || !/^\d+$/.test(siret)) {
-			result.extraction.siret = null;
-			result.legalAudit = {
-				...result.legalAudit,
-				siretValid: false,
-				siretMessage: "❌ SIRET invalide - Format incorrect",
-			};
-		} else {
-			result.extraction.siret = siret;
 		}
 	}
 
-	const categoryControls = getControlsForCategory(ctx.category);
-	const extractedControls = extractCategoryControls(
+	// Backend SIREN normalization
+	if (result.extraction?.siren) {
+		result.extraction.siren = result.extraction.siren.replace(/\D/g, "");
+		if (result.extraction.siren.length !== 9) {
+			result.extraction.siren = null;
+		}
+	}
+
+	// Calcul totalTtc par poste si absent (devis sans colonne TTC)
+	if (result.extraction?.postes) {
+		const tauxTva = result.extraction.tauxTva ?? 0;
+		result.extraction.postes = result.extraction.postes.map((p: any) => ({
+			...p,
+			totalTtc:
+				p.totalTtc && p.totalTtc !== 0
+					? p.totalTtc
+					: p.totalHt != null
+						? Math.round(p.totalHt * (1 + tauxTva / 100) * 100) / 100
+						: null,
+		}));
+	}
+
+	// Category controls detection (backend only)
+	const detected = extractCategoryControls(
 		result.extraction,
-		ctx.category,
-	);
-	const missingControls = findMissingControls(
-		categoryControls,
-		extractedControls,
+		result.legalAudit,
 	);
 
 	result.categoryControls = {
 		category: ctx.category,
-		availableControls: categoryControls,
-		detected: extractedControls,
-		missing: missingControls,
+		detected,
+		missing: findMissingControls(BUILDING_CONTROLS, detected),
 	};
 
 	return result;
 }
 
-/**
- * Extrait les contrôles détectés dans le devis
- */
 function extractCategoryControls(
 	extraction: any,
-	category: string,
+	legalAudit: any,
 ): Record<string, boolean> {
-	const controls = getControlsForCategory(category);
-	const extracted: Record<string, boolean> = {};
-
-	const text = JSON.stringify(extraction).toLowerCase();
+	// On scanne aussi legalAudit pour les assurances extraites par GPT
+	const text = (
+		JSON.stringify(extraction) + JSON.stringify(legalAudit ?? {})
+	).toLowerCase();
 
 	const keywords: Record<string, string[]> = {
-		rge: ["rge", "reconnu garant", "environnement"],
+		rge: ["rge", "qualibat"],
 		assuranceDecennale: [
 			"décennale",
+			"decennale",
+			"garantie décennale",
 			"10 ans",
-			"assurance iard",
-			"assurance obligatoire",
 		],
-		assuranceResponsabiliteCivile: [
-			"responsabilité civile",
-			"rc civile",
-			"rc professionnelle",
-			"iard",
-		],
-		certificationMecanicien: ["mécanicien", "cap", "bts", "qualification"],
-		agrement: ["agrément", "agréé"],
-		garantiePieces: ["garantie pièces"],
-		garantieMainOeuvre: ["garantie main d'œuvre"],
-		slaGarantie: ["sla", "disponibilité garantie"],
-		supportMaintenance: ["support", "maintenance", "assistance"],
-		sauvegardeDonnees: ["sauvegarde", "backup"],
-		conformiteRGPD: ["rgpd", "données personnelles"],
-		transfertPropriaete: ["propriété intellectuelle", "code source"],
-		certificationPaysagiste: ["paysagiste", "fnpnl"],
-		garantieVegetaux: ["garantie végétaux"],
-		normesPiscine: ["piscine", "nf p90"],
+		garantieFinanciere: ["garantie financière", "garantie financiere"],
+		certificatConformite: ["nf ", "certification nf", "conformité nf"],
+		performanceThermique: ["rt2012", "re2020", "performance thermique"],
+		detaiAssuranceIncendie: ["assurance incendie", "incendie matériaux"],
 	};
 
-	Object.keys(controls).forEach((key) => {
-		const keywordsList = keywords[key] || [];
-		extracted[key] = keywordsList.some((keyword) => text.includes(keyword));
-	});
-
-	return extracted;
+	return Object.fromEntries(
+		Object.keys(BUILDING_CONTROLS).map((key) => [
+			key,
+			(keywords[key] || []).some((kw) => text.includes(kw)),
+		]),
+	);
 }
 
-/**
- * Trouve les contrôles obligatoires manquants
- */
 function findMissingControls(
 	controls: Record<string, any>,
 	detected: Record<string, boolean>,
-): Array<{ label: string; obligatoire: boolean }> {
+) {
 	return Object.entries(controls)
 		.filter(([key]) => !detected[key])
-		.map(([, control]) => ({
-			label: control.label,
-			obligatoire: control.obligatoire,
+		.map(([, ctrl]) => ({
+			label: ctrl.label,
+			obligatoire: ctrl.obligatoire,
 		}));
 }
 
 export function buildExpertSystemPrompt(
 	category: ProjectCategory,
-	simulation?: any,
-	history?: Array<{ question: string; answer: string }>,
 	postalCode?: string,
-) {
-	const historyText =
-		history?.map((h) => `Q: ${h.question}\nR: ${h.answer}`).join("\n\n") || "";
+): string {
+	return `You extract structured data from a French construction quote.
 
-	const categoryControlsPrompt = getCategoryControlsPrompt(category);
+Category: ${category.toUpperCase()}${postalCode ? ` - ${postalCode}` : ""}
 
-	return `Tu es un expert technique en analyse de devis pour le secteur "${category}"${postalCode ? ` dans la région ${postalCode}` : ""}.
+If the document is not a valid quote:
+{"error":"INSUFFICIENT_INPUT","message":"Valid quote required."}
 
-MISSION : Analyser UNIQUEMENT les aspects techniques et tarifaires du devis.
-
-🚨 VALIDATION PRÉALABLE OBLIGATOIRE :
-Avant toute analyse, évalue si les inputs sont suffisants.
-- Si aucun fichier (PDF/image) n'est fourni ET que la description est vide ou absurde : réponds UNIQUEMENT {"error": "INSUFFICIENT_INPUT", "message": "Merci de fournir un devis (PDF ou photo) pour pouvoir l'analyser."}
-- Si le fichier fourni n'est pas un devis (photo de vacances, document hors-sujet) : réponds UNIQUEMENT {"error": "INSUFFICIENT_INPUT", "message": "Le document fourni ne semble pas être un devis. Merci de fournir un devis valide."}
-- Ne génère JAMAIS d'analyse fictive basée sur les exemples du prompt.
-
-⚠️ IMPORTANT - PHASE 1 TECHNIQUE SEULEMENT:
-- N'analyse QUE les aspects techniques et tarifaires
-- N'inclus PAS de verdict final (santé légale à vérifier après)
-- N'inclus PAS de globalScore (dépendra de vérification légale)
-- Sois objectif sur prix, matériaux, conformité technique
-
-${categoryControlsPrompt}
-
-${
-	simulation
-		? `
-📊 SIMULATION DISPONIBLE :
-${JSON.stringify(simulation, null, 2)}
-
-⚠️ IMPORTANT : Compare ce devis avec la simulation :
-- Les postes sont-ils cohérents ?
-- Les prix sont-ils dans les fourchettes estimées ?
-- Y a-t-il des postes manquants par rapport à la simulation ?
-- Y a-t-il des postes supplémentaires non prévus ?
-`
-		: `
-💡 PAS DE SIMULATION : Base ton analyse sur les prix du marché actuels pour le secteur "${category}"${postalCode ? ` - Région ${postalCode}` : ""}.
-   ${postalCode ? `Les prix du marché varient selon les régions. Pour ${postalCode}, ajuste tes benchmarks en conséquence.` : ""}`
-}
-
-${
-	historyText
-		? `
-💬 CONTEXTE DE LA CONVERSATION :
-${historyText}
-`
-		: ""
-}
-
----
-
-FORMAT DE RÉPONSE OBLIGATOIRE (JSON strict) :
+Return strict JSON:
 
 {
   "extraction": {
-    "entreprise": "Nom de l'entreprise",
-    "siret": "12345678900012",
-    "adresse": "Adresse complète",
-    "email": "contact@entreprise.fr",
-    "telephone": "0123456789",
-    "totalTtc": 1500.00,
-    "totalHt": 1250.00,
-    "tva": 250.00,
-    "tauxTva": 20,
-    "dateDevis": "2024-01-15",
-    "numeroDevis": "DEV-2024-001",
-    "validite": "30 jours",
-    "insurance": "Assurance décennale Allianz n°123456 - Valide jusqu'au 31/12/2025",
+    "entreprise": string,
+    "siret": string|null,
+    "siren": string|null,
+    "adresse": string|null,
+    "email": string|null,
+    "telephone": string|null,
+    "totalTtc": number|null,
+    "totalHt": number|null,
+    "tva": number|null,
+    "tauxTva": number|null,
+    "dateDevis": string|null,
+    "numeroDevis": string|null,
+    "validite": string|null,
     "postes": [
       {
-        "label": "Description du poste",
-        "quantite": 2,
-        "unite": "unité",
-        "prixUnitaireHt": 500.00,
-        "totalHt": 1000.00,
-        "tva": 200.00,
-        "totalTtc": 1200.00
+        "label": string,
+        "quantite": number|null,
+        "unite": string|null,
+        "prixUnitaireHt": number|null,
+        "totalHt": number|null,
+        "tva": number|null,
+        "totalTtc": number|null
       }
     ],
-    "conditionsPaiement": "30% à la commande, 70% à la livraison",
-    "delaiExecution": "4 semaines",
-    "garanties": "Garantie décennale + garantie fabricant 5 ans"
+    "conditionsPaiement": string|null,
+    "delaiExecution": string|null,
+    "garanties": string|null
   },
-  "legalAudit": {
-    "siretValid": null,
-    "siretMessage": "Non vérifié à ce stade",
-    "insuranceMention": true,
-    "missingLegalFields": [
-      "Délai de rétractation non mentionné"
+  "classification": {
+    "intent": "REPARATION" | "PROJET",
+    "activeWorkTypes": [
+      {
+        "workType": string,
+        "confidence": number,
+        "pourcentage": number
+      }
     ],
-    "conformite": "À vérifier"
+    "standing": "LUXE" | "STANDARD" | "BAS",
+    "complexity": "simple" | "moyenne" | "complexe"
   },
   "technicalAnalysis": {
-    "materialQuality": "Haut de gamme" ou "Standard" ou "Entrée de gamme" ou "Non identifiable",
-    "priceFeeling": "Très compétitif" ou "Correct" ou "Élevé" ou "Excessif",
-    "visualSummary": "En 2-3 phrases : résumé technique de ce que tu vois...",
-    ${
-			simulation
-				? `
-    "comparisonWithSimulation": {
-      "totalDiff": 150.00,
-      "totalDiffPercent": 12,
-      "verdict": "✅ Prix cohérent avec simulation" ou "⚠️ Écart significatif" ou "❌ Prix hors fourchette",
-      "itemsComparison": [
-        {
-          "item": "Fenêtre PVC double vitrage",
-          "simulatedMin": 450,
-          "simulatedMax": 550,
-          "actual": 500,
-          "verdict": "✅ Dans la fourchette" ou "⚠️ Au-dessus" ou "❌ Hors fourchette"
-        }
-      ],
-      "missingInQuote": ["Dépose ancienne fenêtre"],
-      "extraInQuote": ["Garantie décennale étendue"]
-    },
-    `
-				: ""
-		}
-	"missingItems": [
-      "Uniquement des oublis TECHNIQUES (ex: Frais de décharge, protection des sols, échafaudage)"
-    ],
-    "redFlags": [
-      "Uniquement des alertes MÉTIER (ex: Absence de détails sur la dépose, prix incohérent avec le marché)"
-    ],
-    "strengths": [
-      "Points forts TECHNIQUES (ex: Précision des cotes, qualité des vitrages, labels matériaux)"
+    "visualSummary": string,
+    "materialQuality": "HAUTE" | "CORRECTE" | "BASSE" | "NON_PRECISÉE"
+  },
+  "legalAudit": {
+    "insuranceMention": boolean,
+    "missingLegalFields": string[],
+    "assurances": [
+      {
+        "type": string,
+        "assureur": string|null,
+        "numeroPolice": string|null,
+        "validiteJusquau": string|null
+      }
     ]
   }
 }
 
----
-
-${getCategorySpecificGuidelines(category)}
-
-RÈGLES CRITIQUES :
-- Extrais TOUTES les infos même partielles
-- Si une donnée est absente, mets "Non renseigné" ou null
-- Sois précis sur les montants (2 décimales)
-- Analyse TECHNIQUE uniquement - pas de verdict final
-
-⚠️ SIRET - TRÈS IMPORTANT :
-- Format: 14 chiffres exactement
-- Peut être écrit avec espaces (ex: 930 393 921 00026)
-- Enlève TOUS les espaces avant de répondre
-- Vérifie que tu as bien 14 chiffres
-- Si incertain, mets null
-
-⚠️ NE METS PAS :
-- globalScore (sera calculé phase 2)
-- expertVerdict global (sera généré après vérification légale)
-`;
-}
-
-/**
- * Génère le texte pour les contrôles category à ajouter au prompt
- */
-function getCategoryControlsPrompt(category: string): string {
-	const controls = getControlsForCategory(category);
-
-	if (Object.keys(controls).length === 0) {
-		return "";
-	}
-
-	const mandatory = Object.entries(controls)
-		.filter(([, ctrl]: any) => ctrl.obligatoire)
-		.map(([, ctrl]: any) => `- ${ctrl.label}`)
-		.join("\n");
-
-	const optional = Object.entries(controls)
-		.filter(([, ctrl]: any) => !ctrl.obligatoire)
-		.map(([, ctrl]: any) => `- ${ctrl.label}`)
-		.join("\n");
-
-	return `
-📋 CONTRÔLES À VÉRIFIER POUR LA CATÉGORIE "${category.toUpperCase()}":
-
-Obligatoires:
-${mandatory || "Aucun"}
-
-Optionnels:
-${optional || "Aucun"}
-
-⚠️ Cherche ces mentions dans le devis et signale-les dans tes redFlags si absents.
+Rules:
+- ALL text fields must be in French
+- JSON only, no explanations
+- Missing fields = null
+- Numeric values only (no units in numbers)
+- SIRET: 14 digits after keyword "Siret" or "SIRET", remove spaces. If unsure, return null.
+- SIREN: first 9 digits of SIRET, or last 9 digits of TVA number (FR82XXXXXXXXX). Always extract even if SIRET uncertain.
+- visualSummary: 1-2 phrases décrivant ce que couvre le devis, en français.
+- materialQuality: évaluer selon les marques, noms de produits et spécifications mentionnés.
+- assurances: chercher PARTOUT dans le document (en-tête, pied de page, CGV, corps du devis). Extraire CHAQUE mention d'assurance ou garantie (décennale, RC pro, responsabilité civile...). Même si assureur/police/validité sont absents, créer l'entrée avec type renseigné et autres champs null. Si aucune mention, retourner [].
+- postes totalTtc: calculer si absent = totalHt * (1 + tauxTva/100)
+- WorkTypes must be chosen strictly from: [${AVAILABLE_WORKTYPES.join(", ")}]
+- Percentages must sum to 100
 `;
 }

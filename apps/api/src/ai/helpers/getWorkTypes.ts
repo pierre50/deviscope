@@ -110,8 +110,8 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 		tva: 0.1,
 		prixM2: { min: 1200, max: 3000, unite: "€/m² TTC rénovation complète" },
 		budgetTypique: {
-			min: 7000,
-			max: 30000,
+			min: 8000,
+			max: 20000,
 			description: "SDB 5-8m² dépose + réfection complète",
 		},
 		tauxHoraire: [
@@ -193,7 +193,8 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 			},
 			{ label: "Doublage BA13 Hydrofuge", min: 50, max: 85, unite: "€/m²" },
 		],
-		verification: "Min 1200€/m² TTC. SDB 5m² complète < 7000€ TTC impossible.",
+		verification:
+			"STANDARD 6m²: 8000€-12000€ TTC. LUXE: jusqu'à 20000€. > 20000€ sur 6m² = sur-estimation.",
 	},
 
 	cuisine: {
@@ -1739,35 +1740,52 @@ export const getSingleWorkTypeInstruction = (
 	workType?: string,
 	coefficientTarif: number = 1.0,
 	surface?: number,
+	standing?: "BAS" | "STANDARD" | "LUXE",
 ): string => {
 	if (!workType) return "";
 	const pricing = workTypePricing[workType];
 	if (!pricing) return "";
 
 	const coef = coefficientTarif;
+
+	// Cibles budget par standing
+	const budgetBas = Math.round(pricing.budgetTypique.min * coef * 0.85);
+	const budgetStandard = Math.round(pricing.budgetTypique.min * coef * 1.1);
+	const budgetLuxe = Math.round(pricing.budgetTypique.max * coef);
+
+	// Cible active selon standing
+	const standingActif = standing || "STANDARD";
+	const budgetCible =
+		standingActif === "LUXE"
+			? budgetLuxe
+			: standingActif === "BAS"
+				? budgetBas
+				: budgetStandard;
+
 	const lines = [
 		`## DATA: ${workType.toUpperCase()} (${pricing.label})`,
-		`TVA: ${(pricing.tva * 100).toFixed(1)}% | Range: ${Math.round(pricing.prixM2?.min * coef || 0)}-${Math.round(pricing.prixM2?.max * coef || 0)}€/m²`,
-		`Typical: ${Math.round(pricing.budgetTypique.min * coef)}€-${Math.round(pricing.budgetTypique.max * coef)}€`,
-
+		`TVA: ${(pricing.tva * 100).toFixed(1)}%`,
+		`STANDING_PRICE: BAS=${budgetBas}€ | STANDARD=${budgetStandard}€ | LUXE=${budgetLuxe}€ TTC`,
+		`⚠️ BUDGET CIBLE (${standingActif}): ${budgetCible}€ TTC. Ne pas dépasser sans raison justifiée.`,
 		`MO (Labor): ${pricing.tauxHoraire.map((t) => `${t.metier}:${Math.round(t.min * coef)}-${Math.round(t.max * coef)}€/h`).join(" | ")}`,
-
-		`MANDATORY: ${pricing.postesObligatoires?.join(", ")}`,
-
+		`MANDATORY (postes de référence, adapter à la demande — ne pas tous inclure): ${pricing.postesObligatoires?.join(", ")}`,
+		pricing.postesOptionnels?.length
+			? `OPTIONAL (inclure SEULEMENT si explicitement demandé): ${pricing.postesOptionnels.join(", ")}`
+			: "",
 		`PU (Units): ${pricing.prixUnitaires?.map((pu) => `${pu.label}:${Math.round(pu.min * coef)}-${Math.round(pu.max * coef)}${pu.unite}`).join(" | ")}`,
-
 		`CHECK: ${pricing.verification}`,
-	];
+	].filter(Boolean);
 
 	if (surface && pricing.prixM2) {
 		const min = Math.round(surface * pricing.prixM2.min * coef);
 		const max = Math.round(surface * pricing.prixM2.max * coef);
 		lines.push(
-			`SURFACE_CHECK (${surface}m²): Target ${min}€-${max}€ TTC. If lower -> Recalculate.`,
+			`SURFACE_CHECK (${surface}m²): Budget cible ${min}€-${max}€ TTC.`,
+			`⚠️ CONTRAINTE ABSOLUE: Total TTC entre ${min}€ et ${max}€. Sélectionner uniquement les postes nécessaires à la demande. Ne pas tout inclure.`,
 		);
 	}
 
-	return lines.join(`\n`);
+	return lines.join("\n");
 };
 
 export const getRepairTypeInstructions = (
@@ -1789,11 +1807,14 @@ export const getWorkTypeInstructions = (
 	workTypes: string[],
 	coefficientTarif: number = 1.0,
 	surface?: number,
+	standing?: "BAS" | "STANDARD" | "LUXE",
 ): string => {
 	if (!workTypes.length) return "";
 
 	const instructions = workTypes
-		.map((wt) => getSingleWorkTypeInstruction(wt, coefficientTarif, surface))
+		.map((wt) =>
+			getSingleWorkTypeInstruction(wt, coefficientTarif, surface, standing),
+		)
 		.join("\n\n");
 
 	if (workTypes.length > 1) {

@@ -58,8 +58,6 @@ export default function ExpertisePage() {
 										{simulation.data?.entete?.titreMetier ||
 											"Analyse Technique"}
 									</Badge>
-
-									<ConfidenceBadge confidence={confidence} />
 								</div>
 								{/* Titre dynamique basé sur la synthèse de l'IA */}
 								<Typography variant="h2" color="white">
@@ -149,7 +147,7 @@ export default function ExpertisePage() {
 												item.label.toLowerCase().includes("sol") ||
 												item.label.toLowerCase().includes("mur"),
 										)
-										.slice(0, 2) // On se limite aux 2 premiers pour l'esthétique
+										.slice(0, 2)
 										.map((item: any, index: number) => (
 											<div
 												key={index}
@@ -259,9 +257,7 @@ export default function ExpertisePage() {
 							quoteAnalyses.map((qa) => {
 								const score = qa.data?.verdict?.globalScore || 0;
 								const extraction = qa.data?.rawExtraction;
-								const technical = qa.data?.technicalAnalysis;
 								const total = extraction?.totalTtc;
-								const range = technical?.comparisonWithSimulation;
 
 								return (
 									<Callout
@@ -304,15 +300,6 @@ export default function ExpertisePage() {
 													<Typography variant="xs" color="muted" italic>
 														Prix non extrait
 													</Typography>
-												)}
-
-												{range?.itemsComparison && (
-													<>
-														<Typography color="muted">•</Typography>
-														<Typography color="muted">
-															Simulation : {range?.verdict}
-														</Typography>
-													</>
 												)}
 											</div>
 										</div>

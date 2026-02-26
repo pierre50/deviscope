@@ -1,21 +1,15 @@
 "use client";
 
+import type { QuoteAnalysis } from "@deviscope/shared";
 import { safe } from "@deviscope/shared";
-import {
-	AlertCircle,
-	Banknote,
-	Calendar,
-	Clock,
-	FileText,
-} from "lucide-react";
+import { AlertCircle, Banknote, Calendar, Clock, FileText } from "lucide-react";
 import { Callout } from "@/components/ui/Callout";
 import { DataPoint } from "@/components/ui/DataPoint";
 import { Typography } from "@/components/ui/Typography";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
-import type { RawExtraction } from "../QuoteAnalysisDetail.types";
 
 export interface QuoteAnalysisDetailAmountProps {
-	rawExtraction: RawExtraction;
+	rawExtraction: QuoteAnalysis.RawExtraction;
 }
 
 export function QuoteAnalysisDetailAmount({

@@ -18,12 +18,12 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 * **Détection de workType** : Basée uniquement sur les **réponses utilisateur** (les questions du bot sont exclues pour éviter les faux positifs).
 * **Moteur de calcul hybride** :
     * L'IA fournit les postes techniques avec `tempsEstime`, `tauxHoraire`, `fournitures` et met `totalHt = 0`.
-    * Le code (`normalizeSimulationResult`) recalcule chaque ligne : `totalHt = tempsEstime × tauxHoraire + fournitures`.
+    * Le code (`normalizeSimulationResult`) recalcule chaque ligne : `totalHt = tempsEstime × tauxHoraire × coefGamme + fournitures × coefGamme`.
     * Les totaux HT, TVA et TTC sont entièrement recalculés côté code — zéro confiance aux totaux IA.
 * **Précision Métier (workTypePricing)** :
-    * **16 types de travaux** couverts : extension, salle_de_bain, cuisine, toiture, facade, isolation, menuiserie, amenagement_interieur, gros_oeuvre, plomberie, electricite, renovation_interieure, amenagement_exterieur, peinture, cheminee, reparation.
-    * **Plancher de prix** : Chaque workType a un `budgetTypique.min` et un `prixM2.min`. Si le total calculé est inférieur au plancher, correction automatique appliquée (uniquement sur les workTypes actifs selon la répartition IA).
-    * **TVA intelligente** : 5.5% (isolation, menuiseries énergétiques), 10% (rénovation standard), 20% (neuf/extension). La TVA finale est **pondérée par la répartition des workTypes** (ex: projet mixte menuiserie + peinture → taux interpolé).
+    * **24 types de travaux** couverts : extension, salle_de_bain, cuisine, toiture, facade, isolation, menuiserie, amenagement_interieur, gros_oeuvre, plomberie, electricite, renovation_interieure, amenagement_exterieur, peinture, cheminee, reparation, chauffage, climatisation, revetement_sol, serrurerie, assainissement, demolition, charpente, platerie_cloisons, domotique_securite, vitrerie, amenagement_combles.
+    * **Plancher de prix** : Chaque workType a un `budgetTypique.min` et un `prixM2.min`. Si le total calculé est inférieur au plancher, correction automatique appliquée (uniquement sur les workTypes actifs selon la répartition IA). **Désactivé si `intent === "REPARATION"`**.
+    * **TVA intelligente** : 5.5% (isolation, menuiseries énergétiques, chauffage), 10% (rénovation standard), 20% (neuf/extension). La TVA finale est **pondérée par la répartition des workTypes**.
     * **Coefficients régionaux** : Taux horaires ajustés dynamiquement selon le code postal.
 
 ---
@@ -32,7 +32,11 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 * **Frontend** : React / Next.js (TypeScript).
 * **UI** : Tailwind CSS + Composants Custom.
 * **Backend** : Fastify + Supabase (DB & Auth).
-* **IA** : GPT-4o avec prompts structurés pour extraction JSON (`response_format: json_object`, `temperature: 0.05`, `max_tokens: 3000`).
+* **IA** :
+    * `analyzeProjectContext` → **GPT-4o-mini** (classification pure, ~2s)
+    * `generateSimulation` → **GPT-4o** pour PROJET, **GPT-4o-mini** pour REPARATION
+    * `max_tokens` adaptatif : 1500 (REPARATION) / 3000 (PROJET)
+    * `temperature: 0.1`, `response_format: json_object`
 * **Calculs** : Logique métier entièrement côté code (`normalizeSimulationResult`) — zéro hallucination de calcul par l'IA.
 
 ---
@@ -40,17 +44,19 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 ## 📊 LOGIQUE MÉTIER & PRIX
 
 ### WorkTypes et Pricing
-* **16 workTypes** définis dans `workTypePricing.ts` avec pour chacun :
-    * TVA applicable + justification légale
+* **24 workTypes** définis dans `workTypePricing.ts` avec pour chacun :
+    * TVA applicable
     * Prix au m² (min/max) quand applicable
-    * Budget typique (min/max + description)
-    * Taux horaires par métier (5-8 métiers par workType)
-    * Postes obligatoires et optionnels
-    * Prix unitaires de référence (6-12 par workType)
-    * Règle de vérification avec seuils minimum
-* **Aides financières** (`aidesParWorkType`) : injectées côté code selon les workTypes actifs (répartition > 20%), jamais via l'IA. Couvrent : isolation, menuiserie, plomberie (PAC/biomasse), facade (ITE), amenagement_interieur (combles), toiture (sarking).
+    * Budget typique (min/max + description courte)
+    * Taux horaires par métier
+    * Postes obligatoires et optionnels (format compressé)
+    * Prix unitaires de référence
+    * Règle de vérification (1-2 phrases max)
+* **Note** : `tvaRaison` supprimé du fichier pour réduire les tokens injectés dans le prompt.
+* **Aides financières** (`aidesParWorkType`) : injectées côté code selon les workTypes actifs. Whitelist prioritaire pour menuiserie, isolation, facade (affichées même si pourcentage < 20%). Autres workTypes : seuil > 20%.
 
 ### Classification Projet (`analyzeProjectContext`)
+* **Modèle** : GPT-4o-mini (~2s)
 * **Fichier** : `analyzeProjectContext.ts` — premier appel IA, avant la génération du chiffrage.
 * **Retourne** : `ProjectClassification` avec :
     * `intent` : `"REPARATION"` | `"PROJET"`
@@ -69,23 +75,16 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 * La logistique (évacuation, protection chantier) est toujours `"moyen"`.
 * Le `standing` global oriente GPT dans le prompt mais ne force pas mécaniquement la gamme — c'est GPT qui décide poste par poste.
 
-### Indice de Fiabilité (Hybride)
-* **L'IA évalue** la qualité contextuelle (description, complexité, risques) → `fiabiliteDevis.indice` (0 à 1).
-* **Le code applique des malus objectifs** :
-    * `-0.2` si aucune fourniture chiffrée
-    * `-0.1` si prix corrigé par le plancher de marché
-    * `-0.05` si aucun scénario de découverte
-    * `-0.1` si `classification.confidence < 0.5`
-    * `+0.05` bonus si analyse visuelle disponible
-* **Grille IA recalibrée** : description correcte = minimum 0.75, jamais sous 0.65 si projet clairement décrit.
-
-### Fourchette d'Estimation
-* Calculée côté code selon `niveauRisque` retourné par l'IA :
+### Niveau de Risque & Fourchette
+* L'IA retourne `niveauRisque` : `STABLE` | `INCERTAIN` | `RISQUÉ` et `facteursLimitants[]`.
+* Le code calcule la fourchette selon `niveauRisque` :
     * `STABLE` : ±10%
     * `INCERTAIN` : -15% / +20%
     * `RISQUÉ` : -20% / +40%
 * Majorée si `isEmergency` (+15% sur le min).
 * Élargie si `estimatedSize === "GROS"` (max ×1.1 supplémentaire).
+* `facteursLimitants` affichés sous "Limites de précision" dans le dashboard.
+* **L'indice de fiabilité chiffré (0-1 / 90/100) a été supprimé** — trop théâtral sur une estimation sans visite.
 
 ### Coefficients Régionaux (`regionHelper.ts`)
 * Basés sur le code postal (dept ou 3 premiers chiffres pour DOM-TOM).
@@ -95,38 +94,50 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 
 ---
 
-## 🏗️ ARCHITECTURE SIMULATION (mise à jour)
+## 🏗️ ARCHITECTURE SIMULATION
 
 ```
 Chat (réponses utilisateur)
         ↓
-analyzeProjectContext(texte + images)
+analyzeProjectContext(texte + images)   [GPT-4o-mini ~2s]
   ├─ Classification : intent, standing, activeWorkTypes[], isEmergency, estimatedSize
   └─ Observations techniques : matériaux, dimensions, contraintes
         ↓
 buildSimulationPrompt(classification, région, surface)
-  ├─ getWorkTypeInstructions() → tarifs, postes obligatoires, vérification
-  ├─ buildProjectContext() → standing, urgence, taille → instructions gamme GPT
-  ├─ buildCalculationRules() → règles métreur, gamme par poste, bâti ancien
-  └─ buildConsistencyCheck() → rappel cohérence avant génération JSON
+  ├─ REPARATION → getRepairTypeInstructions() : taux horaires + prix unitaires uniquement
+  ├─ PROJET     → getWorkTypeInstructions()   : tarifs, postes, vérification, budget typique
+  ├─ buildProjectContext()      → standing, urgence, taille → instructions gamme GPT
+  ├─ buildCalculationRules()    → règles métreur (version courte REPARATION / complète PROJET)
+  └─ buildBuildingPrompt()      → format JSON (minimal REPARATION / complet PROJET)
         ↓
-GPT-4o → JSON brut
+GPT-4o (PROJET) / GPT-4o-mini (REPARATION)   [~10-22s selon cas]
   ├─ tempsEstime, tauxHoraire, fournitures = nombres entiers
   ├─ totalHt = 0 partout (calculé par le code)
   ├─ gamme = "bas" | "moyen" | "haut" par poste
-  └─ fiabiliteDevis.niveauRisque, indice, facteursLimitants
+  └─ fiabiliteDevis.niveauRisque, facteursLimitants
         ↓
 normalizeSimulationResult()
   ├─ Dérive workTypes depuis classification.activeWorkTypes (confidence ≥ 0.35)
   ├─ Recalcul totalHt par ligne (temps × taux × coefGamme + fournitures × coefGamme)
   ├─ TVA pondérée par répartition des workTypes
-  ├─ Correction plancher de prix (workTypes avec pourcentage > 10%, pondéré par standing)
+  ├─ Correction plancher de prix (désactivée si REPARATION)
   ├─ Fourchette selon niveauRisque + isEmergency + estimatedSize
-  ├─ Aides financières depuis aidesParWorkType (pourcentage > 20%)
-  └─ Indice fiabilité (base IA + malus/bonus code)
+  └─ Aides financières depuis aidesParWorkType
         ↓
 Résultat normalisé → Supabase → Dashboard
 ```
+
+---
+
+## ⚡ PERFORMANCE
+| Cas | Modèle | Temps total estimé |
+| :--- | :--- | :--- |
+| Réparation simple | mini + mini (1500 tokens) | ~10-14s |
+| Projet moyen | mini + 4o (3000 tokens) | ~18-22s |
+| Gros projet multi-corps | mini + 4o (3000 tokens) | ~20-25s |
+
+* Streaming front en cours d'implémentation → réduction du temps **perçu**.
+* Prompt REPARATION allégé : ~800-1000 tokens en entrée vs ~2200 pour un PROJET.
 
 ---
 
@@ -144,16 +155,9 @@ Résultat normalisé → Supabase → Dashboard
 1. **Landing** : Chat conversationnel "Par où on commence ?".
 2. **Collecte** : Code postal + Réponses aux questions du bot + Photos/Devis optionnels.
 3. **Signup Wall** : Inscription obligatoire (`AuthModal`) pour générer le résultat.
-4. **Dashboard** : Décomposition technique par poste, indice de fiabilité, scénarios d'aléas, conseils d'expert, aides financières, métrés estimatifs.
-5. **Export** : Génération de rapport PDF professionnel.
-
----
-
-## 📈 ÉTAT & STRATÉGIE
-* **Phase** : Validation / Test utilisateurs (MVP 100% fonctionnel).
-* **Cible** : Propriétaires particuliers (B2C) en phase de signature de devis ou de chiffrage.
-* **Acquisition** : Démarchage organique sur les groupes communautaires (rénovation, immobilier).
-* **KPI Prioritaire** : Rétention utilisateur et passage au plan PRO.
+4. **Loader** : Étapes progressives (Analyse projet → Génération devis → Finalisation).
+5. **Dashboard** : Décomposition technique par poste, niveau de risque, scénarios d'aléas, conseils d'expert, aides financières, métrés estimatifs.
+6. **Export** : Génération de rapport PDF professionnel.
 
 ---
 
@@ -163,4 +167,13 @@ Résultat normalisé → Supabase → Dashboard
 * **`repartition[]` supprimé** : remplacé par `activeWorkTypes[].pourcentage`. Tout code qui référençait `result.repartition` doit être mis à jour.
 * **`tempsEstime`, `tauxHoraire`, `fournitures` = nombres entiers** dans le JSON GPT — pas de strings comme `"12h"` ou `"65€/h"`.
 * **`totalHt = 0` obligatoire** dans le JSON GPT — le code recalcule tout, on ne fait jamais confiance aux totaux IA.
-* **Worktype `reparation`** : intent `REPARATION` → postes strictement nécessaires, budget < 1500€ TTC sauf corps de métier complet.
+* **`intent REPARATION`** :
+    * Modèle → GPT-4o-mini
+    * `max_tokens` → 1500
+    * Prompt allégé : `getRepairTypeInstructions()` au lieu de `getWorkTypeInstructions()`
+    * `buildCalculationRules()` version courte (5 lignes)
+    * `buildBuildingPrompt()` format JSON minimal
+    * Plancher de prix désactivé dans `normalizeSimulationResult`
+    * Pas de postes logistiques (installation chantier, évacuation)
+* **`workTypePricing.ts` optimisé** : `tvaRaison` supprimé, labels compressés, `verification` 1-2 phrases — réduit les tokens en entrée de ~30%.
+* **Indice fiabilité supprimé** côté front — seuls `niveauRisque` et `facteursLimitants` sont utilisés.

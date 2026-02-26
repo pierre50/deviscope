@@ -1,7 +1,7 @@
 import type { StepConfig } from "@deviscope/shared";
 
 export const commonSteps: Partial<Record<string, StepConfig>> = {
-	GLOBAL_COLLECT: {
+	INFO_COLLECT: {
 		question:
 			"Décrivez votre projet le plus précisément possible. N'hésitez pas à ajouter des photos, des plans ou des devis existants pour obtenir une analyse ultra-précise.",
 		description:
@@ -12,20 +12,13 @@ export const commonSteps: Partial<Record<string, StepConfig>> = {
 		nextStep: "LOCATION_CHECK",
 	},
 
-	ADDITIONAL_INFO: {
-		question: "📝 Avez-vous d'autres précisions à ajouter ?",
+	QUOTE_COLLECT: {
+		question: "Ajoutez les fichiers liés à ce devis",
 		description:
-			"C'est le moment de me donner le champ libre. Vous pouvez décrire des détails invisibles sur les photos, mentionner une urgence ou une contrainte particulière.",
-		inputMode: "text-only",
+			"Téléversez un ou plusieurs fichiers concernant ce devis : PDF du devis, photos du devis papier, photos des travaux ou documents annexes.",
+		inputMode: "file-only",
+		actionLabel: "J'ai terminer",
 		nextStep: "LOCATION_CHECK",
-		actionLabel: "J'ai fini",
-		options: [
-			{
-				label: "Non, c'est tout pour moi",
-				value: "NO_ADDITIONAL_INFO",
-				nextStep: "LOCATION_CHECK",
-			},
-		],
 	},
 
 	LOCATION_CHECK: {

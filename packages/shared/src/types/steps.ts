@@ -2,7 +2,8 @@ export type StepScope = "profile" | "project";
 
 export type StepId =
 	// === Profile Setup ===
-	| "GLOBAL_COLLECT"
+	| "INFO_COLLECT"
+	| "QUOTE_COLLECT"
 	| "CATEGORY_SELECTION"
 	| "SIGN_START"
 	| "LOCATION_UPDATE"

@@ -4,7 +4,7 @@ import type {
 	ProjectCategory,
 } from "@deviscope/shared";
 import type OpenAI from "openai";
-import { AVAILABLE_WORKTYPES } from "./getWorkTypes";
+import { AVAILABLE_WORKTYPES } from "../helpers/getWorkTypes";
 
 export interface ProjectClassification {
 	intent: "REPARATION" | "PROJET";
@@ -19,6 +19,7 @@ export interface ProjectClassification {
 	confidence: number;
 	commentaire?: string;
 }
+
 export interface AnalyzeProjectResult {
 	userError?: string;
 
@@ -72,6 +73,7 @@ RULES:
     * LUXE: if 2+ clues (Haussmann, moldings, parquet Hongrie, cement tiles, marble, height > 2.7m, Geberit, prestige).
     * BAS: if explicit "low budget" or "entry-level".
     * STANDARD: default.
+- isEmergency: true ONLY if user explicitly uses words like "urgent", "urgence", "dégât des eaux", "inondation", "plus d'eau", "ce soir", "nuit", "week-end", "immédiatement". NEVER infer emergency from context (e.g. a leak is NOT an emergency unless stated).
 
 STRICT JSON STRUCTURE (Omit null/empty fields):
 {
@@ -110,15 +112,13 @@ STRICT JSON STRUCTURE (Omit null/empty fields):
 	};
 
 	try {
-		console.time("analyzeProjectContext");
 		const response = await openai.chat.completions.create({
-			model: "gpt-4o-mini",
+			model: images.length > 0 ? "gpt-4o" : "gpt-4o-mini",
 			messages: [systemMessage, userMessage] as any,
 			response_format: { type: "json_object" },
 			temperature: 0.25,
 			max_tokens: 1000,
 		});
-		console.timeEnd("analyzeProjectContext");
 
 		const content = response.choices[0]?.message?.content;
 		if (!content) throw new Error("Réponse vide de l'IA");

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ProjectAnalysis, SimulationAnalysis } from "@deviscope/shared";
 import { AlertTriangle } from "lucide-react";
 import { Callout } from "@/components/ui/Callout";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -14,16 +15,20 @@ import { SimulationDetailHeader } from "./components/SimulationDetailHeader";
 import { SimulationDetailMetrics } from "./components/SimulationDetailMetrics";
 import { SimulationDetailScenarios } from "./components/SimulationDetailScenarios";
 import { SimulationDetailTechnical } from "./components/SimulationDetailTechnical";
-import type { SimulationProps } from "./SimulationDetail.types";
 
-export function SimulationDetail({ analysis }: SimulationProps) {
+interface SimulationDetailProps {
+	analysis: ProjectAnalysis<SimulationAnalysis.Data>;
+}
+
+export function SimulationDetail({ analysis }: SimulationDetailProps) {
 	const { data } = analysis || {};
 
 	const chiffrage = data?.chiffrage ?? {};
 	const conseilsTechniques = data?.conseilsTechniques ?? [];
 	const scenariosDecouverte = data?.scenariosDecouverte ?? [];
-	const metreEstime = data?.metreEstime ?? {};
+	const metreEstime = data?.metreEstime ?? { items: [] };
 	const reliability = data?.fiabilite;
+	const entete = data?.entete;
 	const aidesFinancieres = data?.aidesFinancieres;
 
 	const details = chiffrage.detailsGeneraux ?? [];
@@ -40,7 +45,7 @@ export function SimulationDetail({ analysis }: SimulationProps) {
 	return (
 		<div className="max-w-6xl mx-auto">
 			<PrintLayout headerRight="Rapport Deviscope">
-				<SimulationDetailHeader data={data}/>
+				<SimulationDetailHeader entete={entete} />
 				<div className="p-6 space-y-6">
 					<SimulationDetailCost chiffrage={chiffrage} />
 

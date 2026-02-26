@@ -283,7 +283,6 @@ const FAKE_QUOTE_ANALYSIS = {
 			companyName: "RENOFA POSE",
 			activityCode: "43.32A",
 			creationDate: "1995-11-06",
-			siretMessage: "✅ SIRET vérifié - RENOFA POSE (Actif)",
 			insuranceMention: true,
 			missingLegalFields: ["Délai de rétractation non mentionné"],
 		},
@@ -304,7 +303,6 @@ const FAKE_QUOTE_ANALYSIS = {
 			visualSummary:
 				"Le devis propose une fourniture et pose de menuiseries PVC de haute qualité avec des garanties étendues. Les détails techniques sont bien spécifiés.",
 			materialQuality: "Haut de gamme",
-			comparisonWithSimulation: null,
 		},
 		reportMarkdown:
 			"# 📋 Analyse de votre devis\n\n## ℹ️ Informations générales\n- **Entreprise** : SOCIETE LBG Coté pose Saint Lô ✅ Vérifié\n- **SIRET** : 40291540900021 - ✅ SIRET vérifié - RENOFA POSE (Actif)\n- **Montant total** : 3372.23 € TTC (3196.43 € HT)\n- **Validité** : Non renseigné\n\n### 🏢 Informations entreprise (INSEE)\n- **Nom officiel** : RENOFA POSE\n- **Adresse** : 76280 VERGETOT\n- **Code NAF** : 43.32A\n- **Date de création** : 11/6/1995\n- **Statut** : ✅ Active\n\n## 🔍 Notre analyse détaillée\n\n### 💰 Analyse tarifaire\nAnalyse basée sur les prix du marché actuel pour ce type de prestation.\n\n**Note globale : 85/100**\n\n### ✅ Points forts\n- Matériaux certifiés NF\n- Garantie étendue 15 ans\n- Devis très détaillé\n\n### ⚠️ Points d'attention\n- Pas de détail sur la main d'œuvre\n\n### 📝 Éléments manquants ou à clarifier\n- Frais de déplacement non mentionnés\n\n### ⚖️ Conformité légale\n**Statut** : ⚠️ Manques détectés\n\n**Champs manquants** :\n- Délai de rétractation non mentionné\n\n## 🎯 Notre verdict\n\nCe devis est globalement correct avec un bon rapport qualité/prix. Attention toutefois à l'absence de mention sur les frais de déplacement. Je recommande de demander ces précisions avant signature.\n\n---\n\n💡 **Nos recommandations** :\n1. Vérifiez les détails avec l'entreprise avant signature\n\n---\n*Analyse générée automatiquement - Vérifiez toujours les détails avec l'entreprise*",
@@ -375,7 +373,6 @@ const FAKE_QUOTE_ANALYSIS = {
 			companyName: "RENOFA POSE",
 			activityCode: "43.32A",
 			creationDate: "1995-11-06",
-			siretMessage: "✅ SIRET vérifié - RENOFA POSE (Actif)",
 			insuranceMention: true,
 			missingLegalFields: ["Délai de rétractation non mentionné"],
 		},
@@ -396,7 +393,6 @@ const FAKE_QUOTE_ANALYSIS = {
 			visualSummary:
 				"Le devis propose une fourniture et pose de menuiseries PVC de haute qualité avec des garanties étendues. Les détails techniques sont bien spécifiés.",
 			materialQuality: "Haut de gamme",
-			comparisonWithSimulation: null,
 		},
 	},
 };

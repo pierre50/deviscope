@@ -1,19 +1,18 @@
 "use client";
 
+import type { SimulationAnalysis } from "@deviscope/shared";
 import { Badge } from "@/components/ui/Badge";
 import { Typography } from "@/components/ui/Typography";
 import { Table } from "../../../ui/Table";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
-import type { SimulationItem } from "../SimulationDetail.types";
 
 interface SimulationDetailTechnicalProps {
-	details: SimulationItem[];
+	details: SimulationAnalysis.SimulationItem[];
 }
 
-// Helper pour le formatage monétaire propre
 const formatEuro = (amount: number | string) => {
 	const val = typeof amount === "string" ? parseFloat(amount) : amount;
-	if (!val || isNaN(val)) return "—";
+	if (!val || Number.isNaN(val)) return "—";
 	return new Intl.NumberFormat("fr-FR", {
 		style: "currency",
 		currency: "EUR",

@@ -268,12 +268,8 @@ export default function MarketingPage() {
 						<div className="flex-1 w-full relative">
 							<AnalysisPreviewCard className="w-full max-w-none">
 								<QuoteAnalysisDetailGaranties
-									legalAudit={
-										buildingCaseCritical.analysis?.data?.legalAudit || {}
-									}
-									categoryControls={
-										buildingCaseCritical.analysis?.data?.categoryControls
-									}
+									legalAudit={buildingCaseCritical.legalAudit || {}}
+									categoryControls={buildingCaseCritical.categoryControls}
 								/>
 							</AnalysisPreviewCard>
 						</div>
@@ -335,13 +331,11 @@ export default function MarketingPage() {
 							<AnalysisPreviewCard className="w-full max-w-none ">
 								<div className="space-y-6">
 									<SimulationDetailCost
-										chiffrage={
-											SIMULATION_2_INSULATION_ATTIC.data?.chiffrage || {}
-										}
+										chiffrage={SIMULATION_2_INSULATION_ATTIC.chiffrage || {}}
 									/>
 									<SimulationDetailTechnical
 										details={
-											SIMULATION_2_INSULATION_ATTIC.data?.chiffrage
+											SIMULATION_2_INSULATION_ATTIC.chiffrage
 												?.detailsGeneraux || []
 										}
 									/>

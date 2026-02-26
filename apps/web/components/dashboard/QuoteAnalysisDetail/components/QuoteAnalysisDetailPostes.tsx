@@ -1,13 +1,13 @@
 "use client";
 
+import type { QuoteAnalysis } from "@deviscope/shared";
 import { safe } from "@deviscope/shared";
 import { Typography } from "@/components/ui/Typography";
 import { Table } from "../../../ui/Table";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
-import type { RawExtraction } from "../QuoteAnalysisDetail.types";
 
 export interface QuoteAnalysisDetailPostesProps {
-	rawExtraction: RawExtraction;
+	rawExtraction: QuoteAnalysis.RawExtraction;
 }
 
 export function QuoteAnalysisDetailPostes({
@@ -17,20 +17,14 @@ export function QuoteAnalysisDetailPostes({
 	if (postes.length === 0) return null;
 
 	return (
-		<AnalysisActionCard
-			title={`Détail des postes (${postes.length})`}
-		>
+		<AnalysisActionCard title={`Détail des postes (${postes.length})`}>
 			<Table
 				columns={[
 					{
 						key: "label",
 						label: "Désignation",
 						align: "left",
-						render: (val) => (
-							<Typography variant="xs">
-								{val || "—"}
-							</Typography>
-						),
+						render: (val) => <Typography variant="xs">{val || "—"}</Typography>,
 					},
 					{
 						key: "quantite",

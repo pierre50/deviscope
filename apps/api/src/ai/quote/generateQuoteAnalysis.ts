@@ -7,6 +7,8 @@ import { normalizeQuoteResult } from "../formatters/normalizeQuoteResult";
 import { extractAndAnalyzeQuote } from "./extractAndAnalyzeQuote";
 import { generateFinalAnalysisAndReport } from "./generateFinalAnalysisAndReport";
 
+const RGE_CATEGORIES = ["building", "garden"];
+
 export async function generateQuoteAnalysis(
 	ctx: AIContext,
 	apis: {
@@ -28,6 +30,9 @@ export async function generateQuoteAnalysis(
 		onProgress("FILE_ANALYSIS");
 		const technicalAnalysis = await extractAndAnalyzeQuote(ctx, openai);
 
+		if (!technicalAnalysis?.extraction) {
+			return { userError: "Analyse technique invalide" };
+		}
 		if (technicalAnalysis?.userError) {
 			return { userError: technicalAnalysis.userError };
 		}
@@ -36,17 +41,13 @@ export async function generateQuoteAnalysis(
 		// VÉRIFICATION LÉGALE (SANS APPEL IA)
 		// ========================================
 
-		let companyInfo: any = null;
+		let companyInfo: Awaited<ReturnType<SireneService["getCompanyBySiret"]>> =
+			null;
 		let healthInfo: {
 			siretValid: boolean;
 			healthStatus: "OK" | "CRITICAL";
-			message: string;
 			lastProcedureType?: string;
-			historique?: Array<{
-				type: string;
-				date: string;
-				daysAgo: number;
-			}>;
+			historique?: Array<{ type: string; date: string; daysAgo: number }>;
 		} | null = null;
 		let rgeInfo: {
 			isRge: boolean;
@@ -54,86 +55,94 @@ export async function generateQuoteAnalysis(
 			certifications: any[];
 		} | null = null;
 
-		if (technicalAnalysis.extraction?.siret) {
+		if (
+			technicalAnalysis.extraction?.siret ||
+			technicalAnalysis.extraction?.siren
+		) {
 			try {
 				onProgress("SIRET_CHECK");
-				companyInfo = await sirene.getCompanyBySiret(
-					technicalAnalysis.extraction.siret,
+
+				const rawSiret = technicalAnalysis.extraction?.siret?.replace(
+					/\D/g,
+					"",
 				);
+				const rawSiren = technicalAnalysis.extraction?.siren?.replace(
+					/\D/g,
+					"",
+				);
+
+				if (rawSiret?.length === 14) {
+					companyInfo = await sirene.getCompanyBySiret(rawSiret);
+				}
+
+				// Fallback SIREN si SIRET invalide ou introuvable
+				if (!companyInfo && rawSiren?.length === 9) {
+					companyInfo = await sirene.getCompanyBySiren(rawSiren);
+				}
 
 				if (companyInfo) {
 					onProgress("BODACC_CHECK");
-					const health = await bodacc.checkHealth(companyInfo.siret);
+					const [health, rgeStatus] = await Promise.all([
+						bodacc.checkHealth(companyInfo.siret),
+						RGE_CATEGORIES.includes(category)
+							? rge.checkStatus(companyInfo.siret)
+							: Promise.resolve(null),
+					]);
 
-					const rgeCategories = ["building", "garden"];
-
-					if (rgeCategories.includes(category)) {
-						onProgress("RGE_CHECK");
-						const status = await rge.checkStatus(companyInfo.siret);
+					if (rgeStatus) {
 						rgeInfo = {
-							isRge: status.isRge,
-							message: status.message,
-							certifications: status.certifications,
+							isRge: rgeStatus.isRge,
+							message: rgeStatus.message,
+							certifications: rgeStatus.certifications,
 						};
 					}
 
-					const sirenStatus = companyInfo.isClosed
-						? "CLOSED"
-						: health.hasProcedure
-							? "DANGER"
-							: "OK";
+					const isClosed = companyInfo.isClosed === true;
+					const healthStatus =
+						isClosed || health.hasProcedure ? "CRITICAL" : "OK";
 
 					healthInfo = {
-						siretValid: sirenStatus === "OK",
-						healthStatus: sirenStatus === "OK" ? "OK" : "CRITICAL",
-						message:
-							sirenStatus === "CLOSED"
-								? "⚠️ Entreprise cessée selon INSEE"
-								: sirenStatus === "DANGER"
-									? health.message
-									: "✅ Entreprise active et en bonne santé",
+						siretValid: true,
+						healthStatus,
 						lastProcedureType: health?.lastProcedureType,
 						historique: health?.historique,
 					};
 
-					// Enrichis les données extraction avec infos légales
 					technicalAnalysis.legalAudit = {
 						...technicalAnalysis.legalAudit,
-						siretValid: healthInfo.siretValid,
-						siretMessage: healthInfo.message,
+						// SIRET officiel validé par Sirene (pas celui extrait du devis)
+						siret: companyInfo.siret,
+						siretValid: true,
 						companyName: companyInfo.name,
 						address: companyInfo.fullAddress,
 						activityCode: companyInfo.activityCode,
 						creationDate: companyInfo.creationDate,
+						isClosed: companyInfo.isClosed,
 						healthStatus: healthInfo.healthStatus,
 						lastProcedureType: healthInfo.lastProcedureType,
 						historique: healthInfo.historique,
 						isRge: rgeInfo?.isRge || false,
 						rgeMessage: rgeInfo?.message || "Non applicable",
 						certifications: rgeInfo?.certifications || [],
+						// assurances vient du 1er call GPT, on le préserve via spread
 					};
 				} else {
-					// SIRET trouvé mais pas d'infos INSEE
 					technicalAnalysis.legalAudit = {
 						...technicalAnalysis.legalAudit,
 						siretValid: false,
-						siretMessage: "❌ SIRET non trouvé dans la base INSEE",
 					};
 				}
 			} catch (error) {
-				console.warn("Erreur lors de la vérification SIRET/BODACC/RGE:", error);
+				console.warn("Erreur SIRET/BODACC/RGE:", error);
 				technicalAnalysis.legalAudit = {
 					...technicalAnalysis.legalAudit,
 					siretValid: false,
-					siretMessage: "⚠️ Impossible de vérifier le SIRET (erreur API)",
 				};
 			}
 		} else {
-			// Pas de SIRET dans le devis
 			technicalAnalysis.legalAudit = {
 				...technicalAnalysis.legalAudit,
 				siretValid: false,
-				siretMessage: "❌ SIRET absent du devis",
 			};
 		}
 
@@ -142,25 +151,21 @@ export async function generateQuoteAnalysis(
 		// ========================================
 
 		onProgress("FINAL_VERDICT");
-		const finalAnalysis = await generateFinalAnalysisAndReport({
-			technicalAnalysis,
-			openai,
-			healthInfo: healthInfo || undefined,
-			simulation: ctx.simulation,
-			rgeInfo: rgeInfo || undefined,
-			ctx,
-		});
+		const { result: finalAnalysis, fullPromptCapture } =
+			await generateFinalAnalysisAndReport({
+				technicalAnalysis,
+				openai,
+				healthInfo: healthInfo || undefined,
+				rgeInfo: rgeInfo || undefined,
+				ctx,
+			});
 
 		// ========================================
 		// NORMALISATION & RETOUR
 		// ========================================
 
 		onProgress("NORMALIZATION");
-		const result = normalizeQuoteResult(
-			ctx.category,
-			finalAnalysis,
-			companyInfo,
-		);
+		const result = normalizeQuoteResult(finalAnalysis, fullPromptCapture);
 
 		onProgress("COMPLETED");
 		return result as any;

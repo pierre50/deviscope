@@ -175,11 +175,8 @@ ${userDescription || "No description provided."}
 	};
 
 	try {
-		console.time("buildSimulationPrompt");
-
 		const response = await openai.chat.completions.create({
-			model:
-				classification.intent === "REPARATION" ? "gpt-4o-mini" : "gpt-4o",
+			model: classification.intent === "REPARATION" ? "gpt-4o-mini" : "gpt-4o",
 			messages: [
 				{ role: "system", content: systemPrompt },
 				{ role: "user", content: userPrompt },
@@ -188,9 +185,6 @@ ${userDescription || "No description provided."}
 			temperature: 0.25,
 			max_tokens: classification.intent === "REPARATION" ? 1500 : 3000,
 		});
-		console.log("usage:", response.usage);
-
-		console.timeEnd("buildSimulationPrompt");
 
 		const content = response.choices[0]?.message?.content;
 		if (!content) throw new Error("Réponse vide de l'IA");

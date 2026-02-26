@@ -1,24 +1,13 @@
 "use client";
 
+import type { SimulationAnalysis } from "@deviscope/shared";
 import { Box, HelpCircle, Layers, Ruler, Square } from "lucide-react";
 import { Callout } from "@/components/ui/Callout";
 import { Typography } from "@/components/ui/Typography";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
 
-interface MetreItem {
-	label: string;
-	valeur: string;
-	precision?: string | null;
-	description?: string;
-}
-
-interface EstimatedMeasurements {
-	items?: MetreItem[];
-	remarque?: string;
-}
-
 interface SimulationDetailMetricsProps {
-	metrics: EstimatedMeasurements;
+	metrics: SimulationAnalysis.EstimatedMeasurements;
 }
 
 export function SimulationDetailMetrics({
@@ -31,7 +20,7 @@ export function SimulationDetailMetrics({
 		<AnalysisActionCard title="Métrés estimatifs (IA)">
 			<div className="space-y-6">
 				<div className="grid grid-cols-2 gap-4 md:gap-6">
-					{items.map((item, index) => (
+					{items.map((item, index: number) => (
 						<MetricBox
 							key={index}
 							label={item.label}

@@ -1,39 +1,36 @@
 "use client";
 
-import { CheckCircle2, Circle, ShieldAlert } from "lucide-react";
+import type { QuoteAnalysis } from "@deviscope/shared";
+import { BUILDING_CONTROLS } from "@deviscope/shared";
+import { CheckCircle2, Circle, HardHat, Leaf } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Callout } from "@/components/ui/Callout";
 import { List } from "@/components/ui/List";
 import { Typography } from "@/components/ui/Typography";
-import type {
-	CategoryControls,
-	LegalAudit,
-} from "../QuoteAnalysisDetail.types";
 
 export interface QuoteAnalysisDetailControlsProps {
-	categoryControls?: CategoryControls;
-	legalAudit: LegalAudit;
+	categoryControls?: QuoteAnalysis.CategoryControls;
+	legalAudit: QuoteAnalysis.LegalAudit;
 }
 
 export function QuoteAnalysisDetailControls({
 	categoryControls,
 	legalAudit,
 }: QuoteAnalysisDetailControlsProps) {
-	if (!categoryControls?.availableControls) return null;
+	const allControls = Object.entries(BUILDING_CONTROLS).map(([key, config]) => {
+		const isDetected = !!categoryControls?.detected?.[key];
+		const isRge = key === "rge";
+		const isDecennale = key === "assuranceDecennale";
+		const finalStatus = isRge ? !!legalAudit.isRge : isDetected;
 
-	const allControls = Object.entries(categoryControls.availableControls).map(
-		([key, config]) => {
-			const isDetected = !!categoryControls.detected?.[key];
-			const isRge = key === "rge";
-			const finalStatus = isRge ? !!legalAudit.isRge : isDetected;
-
-			return {
-				key,
-				...config,
-				isOk: finalStatus,
-			};
-		},
-	);
+		return {
+			key,
+			...config,
+			isOk: finalStatus,
+			isRge,
+			isDecennale,
+		};
+	});
 
 	const masters = allControls.filter((c) => c.obligatoire);
 	const secondary = allControls.filter((c) => !c.obligatoire);
@@ -44,27 +41,34 @@ export function QuoteAnalysisDetailControls({
 		a.isOk === b.isOk ? 0 : a.isOk ? 1 : -1,
 	);
 
+	// Assurances extraites par GPT
+	const assuranceDecennale = legalAudit.assurances?.find(
+		(a) =>
+			a.type?.toLowerCase().includes("décennale") ||
+			a.type?.toLowerCase().includes("decennale"),
+	);
+
 	return (
 		<div className="space-y-6">
 			<div className="grid grid-cols-1 gap-5">
-				{sortedMasters.map((control, i) => {
-					const isRge = control.key === "rge";
-
+				{sortedMasters.map((control, i: number) => {
 					return (
 						<Callout
 							variant="minimal"
 							key={i}
-							icon={control.isOk ? CheckCircle2 : ShieldAlert}
+							icon={control.isRge ? Leaf : HardHat}
 							iconVariant={!control.isOk ? "error" : "success"}
 						>
 							<div className="flex justify-between items-center">
 								<Typography variant="h3">{control.label}</Typography>
-
-								{!control.isOk && <Badge variant="destructive">Manquant</Badge>}
+								{!control.isOk && (
+									<Badge variant="destructiveGlass">Manquant</Badge>
+								)}
 							</div>
 							<Typography variant="p">{control.impact}</Typography>
 
-							{isRge && control.isOk && (
+							{/* Détails RGE */}
+							{control.isRge && control.isOk && (
 								<List
 									color="success"
 									className="mt-1"
@@ -73,7 +77,6 @@ export function QuoteAnalysisDetailControls({
 											<Typography variant="xs" color="muted">
 												{cert.qualification}
 											</Typography>
-
 											<Typography
 												variant="xs"
 												italic
@@ -91,10 +94,53 @@ export function QuoteAnalysisDetailControls({
 								/>
 							)}
 
-							{!control.isOk && (
+							{control.isRge && !control.isOk && (
 								<Typography variant="xs" color="muted" className="mt-1">
-									{isRge ? legalAudit.rgeMessage : control.description}
+									{legalAudit.rgeMessage}
 								</Typography>
+							)}
+
+							{/* Détails Assurance Décennale */}
+							{control.isDecennale && control.isOk && assuranceDecennale && (
+								<List
+									color="success"
+									className="mt-1"
+									items={[
+										assuranceDecennale.assureur && (
+											<div
+												key="assureur"
+												className="flex justify-between gap-4"
+											>
+												<Typography variant="xs" color="muted">
+													{assuranceDecennale.assureur}
+												</Typography>
+											</div>
+										),
+										assuranceDecennale.numeroPolice && (
+											<div key="police" className="flex justify-between gap-4">
+												<Typography variant="xs" color="muted">
+													Police n°{assuranceDecennale.numeroPolice}
+												</Typography>
+											</div>
+										),
+										assuranceDecennale.validiteJusquau && (
+											<div
+												key="validite"
+												className="flex justify-between gap-4"
+											>
+												<Typography variant="xs" color="muted" italic>
+													Valide jusqu'au{" "}
+													{new Date(
+														assuranceDecennale.validiteJusquau,
+													).toLocaleDateString("fr-FR", {
+														month: "long",
+														year: "numeric",
+													})}
+												</Typography>
+											</div>
+										),
+									].filter(Boolean)}
+								/>
 							)}
 						</Callout>
 					);
@@ -104,7 +150,6 @@ export function QuoteAnalysisDetailControls({
 			{sortedSecondary.length > 0 && (
 				<div className="space-y-2 px-1">
 					<Typography>Points de contrôle secondaires</Typography>
-
 					<div className="flex flex-wrap gap-2">
 						{sortedSecondary.map((s, i) => (
 							<Badge

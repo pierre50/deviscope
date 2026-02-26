@@ -1,18 +1,14 @@
 "use client";
 
+import type { QuoteAnalysis } from "@deviscope/shared";
 import { StatusBadge } from "components/ui/StatusBadge";
 import { Badge } from "@/components/ui/Badge";
 import { AnalysisHeaderCard } from "../../AnalysisHeaderCard";
-import type {
-	LegalAudit,
-	RawExtraction,
-	TechnicalAnalysis,
-} from "../QuoteAnalysisDetail.types";
 
 export interface QuoteAnalysisDetailHeaderProps {
-	legalAudit: LegalAudit;
-	rawExtraction: RawExtraction;
-	technicalAnalysis: TechnicalAnalysis;
+	legalAudit: QuoteAnalysis.LegalAudit;
+	rawExtraction: QuoteAnalysis.RawExtraction;
+	technicalAnalysis: QuoteAnalysis.TechnicalAnalysis;
 	globalScore: number;
 }
 

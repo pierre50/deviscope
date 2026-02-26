@@ -1,25 +1,23 @@
 "use client";
 
+import type { SimulationAnalysis } from "@deviscope/shared";
 import { Callout } from "@/components/ui/Callout";
 import { List } from "@/components/ui/List";
 import { Typography } from "@/components/ui/Typography";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
-import type { ReliabilityInfo } from "../SimulationDetail.types";
 
 interface SimulationDetailFooterProps {
-	reliability?: ReliabilityInfo;
+	reliability?: SimulationAnalysis.ReliabilityInfo;
 }
 
 export function SimulationDetailFooter({
 	reliability,
 }: SimulationDetailFooterProps) {
-	// Si pas de facteurs limitants, on n'affiche pas de bloc inutile
 	if (!reliability?.facteursLimitants?.length) return null;
 
 	return (
 		<AnalysisActionCard title="Note de l'expert AI">
 			<div className="grid grid-cols-2 gap-8">
-				{/* Bloc Limites de l'analyse (Dynamique !) */}
 				<div>
 					<Typography variant="p" className="mb-4 block">
 						Limites de précision
@@ -27,7 +25,6 @@ export function SimulationDetailFooter({
 					<List items={reliability.facteursLimitants} size="sm" />
 				</div>
 
-				{/* Bloc Recommandation métier */}
 				<Callout variant="muted">
 					<Typography variant="p" bold>
 						Conseil Deviscope

@@ -1,12 +1,12 @@
 "use client";
 
-import type { AideFinanciere } from "@deviscope/shared";
+import type { SimulationAnalysis } from "@deviscope/shared";
 import { List } from "@/components/ui/List";
 import { Typography } from "@/components/ui/Typography";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
 
 interface SimulationDetailAidesProps {
-	aidesFinancieres: AideFinanciere[];
+	aidesFinancieres: SimulationAnalysis.AideFinanciere[];
 }
 
 export function SimulationDetailAides({

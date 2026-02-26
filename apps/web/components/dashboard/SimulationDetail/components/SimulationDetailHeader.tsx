@@ -1,25 +1,23 @@
 "use client";
 
+import type { SimulationAnalysis } from "@deviscope/shared";
 import { MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { AnalysisHeaderCard } from "../../AnalysisHeaderCard";
-import type {
-	SimulationData,
-	SimulationMetadata,
-} from "../SimulationDetail.types";
 
 interface SimulationDetailHeaderProps {
-	data?: SimulationData;
-	metadata?: SimulationMetadata;
+	entete?: SimulationAnalysis.Entete;
 }
 
-export function SimulationDetailHeader({ data }: SimulationDetailHeaderProps) {
+export function SimulationDetailHeader({
+	entete,
+}: SimulationDetailHeaderProps) {
 	const badges = (
 		<>
-			{data?.entete?.localisationStylisee && (
+			{entete?.localisationStylisee && (
 				<Badge variant="glass" className="gap-1.5">
 					<MapPin className="h-3 w-3 text-primary" />
-					{data?.entete?.localisationStylisee}
+					{entete?.localisationStylisee}
 				</Badge>
 			)}
 		</>
@@ -27,8 +25,8 @@ export function SimulationDetailHeader({ data }: SimulationDetailHeaderProps) {
 
 	return (
 		<AnalysisHeaderCard
-			title={data?.entete?.titreMetier || "Simulation Budgétaire"}
-			description={data?.entete?.syntheseProjet}
+			title={entete?.titreMetier || "Simulation Budgétaire"}
+			description={entete?.syntheseProjet}
 			badges={badges}
 		/>
 	);

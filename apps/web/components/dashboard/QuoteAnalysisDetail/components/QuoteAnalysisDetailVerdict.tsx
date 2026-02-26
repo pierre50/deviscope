@@ -1,13 +1,13 @@
 "use client";
 
+import type { QuoteAnalysis } from "@deviscope/shared";
 import {
 	AnalysisVerdictCard,
 	type VerdictVariant,
 } from "../../AnalysisVerdictCard";
-import type { Verdict } from "../QuoteAnalysisDetail.types";
 
 export interface QuoteAnalysisDetailVerdictProps {
-	verdict: Verdict;
+	verdict: QuoteAnalysis.Verdict;
 	scoreColor: string;
 }
 export function QuoteAnalysisDetailVerdict({

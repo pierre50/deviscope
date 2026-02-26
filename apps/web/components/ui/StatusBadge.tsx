@@ -18,7 +18,7 @@ export function StatusBadge({
 	}
 	return (
 		<Badge
-			variant={status ? "successGlass" : "destructive"}
+			variant={status ? "successGlass" : "destructiveGlass"}
 			className="h-[20px] gap-1.5 px-3 py-1"
 		>
 			{status ? (
