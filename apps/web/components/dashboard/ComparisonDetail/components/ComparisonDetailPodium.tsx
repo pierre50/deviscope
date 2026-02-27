@@ -47,9 +47,7 @@ export function ComparisonDetailPodium({
 								isWinner ? "bg-slate-50/60" : "hover:bg-slate-50/20"
 							}`}
 						>
-							{/* TOP : Rang + Titre + Score */}
-							<div className="flex items-start gap-4">
-								{/* Rang */}
+							<div className="flex flex-col sm:flex-row items-start gap-4">
 								<div className="shrink-0 flex flex-col items-center min-w-[40px]">
 									<IconBox
 										size="xl"
@@ -58,7 +56,6 @@ export function ComparisonDetailPodium({
 									/>
 								</div>
 
-								{/* Titre + Justification */}
 								<div className="flex-1 min-w-0">
 									<div className="flex items-center gap-2 mb-2 flex-wrap">
 										<Typography variant="p" bold>
@@ -71,17 +68,14 @@ export function ComparisonDetailPodium({
 									<Typography variant="p">{ranking.justification}</Typography>
 								</div>
 
-								{/* Score */}
 								<div className="shrink-0">
 									<CircularGauge score={ranking.note * 10} size="sm" />
 								</div>
 							</div>
 
-							{/* DÉTAILS : Montants + Infos */}
 							{devis && (
-								<div className="flex flex-col gap-4 pl-12">
-									{/* Montants */}
-									<div className="grid grid-cols-2 gap-4">
+								<div className="flex flex-col gap-4 pl-0 sm:pl-12">
+									<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 										<Callout variant="muted">
 											<Typography variant="p">Total HT</Typography>
 											<Typography variant="p" bold>
@@ -104,16 +98,26 @@ export function ComparisonDetailPodium({
 										</Callout>
 									</div>
 
-									{/* Points Forts / Faibles */}
-									<div className="grid grid-cols-2 gap-4 text-sm">
+									<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 										<div className="space-y-2">
 											<Typography variant="p">Points forts</Typography>
-											<List items={devis.pointsForts || []} size="xs" />
+											{devis.pointsForts?.length ? (
+												<List items={devis.pointsForts} size="xs" />
+											) : (
+												<Typography variant="xs" color="muted" italic>
+													Aucun
+												</Typography>
+											)}
 										</div>
-
 										<div className="space-y-2">
 											<Typography variant="p">Vigilances</Typography>
-											<List items={devis.pointsFaibles || []} size="xs" />
+											{devis.pointsFaibles?.length ? (
+												<List items={devis.pointsFaibles} size="xs" />
+											) : (
+												<Typography variant="xs" color="muted" italic>
+													Aucune
+												</Typography>
+											)}
 										</div>
 									</div>
 								</div>

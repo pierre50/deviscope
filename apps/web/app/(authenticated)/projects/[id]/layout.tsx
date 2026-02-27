@@ -21,11 +21,10 @@ import { UIProvider } from "@/context/UIContext";
 
 function ProjectSkeleton() {
 	return (
-		<div className="space-y-6 animate-pulse">
-			<div className="h-8 bg-slate-200 rounded w-1/4" />
-			<div className="grid grid-cols-12 gap-6">
-				<div className="col-span-8 h-[500px] bg-slate-200 rounded-[var(--radius)]" />
-				<div className="col-span-4 h-[500px] bg-slate-200 rounded-[var(--radius)]" />
+		<div className="animate-pulse h-full">
+			<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-104px)] lg:h-[calc(100vh-160px)]">
+				<div className="col-span-12 lg:col-span-8 h-full bg-slate-200 rounded-none lg:rounded-[var(--radius)]" />
+				<div className="hidden lg:block lg:col-span-4 h-full bg-slate-200 rounded-[var(--radius)]" />
 			</div>
 		</div>
 	);
@@ -41,6 +40,7 @@ function ProjectLayoutContent({
 	const pathname = usePathname();
 	const { project, loading, updateProject, isUpdating } = useProject();
 	const { setProjects } = useProjects();
+	const isChatPage = pathname === `/projects/${projectId}`;
 
 	const isArchived = project?.status === "archived";
 
@@ -115,7 +115,6 @@ function ProjectLayoutContent({
 					</div>
 				}
 				subtitle={`ID: ${projectId.slice(0, 8)}`}
-				backHref="/dashboard"
 				loading={loading}
 				tabs={tabs}
 				actions={
@@ -133,7 +132,9 @@ function ProjectLayoutContent({
 			/>
 
 			<main
-				className={`flex-1 max-w-7xl w-full mx-auto p-6 ${isArchived ? "opacity-90" : ""}`}
+				className={`flex-1 max-w-7xl w-full mx-auto 
+                    ${isArchived ? "opacity-90" : ""} 
+                    ${isChatPage ? "p-0 lg:p-6" : "p-6"}`}
 			>
 				{isArchived && (
 					<div className="mb-6 p-3 bg-amber-50 border border-amber-200 rounded-[var(--radius)] flex items-center justify-between text-amber-800 text-sm">

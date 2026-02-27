@@ -11,6 +11,7 @@ import type {
 	ProjectFile,
 	ProjectJob,
 	ProjectListItem,
+	QuoteAnalysis,
 	StepId,
 } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
@@ -656,7 +657,6 @@ export class ProjectService {
 					},
 					onProgress,
 				);
-
 				break;
 			}
 			case "quote_analysis": {
@@ -722,15 +722,7 @@ export class ProjectService {
 
 		let analysisComparison: ProjectAnalysis | null = null;
 
-		if (
-			comparisonContext &&
-			this.shouldTriggerAutoComparison(comparisonContext)
-		) {
-			this.fastify.log.info(
-				{ projectId },
-				"✨ Déclenchement comparaison automatique",
-			);
-
+		if (comparisonContext && comparisonContext.quotes.length > 1) {
 			try {
 				onProgress("Comparaison des analyses");
 				const autoComparison = await this.aiService.generateComparison({
@@ -863,16 +855,6 @@ export class ProjectService {
 					) {
 						const results: ExtractedContent[] = [];
 
-						/*const parser = new PDFParse({ data: buffer });
-						const result = await parser.getText();
-
-						await parser.destroy();
-
-						results.push({
-							type: "text",
-							value: `[CONTENU TEXTUEL DU PDF : ${msg.fileData.name}]\n${result.text}`,
-						});*/
-
 						const options = {
 							density: 300,
 							saveFilename: `page_${Date.now()}`,
@@ -922,9 +904,9 @@ export class ProjectService {
 		projectId: string,
 		userId: string,
 	): Promise<ComparisonContext | null> => {
-		const quotesToCompare = await this.getProjectAnalyses(projectId, userId, {
+		const quotesToCompare = (await this.getProjectAnalyses(projectId, userId, {
 			type: "quote_analysis",
-		});
+		})) as ProjectAnalysis<QuoteAnalysis.Data>[];
 
 		if (quotesToCompare.length === 0) return null;
 
@@ -932,17 +914,6 @@ export class ProjectService {
 			quotes: quotesToCompare,
 		};
 	};
-
-	private shouldTriggerAutoComparison(context: ComparisonContext): boolean {
-		const { quotes } = context;
-
-		// Cas 2 : Au moins 2 devis (même sans simulation)
-		if (quotes.length >= 2) {
-			return true;
-		}
-
-		return false;
-	}
 
 	/**
 	 * Vérifier que l'utilisateur possède le projet et le retourner

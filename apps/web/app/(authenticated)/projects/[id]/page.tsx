@@ -91,12 +91,11 @@ export default function ProjectPage() {
 	}
 
 	return (
-		<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:h-[calc(100vh-140px)]">
-			<div className="lg:col-span-8 flex flex-col min-h-0 lg:min-h-0 h-[calc(100vh-200px)] lg:h-auto order-first">
-				<ConversationalForm />
+		<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-104px)] lg:h-[calc(100vh-160px)] min-h-0">
+			<div className="lg:col-span-8 flex flex-col h-full min-h-0 order-first">
+				<ConversationalForm className="border-0 lg:border border-slate-200 rounded-none lg:rounded-[var(--radius)] shadow-none lg:shadow-sm" />{" "}
 			</div>
-
-			<div className="lg:col-span-4 flex flex-col gap-4 lg:pr-2 order-last">
+			<div className="hidden lg:flex lg:col-span-4 flex-col gap-4 lg:pr-2 order-last">
 				{(lastComparison || lastSimulation) && (
 					<Callout
 						iconVariant="primary"
@@ -133,7 +132,6 @@ export default function ProjectPage() {
 						)}
 					</Callout>
 				)}
-
 				{/* 3. POINTS FORTS (Style Callout Slate) */}
 				{lastQuoteAnalysis && !lastComparison && (
 					<Callout
@@ -198,7 +196,6 @@ export default function ProjectPage() {
 						</div>
 					</SheetContent>
 				</Sheet>
-
 				<Callout icon={CheckCircle2}>
 					<Typography variant="p">Conseil Expert</Typography>
 					<Typography variant="xs" color="muted">

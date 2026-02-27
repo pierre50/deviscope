@@ -89,7 +89,7 @@ export const AnalyzeButton = ({ preventStartAnalyze }: AnalyzeButtonProps) => {
 	};
 
 	return (
-		<div className="flex flex-col items-center gap-4 pt-4 w-full px-4 sm:px-0">
+		<div className="flex flex-col items-center gap-2 pt-4 w-full px-4">
 			<Button
 				className={cn(
 					"relative h-14 w-full sm:w-auto px-4 sm:px-8 overflow-hidden transition-all duration-200",
@@ -158,7 +158,7 @@ export const AnalyzeButton = ({ preventStartAnalyze }: AnalyzeButtonProps) => {
 			</Button>
 
 			{/* Zone de message dynamique */}
-			<div className="min-h-[16px]">
+			<div className="min-h-[16px] pb-2">
 				{isError ? (
 					<div className="flex items-center gap-2 text-destructive animate-in fade-in slide-in-from-top-1">
 						<AlertCircle className="h-3 w-3" />

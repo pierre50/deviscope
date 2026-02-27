@@ -25,7 +25,7 @@ export function ComparisonDetailRecommendation({
 				)
 			}
 		>
-			<div className="flex gap-3">
+			<div className="flex flex-col lg:flex-row gap-6">
 				{/* Colonne 1 : Raisons */}
 				<div className="space-y-4 flex-1">
 					<Typography variant="p">Points déterminants</Typography>
@@ -33,7 +33,6 @@ export function ComparisonDetailRecommendation({
 						<List items={recommandationFinale.raisons} />
 					)}
 				</div>
-
 				{/* Colonne 2 : Vigilance */}
 				<div className="space-y-4 flex-1">
 					<Typography variant="p">Précautions à prendre</Typography>

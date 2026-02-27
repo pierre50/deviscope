@@ -5,6 +5,7 @@ import Link from "next/link";
 import type React from "react";
 import { cn } from "@/lib/utils";
 import { Typography } from "./Typography";
+import { SidebarTrigger } from "./Sidebar";
 
 interface Tab {
 	name: string;
@@ -16,7 +17,6 @@ interface Tab {
 interface NavHeaderProps {
 	title?: React.ReactNode;
 	subtitle?: string;
-	backHref?: string;
 	loading?: boolean;
 	actions?: React.ReactNode;
 	tabs?: Tab[];
@@ -26,12 +26,12 @@ interface NavHeaderProps {
 export function NavHeader({
 	title,
 	subtitle,
-	backHref,
 	loading = false,
 	actions,
 	tabs,
 	className,
 }: NavHeaderProps) {
+	SidebarTrigger
 	return (
 		<header
 			className={cn(
@@ -39,17 +39,11 @@ export function NavHeader({
 				className,
 			)}
 		>
-			<div className="max-w-7xl mx-auto flex items-center justify-between gap-2 mb-4">
+			<div className="max-w-7xl mx-auto flex items-center justify-between gap-2 only:mb-4">
 				<div className="flex items-center gap-2 sm:gap-4 min-w-0">
-					{/* min-w-0 pour éviter que le titre déborde */}
-					{backHref && (
-						<Link
-							href={backHref}
-							className="flex-shrink-0 p-2 hover:bg-muted/50 rounded-full transition-colors"
-						>
-							<ChevronLeft size={20} className="text-muted-foreground" />
-						</Link>
-					)}
+					<div className="md:hidden">
+						<SidebarTrigger />
+					</div>
 
 					<div className="min-w-0 flex-1">
 						{loading ? (
@@ -83,7 +77,6 @@ export function NavHeader({
 
 			{tabs && tabs.length > 0 && (
 				<nav className="max-w-7xl mx-auto flex gap-1 overflow-x-auto pb-2 -mb-2">
-					{/* overflow-x-auto pour les tabs longues */}
 					{tabs.map((tab) => (
 						<Link
 							key={tab.name}

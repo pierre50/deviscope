@@ -17,14 +17,13 @@ export function SimulationDetailFooter({
 
 	return (
 		<AnalysisActionCard title="Note de l'expert AI">
-			<div className="grid grid-cols-2 gap-8">
+			<div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
 				<div>
 					<Typography variant="p" className="mb-4 block">
 						Limites de précision
 					</Typography>
 					<List items={reliability.facteursLimitants} size="sm" />
 				</div>
-
 				<Callout variant="muted">
 					<Typography variant="p" bold>
 						Conseil Deviscope

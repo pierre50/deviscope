@@ -64,7 +64,7 @@ function LoginContent() {
 
 export default function LoginPage() {
 	return (
-		<div className="flex items-center justify-center min-h-[calc(100vh-64px)] bg-slate-50 px-4">
+		<div className="flex items-center justify-center bg-slate-50 px-4">
 			<Suspense fallback={<Typography variant="p">Chargement...</Typography>}>
 				<LoginContent />
 			</Suspense>

@@ -161,7 +161,7 @@ export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 				onDeleteMessage={onDeleteMessage}
 			/>
 
-			<div className="sticky bottom-0 bg-gradient-to-t from-white via-white to-transparent p-6 space-y-4 z-[50]">
+			<div className="sticky bottom-0 bg-gradient-to-t from-white via-white to-transparent space-y-4 z-[50]">
 				{stepData.actionLabel && <ActionButton />}
 				{stepData.actionStep === "START_ANALYZE" && (
 					<AnalyzeButton preventStartAnalyze={preventStartAnalyze} />

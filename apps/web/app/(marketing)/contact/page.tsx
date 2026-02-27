@@ -13,7 +13,7 @@ export default function ContactPage() {
 	return (
 		<div className="min-h-screen bg-white scroll-mt-20">
 			{/* Hero Section */}
-			<div className="bg-secondary p-20">
+			<div className="bg-secondary py-20">
 				<div className="max-w-5xl mx-auto px-6 text-center space-y-4">
 					<Typography variant="h1" color="white">
 						Une question sur vos devis ?

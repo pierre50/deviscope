@@ -118,7 +118,6 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 			{ min: 55, max: 72, metier: "Carreleur" },
 			{ min: 62, max: 80, metier: "Plombier" },
 			{ min: 58, max: 72, metier: "Électricien" },
-			{ min: 40, max: 52, metier: "Manœuvre" },
 		],
 		postesObligatoires: [
 			"Dépose complète + évacuation",
@@ -680,7 +679,7 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 			min: 8000,
 			max: 80000,
 			description:
-				"Dalle 30m² : 8-15k€. Ouverture porteur + IPN : 4-10k€. Fondations + élévation 50m² : 40-80k€",
+				"Ouverture mur porteur : 4-10k€. Dalle 30m² : 8-15k€. Fondations + élévation 50m² : 40-80k€",
 		},
 		tauxHoraire: [
 			{ min: 52, max: 72, metier: "Maçon" },
@@ -965,10 +964,10 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 		tva: 0.1,
 		prixM2: { min: 700, max: 1800, unite: "€/m² TTC second œuvre complet" },
 		budgetTypique: {
-			min: 20000,
+			min: 5000,
 			max: 200000,
 			description:
-				"Rafraîchissement : 200-400€/m². Partielle : 400-700€/m². Complète : 700-1800€/m²",
+				"Rafraîchissement 45m² : 5-12k€. Réno complète second œuvre : 700-1800€/m²",
 		},
 		tauxHoraire: [
 			{ min: 42, max: 58, metier: "Plaquiste / peintre" },
@@ -1123,7 +1122,7 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 	peinture: {
 		label: "Peinture intérieure / Décoration",
 		tva: 0.1,
-		prixM2: { min: 18, max: 60, unite: "€/m² TTC murs 2 couches" },
+		prixM2: { min: 18, max: 80, unite: "€/m² TTC murs 2 couches" },
 		budgetTypique: {
 			min: 1500,
 			max: 15000,
@@ -1386,9 +1385,9 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 		label: "Revêtement de sol",
 		tva: 0.1,
 		budgetTypique: {
-			min: 40,
-			max: 250,
-			description: "Stratifié : 40-70€/m². Carrelage : 80-150€/m²",
+			min: 1200,
+			max: 8000,
+			description: "Stratifié 30m² : 1500-3000€. Carrelage 30m² : 3000-6000€",
 		},
 		tauxHoraire: [{ min: 40, max: 60, metier: "Solier / Carreleur" }],
 		postesObligatoires: [
@@ -1544,9 +1543,9 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 		label: "Plâtrerie / Cloisons",
 		tva: 0.1,
 		budgetTypique: {
-			min: 40,
-			max: 120,
-			description: "Cloison placo : 45-85€/m². Plafond : 50-95€/m²",
+			min: 800,
+			max: 8000,
+			description: "Cloison 10m² : 500-1000€. Plafond 30m² : 2000-4000€",
 		},
 		tauxHoraire: [{ min: 40, max: 55, metier: "Plaquiste / Jointeur" }],
 		prixUnitaires: [
@@ -1658,7 +1657,7 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 			min: 15000,
 			max: 80000,
 			description:
-				"Isolation + sol à combles complets avec velux, cloisons, élec",
+				"Combles perdus isolation seule : 2-5k€. Aménagement complet avec velux, cloisons, élec : 15-80k€",
 		},
 		tauxHoraire: [
 			{ min: 45, max: 65, metier: "Charpentier / Menuisier" },
@@ -1816,19 +1815,6 @@ export const getWorkTypeInstructions = (
 			getSingleWorkTypeInstruction(wt, coefficientTarif, surface, standing),
 		)
 		.join("\n\n");
-
-	if (workTypes.length > 1) {
-		const budgetMinGlobal = workTypes.reduce((sum, wt) => {
-			return (
-				sum + (workTypePricing[wt]?.budgetTypique.min ?? 0) * coefficientTarif
-			);
-		}, 0);
-
-		return (
-			instructions +
-			`\n\n### GLOBAL PROJECT CHECK:\n- Min Total Target: ${Math.round(budgetMinGlobal)}€ TTC.\n- If simulation total < target: RECALCULATE.`
-		);
-	}
 
 	return instructions;
 };

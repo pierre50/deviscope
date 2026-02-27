@@ -13,7 +13,6 @@ export default function SupportLayout({
 			<NavHeader
 				title="Support & Assistance"
 				subtitle="Une question ou un problème ? Envoyez-nous un message."
-				backHref="/dashboard"
 			/>
 
 			<main className="flex-1 max-w-5xl w-full mx-auto p-6 animate-in fade-in duration-300">

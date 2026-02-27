@@ -30,7 +30,6 @@ function getGammeCoef(
 ): number {
 	if (lineGamme === "bas") return 0.9;
 	if (lineGamme === "haut") return 1.35;
-
 	if (projectStanding === "LUXE") return 1.35;
 	if (projectStanding === "BAS") return 0.9;
 	return 1.0;
@@ -43,6 +42,11 @@ function resolveTvaRate(
 ): number {
 	if (!workTypes.length) return category === "building" ? 0.1 : 0.2;
 
+	// TVA réduite (5.5%) uniquement si le workType concerné dépasse 50% du projet
+	// Évite qu'un simple radiateur tire la TVA globale vers le bas
+	const TVA_REDUITE_WORKTYPES = ["chauffage", "isolation", "menuiserie"];
+	const TVA_SEUIL_REDUCTION = 50;
+
 	if (repartition.length > 0) {
 		let totalPct = 0;
 		let tvaSum = 0;
@@ -50,7 +54,14 @@ function resolveTvaRate(
 			const pricing = workTypePricing[wt];
 			if (!pricing) continue;
 			const pct = repartition.find((r) => r.type === wt)?.pourcentage ?? 0;
-			tvaSum += pricing.tva * pct;
+			// TVA réduite appliquée seulement si le workType est suffisamment dominant
+			const tvaEffective =
+				TVA_REDUITE_WORKTYPES.includes(wt) &&
+				pricing.tva < 0.1 &&
+				pct < TVA_SEUIL_REDUCTION
+					? 0.1
+					: pricing.tva;
+			tvaSum += tvaEffective * pct;
 			totalPct += pct;
 		}
 		if (totalPct > 0) return tvaSum / totalPct;
@@ -84,9 +95,6 @@ export function normalizeSimulationResult(
 		pourcentage: wt.pourcentage,
 	}));
 
-	const hasRepartition =
-		repartition.length > 0 && repartition.some((r) => r.pourcentage > 0);
-
 	// ─────────────────────────────────────────────
 	// 1. Normalisation des détails
 	// ─────────────────────────────────────────────
@@ -118,7 +126,7 @@ export function normalizeSimulationResult(
 	// ─────────────────────────────────────────────
 	// 2. Totaux HT
 	// ─────────────────────────────────────────────
-	let totalHtCalcule = detailsGeneraux.reduce(
+	const totalHtCalcule = detailsGeneraux.reduce(
 		(sum: number, item: any) => sum + item.totalHt,
 		0,
 	);
@@ -127,70 +135,14 @@ export function normalizeSimulationResult(
 	// 3. TVA pondérée
 	// ─────────────────────────────────────────────
 	const tauxFinal = resolveTvaRate(workTypes, repartition, context.category);
-	let tvaCalculee = totalHtCalcule * tauxFinal;
-	let totalTtcCalcule = totalHtCalcule + tvaCalculee;
+	const tvaCalculee = totalHtCalcule * tauxFinal;
+	const totalTtcCalcule = totalHtCalcule + tvaCalculee;
 
 	// ─────────────────────────────────────────────
-	// 4. Correction plancher de prix
-	//    Fix : si pas de surface, fallback sur budgetTypique.min directement
+	// 4. Plancher de prix — DÉSACTIVÉ
+	//    Cause des sur-estimations sur projets multi-workTypes
 	// ─────────────────────────────────────────────
-	const surfaceTotale =
-		parseFloat(
-			result.metreEstime?.items?.find((i: any) =>
-				i.label?.toLowerCase().includes("surface"),
-			)?.valeur ??
-				visualAnalysis?.technicalObservations?.dimensionsEstimated?.surface ??
-				"0",
-		) || undefined;
-
-	let correctionPricingApplied = false;
-
-	const workTypesForPlancher = hasRepartition
-		? workTypes.filter(
-				(wt) => (repartition.find((r) => r.type === wt)?.pourcentage ?? 0) > 10,
-			)
-		: workTypes;
-
-	const standingMultiplier =
-		classification.standing === "LUXE"
-			? 1.2
-			: classification.standing === "BAS"
-				? 0.85
-				: 1.0;
-
-	const budgetPlancherTtc =
-		workTypesForPlancher.reduce((max, wt) => {
-			const p = workTypePricing[wt];
-			if (!p) return max;
-
-			let currentMin: number;
-			if (surfaceTotale && p.prixM2) {
-				// Surface connue → calcul au m²
-				currentMin = surfaceTotale * p.prixM2.min;
-			} else if (p.budgetTypique?.min) {
-				// Pas de surface → fallback sur budget typique minimum
-				currentMin = p.budgetTypique.min;
-			} else {
-				currentMin = 0;
-			}
-
-			return Math.max(max, currentMin);
-		}, 0) * standingMultiplier;
-
-	const ratioCorrection =
-		budgetPlancherTtc > 0 ? totalTtcCalcule / budgetPlancherTtc : 1;
-
-	if (
-		totalTtcCalcule < budgetPlancherTtc &&
-		ratioCorrection > 0.4 &&
-		ratioCorrection < 1 &&
-		classification.intent !== "REPARATION"
-	) {
-		totalTtcCalcule = budgetPlancherTtc;
-		totalHtCalcule = totalTtcCalcule / (1 + tauxFinal);
-		tvaCalculee = totalTtcCalcule - totalHtCalcule;
-		correctionPricingApplied = true;
-	}
+	const correctionPricingApplied = false;
 
 	// ─────────────────────────────────────────────
 	// 5. Fourchette selon niveau de risque
@@ -247,7 +199,7 @@ export function normalizeSimulationResult(
 			);
 
 	// ─────────────────────────────────────────────
-	// 7. Fiabilité — Fix : indice + niveauRisque préservés
+	// 7. Fiabilité
 	// ─────────────────────────────────────────────
 	const facteursLimitants = [
 		...(result.fiabiliteEstimation?.facteursLimitants || []),
@@ -264,12 +216,6 @@ export function normalizeSimulationResult(
 		facteursLimitants.push("Fournitures non chiffrées");
 	}
 
-	if (correctionPricingApplied) {
-		facteursLimitants.push(
-			"Prix initial sous le seuil minimum du marché (corrigé automatiquement)",
-		);
-	}
-
 	if (!result.scenariosDecouverte?.length) {
 		facteursLimitants.push("Aucun scénario de découverte renseigné");
 	}
@@ -278,11 +224,8 @@ export function normalizeSimulationResult(
 		facteursLimitants.push("Classification projet incertaine");
 	}
 
-	// Dédoublonnage — GPT peut répéter ce qu'on ajoute
 	const facteursLimitantsUniques = [...new Set(facteursLimitants)].filter(
 		(f) =>
-			// Si des scénarios de découverte couvrent déjà les risques,
-			// ne pas afficher de facteur "aucun risque caché" contradictoire
 			!(
 				(result.scenariosDecouverte?.length ?? 0) > 0 &&
 				f.toLowerCase().includes("risque")
@@ -321,8 +264,7 @@ export function normalizeSimulationResult(
 				detailsGeneraux,
 			},
 			fiabilite: {
-				indice: result.fiabiliteEstimation?.indice ?? null,
-				niveauRisque: niveauRisque,
+				niveauRisque,
 				facteursLimitants: facteursLimitantsUniques,
 			},
 		},
@@ -331,7 +273,7 @@ export function normalizeSimulationResult(
 			fullPrompt,
 			visualAnalysisUsed: !!visualAnalysis,
 			correctionPricingApplied,
-			version: "2.2",
+			version: "2.3",
 		},
 	};
 }

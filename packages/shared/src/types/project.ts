@@ -206,16 +206,8 @@ export type ExtractedImage = {
 
 export type ExtractedContent = ExtractedImage | ExtractedText;
 
-export interface SimulationContext {
-	pastAnalyses: ProjectAnalysis[];
-}
-
-export interface QuoteAnalysisContext {
-	simulationResult: ProjectAnalysis | null;
-}
-
 export interface ComparisonContext {
-	quotes: ProjectAnalysis[];
+	quotes: ProjectAnalysis<QuoteAnalysis.Data>[];
 }
 
 export type ProjectJobResult = {

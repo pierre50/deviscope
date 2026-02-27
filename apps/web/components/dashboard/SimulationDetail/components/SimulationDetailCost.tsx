@@ -11,7 +11,7 @@ interface SimulationDetailCostProps {
 
 export function SimulationDetailCost({ chiffrage }: SimulationDetailCostProps) {
 	return (
-		<div className="grid grid-cols-3 gap-4">
+		<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 			<Callout>
 				<Typography bold>Estimation Probable</Typography>
 				<Typography variant="h2" color="primary">

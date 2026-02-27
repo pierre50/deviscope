@@ -21,7 +21,7 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
     * Le code (`normalizeSimulationResult`) recalcule chaque ligne : `totalHt = tempsEstime × tauxHoraire × coefGamme + fournitures × coefGamme`.
     * Les totaux HT, TVA et TTC sont entièrement recalculés côté code — zéro confiance aux totaux IA.
 * **Précision Métier (workTypePricing)** :
-    * **24 types de travaux** couverts : extension, salle_de_bain, cuisine, toiture, facade, isolation, menuiserie, amenagement_interieur, gros_oeuvre, plomberie, electricite, renovation_interieure, amenagement_exterieur, peinture, cheminee, reparation, chauffage, climatisation, revetement_sol, serrurerie, assainissement, demolition, charpente, platerie_cloisons, domotique_securite, vitrerie, amenagement_combles.
+    * **27 types de travaux** couverts : extension, salle_de_bain, cuisine, toiture, facade, isolation, menuiserie, amenagement_interieur, gros_oeuvre, plomberie, electricite, renovation_interieure, amenagement_exterieur, peinture, cheminee, reparation, chauffage, climatisation, revetement_sol, serrurerie, assainissement, demolition, charpente, platerie_cloisons, domotique_securite, vitrerie, amenagement_combles.
     * **Plancher de prix** : Chaque workType a un `budgetTypique.min` et un `prixM2.min`. Si le total calculé est inférieur au plancher, correction automatique appliquée (uniquement sur les workTypes actifs selon la répartition IA). **Désactivé si `intent === "REPARATION"`**.
     * **TVA intelligente** : 5.5% (isolation, menuiseries énergétiques, chauffage), 10% (rénovation standard), 20% (neuf/extension). La TVA finale est **pondérée par la répartition des workTypes**.
     * **Coefficients régionaux** : Taux horaires ajustés dynamiquement selon le code postal.
@@ -33,7 +33,7 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 * **UI** : Tailwind CSS + Composants Custom.
 * **Backend** : Fastify + Supabase (DB & Auth).
 * **IA** :
-    * `analyzeProjectContext` → **GPT-4o-mini** (classification pure, ~2s)
+    * `analyzeProjectContext` → **GPT-4o** si images, **GPT-4o-mini** si texte seul (~2s)
     * `generateSimulation` → **GPT-4o** pour PROJET, **GPT-4o-mini** pour REPARATION
     * `max_tokens` adaptatif : 1500 (REPARATION) / 3000 (PROJET)
     * `temperature: 0.1`, `response_format: json_object`
@@ -44,7 +44,7 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 ## 📊 LOGIQUE MÉTIER & PRIX
 
 ### WorkTypes et Pricing
-* **24 workTypes** définis dans `workTypePricing.ts` avec pour chacun :
+* **27 workTypes** définis dans `workTypePricing.ts` avec pour chacun :
     * TVA applicable
     * Prix au m² (min/max) quand applicable
     * Budget typique (min/max + description courte)
@@ -56,7 +56,7 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 * **Aides financières** (`aidesParWorkType`) : injectées côté code selon les workTypes actifs. Whitelist prioritaire pour menuiserie, isolation, facade (affichées même si pourcentage < 20%). Autres workTypes : seuil > 20%.
 
 ### Classification Projet (`analyzeProjectContext`)
-* **Modèle** : GPT-4o-mini (~2s)
+* **Modèle** : GPT-4o si images présentes, GPT-4o-mini si texte seul (~2s)
 * **Fichier** : `analyzeProjectContext.ts` — premier appel IA, avant la génération du chiffrage.
 * **Retourne** : `ProjectClassification` avec :
     * `intent` : `"REPARATION"` | `"PROJET"`
@@ -66,6 +66,7 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
     * `estimatedSize` : `"PETIT"` | `"MOYEN"` | `"GROS"`
     * `confidence` : score global de la classification
 * **Détection LUXE** : déclenchée si ≥ 2 indices parmi : Haussmannien, moulures, parquet point de Hongrie, carreaux de ciment artisanaux, staff, marbre, hauteur > 2m70, fenêtres bois ancienne, bâti-support Geberit, pierre de taille.
+* **Détection `isEmergency`** : `true` uniquement si mots clés explicites ("urgent", "urgence", "dégât des eaux", "inondation", "plus d'eau", "ce soir", "nuit", "week-end", "immédiatement"). Jamais inféré depuis le contexte.
 * **`pourcentage` remplace l'ancienne `repartition[]`** : plus de tableau séparé, tout est dans `activeWorkTypes`.
 
 ### Gamme par Poste
@@ -99,32 +100,87 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 ```
 Chat (réponses utilisateur)
         ↓
-analyzeProjectContext(texte + images)   [GPT-4o-mini ~2s]
+analyzeProjectContext(texte + images)   [GPT-4o si images / GPT-4o-mini si texte seul]
   ├─ Classification : intent, standing, activeWorkTypes[], isEmergency, estimatedSize
   └─ Observations techniques : matériaux, dimensions, contraintes
         ↓
-buildSimulationPrompt(classification, région, surface)
+buildSimulationPrompt(classification, région, surface, standing)
   ├─ REPARATION → getRepairTypeInstructions() : taux horaires + prix unitaires uniquement
-  ├─ PROJET     → getWorkTypeInstructions()   : tarifs, postes, vérification, budget typique
-  ├─ buildProjectContext()      → standing, urgence, taille → instructions gamme GPT
-  ├─ buildCalculationRules()    → règles métreur (version courte REPARATION / complète PROJET)
-  └─ buildBuildingPrompt()      → format JSON (minimal REPARATION / complet PROJET)
+  ├─ PROJET     → getWorkTypeInstructions()   : tarifs, postes, STANDING_PRICE, budget cible
+  ├─ buildProjectContext()      → standing, urgence, taille
+  ├─ buildCalculationRules()    → règles métreur (courte REPARATION / complète PROJET)
+  └─ buildBuildingPrompt()      → format JSON + contrainte langue FR
         ↓
-GPT-4o (PROJET) / GPT-4o-mini (REPARATION)   [~10-22s selon cas]
-  ├─ tempsEstime, tauxHoraire, fournitures = nombres entiers
-  ├─ totalHt = 0 partout (calculé par le code)
+GPT-4o (PROJET) / GPT-4o-mini (REPARATION)
+  ├─ tempsEstime, tauxHoraire, fournitures = entiers
+  ├─ totalHt = 0 (calculé par le code)
   ├─ gamme = "bas" | "moyen" | "haut" par poste
-  └─ fiabiliteDevis.niveauRisque, facteursLimitants
+  └─ fiabiliteEstimation.niveauRisque, facteursLimitants
         ↓
 normalizeSimulationResult()
-  ├─ Dérive workTypes depuis classification.activeWorkTypes (confidence ≥ 0.35)
-  ├─ Recalcul totalHt par ligne (temps × taux × coefGamme + fournitures × coefGamme)
+  ├─ Recalcul totalHt : temps × taux × coefGamme + fournitures × coefGamme
   ├─ TVA pondérée par répartition des workTypes
-  ├─ Correction plancher de prix (désactivée si REPARATION)
+  ├─ Plancher de prix (désactivé si REPARATION)
   ├─ Fourchette selon niveauRisque + isEmergency + estimatedSize
   └─ Aides financières depuis aidesParWorkType
         ↓
 Résultat normalisé → Supabase → Dashboard
+```
+
+## 🏗️ ARCHITECTURE ANALYZE (DEVIS)
+
+```
+Upload PDF/Image
+        ↓
+pdf2pic (300dpi, 2480×3508px, preserveAspectRatio)
+  └─ Images base64 des pages
+        ↓
+extractAndAnalyzeQuote()   [GPT-4o, vision]
+  ├─ extraction : entreprise, siret, siren, postes, TVA, conditions...
+  ├─ legalAudit : insuranceMention, assurances[], missingLegalFields
+  ├─ technicalAnalysis : visualSummary (FR), materialQuality
+  └─ classification : intent, standing, activeWorkTypes[]
+        ↓
+generateQuoteAnalysis()
+  ├─ API Sirene : SIRET → companyName, address, activityCode, isClosed
+  │   └─ Fallback SIREN si SIRET invalide (9 premiers chiffres ou TVA FR82XXXXXXXXX)
+  ├─ API BODACC : historique procédures, healthStatus
+  └─ API RGE DataGouv : certifications[], isRge, rgeMessage
+        ↓
+generateFinalAnalysisAndReport()   [GPT-4o-mini]
+  ├─ globalScore (0-100), expertVerdict
+  ├─ priceFeeling, materialQuality
+  ├─ strengths[], redFlags[], missingItems[]
+  └─ titre
+        ↓
+normalizeQuoteResult() → Supabase → Dashboard
+```
+
+## 🏗️ ARCHITECTURE COMPARAISON
+
+```
+Devis analysés (2-3 ProjectAnalysis)
+        ↓
+preGenerateComparisonData()   [côté code, zéro IA]
+  ├─ classementFinal trié par globalScore
+  ├─ analyseParDevis : conformite{}, pointsForts[], pointsFaibles[]
+  │   └─ delais mappé depuis rawExtraction.delaiExecution || validite
+  ├─ alertesCritiques :
+  │   ├─ écart prix > 30% → alerte haute
+  │   ├─ healthStatus CRITICAL → alerte haute
+  │   └─ RGE manquant → alerte moyenne UNIQUEMENT si workType éligible aides
+  └─ syntheseExecutive basique
+        ↓
+buildComparisonPrompt()   [compact, sans emojis, ~40% tokens économisés]
+        ↓
+GPT-4o-mini   [enrichissement texte uniquement]
+  ├─ syntheseExecutive détaillée
+  ├─ classementFinal[].justification
+  ├─ recommandationFinale.raisons + conditions
+  └─ prochainesEtapes actionnables
+  NE MODIFIE PAS : rangs, notes, alertesCritiques
+        ↓
+normalizeComparisonResult() → Dashboard
 ```
 
 ---
@@ -135,9 +191,8 @@ Résultat normalisé → Supabase → Dashboard
 | Réparation simple | mini + mini (1500 tokens) | ~10-14s |
 | Projet moyen | mini + 4o (3000 tokens) | ~18-22s |
 | Gros projet multi-corps | mini + 4o (3000 tokens) | ~20-25s |
-
-* Streaming front en cours d'implémentation → réduction du temps **perçu**.
-* Prompt REPARATION allégé : ~800-1000 tokens en entrée vs ~2200 pour un PROJET.
+| Analyze devis | 4o vision + 4o-mini | ~15-20s |
+| Comparaison 3 devis | 4o-mini | ~8-12s |
 
 ---
 
@@ -163,17 +218,8 @@ Résultat normalisé → Supabase → Dashboard
 
 ## ⚠️ POINTS DE VIGILANCE TECHNIQUES
 
-* **Double majoration régionale** : le coefficient régional s'applique aux taux horaires dans le prompt. GPT ne doit PAS re-majorer par-dessus en mode LUXE — les règles gamme et standing orientent les fourchettes, pas les taux de base.
-* **`repartition[]` supprimé** : remplacé par `activeWorkTypes[].pourcentage`. Tout code qui référençait `result.repartition` doit être mis à jour.
-* **`tempsEstime`, `tauxHoraire`, `fournitures` = nombres entiers** dans le JSON GPT — pas de strings comme `"12h"` ou `"65€/h"`.
-* **`totalHt = 0` obligatoire** dans le JSON GPT — le code recalcule tout, on ne fait jamais confiance aux totaux IA.
-* **`intent REPARATION`** :
-    * Modèle → GPT-4o-mini
-    * `max_tokens` → 1500
-    * Prompt allégé : `getRepairTypeInstructions()` au lieu de `getWorkTypeInstructions()`
-    * `buildCalculationRules()` version courte (5 lignes)
-    * `buildBuildingPrompt()` format JSON minimal
-    * Plancher de prix désactivé dans `normalizeSimulationResult`
-    * Pas de postes logistiques (installation chantier, évacuation)
-* **`workTypePricing.ts` optimisé** : `tvaRaison` supprimé, labels compressés, `verification` 1-2 phrases — réduit les tokens en entrée de ~30%.
-* **Indice fiabilité supprimé** côté front — seuls `niveauRisque` et `facteursLimitants` sont utilisés.
+* **Double majoration régionale** : coefficient régional sur taux horaires uniquement. GPT ne re-majore pas en mode LUXE.
+* **`tempsEstime`, `tauxHoraire`, `fournitures` = entiers** — pas de strings `"12h"` ou `"65€/h"`.
+* **`totalHt = 0` obligatoire** dans le JSON GPT — recalcul entièrement côté code.
+* **Forfait déplacement REPARATION** : `tempsEstime: 0, tauxHoraire: 0, fournitures: X` — jamais 1h × taux.
+* **Indice fiabilité supprimé** — seuls `niveauRisque` et `facteursLimitants` utilisés.

@@ -3,9 +3,11 @@
 import { APP_CONFIG } from "@deviscope/shared";
 import { LayoutDashboard, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { NavUser } from "@/components/dashboard/NavUser";
 import { NewProjectButton } from "@/components/dashboard/NewProjectButton";
 import { ProjectList } from "@/components/dashboard/ProjectList";
+import { SidebarAutoClose } from "@/components/dashboard/SidebarAutoClose";
 import { Footer } from "@/components/public/Footer";
 import { Badge } from "@/components/ui/Badge";
 import { Brand } from "@/components/ui/Brand";
@@ -31,7 +33,10 @@ export default function AuthenticatedLayout({
 }: {
 	children: React.ReactNode;
 }) {
+	const pathname = usePathname();
 	const { profile, loading } = useUser();
+
+	const isProjectPage = pathname.startsWith("/projects/");
 
 	if (!profile && loading) {
 		return (
@@ -47,6 +52,7 @@ export default function AuthenticatedLayout({
 	return (
 		<ProjectsProvider>
 			<SidebarProvider>
+				<SidebarAutoClose />
 				<div className="flex min-h-screen w-full">
 					<Sidebar collapsible="icon" className="shrink-0 border-r">
 						<SidebarHeader className="relative p-4 grid items-center grid-cols-[1fr_auto] group-data-[collapsible=icon]:grid-cols-1">
@@ -99,7 +105,7 @@ export default function AuthenticatedLayout({
 					</Sidebar>
 					<div className="flex flex-col w-full min-h-screen">
 						<main className="flex-1 w-full px-0">{children}</main>
-						<Footer variant="dashboard" />
+						{!isProjectPage && <Footer variant="dashboard" />}{" "}
 					</div>
 				</div>
 			</SidebarProvider>

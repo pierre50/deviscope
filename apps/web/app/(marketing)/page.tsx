@@ -234,10 +234,9 @@ export default function MarketingPage() {
 
 			{/* BLOCK 3 : HOW IT WORKS */}
 			<MarketingSection variant="white" id="how-it-works">
-				<div className="max-w-7xl mx-auto px-6 lg:px-8 space-y-7">
+				<div className="max-w-7xl mx-auto space-y-7">
 					{/* ÉTAPE 1 : L'AUDIT LÉGAL */}
 					<div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
-						{/* TEXTE */}
 						<div className="flex-1 space-y-8 w-full">
 							<div className="space-y-4">
 								<Badge size="lg" variant="destructiveGlass">
@@ -264,7 +263,6 @@ export default function MarketingPage() {
 							</div>
 						</div>
 
-						{/* VISUEL */}
 						<div className="flex-1 w-full relative">
 							<AnalysisPreviewCard className="w-full max-w-none">
 								<QuoteAnalysisDetailGaranties
@@ -277,7 +275,6 @@ export default function MarketingPage() {
 
 					{/* ÉTAPE 2 : LA COMPARAISON */}
 					<div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
-						{/* TEXTE */}
 						<div className="flex-1 space-y-8 w-full lg:order-2">
 							<div className="space-y-4">
 								<Badge variant="successGlass" size="lg">
@@ -295,7 +292,6 @@ export default function MarketingPage() {
 							</Typography>
 						</div>
 
-						{/* VISUEL */}
 						<div className="flex-1 w-full relative lg:order-1">
 							<AnalysisPreviewCard className="w-full max-w-none">
 								<ComparisonDetailPodium
@@ -308,7 +304,6 @@ export default function MarketingPage() {
 
 					{/* ÉTAPE 3 : ESTIMATION */}
 					<div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
-						{/* TEXTE */}
 						<div className="flex-1 space-y-8 w-full">
 							<div className="space-y-4">
 								<Badge size="lg" variant="primaryGlass">
@@ -326,7 +321,6 @@ export default function MarketingPage() {
 							</Typography>
 						</div>
 
-						{/* VISUEL */}
 						<div className="flex-1 w-full relative">
 							<AnalysisPreviewCard className="w-full max-w-none ">
 								<div className="space-y-6">
@@ -358,7 +352,6 @@ export default function MarketingPage() {
 
 					<div className="max-w-5xl mx-auto">
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-							{/* Plan Gratuit */}
 							<SubscriptionPlanCard
 								title={FREE_PLAN.title}
 								subtitle={FREE_PLAN.subtitle}
@@ -375,7 +368,6 @@ export default function MarketingPage() {
 								}
 							/>
 
-							{/* Plan Pro */}
 							{SUBSCRIPTION_PLANS.length > 0 &&
 								SUBSCRIPTION_PLANS.map((plan) => (
 									<SubscriptionPlanCard

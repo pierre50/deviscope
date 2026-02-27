@@ -117,7 +117,10 @@ export default function ExpertisePage() {
 										)}
 										%) :{" "}
 										<span className="text-white">
-											{Math.round(simulation.data?.chiffrage?.tva || 0)}€
+											{Math.round(
+												simulation.data?.chiffrage?.tva || 0,
+											).toLocaleString("fr-FR")}
+											€
 										</span>
 									</Typography>
 								</div>

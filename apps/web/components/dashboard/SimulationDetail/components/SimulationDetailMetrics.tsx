@@ -17,9 +17,9 @@ export function SimulationDetailMetrics({
 
 	const { items } = metrics;
 	return (
-		<AnalysisActionCard title="Métrés estimatifs (IA)">
+		<AnalysisActionCard title="Métrés estimatifs">
 			<div className="space-y-6">
-				<div className="grid grid-cols-2 gap-4 md:gap-6">
+				<div className="grid grid-cols-2 gap-4">
 					{items.map((item, index: number) => (
 						<MetricBox
 							key={index}
@@ -76,7 +76,7 @@ function MetricBox({
 					{label}
 				</Typography>
 			</div>
-			<div className="flex flex-col">
+			<div className="flex flex-row items-baseline">
 				<div className="flex items-baseline gap-1">
 					<Typography variant="h3">{value.split(" ")[0]}</Typography>
 					<Typography variant="xs" color="muted">
@@ -84,7 +84,7 @@ function MetricBox({
 					</Typography>
 				</div>
 				{precision && (
-					<Typography variant="xs" className="text-[10px] text-slate-400">
+					<Typography variant="xs" color="muted">
 						{precision}
 					</Typography>
 				)}

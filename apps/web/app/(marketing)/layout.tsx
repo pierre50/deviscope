@@ -68,22 +68,25 @@ export default function MarketingLayout({
 						</nav>
 					</div>
 
-					<div className="flex items-center gap-3">
+					<div className="flex items-center gap-1 sm:gap-3">
 						<Link href="/login">
-							<Button variant="ghost" className="hidden sm:flex">
-								Connexion
-							</Button>
+							<Button variant="ghost">Connexion</Button>
 						</Link>
-
 						<Link href="/login?mode=signup">
-							<Button>Démarrer gratuitement</Button>
+							<Button className="px-4 sm:px-6">
+								<span className="sm:hidden">Démarrer</span>
+								<span className="hidden sm:inline">Démarrer gratuitement</span>
+							</Button>
 						</Link>
 					</div>
 				</header>
 
 				<main className="flex-1">
 					{APP_CONFIG.IS_BETA && (
-						<Alert variant="warning" className="absolute rounded-none text-center">
+						<Alert
+							variant="warning"
+							className="absolute rounded-none text-center"
+						>
 							{APP_CONFIG.BETA_MESSAGE}{" "}
 							<a
 								href="/faq#is-beta"

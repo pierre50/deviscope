@@ -41,7 +41,6 @@ export default function SettingsLayout({
 			<NavHeader
 				title="Paramètres du compte"
 				subtitle="Gérez vos préférences et votre abonnement"
-				backHref="/dashboard"
 				tabs={tabs}
 				actions={
 					<Button onClick={logout} variant="outline">

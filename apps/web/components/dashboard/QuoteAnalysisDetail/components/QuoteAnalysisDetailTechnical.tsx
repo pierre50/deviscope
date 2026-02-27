@@ -70,7 +70,7 @@ export function QuoteAnalysisDetailTechnical({
 				</Typography>
 			)}
 
-			<div className="grid grid-cols-3 gap-10">
+			<div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-10">
 				<div>
 					<Typography bold className="mb-4">
 						Points forts
@@ -83,7 +83,6 @@ export function QuoteAnalysisDetailTechnical({
 						</Typography>
 					)}
 				</div>
-
 				<div>
 					<Typography bold className="mb-4">
 						Points d'alerte
@@ -96,7 +95,6 @@ export function QuoteAnalysisDetailTechnical({
 						</Typography>
 					)}
 				</div>
-
 				<div>
 					<Typography bold className="mb-4">
 						À clarifier

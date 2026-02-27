@@ -154,7 +154,6 @@ Coefficient : x${coefficient.toFixed(2)} (Déjà appliqué aux tarifs).
   "scenariosDecouverte": [{ "risque": string, "impact": "+X€ à +Y€", "probabilite": "faible|moyenne|haute", "action": string }],
   "conseilsTechniques": [string, string],
   "fiabiliteEstimation": {
-    "indice": 0.0-1.0,
     "niveauRisque": "STABLE"|"INCERTAIN"|"RISQUÉ",
     "facteursLimitants": [string]
   }
