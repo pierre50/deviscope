@@ -1,5 +1,6 @@
 "use client";
 
+import { isComparison, isQuoteAnalysis, isSimulation } from "@deviscope/shared";
 import {
 	BarChart3,
 	Calculator,
@@ -16,7 +17,6 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
 import { Card, CardContent } from "@/components/ui/Card";
-import { ConfidenceBadge } from "@/components/ui/ConfidenceBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Typography } from "@/components/ui/Typography";
 import { useProject } from "@/context/project/ProjectProvider";
@@ -35,14 +35,10 @@ export default function ExpertisePage() {
 		);
 	}
 
-	const simulation = analyses.find((a) => a.type === "simulation");
-	const quoteAnalyses = analyses.filter((a) => a.type === "quote_analysis");
-	const comparison = analyses.find((a) => a.type === "comparison");
+	const simulation = analyses.find(isSimulation);
+	const quoteAnalyses = analyses.filter(isQuoteAnalysis);
+	const comparison = analyses.find(isComparison);
 	const photos = files?.filter((f) => f.type.startsWith("image/")) || [];
-
-	const confidence = Math.round(
-		(simulation?.data?.fiabilite?.indice ?? 0) * 100,
-	);
 
 	return (
 		<div className="max-w-7xl mx-auto space-y-8">
@@ -100,11 +96,11 @@ export default function ExpertisePage() {
 									<Typography variant="xs" color="slate" className="mb-2">
 										Plage :{" "}
 										{Math.round(
-											simulation.data.chiffrage.fourchetteEstimation.min,
+											simulation.data.chiffrage.fourchetteEstimation.min || 0,
 										).toLocaleString("fr-FR")}
 										€ —{" "}
 										{Math.round(
-											simulation.data.chiffrage.fourchetteEstimation.max,
+											simulation.data.chiffrage.fourchetteEstimation.max || 0,
 										).toLocaleString("fr-FR")}
 										€
 									</Typography>

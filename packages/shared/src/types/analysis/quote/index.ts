@@ -7,11 +7,9 @@ export namespace QuoteAnalysis {
 		telephone: string | null;
 		totalTtc: number;
 		totalHt: number;
-		tva: number;
-		tauxTva: number | null;
 		dateDevis: string | null;
 		numeroDevis: string | null;
-		validite: string;
+		validite?: string;
 		postes: Array<{
 			label: string;
 			quantite: number;
@@ -43,7 +41,7 @@ export namespace QuoteAnalysis {
 		}>;
 		insuranceMention: boolean;
 		missingLegalFields: string[];
-		assurances: Array<{
+		assurances?: Array<{
 			type: string;
 			assureur: string | null;
 			numeroPolice: string | null;
@@ -80,10 +78,10 @@ export namespace QuoteAnalysis {
 	}
 
 	export interface Data {
-		entete: {
+		entete?: {
 			titre: string;
 		};
-		classification: {
+		classification?: {
 			intent: "REPARATION" | "PROJET";
 			standing: "LUXE" | "STANDARD" | "BAS";
 			complexity: "simple" | "moyenne" | "complexe";

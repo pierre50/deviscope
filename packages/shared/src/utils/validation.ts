@@ -1,5 +1,7 @@
-import type { ProjectFile } from "../types/project";
-
+import type { ComparisonAnalysis } from "../types/analysis/comparison";
+import type { QuoteAnalysis } from "../types/analysis/quote";
+import type { SimulationAnalysis } from "../types/analysis/simulation";
+import type { ProjectAnalysis, ProjectFile } from "../types/project";
 export const MAX_FILE_SIZE = 10 * 1024 * 1024;
 export const ALLOWED_MIME_TYPES = [
 	"application/pdf",
@@ -175,3 +177,21 @@ export const validatePasswordFrontend = (
 		hasNumber,
 	};
 };
+
+export function isSimulation(
+	analysis: ProjectAnalysis,
+): analysis is ProjectAnalysis<SimulationAnalysis.Data> {
+	return analysis.type === "simulation";
+}
+
+export function isQuoteAnalysis(
+	analysis: ProjectAnalysis,
+): analysis is ProjectAnalysis<QuoteAnalysis.Data> {
+	return analysis.type === "quote_analysis";
+}
+
+export function isComparison(
+	analysis: ProjectAnalysis,
+): analysis is ProjectAnalysis<ComparisonAnalysis.Data> {
+	return analysis.type === "comparison";
+}

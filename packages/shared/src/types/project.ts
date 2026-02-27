@@ -1,3 +1,4 @@
+import type { ComparisonAnalysis } from "./analysis/comparison/index.js";
 import type { QuoteAnalysis } from "./analysis/quote/index.js";
 import type { SimulationAnalysis } from "./analysis/simulation/index.js";
 import type { StepConfigOption, StepId } from "./steps";
@@ -7,7 +8,6 @@ export type MessageRole = "user" | "bot" | "assistant";
 export type ProjectCategory = "building" | "auto" | "garden" | "it";
 
 export type ProjectAnalysisType =
-	| "initial"
 	| "simulation"
 	| "quote_analysis"
 	| "comparison";
@@ -173,7 +173,10 @@ export type ProjectListItem = Pick<
 	"id" | "status" | "createdAt" | "name"
 >;
 
-export type AnalysisData = QuoteAnalysis.Data | SimulationAnalysis.Data;
+export type AnalysisData =
+	| QuoteAnalysis.Data
+	| SimulationAnalysis.Data
+	| ComparisonAnalysis.Data;
 
 export interface ProjectAnalysis<T = AnalysisData> {
 	id: string;

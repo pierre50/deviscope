@@ -1,12 +1,12 @@
 "use client";
 
+import type { ComparisonAnalysis } from "@deviscope/shared";
 import { Typography } from "@/components/ui/Typography";
 import { Table } from "../../../ui/Table";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
-import type { ComparisonRow } from "../ComparisonDetail.types";
 
 interface ComparisonDetailTableProps {
-	tableauComparatif: ComparisonRow[];
+	tableauComparatif: ComparisonAnalysis.ComparisonRow[];
 	colonnesDevis: string[];
 }
 
@@ -37,7 +37,7 @@ export function ComparisonDetailTable({
 			key: "ecart",
 			label: "Écart",
 			align: "right" as const,
-			render: (val: string, row: ComparisonRow) => (
+			render: (val: string, row: ComparisonAnalysis.ComparisonRow) => (
 				<div className="flex flex-col items-end gap-1">
 					<Typography
 						variant="xs"

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ComparisonAnalysis, ProjectAnalysis } from "@deviscope/shared";
 import { AlertTriangle } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PrintLayout } from "@/components/ui/PrintLayout";
@@ -11,59 +12,12 @@ import { ComparisonDetailRecommendation } from "./components/ComparisonDetailRec
 import { ComparisonDetailSynthesis } from "./components/ComparisonDetailSynthesis";
 import { ComparisonDetailTable } from "./components/ComparisonDetailTable";
 
-type AnalysisComparisonData = {
-	syntheseExecutive?: string;
-	nextSteps?: string[];
-	classementFinal?: Array<{
-		rang: number;
-		note: number;
-		devis: string;
-		justification: string;
-	}>;
-	alertesCritiques?: Array<{
-		type: string;
-		gravite: string;
-		description: string;
-		devisConcerne: string;
-		montantImpacte?: string;
-		recommandation?: string;
-	}>;
-	analyseParDevis?: Array<{
-		devisId: string;
-		entreprise?: string;
-		totalHt: number;
-		totalTtc: number;
-		noteGlobale: number;
-		conformite?: {
-			delais?: boolean;
-			garanties?: boolean;
-			assurances?: boolean;
-			mentionsLegales?: boolean;
-		};
-		pointsForts?: string[];
-		pointsFaibles?: string[];
-	}>;
-	tableauComparatif?: Array<{
-		poste: string;
-		[key: string]: any;
-		ecartMax?: string;
-		alerte?: string;
-	}>;
-	recommandationFinale?: {
-		devisRecommande?: string;
-		raisons?: string[];
-		conditions?: string[];
-		alternatives?: string;
-	};
-};
 interface ComparisonDetailProps {
-	analysis?: {
-		data?: AnalysisComparisonData;
-	};
+	analysis: ProjectAnalysis<ComparisonAnalysis.Data>;
 }
 
 export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
-	const data = (analysis?.data ?? {}) as AnalysisComparisonData;
+	const data = analysis?.data ?? {};
 	const classementFinal = data.classementFinal ?? [];
 	const alertesCritiques = data.alertesCritiques ?? [];
 	const analyseParDevis = data.analyseParDevis ?? [];

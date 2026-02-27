@@ -1,12 +1,12 @@
 "use client";
 
+import type { ComparisonAnalysis } from "@deviscope/shared";
 import { List } from "@/components/ui/List";
 import { Typography } from "@/components/ui/Typography";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
-import type { FinalRecommendation } from "../ComparisonDetail.types";
 
 interface ComparisonDetailRecommendationProps {
-	recommandationFinale?: FinalRecommendation;
+	recommandationFinale?: ComparisonAnalysis.FinalRecommendation;
 }
 export function ComparisonDetailRecommendation({
 	recommandationFinale,

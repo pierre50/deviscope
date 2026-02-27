@@ -1,14 +1,14 @@
 "use client";
 
+import type { ComparisonAnalysis } from "@deviscope/shared";
 import { AlertCircle } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Callout } from "@/components/ui/Callout";
 import { Typography } from "@/components/ui/Typography";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
-import type { CriticalAlert } from "../ComparisonDetail.types";
 
 interface ComparisonDetailAlertsProps {
-	alertesCritiques: CriticalAlert[];
+	alertesCritiques: ComparisonAnalysis.CriticalAlert[];
 }
 
 export function ComparisonDetailAlerts({
@@ -20,7 +20,7 @@ export function ComparisonDetailAlerts({
 		<AnalysisActionCard
 			title={`Points de vigilance critiques (${alertesCritiques.length})`}
 		>
-			{alertesCritiques.map((alerte, i) => (
+			{alertesCritiques.map((alerte, i: number) => (
 				<div key={i} className="group relative flex items-start gap-5">
 					{/* Icon */}
 					<div className="mt-1 shrink-0">
@@ -37,7 +37,9 @@ export function ComparisonDetailAlerts({
 								{alerte.devisConcerne}
 							</Typography>
 							<Badge
-								variant={alerte.gravite === "haute" ? "destructiveGlass" : "outline"}
+								variant={
+									alerte.gravite === "haute" ? "destructiveGlass" : "outline"
+								}
 							>
 								{alerte.gravite === "haute" ? "CRITIQUE" : "MODÉRÉ"}
 							</Badge>

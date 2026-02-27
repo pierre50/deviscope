@@ -1,5 +1,6 @@
 "use client";
 
+import { isComparison, isQuoteAnalysis, isSimulation } from "@deviscope/shared";
 import {
 	ArrowRight,
 	Building2,
@@ -40,31 +41,29 @@ export default function ProjectPage() {
 			};
 
 		const simulation = analyses
-			.filter((a) => a.type === "simulation")
+			.filter(isSimulation)
 			.sort(
 				(a, b) =>
 					new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
 			)[0];
 
 		const comparison = analyses
-			.filter((a) => a.type === "comparison")
+			.filter(isComparison)
 			.sort(
 				(a, b) =>
 					new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
 			)[0];
 
-		const quoteAnalysis = analyses
-			.filter((a) => a.type === "quote_analysis")
-			.sort((a, b) => {
-				const scoreA = a.data?.verdict?.globalScore ?? 0;
-				const scoreB = b.data?.verdict?.globalScore ?? 0;
-				return scoreB - scoreA;
-			})[0];
+		const quoteAnalysis = analyses.filter(isQuoteAnalysis).sort((a, b) => {
+			const scoreA = a.data.verdict?.globalScore ?? 0;
+			const scoreB = b.data.verdict?.globalScore ?? 0;
+			return scoreB - scoreA;
+		})[0];
 
 		return {
-			lastSimulation: simulation,
-			lastComparison: comparison,
-			lastQuoteAnalysis: quoteAnalysis,
+			lastSimulation: simulation ?? null,
+			lastComparison: comparison ?? null,
+			lastQuoteAnalysis: quoteAnalysis ?? null,
 		};
 	}, [analyses]);
 

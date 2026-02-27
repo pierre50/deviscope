@@ -152,6 +152,7 @@ export const buildingCaseGood: QuoteAnalysis.Data = {
 		delaiExecution: "3 semaines",
 		conditionsPaiement: "30% acompte, 70% à la réception",
 		garanties: "Garantie 10 ans - Assurance décennale inclusive",
+		validite: "1 mois",
 		postes: [
 			{
 				label:
@@ -179,6 +180,7 @@ export const buildingCaseGood: QuoteAnalysis.Data = {
 		],
 	},
 	legalAudit: {
+		siret: "45123456789012",
 		healthStatus: "OK",
 		siretValid: true,
 		companyName: "Rénovation Durable SARL",
@@ -259,6 +261,7 @@ export const buildingCaseAverage: QuoteAnalysis.Data = {
 		delaiExecution: "5 semaines",
 		conditionsPaiement: "40% acompte, 60% à la réception",
 		garanties: "Garantie constructeur 5 ans",
+		validite: "1 mois",
 		postes: [
 			{
 				label: "Isolation thermique par l'intérieur (100m²) - Laine roche",
@@ -284,6 +287,7 @@ export const buildingCaseAverage: QuoteAnalysis.Data = {
 		],
 	},
 	legalAudit: {
+		siret: "45123456789012",
 		healthStatus: "OK",
 		siretValid: true,
 		companyName: "Travaux Généraux Maison+ EURL",

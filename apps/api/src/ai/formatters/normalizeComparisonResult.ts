@@ -1,7 +1,11 @@
+import type { ComparisonAnalysis } from "@deviscope/shared";
+
 /**
  * Nettoie et valide la réponse OpenAI pour éviter les NaN, missing fields, etc.
  */
-export function normalizeComparisonResult(rawData: any): any {
+export function normalizeComparisonResult(
+	rawData: any,
+): ComparisonAnalysis.Data {
 	const classementFinal = (rawData.classementFinal || []).map(
 		(item: any, index: number) => ({
 			rang: item.rang || index + 1,
@@ -86,7 +90,7 @@ export function normalizeComparisonResult(rawData: any): any {
 		analyseParDevis,
 		alertesCritiques,
 		recommandationFinale,
-		nextSteps: [...new Set(nextSteps)], // Remove duplicates
+		nextSteps: [...new Set(nextSteps)],
 		tableauComparatif: rawData.tableauComparatif || [],
 	};
 }

@@ -1,6 +1,5 @@
 import crypto from "node:crypto";
 import type {
-	AIHistoryItem,
 	ChatState,
 	ComparisonContext,
 	ExtractedContent,
@@ -17,7 +16,6 @@ import type {
 	StepId,
 } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
-import { PDFParse } from "pdf-parse";
 import { fromBuffer } from "pdf2pic";
 import { optimizeImage } from "@/utils/image";
 import { mapToCamel } from "@/utils/mapping";

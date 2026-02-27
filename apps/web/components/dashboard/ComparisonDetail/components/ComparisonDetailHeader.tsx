@@ -1,16 +1,13 @@
 "use client";
 
+import type { ComparisonAnalysis } from "@deviscope/shared";
 import { Badge } from "@/components/ui/Badge";
 import { Typography } from "@/components/ui/Typography";
 import { AnalysisHeaderCard } from "../../AnalysisHeaderCard";
-import type {
-	DevisDetailedAnalysis,
-	FinalRanking,
-} from "../ComparisonDetail.types";
 
 interface ComparisonDetailHeaderProps {
-	classementFinal: FinalRanking[];
-	analyseParDevis: DevisDetailedAnalysis[];
+	classementFinal: ComparisonAnalysis.FinalRanking[];
+	analyseParDevis: ComparisonAnalysis.DevisDetailedAnalysis[];
 }
 
 export function ComparisonDetailHeader({

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ComparisonAnalysis } from "@deviscope/shared";
 import { CircularGauge } from "components/ui/CircularGauge";
 import { Badge } from "@/components/ui/Badge";
 import { Callout } from "@/components/ui/Callout";
@@ -7,14 +8,10 @@ import { IconBox } from "@/components/ui/IconBox";
 import { List } from "@/components/ui/List";
 import { Typography } from "@/components/ui/Typography";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
-import type {
-	DevisDetailedAnalysis,
-	FinalRanking,
-} from "../ComparisonDetail.types";
 
 interface ComparisonDetailPodiumProps {
-	classementFinal: FinalRanking[];
-	analyseParDevis: DevisDetailedAnalysis[];
+	classementFinal: ComparisonAnalysis.FinalRanking[];
+	analyseParDevis: ComparisonAnalysis.DevisDetailedAnalysis[];
 }
 
 export function ComparisonDetailPodium({

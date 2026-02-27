@@ -1,10 +1,10 @@
-import type { AnalysisComparisonData } from "../ComparisonDetail.types";
+import type { ComparisonAnalysis } from "@deviscope/shared";
 
 /**
  * SCENARIO 1 : Le "mauvais" - Un bon devis vs un mauvais
  * Idéal pour montrer que l'IA détecte les problèmes
  */
-export const SCENARIO_1_GOOD_VS_BAD: AnalysisComparisonData = {
+export const SCENARIO_1_GOOD_VS_BAD: ComparisonAnalysis.Data = {
 	syntheseExecutive:
 		"Analyse comparative révélant un écart de prix de 68% avec des implications majeures sur la qualité et la conformité. BuildRight Rénovation se distingue par son prix compétitif, sa certification RGE et sa couverture d'assurance complète. En revanche, ProTravaux Rapides soulève des préoccupations sérieuses : absence d'assurance décennale, RGE expiré, et surcoût significatif. Recommandation : privilégier BuildRight Rénovation.",
 
@@ -171,7 +171,7 @@ export const SCENARIO_1_GOOD_VS_BAD: AnalysisComparisonData = {
  * SCENARIO 2 : L'intermédiaire - Deux bons devis, choix nuancé
  * Montre que ce n'est pas toujours blanc/noir
  */
-export const SCENARIO_2_BOTH_GOOD: AnalysisComparisonData = {
+export const SCENARIO_2_BOTH_GOOD: ComparisonAnalysis.Data = {
 	syntheseExecutive:
 		"Les deux devis offrent une très bonne qualité avec une différence de prix modérée (18%). AquellaDesign se distingue par un prix compétitif et une certification RGE, tandis que LuxeReno propose une garantie étendue et des finitions premium. Le choix dépend de vos priorités : budget vs prestige.",
 
@@ -316,7 +316,7 @@ export const SCENARIO_2_BOTH_GOOD: AnalysisComparisonData = {
  * SCENARIO 3 : Le cas où tous les devis sont mauvais
  * Montre "attendez, y'a pas de bon choix ici, allez chercher ailleurs"
  */
-export const SCENARIO_3_ALL_BAD: AnalysisComparisonData = {
+export const SCENARIO_3_ALL_BAD: ComparisonAnalysis.Data = {
 	syntheseExecutive:
 		"⚠️ AUCUN DES DEVIS N'EST SATISFAISANT. Les trois présentent des carences légales critiques : assurances manquantes, RGE invalides, prix anormalement élevés. Recommandation : REFUSER ces trois devis et relancer un appel d'offres auprès d'entreprises établies.",
 
@@ -523,13 +523,3 @@ export const SCENARIO_3_ALL_BAD: AnalysisComparisonData = {
 			"Lancer un nouvel appel d'offres. Les trois options actuelles présentent des risques trop élevés.",
 	},
 };
-
-// Export tout
-export const MARKETING_FAKE_DATA_SCENARIOS = {
-	scenario1_good_vs_bad: SCENARIO_1_GOOD_VS_BAD,
-	scenario2_both_good: SCENARIO_2_BOTH_GOOD,
-	scenario3_all_bad: SCENARIO_3_ALL_BAD,
-};
-
-// Default pour la landing
-export const DEFAULT_MARKETING_SCENARIO = SCENARIO_1_GOOD_VS_BAD;

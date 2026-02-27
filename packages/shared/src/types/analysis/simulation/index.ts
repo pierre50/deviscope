@@ -39,7 +39,7 @@ export namespace SimulationAnalysis {
 
 	export interface Data {
 		entete?: Entete;
-		classification: Classification;
+		classification?: Classification;
 		expertiseVisuelle?: string;
 		conseilsTechniques?: string[];
 		scenariosDecouverte?: RiskScenario[];
@@ -94,8 +94,8 @@ export namespace SimulationAnalysis {
 	}
 
 	export interface ReliabilityInfo {
-		indice: number;
-		niveauRisque: "STABLE" | "INCERTAIN" | "RISQUÉ";
+		indice?: number;
+		niveauRisque?: "STABLE" | "INCERTAIN" | "RISQUÉ";
 		facteursLimitants?: string[];
 	}
 
