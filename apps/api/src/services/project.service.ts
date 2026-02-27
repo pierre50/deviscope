@@ -11,8 +11,6 @@ import type {
 	ProjectFile,
 	ProjectJob,
 	ProjectListItem,
-	QuoteAnalysisContext,
-	SimulationContext,
 	StepId,
 } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
@@ -662,17 +660,10 @@ export class ProjectService {
 				break;
 			}
 			case "quote_analysis": {
-				const { simulationResult } = await this.prepareQuoteAnalysisContext(
-					chatState,
-					projectId,
-					userId,
-				);
-
 				aiResult = await this.aiService.generateQuoteAnalysis(
 					{
 						category,
 						history,
-						simulation: simulationResult,
 						files,
 						postalCode,
 					},
@@ -925,39 +916,6 @@ export class ProjectService {
 		);
 
 		return contents.flat().filter((c): c is ExtractedContent => c !== null);
-	};
-
-	private prepareSimulationContext = async (
-		chatState: ChatState,
-		projectId: string,
-		userId: string,
-	): Promise<SimulationContext> => {
-		const pastAnalyses = await this.getProjectAnalyses(projectId, userId, {
-			type: "quote_analysis",
-		});
-
-		return {
-			pastAnalyses,
-		};
-	};
-
-	private prepareQuoteAnalysisContext = async (
-		chatState: ChatState,
-		projectId: string,
-		userId: string,
-	): Promise<QuoteAnalysisContext> => {
-		const lastSimulationResults = await this.getProjectAnalyses(
-			projectId,
-			userId,
-			{
-				type: "simulation",
-				limit: 1,
-			},
-		);
-
-		return {
-			simulationResult: lastSimulationResults?.[0] || null,
-		};
 	};
 
 	private prepareComparisonContext = async (

@@ -5,6 +5,8 @@ export namespace QuoteAnalysis {
 		adresse: string;
 		email: string | null;
 		telephone: string | null;
+		tva?: number | null;
+		tauxTva?: number | null;
 		totalTtc: number;
 		totalHt: number;
 		dateDevis: string | null;

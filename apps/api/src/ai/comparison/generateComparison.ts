@@ -23,14 +23,14 @@ export async function generateComparison(
 		throw new Error("Au moins un devis est requis pour la comparaison");
 	}
 
-	// 1. Pré-génère TOUT (classement, analyse, alertes, synthèse)
+	// 1. Pré-génère TOUT côté code (classement, analyse, alertes, synthèse)
 	const preGeneratedData = preGenerateComparisonData(quotes);
 
-	// 2. Prépare les quotes pour le tableau
+	// 2. Prépare les données pour le prompt
 	const preparedQuotes = prepareQuotesForComparison(quotes);
 	const tableauComparatif = buildComparisonTable(preparedQuotes);
 
-	// 3. Construit le prompt avec les données préparées
+	// 3. Prompt système compact
 	const prompt = buildComparisonPrompt(
 		category,
 		preparedQuotes,
@@ -44,19 +44,18 @@ export async function generateComparison(
 		},
 		{
 			role: "user",
-			content: `Voici les données préliminaires de comparaison:
-
+			content: `Données préliminaires:
 ${JSON.stringify(preGeneratedData, null, 2)}
 
-Améliore et enrichis UNIQUEMENT les champs suivants:
-1. syntheseExecutive: Rends plus détaillée et professionnelle
-2. classementFinal[].justification: Explique POURQUOI ce classement (prix, qualité, conformité)
-3. recommandationFinale.raisons: Donne 3-4 raisons solides (pas juste "meilleur prix")
-4. recommandationFinale.conditions: Quelles conditions vérifier avant signature
-5. prochainesEtapes: Rends plus actionnable
+Enrichis UNIQUEMENT:
+1. syntheseExecutive: plus détaillée et professionnelle
+2. classementFinal[].justification: pourquoi ce classement (prix, qualité, conformité)
+3. recommandationFinale.raisons: 3-4 raisons solides
+4. recommandationFinale.conditions: conditions à vérifier avant signature
+5. prochainesEtapes: actions concrètes et actionnables
 
-NE CHANGE PAS les rangs, notes, ou alertesCritiques.
-Retourne le JSON complet avec toutes les données.`,
+NE PAS modifier: rangs, notes, alertesCritiques.
+Retourner le JSON complet.`,
 		},
 	];
 
@@ -75,7 +74,12 @@ Retourne le JSON complet avec toutes les données.`,
 
 	const parsedResult = JSON.parse(rawContent);
 
-	// 4. Fusionne: données pré-générées + enrichissement IA
+	const nextStepsFromGpt =
+		parsedResult.prochainesEtapes ||
+		parsedResult.nextSteps ||
+		parsedResult.next_steps ||
+		null;
+
 	const finalData = {
 		syntheseExecutive:
 			parsedResult.syntheseExecutive || preGeneratedData.syntheseExecutive,
@@ -87,16 +91,17 @@ Retourne le JSON complet avec toutes les données.`,
 			parsedResult.alertesCritiques || preGeneratedData.alertesCritiques,
 		recommandationFinale: parsedResult.recommandationFinale || {
 			devisRecommande: preGeneratedData.classementFinal[0]?.devis || "",
-			raisons: ["Meilleur prix"],
+			raisons: ["Meilleur score global"],
 			conditions: [],
 			alternatives: "",
 		},
-		nextSteps: parsedResult.nextSteps || [
+		// Fix : on utilise la réponse GPT si présente, sinon fallback
+		prochainesEtapes: nextStepsFromGpt || [
 			"Contacter l'entreprise recommandée sous 48h",
 			"Vérifier les assurances et garanties",
-			"Prévoir une visite technique",
+			"Prévoir une visite technique avant signature",
 		],
-		tableauComparatif, // Pré-généré, pas d'enrichissement IA
+		tableauComparatif,
 	};
 
 	return {

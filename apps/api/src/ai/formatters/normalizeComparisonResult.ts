@@ -1,8 +1,5 @@
 import type { ComparisonAnalysis } from "@deviscope/shared";
 
-/**
- * Nettoie et valide la réponse OpenAI pour éviter les NaN, missing fields, etc.
- */
 export function normalizeComparisonResult(
 	rawData: any,
 ): ComparisonAnalysis.Data {
@@ -10,7 +7,7 @@ export function normalizeComparisonResult(
 		(item: any, index: number) => ({
 			rang: item.rang || index + 1,
 			devis: item.devis || item.entreprise || `Devis ${index + 1}`,
-			note: Number(item.note || item.noteGlobale || 0), // Force number
+			note: Number(item.note || item.noteGlobale || 0),
 			justification: String(item.justification || ""),
 		}),
 	);
@@ -29,7 +26,10 @@ export function normalizeComparisonResult(
 				),
 				assurances: Boolean(devis.conformite?.assurances),
 				garanties: Boolean(devis.conformite?.garanties),
-				delais: Boolean(devis.conformite?.delais),
+				// Fix : accepte les deux variantes de clé + fallback false explicite
+				delais: Boolean(
+					devis.conformite?.delais ?? devis.conformite?.delai ?? false,
+				),
 			},
 			pointsForts: Array.isArray(devis.pointsForts)
 				? devis.pointsForts.map(String)
@@ -64,20 +64,14 @@ export function normalizeComparisonResult(
 		conditions: Array.isArray(rawData.recommandationFinale?.conditions)
 			? rawData.recommandationFinale.conditions.map(String)
 			: [],
-		alternatives: String(
-			rawData.recommandationFinale?.alternatives ||
-				rawData.recommandationFinale?.alternatives ||
-				"",
-		),
+		alternatives: String(rawData.recommandationFinale?.alternatives || ""),
 	};
 
+	// Fix : unification de toutes les variantes de clé nextSteps, sans doublon
 	const nextSteps = [
 		...(Array.isArray(rawData.nextSteps) ? rawData.nextSteps.map(String) : []),
 		...(Array.isArray(rawData.next_steps)
 			? rawData.next_steps.map(String)
-			: []),
-		...(Array.isArray(rawData.prochainesEtapes)
-			? rawData.prochainesEtapes.map(String)
 			: []),
 		...(Array.isArray(rawData.prochainesEtapes)
 			? rawData.prochainesEtapes.map(String)

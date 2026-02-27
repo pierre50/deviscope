@@ -228,11 +228,10 @@ export type ProjectJobResult = {
 export interface AIContext {
 	postalCode?: string;
 	history?: string;
-	simulation?: ProjectAnalysis | null;
+	simulation?: ProjectAnalysis<SimulationAnalysis.Data> | null;
 	files?: ExtractedContent[];
 	category: ProjectCategory;
-	pastAnalyses?: ProjectAnalysis[];
-	quotes?: ProjectAnalysis[];
+	quotes?: ProjectAnalysis<QuoteAnalysis.Data>[];
 }
 
 export type AIImageContent = {

@@ -1,4 +1,4 @@
-import type { ProjectAnalysis } from "@deviscope/shared";
+import type { ProjectAnalysis, QuoteAnalysis } from "@deviscope/shared";
 
 export interface PreparedQuoteData {
 	entreprise: string;
@@ -17,11 +17,28 @@ export interface ComparisonTableRow {
 	ecartMax: string;
 }
 
-/**
- * Prépare les quotes pour la comparaison (extraction données clés)
- */
+// WorkTypes pour lesquels RGE est pertinent (aides énergétiques)
+const RGE_RELEVANT_WORKTYPES = [
+	"isolation",
+	"menuiserie",
+	"chauffage",
+	"climatisation",
+	"vmc",
+	"pompe_a_chaleur",
+	"chauffe_eau",
+	"photovoltaique",
+];
+
+function isRgeRelevant(quotes: ProjectAnalysis<QuoteAnalysis.Data>[]): boolean {
+	return quotes.some((q) =>
+		q.data.classification?.activeWorkTypes?.some((wt) =>
+			RGE_RELEVANT_WORKTYPES.includes(wt.workType),
+		),
+	);
+}
+
 export function prepareQuotesForComparison(
-	quotes: ProjectAnalysis[],
+	quotes: ProjectAnalysis<QuoteAnalysis.Data>[],
 ): PreparedQuoteData[] {
 	return quotes.map((q) => ({
 		entreprise:
@@ -38,56 +55,37 @@ export function prepareQuotesForComparison(
 	}));
 }
 
-/**
- * Génère le tableau comparatif ligne par ligne
- */
 export function buildComparisonTable(
 	preparedQuotes: PreparedQuoteData[],
 ): ComparisonTableRow[] {
 	if (preparedQuotes.length === 0) return [];
 
-	// Récupère tous les postes uniques
 	const allPostes = new Set<string>();
 	preparedQuotes.forEach((q) => {
 		q.postes.forEach((p) => {
-			const normalizedLabel = p.label.substring(0, 50);
-			allPostes.add(normalizedLabel);
+			allPostes.add(p.label.substring(0, 50));
 		});
 	});
-
-	// Ajoute le total
 	allPostes.add("TOTAL TTC");
 
-	// Crée le tableau comparatif
 	const tableau: ComparisonTableRow[] = [];
 
 	allPostes.forEach((poste) => {
 		if (poste === "TOTAL TTC") {
-			// Ligne total
 			const row: any = { poste: "TOTAL TTC" };
-
 			preparedQuotes.forEach((q) => {
 				row[q.entreprise] = `${q.totalTtc.toFixed(2)} €`;
 			});
-
-			// Calcule écart max
 			const totals = preparedQuotes.map((q) => q.totalTtc);
 			const max = Math.max(...totals);
 			const min = Math.min(...totals);
-			const ecart = ((max - min) / min) * 100;
-
+			const ecart = min > 0 ? ((max - min) / min) * 100 : 0;
 			row.ecartMax = `${ecart.toFixed(0)}%`;
-
-			if (ecart > 30) {
-				row.alerte = "Écart significatif détecté";
-			}
-
+			if (ecart > 30) row.alerte = "Écart significatif détecté";
 			tableau.push(row);
 		} else {
-			// Ligne poste normal
 			const row: any = { poste };
 			const prices: number[] = [];
-
 			preparedQuotes.forEach((q) => {
 				const found = q.postes.find((p) => p.label.substring(0, 50) === poste);
 				if (found) {
@@ -97,23 +95,17 @@ export function buildComparisonTable(
 					row[q.entreprise] = "N/A";
 				}
 			});
-
-			// Calcule écart max sur ce poste
 			if (prices.length > 0) {
 				const max = Math.max(...prices);
 				const min = Math.min(...prices);
 				const ecart = min > 0 ? ((max - min) / min) * 100 : 0;
-
 				row.ecartMax = `${ecart.toFixed(0)}%`;
-
-				// Alerte si écart > 25%
 				if (ecart > 25) {
 					const devisLeMoinsCher =
 						preparedQuotes[prices.indexOf(min)]?.entreprise;
 					row.alerte = `${devisLeMoinsCher} anormalement bas`;
 				}
 			}
-
 			tableau.push(row);
 		}
 	});
@@ -121,10 +113,9 @@ export function buildComparisonTable(
 	return tableau;
 }
 
-/**
- * Pré-génère les données comparatives en utilisant les VRAIS scores issus des analyses individuelles
- */
-export function preGenerateComparisonData(quotes: ProjectAnalysis[]) {
+export function preGenerateComparisonData(
+	quotes: ProjectAnalysis<QuoteAnalysis.Data>[],
+) {
 	if (quotes.length === 0) {
 		return {
 			classementFinal: [],
@@ -134,7 +125,6 @@ export function preGenerateComparisonData(quotes: ProjectAnalysis[]) {
 		};
 	}
 
-	// 1. Tri par prix TTC (pour les calculs d'écarts)
 	const sortedByPrice = [...quotes].sort(
 		(a, b) =>
 			(a.data.rawExtraction?.totalTtc || 0) -
@@ -147,25 +137,18 @@ export function preGenerateComparisonData(quotes: ProjectAnalysis[]) {
 	const ecartTotal =
 		minPrice > 0 ? ((maxPrice - minPrice) / minPrice) * 100 : 0;
 
-	// 2. CLASSEMENT FINAL : On utilise ton VERDICT global déjà calculé
 	const classementFinal = [...quotes]
 		.sort(
 			(a, b) =>
 				(b.data.verdict?.globalScore || 0) - (a.data.verdict?.globalScore || 0),
 		)
-		.map((q, index) => {
-			const extraction = q.data.rawExtraction;
-			const score = q.data.verdict?.globalScore || 0;
+		.map((q, index) => ({
+			rang: index + 1,
+			devis: q.data.rawExtraction?.entreprise || `Devis ${index + 1}`,
+			note: parseFloat(((q.data.verdict?.globalScore || 0) / 10).toFixed(1)),
+			justification: `${q.data.verdict?.expertVerdict?.substring(0, 150)}...`,
+		}));
 
-			return {
-				rang: index + 1,
-				devis: extraction?.entreprise || `Devis ${index + 1}`,
-				note: parseFloat((score / 10).toFixed(1)),
-				justification: `${q.data.verdict?.expertVerdict?.substring(0, 150)}...`,
-			};
-		});
-
-	// 3. ANALYSE PAR DEVIS : Mapping direct de tes nouvelles interfaces
 	const analyseParDevis = quotes.map((q, index) => {
 		const raw = q.data.rawExtraction;
 		const tech = q.data.technicalAnalysis;
@@ -179,10 +162,10 @@ export function preGenerateComparisonData(quotes: ProjectAnalysis[]) {
 			totalTtc: raw?.totalTtc || 0,
 			noteGlobale: parseFloat((score / 10).toFixed(1)),
 			conformite: {
-				// On utilise tes nouveaux booléens camelCase
-				mentionsLegales: legal?.missingLegalFields?.length === 0,
+				mentionsLegales: (legal?.missingLegalFields?.length ?? 1) === 0,
 				assurances: legal?.insuranceMention || false,
 				garanties: !!raw?.garanties,
+				delais: !!raw?.delaiExecution || !!raw?.validite,
 				isRge: legal?.isRge || false,
 				santeOk: legal?.healthStatus === "OK",
 			},
@@ -198,8 +181,8 @@ export function preGenerateComparisonData(quotes: ProjectAnalysis[]) {
 		};
 	});
 
-	// 4. ALERTES CRITIQUES (Ton moteur de règles métier)
 	const alertesCritiques: any[] = [];
+	const rgeRelevant = isRgeRelevant(quotes);
 
 	if (ecartTotal > 30) {
 		alertesCritiques.push({
@@ -207,8 +190,8 @@ export function preGenerateComparisonData(quotes: ProjectAnalysis[]) {
 			gravite: "haute",
 			devisConcerne:
 				sortedByPrice[quotes.length - 1]!.data.rawExtraction?.entreprise || "",
-			description: `Écart de ${ecartTotal.toFixed(0)}% détecté.`,
-			recommandation: `Vérifier la cohérence des prestations.`,
+			description: `Écart de ${ecartTotal.toFixed(0)}% entre le devis le moins cher et le plus cher.`,
+			recommandation: "Vérifier la cohérence des prestations incluses.",
 		});
 	}
 
@@ -221,18 +204,18 @@ export function preGenerateComparisonData(quotes: ProjectAnalysis[]) {
 				type: "conformite",
 				gravite: "haute",
 				devisConcerne: name,
-				description: `SANTÉ LÉGALE CRITIQUE : ${legal.lastProcedureType || "Problème BODACC"}`,
-				recommandation: "À ÉVITER - Risque de défaillance entreprise.",
+				description: `Santé légale critique : ${legal.lastProcedureType || "Problème BODACC"}`,
+				recommandation: "À éviter — risque de défaillance entreprise.",
 			});
 		}
 
-		if (!legal?.isRge) {
+		if (rgeRelevant && !legal?.isRge) {
 			alertesCritiques.push({
 				type: "conformite",
 				gravite: "moyenne",
 				devisConcerne: name,
-				description: "Non certifié RGE.",
-				recommandation: "Attention : Inéligible aux aides MaPrimeRénov'.",
+				description: "Non certifié RGE pour des travaux éligibles aux aides.",
+				recommandation: "Inéligible aux aides MaPrimeRénov' / CEE.",
 			});
 		}
 	});
@@ -241,6 +224,6 @@ export function preGenerateComparisonData(quotes: ProjectAnalysis[]) {
 		classementFinal,
 		analyseParDevis,
 		alertesCritiques,
-		syntheseExecutive: `Analyse de ${quotes.length} devis complétée. Écart de prix : ${ecartTotal.toFixed(0)}%.`,
+		syntheseExecutive: `Analyse de ${quotes.length} devis. Écart de prix : ${ecartTotal.toFixed(0)}%.`,
 	};
 }
