@@ -109,10 +109,10 @@ function ProjectLayoutContent({
 		<div className="flex flex-col min-h-screen bg-slate-50/50">
 			<NavHeader
 				title={
-					<div className="flex items-center gap-2">
+					<>
 						{project?.name || "Nouveau Projet"}
 						{isArchived && <Badge>Archivé</Badge>}
-					</div>
+					</>
 				}
 				subtitle={`ID: ${projectId.slice(0, 8)}`}
 				loading={loading}
@@ -124,8 +124,11 @@ function ProjectLayoutContent({
 							onClick={handleToggleArchive}
 							loading={isUpdating}
 							leftIcon={Archive}
+							className="px-2 sm:px-4"
 						>
-							{isArchived ? "Désarchiver" : "Archiver"}
+							<span className="hidden sm:inline">
+								{isArchived ? "Désarchiver" : "Archiver"}
+							</span>
 						</Button>
 					</div>
 				}

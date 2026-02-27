@@ -13,9 +13,9 @@ const icons = {
 type Size = "default" | "sm" | "xs";
 type Color = "primary" | "success" | "error" | "warning" | "slate";
 
-const sizeToVariant: Record<Size, "p" | "xs"> = {
-	default: "p",
-	sm: "p",
+const sizeToVariant: Record<Size, "div" | "p" | "xs"> = {
+	default: "div",
+	sm: "div",
 	xs: "xs",
 };
 
@@ -75,7 +75,7 @@ export const List = ({
 
 	return (
 		<ul className={cn(spaceYClass, className)} {...props}>
-			{items.map((item, index) => (
+			{items.map((item, index: number) => (
 				<li key={index} className="flex items-start gap-3">
 					<div
 						className={cn(

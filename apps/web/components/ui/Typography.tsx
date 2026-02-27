@@ -13,6 +13,7 @@ const typoVariants = cva("", {
 
 			// Body
 			p: "font-normal",
+			div: "font-normal",
 			xs: "text-xs font-normal",
 		},
 		color: {
@@ -56,6 +57,7 @@ const variantMapping = {
 	sm: "p",
 	label: "label",
 	xs: "span",
+	div: "div",
 } as const;
 
 export const Typography = React.forwardRef<HTMLElement, TypographyProps>(

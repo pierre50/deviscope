@@ -4,8 +4,8 @@ import { ChevronLeft, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type React from "react";
 import { cn } from "@/lib/utils";
-import { Typography } from "./Typography";
 import { SidebarTrigger } from "./Sidebar";
+import { Typography } from "./Typography";
 
 interface Tab {
 	name: string;
@@ -31,7 +31,6 @@ export function NavHeader({
 	tabs,
 	className,
 }: NavHeaderProps) {
-	SidebarTrigger
 	return (
 		<header
 			className={cn(
