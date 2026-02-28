@@ -23,6 +23,7 @@ interface EnvConfig {
 	RESEND_API_KEY: string;
 	JWT_SECRET: string;
 	COOKIE_SECRET: string;
+	FAKE_DATA: string;
 }
 
 /**

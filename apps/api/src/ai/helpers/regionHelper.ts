@@ -143,3 +143,10 @@ export function formatTarifRange(
 	const maxAdjusted = Math.round(max * coefficientTarif);
 	return `${minAdjusted}-${maxAdjusted} €/h`;
 }
+
+export function resolveRegion(postalCode?: string) {
+	if (!postalCode) {
+		return { region: "France métropolitaine", coefficientTarif: 1.0 };
+	}
+	return getRegionFromPostalCode(postalCode);
+}

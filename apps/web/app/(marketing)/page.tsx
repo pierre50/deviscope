@@ -120,10 +120,7 @@ export default function MarketingPage() {
 					</div>
 
 					{/* COLONNE DROITE : Le Chat */}
-					<ConversationalForm
-						className="h-[calc(100vh-200px)]"
-						preventStartAnalyze={preventStartAnalyze}
-					/>
+					<ConversationalForm preventStartAnalyze={preventStartAnalyze} />
 				</div>
 			</MarketingSection>
 

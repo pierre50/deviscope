@@ -1846,4 +1846,39 @@ export const AVAILABLE_WORKTYPES = [
 	"platerie_cloisons",
 	"vitrerie",
 	"amenagement_combles",
-];
+] as const;
+
+export type WorkType = (typeof AVAILABLE_WORKTYPES)[number];
+
+export const isWorkType = (value: string): value is WorkType => {
+	return AVAILABLE_WORKTYPES.includes(value as WorkType);
+};
+
+export const WORKTYPES_FR: Record<WorkType, string> = {
+	amenagement_interieur: "aménagement intérieur",
+	extension: "extension",
+	salle_de_bain: "salle de bain",
+	toiture: "toiture",
+	facade: "façade",
+	menuiserie: "menuiseries extérieures",
+	isolation: "isolation thermique",
+	cuisine: "cuisine",
+	electricite: "électricité",
+	plomberie: "plomberie",
+	gros_oeuvre: "gros œuvre",
+	amenagement_exterieur: "aménagement extérieur",
+	peinture: "peinture",
+	renovation_interieure: "rénovation intérieure",
+	cheminee: "cheminée",
+	chauffage: "chauffage",
+	climatisation: "climatisation",
+	revetement_sol: "revêtement de sol",
+	serrurerie: "serrurerie",
+	assainissement: "assainissement",
+	domotique_securite: "domotique / sécurité",
+	demolition: "démolition",
+	charpente: "charpente",
+	platerie_cloisons: "plâtrerie / cloisons",
+	vitrerie: "vitrerie",
+	amenagement_combles: "aménagement de combles",
+};

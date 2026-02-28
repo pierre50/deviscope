@@ -60,6 +60,7 @@ const schema = {
 		RESEND_API_KEY: { type: "string" },
 		JWT_SECRET: { type: "string" },
 		COOKIE_SECRET: { type: "string" },
+		FAKE_DATA: { type: "string", default: "false" },
 	},
 };
 

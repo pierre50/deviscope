@@ -2,7 +2,6 @@ import type {
 	AnalyseProjectBody,
 	Message,
 	ProjectAnalysisType,
-	ProjectCategory,
 	ProjectJob,
 } from "@deviscope/shared";
 import { useEffect, useMemo } from "react";
@@ -20,6 +19,7 @@ export const useExpertise = () => {
 		project,
 		completedResult,
 		isAnalyzing,
+		analyzeJob,
 		setCompletedResult,
 	} = useProject();
 	const {
@@ -27,6 +27,7 @@ export const useExpertise = () => {
 		currentStep,
 		loopIndexes,
 		messages,
+		setMessages,
 		answers,
 		activeGroupId,
 		path,
@@ -142,6 +143,27 @@ export const useExpertise = () => {
 			setCompletedResult(null);
 		}
 	}, [completedResult, isAnalyzing]);
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: onmounted init step
+	useEffect(() => {
+		const partialMsg = analyzeJob?.result?.message;
+
+		if (
+			isAnalyzing &&
+			partialMsg &&
+			analyzeJob.progress < 100 &&
+			!messages.some((m) => m.id === partialMsg.id)
+		) {
+			setMessages((prev) => [
+				...prev,
+				{
+					...partialMsg,
+					id: partialMsg.id ?? crypto.randomUUID(),
+					isStreaming: true,
+				} as Message,
+			]);
+		}
+	}, [analyzeJob, isAnalyzing]);
 
 	return {
 		handleStartExpertise,

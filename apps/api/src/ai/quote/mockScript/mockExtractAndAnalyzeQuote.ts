@@ -1,0 +1,467 @@
+const MOCK_QUOTES = [
+	// Cas 1 : SDB standard bien documenté
+	{
+		extraction: {
+			entreprise: "Plomberie Martin & Fils",
+			siret: "48291037500023",
+			siren: "482910375",
+			adresse: "12 rue des Artisans, 69003 Lyon",
+			email: "contact@plomberie-martin.fr",
+			telephone: "04 72 33 44 55",
+			totalTtc: 14200,
+			totalHt: 12909.09,
+			tva: 1290.91,
+			tauxTva: 10,
+			dateDevis: "2024-11-15",
+			numeroDevis: "DEV-2024-0412",
+			validite: "2025-01-15",
+			postes: [
+				{
+					label: "Dépose complète + évacuation",
+					quantite: 1,
+					unite: "forfait",
+					prixUnitaireHt: 850,
+					totalHt: 850,
+					tva: 10,
+					totalTtc: 935,
+				},
+				{
+					label: "Étanchéité SPEC zone douche",
+					quantite: 6,
+					unite: "m²",
+					prixUnitaireHt: 45,
+					totalHt: 270,
+					tva: 10,
+					totalTtc: 297,
+				},
+				{
+					label: "Carrelage sol grès cérame R10",
+					quantite: 8,
+					unite: "m²",
+					prixUnitaireHt: 95,
+					totalHt: 760,
+					tva: 10,
+					totalTtc: 836,
+				},
+				{
+					label: "Faïence murale moderne",
+					quantite: 20,
+					unite: "m²",
+					prixUnitaireHt: 85,
+					totalHt: 1700,
+					tva: 10,
+					totalTtc: 1870,
+				},
+				{
+					label: "Plomberie arrivées + évacuations",
+					quantite: 1,
+					unite: "forfait",
+					prixUnitaireHt: 2200,
+					totalHt: 2200,
+					tva: 10,
+					totalTtc: 2420,
+				},
+				{
+					label: "Baignoire acrylique + robinetterie",
+					quantite: 1,
+					unite: "unité",
+					prixUnitaireHt: 1650,
+					totalHt: 1650,
+					tva: 10,
+					totalTtc: 1815,
+				},
+				{
+					label: "Meuble vasque 60cm + lavabo",
+					quantite: 1,
+					unite: "unité",
+					prixUnitaireHt: 980,
+					totalHt: 980,
+					tva: 10,
+					totalTtc: 1078,
+				},
+				{
+					label: "VMC hygroréglable type B",
+					quantite: 1,
+					unite: "unité",
+					prixUnitaireHt: 480,
+					totalHt: 480,
+					tva: 10,
+					totalTtc: 528,
+				},
+				{
+					label: "Électricité zones 0/1/2 NF C 15-100",
+					quantite: 1,
+					unite: "forfait",
+					prixUnitaireHt: 1200,
+					totalHt: 1200,
+					tva: 10,
+					totalTtc: 1320,
+				},
+				{
+					label: "Finitions joints silicone + miroir",
+					quantite: 1,
+					unite: "forfait",
+					prixUnitaireHt: 799.09,
+					totalHt: 799.09,
+					tva: 10,
+					totalTtc: 879,
+				},
+			],
+			conditionsPaiement: "30% à la commande, 70% à la livraison",
+			delaiExecution: "10 jours ouvrés",
+			garanties: "Garantie parfait achèvement 1 an, garantie décennale",
+		},
+		classification: {
+			intent: "PROJET",
+			activeWorkTypes: [
+				{ workType: "salle_de_bain", confidence: 0.95, pourcentage: 60 },
+				{ workType: "plomberie", confidence: 0.8, pourcentage: 25 },
+				{ workType: "electricite", confidence: 0.7, pourcentage: 15 },
+			],
+			standing: "STANDARD",
+			complexity: "moyenne",
+		},
+		technicalAnalysis: {
+			visualSummary:
+				"Devis de rénovation complète salle de bain 8m², incluant dépose, carrelage, sanitaires, plomberie et électricité aux normes.",
+			materialQuality: "CORRECTE",
+		},
+		legalAudit: {
+			insuranceMention: true,
+			missingLegalFields: [],
+			assurances: [
+				{
+					type: "Garantie décennale",
+					assureur: "SMABTP",
+					numeroPolice: "DEC-2024-0123",
+					validiteJusquau: "2034-12-31",
+				},
+				{
+					type: "Responsabilité civile professionnelle",
+					assureur: null,
+					numeroPolice: null,
+					validiteJusquau: null,
+				},
+			],
+		},
+		categoryControls: {
+			category: "building",
+			detected: {
+				rge: false,
+				assuranceDecennale: true,
+				garantieFinanciere: false,
+				certificatConformite: false,
+				performanceThermique: false,
+				detaiAssuranceIncendie: false,
+			},
+			missing: [
+				{ label: "Certification RGE", obligatoire: false },
+				{ label: "Garantie financière", obligatoire: false },
+			],
+		},
+	},
+
+	// Cas 2 : Devis toiture suspect, mentions légales incomplètes
+	{
+		extraction: {
+			entreprise: "Couverture Rapide SARL",
+			siret: null,
+			siren: null,
+			adresse: "Zone industrielle, 13100 Aix-en-Provence",
+			email: null,
+			telephone: "06 12 34 56 78",
+			totalTtc: 8500,
+			totalHt: 7727.27,
+			tva: 772.73,
+			tauxTva: 10,
+			dateDevis: "2024-12-01",
+			numeroDevis: null,
+			validite: null,
+			postes: [
+				{
+					label: "Dépose ancienne toiture",
+					quantite: 80,
+					unite: "m²",
+					prixUnitaireHt: 18,
+					totalHt: 1440,
+					tva: 10,
+					totalTtc: 1584,
+				},
+				{
+					label: "Tuiles terre cuite pose",
+					quantite: 80,
+					unite: "m²",
+					prixUnitaireHt: 52,
+					totalHt: 4160,
+					tva: 10,
+					totalTtc: 4576,
+				},
+				{
+					label: "Zinguerie complète",
+					quantite: 1,
+					unite: "forfait",
+					prixUnitaireHt: 1200,
+					totalHt: 1200,
+					tva: 10,
+					totalTtc: 1320,
+				},
+				{
+					label: "Évacuation déchets",
+					quantite: 1,
+					unite: "benne",
+					prixUnitaireHt: 927.27,
+					totalHt: 927.27,
+					tva: 10,
+					totalTtc: 1020,
+				},
+			],
+			conditionsPaiement: "100% à la commande",
+			delaiExecution: null,
+			garanties: null,
+		},
+		classification: {
+			intent: "PROJET",
+			activeWorkTypes: [
+				{ workType: "toiture", confidence: 0.95, pourcentage: 85 },
+				{ workType: "charpente", confidence: 0.5, pourcentage: 15 },
+			],
+			standing: "BAS",
+			complexity: "moyenne",
+		},
+		technicalAnalysis: {
+			visualSummary:
+				"Devis de réfection toiture 80m² tuiles terre cuite, zinguerie incluse. Mentions légales incomplètes, SIRET absent.",
+			materialQuality: "BASSE",
+		},
+		legalAudit: {
+			insuranceMention: false,
+			missingLegalFields: [
+				"SIRET",
+				"numéro de devis",
+				"délai de rétractation 14 jours",
+				"assurance décennale",
+				"validité devis",
+			],
+			assurances: [],
+		},
+		categoryControls: {
+			category: "building",
+			detected: {
+				rge: false,
+				assuranceDecennale: false,
+				garantieFinanciere: false,
+				certificatConformite: false,
+				performanceThermique: false,
+				detaiAssuranceIncendie: false,
+			},
+			missing: [
+				{ label: "Assurance décennale", obligatoire: true },
+				{ label: "Certification RGE", obligatoire: false },
+			],
+		},
+	},
+
+	// Cas 3 : Isolation thermique RGE
+	{
+		extraction: {
+			entreprise: "IsoRénov Expert",
+			siret: "73829104500041",
+			siren: "738291045",
+			adresse: "8 allée des Mousquetaires, 31000 Toulouse",
+			email: "devis@isorenov.fr",
+			telephone: "05 61 23 45 67",
+			totalTtc: 9850,
+			totalHt: 9336.49,
+			tva: 513.51,
+			tauxTva: 5.5,
+			dateDevis: "2024-10-20",
+			numeroDevis: "ISO-2024-187",
+			validite: "2025-02-20",
+			postes: [
+				{
+					label: "Isolation combles perdus laine soufflée R=7",
+					quantite: 120,
+					unite: "m²",
+					prixUnitaireHt: 38,
+					totalHt: 4560,
+					tva: 5.5,
+					totalTtc: 4810.8,
+				},
+				{
+					label: "Isolation plancher bas vide sanitaire",
+					quantite: 80,
+					unite: "m²",
+					prixUnitaireHt: 42,
+					totalHt: 3360,
+					tva: 5.5,
+					totalTtc: 3544.8,
+				},
+				{
+					label: "Trappe accès isolée",
+					quantite: 2,
+					unite: "unité",
+					prixUnitaireHt: 280,
+					totalHt: 560,
+					tva: 5.5,
+					totalTtc: 590.8,
+				},
+				{
+					label: "Fournitures et consommables",
+					quantite: 1,
+					unite: "forfait",
+					prixUnitaireHt: 856.49,
+					totalHt: 856.49,
+					tva: 5.5,
+					totalTtc: 903.6,
+				},
+			],
+			conditionsPaiement: "Après réception des aides, solde à 30 jours",
+			delaiExecution: "3 jours ouvrés",
+			garanties:
+				"Certificat ACERMI fourni, garantie décennale, attestation RGE Qualibat 7141",
+		},
+		classification: {
+			intent: "PROJET",
+			activeWorkTypes: [
+				{ workType: "isolation", confidence: 0.98, pourcentage: 100 },
+			],
+			standing: "STANDARD",
+			complexity: "simple",
+		},
+		technicalAnalysis: {
+			visualSummary:
+				"Devis d'isolation thermique combles et plancher bas, artisan certifié RGE Qualibat. Éligible MaPrimeRénov' et CEE.",
+			materialQuality: "CORRECTE",
+		},
+		legalAudit: {
+			insuranceMention: true,
+			missingLegalFields: [],
+			assurances: [
+				{
+					type: "Garantie décennale",
+					assureur: "Allianz",
+					numeroPolice: "DEC-ISO-2024",
+					validiteJusquau: "2034-10-20",
+				},
+				{
+					type: "Responsabilité civile",
+					assureur: "Allianz",
+					numeroPolice: "RC-2024-055",
+					validiteJusquau: "2025-12-31",
+				},
+			],
+		},
+		categoryControls: {
+			category: "building",
+			detected: {
+				rge: true,
+				assuranceDecennale: true,
+				garantieFinanciere: false,
+				certificatConformite: true,
+				performanceThermique: false,
+				detaiAssuranceIncendie: false,
+			},
+			missing: [
+				{ label: "Performance thermique (RT2012/RE2020)", obligatoire: false },
+			],
+		},
+	},
+
+	// Cas 4 : Réparation simple plomberie
+	{
+		extraction: {
+			entreprise: "Dépannage Plomberie Express",
+			siret: "52109384700018",
+			siren: "521093847",
+			adresse: "Paris 75011",
+			email: null,
+			telephone: "01 43 55 66 77",
+			totalTtc: 385,
+			totalHt: 350,
+			tva: 35,
+			tauxTva: 10,
+			dateDevis: "2024-12-10",
+			numeroDevis: "DP-24-1892",
+			validite: "2025-01-10",
+			postes: [
+				{
+					label: "Forfait déplacement et diagnostic",
+					quantite: 1,
+					unite: "forfait",
+					prixUnitaireHt: 65,
+					totalHt: 65,
+					tva: 10,
+					totalTtc: 71.5,
+				},
+				{
+					label: "Remplacement mitigeur cuisine",
+					quantite: 1,
+					unite: "unité",
+					prixUnitaireHt: 185,
+					totalHt: 185,
+					tva: 10,
+					totalTtc: 203.5,
+				},
+				{
+					label: "Main d'œuvre pose + raccordement",
+					quantite: 2,
+					unite: "heures",
+					prixUnitaireHt: 50,
+					totalHt: 100,
+					tva: 10,
+					totalTtc: 110,
+				},
+			],
+			conditionsPaiement: "Paiement comptant à l'intervention",
+			delaiExecution: "Intervention sous 24h",
+			garanties: "Garantie pièces 6 mois",
+		},
+		classification: {
+			intent: "REPARATION",
+			activeWorkTypes: [
+				{ workType: "plomberie", confidence: 0.95, pourcentage: 100 },
+			],
+			standing: "STANDARD",
+			complexity: "simple",
+		},
+		technicalAnalysis: {
+			visualSummary:
+				"Devis de dépannage plomberie, remplacement mitigeur cuisine avec fourniture et pose.",
+			materialQuality: "CORRECTE",
+		},
+		legalAudit: {
+			insuranceMention: true,
+			missingLegalFields: ["délai de rétractation 14 jours"],
+			assurances: [
+				{
+					type: "Responsabilité civile professionnelle",
+					assureur: null,
+					numeroPolice: null,
+					validiteJusquau: null,
+				},
+			],
+		},
+		categoryControls: {
+			category: "building",
+			detected: {
+				rge: false,
+				assuranceDecennale: false,
+				garantieFinanciere: false,
+				certificatConformite: false,
+				performanceThermique: false,
+				detaiAssuranceIncendie: false,
+			},
+			missing: [{ label: "Assurance décennale", obligatoire: true }],
+		},
+	},
+];
+
+export async function mockExtractAndAnalyzeQuote(): Promise<any> {
+	// Simule le délai OCR + GPT (~5-8s)
+	await new Promise((resolve) =>
+		setTimeout(resolve, 5000 + Math.random() * 3000),
+	);
+
+	const randomIndex = Math.floor(Math.random() * MOCK_QUOTES.length);
+	return MOCK_QUOTES[randomIndex]!;
+}

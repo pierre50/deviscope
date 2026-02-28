@@ -25,7 +25,7 @@ export const ConversationalFormContent = ({
 	useInitChat();
 
 	return (
-		<Card className={cn("overflow-hidden flex flex-col", className)}>
+		<Card className={cn("overflow-hidden flex flex-col h-full", className)}>
 			{!profile && <ChatHeader />}
 			<ChatContent preventStartAnalyze={preventStartAnalyze} />
 			<ChatInput />

@@ -1,10 +1,14 @@
 import type { AIContext } from "@deviscope/shared";
+import type OpenAI from "openai";
 import {
 	getRepairTypeInstructions,
 	getWorkTypeInstructions,
 } from "../helpers/getWorkTypes";
-import { getRegionFromPostalCode } from "../helpers/regionHelper";
-import type { ProjectClassification } from "./analyzeProjectContext";
+import { resolveRegion } from "../helpers/regionHelper";
+import type {
+	AnalyzeProjectResult,
+	ProjectClassification,
+} from "./analyzeProjectContext";
 
 // ─────────────────────────────────────────────
 // STRUCTURE JSON FIXE
@@ -17,11 +21,81 @@ const metreEstimeStructure = `"metreEstime":{ "items":[{ "label":string, "valeur
 // HELPERS
 // ─────────────────────────────────────────────
 
-function resolveRegion(postalCode?: string) {
-	if (!postalCode) {
-		return { region: "France métropolitaine", coefficientTarif: 1.0 };
+function formatAnalysisToText(analysis: any): string {
+	if (!analysis) return "NO TECHNICAL ANALYSIS AVAILABLE.";
+
+	const {
+		classification: c,
+		technicalObservations: t,
+		notVisibleButCritical: nvc,
+	} = analysis;
+
+	const fmtList = (list: string[]) =>
+		list && list.length > 0 ? list.join(", ") : "None";
+
+	const dims = t.dimensionsEstimated || {};
+	const dimStr = Object.entries(dims)
+		.filter(([_, val]) => val && val !== "")
+		.map(([key, val]) => `${key}: ${val}`)
+		.join(" | ");
+
+	return `
+### 1. CLASSIFICATION
+- Intent: ${c.intent}
+- Standing: ${c.standing}
+- Emergency: ${c.isEmergency ? "YES (+20% on labor)" : "No"}
+- Size: ${c.estimatedSize}
+- WorkTypes: ${c.activeWorkTypes?.map((w: any) => `${w.workType} (${w.pourcentage}%)`).join(", ") || "N/A"}
+- Overall Confidence: ${c.confidence || 0}
+
+### 2. TECHNICAL SPECS
+- Dimensions: ${dimStr || "Not measured"}
+- Materials: ${fmtList(t.materials)}
+- Current State: ${t.currentState || "Unknown"}
+- Visible Defects: ${fmtList(t.defectsVisible)}
+- Access Constraints: ${fmtList(t.accessConstraints)}
+- Complexity: ${t.workComplexity}
+
+### 3. EXPERT RISKS & TIMING
+- Hidden Risks: ${fmtList(nvc)}
+- Estimated Duration: ${analysis.estimatedWorkDuration || "To be defined"}
+- Visual Evidence Score: ${analysis.confidenceVisual || 0}/100
+`.trim();
+}
+
+function cleanProjectAnalysis(obj: any): any {
+	if (Array.isArray(obj)) {
+		const cleanedArray = obj
+			.map(cleanProjectAnalysis)
+			.filter(
+				(v) =>
+					v !== undefined &&
+					v !== null &&
+					v !== "" &&
+					(Array.isArray(v) ? v.length > 0 : true),
+			);
+		return cleanedArray.length > 0 ? cleanedArray : undefined;
 	}
-	return getRegionFromPostalCode(postalCode);
+
+	if (typeof obj === "object" && obj !== null) {
+		const cleanedObj: any = {};
+		Object.entries(obj).forEach(([key, value]) => {
+			const cleanedValue = cleanProjectAnalysis(value);
+			if (
+				cleanedValue !== undefined &&
+				cleanedValue !== null &&
+				cleanedValue !== "" &&
+				(typeof cleanedValue === "object"
+					? Object.keys(cleanedValue).length > 0
+					: true)
+			) {
+				cleanedObj[key] = cleanedValue;
+			}
+		});
+		return Object.keys(cleanedObj).length > 0 ? cleanedObj : undefined;
+	}
+
+	return obj === "" ? undefined : obj;
 }
 
 function extractSurface(visualAnalysis?: any): number | undefined {
@@ -167,7 +241,7 @@ Coefficient : x${coefficient.toFixed(2)} (Déjà appliqué aux tarifs).
 // BUILDER PRINCIPAL
 // ─────────────────────────────────────────────
 
-export function buildSimulationPrompt(
+function buildSystemPrompt(
 	{ postalCode }: AIContext,
 	classification: ProjectClassification,
 	visualAnalysis?: any,
@@ -219,4 +293,70 @@ Générer une simulation de devis réaliste.
 		"\n" +
 		buildBuildingPrompt(regionInfo.region, regionInfo.coefficientTarif)
 	);
+}
+
+export async function buildSimulationPrompt(
+	context: AIContext,
+	classification: ProjectClassification,
+	visualAnalysis: AnalyzeProjectResult,
+	textFromFiles: string,
+	openai: OpenAI,
+): Promise<{
+	result: any;
+	fullPromptCapture: { system: string; user: string };
+}> {
+	const userDescription = context.history;
+	const cleanedAnalysis = cleanProjectAnalysis(visualAnalysis);
+
+	const systemPrompt = buildSystemPrompt(
+		context,
+		classification,
+		visualAnalysis,
+	);
+
+	const userPrompt = `
+### TECHNICAL DATA
+${formatAnalysisToText(cleanedAnalysis)}
+
+${textFromFiles ? `### DOCUMENTS\n${textFromFiles}` : ""}
+
+### USER REQUEST
+${userDescription || "No description provided."}
+
+### MISSION: SENIOR ESTIMATOR
+1. TECHNICAL BREAKDOWN: Provide "tempsEstime", "tauxHoraire", "fournitures" for EACH line.
+2. EXPERTISE: 
+   - "expertiseVisuelle": 2 tech sentences max.
+   - "scenariosDecouverte": 3 risks (max 15 words each).
+   - "conseilsTechniques": 3 specific tips.
+3. CONSTRAINTS: No empty fields. Use strict JSON format.
+`.trim();
+
+	const fullPromptCapture = { system: systemPrompt, user: userPrompt };
+
+	const response = await openai.chat.completions.create({
+		model: classification.intent === "REPARATION" ? "gpt-4o-mini" : "gpt-4o",
+		messages: [
+			{ role: "system", content: systemPrompt },
+			{ role: "user", content: userPrompt },
+		],
+		response_format: { type: "json_object" },
+		temperature: 0.25,
+		max_tokens: classification.intent === "REPARATION" ? 1500 : 3000,
+	});
+
+	const content = response.choices[0]?.message?.content;
+	if (!content) throw new Error("Réponse vide de l'IA");
+
+	const result = JSON.parse(content);
+
+	if (
+		!result.entete ||
+		!result.chiffrage ||
+		!result.chiffrage.detailsGeneraux
+	) {
+		throw new Error("Structure JSON incomplète");
+	}
+
+	return { result, fullPromptCapture };
 }

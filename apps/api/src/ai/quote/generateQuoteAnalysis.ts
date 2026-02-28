@@ -1,41 +1,57 @@
-import type { AIContext, ProjectAnalysis } from "@deviscope/shared";
+import type { AIContext, Message, ProjectAnalysis } from "@deviscope/shared";
+import type { FastifyInstance } from "fastify";
 import type OpenAI from "openai";
 import type { BodaccService } from "@/services/bodacc.service";
 import type { RgeService } from "@/services/rge.services";
 import type { SireneService } from "@/services/sirene.service";
 import { normalizeQuoteResult } from "../formatters/normalizeQuoteResult";
+import { buildQuotePartialMessage } from "./buildQuotePartialMessage";
 import { extractAndAnalyzeQuote } from "./extractAndAnalyzeQuote";
 import { generateFinalAnalysisAndReport } from "./generateFinalAnalysisAndReport";
+import { mockExtractAndAnalyzeQuote } from "./mockScript/mockExtractAndAnalyzeQuote";
+import { mockGenerateFinalAnalysisAndReport } from "./mockScript/mockGenerateFinalAnalysisAndReport";
+import { mockGetCompanyBySiret } from "./mockScript/mockGetCompanyBySiret";
 
 const RGE_CATEGORIES = ["building", "garden"];
 
 export async function generateQuoteAnalysis(
-	ctx: AIContext,
+	context: AIContext,
 	apis: {
 		openai: OpenAI;
 		sirene: SireneService;
 		rge: RgeService;
 		bodacc: BodaccService;
+		fastify: FastifyInstance;
 	},
-	onProgress: (status: string) => Promise<void>,
+	onProgress: (status: string, message?: Message) => Promise<void>,
 ): Promise<ProjectAnalysis | { userError: string }> {
-	const { openai, sirene, bodacc, rge } = apis;
-	const { category } = ctx;
+	const { openai, sirene, bodacc, rge, fastify } = apis;
+	const { category } = context;
 
 	try {
 		// ========================================
 		// APPEL 1: EXTRACTION & ANALYSE TECHNIQUE
 		// ========================================
 
-		onProgress("FILE_ANALYSIS");
-		const technicalAnalysis = await extractAndAnalyzeQuote(ctx, openai);
+		await onProgress("FILE_ANALYSIS");
+		const quoteAnalysis =
+			fastify.config.FAKE_DATA === "true"
+				? await mockExtractAndAnalyzeQuote()
+				: await extractAndAnalyzeQuote(context, openai);
 
-		if (!technicalAnalysis?.extraction) {
+		if (!quoteAnalysis?.extraction) {
 			return { userError: "Analyse technique invalide" };
 		}
-		if (technicalAnalysis?.userError) {
-			return { userError: technicalAnalysis.userError };
+		if (quoteAnalysis?.userError) {
+			return { userError: quoteAnalysis.userError };
 		}
+
+		const analysisMessage = await buildQuotePartialMessage(
+			quoteAnalysis,
+			context,
+			fastify,
+		);
+		await onProgress("SIRET_CHECK", analysisMessage);
 
 		// ========================================
 		// VÉRIFICATION LÉGALE (SANS APPEL IA)
@@ -55,24 +71,16 @@ export async function generateQuoteAnalysis(
 			certifications: any[];
 		} | null = null;
 
-		if (
-			technicalAnalysis.extraction?.siret ||
-			technicalAnalysis.extraction?.siren
-		) {
+		if (quoteAnalysis.extraction?.siret || quoteAnalysis.extraction?.siren) {
 			try {
-				onProgress("SIRET_CHECK");
-
-				const rawSiret = technicalAnalysis.extraction?.siret?.replace(
-					/\D/g,
-					"",
-				);
-				const rawSiren = technicalAnalysis.extraction?.siren?.replace(
-					/\D/g,
-					"",
-				);
+				const rawSiret = quoteAnalysis.extraction?.siret?.replace(/\D/g, "");
+				const rawSiren = quoteAnalysis.extraction?.siren?.replace(/\D/g, "");
 
 				if (rawSiret?.length === 14) {
-					companyInfo = await sirene.getCompanyBySiret(rawSiret);
+					companyInfo =
+						fastify.config.FAKE_DATA === "true"
+							? await mockGetCompanyBySiret(rawSiret)
+							: await sirene.getCompanyBySiret(rawSiret);
 				}
 
 				// Fallback SIREN si SIRET invalide ou introuvable
@@ -81,7 +89,6 @@ export async function generateQuoteAnalysis(
 				}
 
 				if (companyInfo) {
-					onProgress("BODACC_CHECK");
 					const [health, rgeStatus] = await Promise.all([
 						bodacc.checkHealth(companyInfo.siret),
 						RGE_CATEGORIES.includes(category)
@@ -108,8 +115,8 @@ export async function generateQuoteAnalysis(
 						historique: health?.historique,
 					};
 
-					technicalAnalysis.legalAudit = {
-						...technicalAnalysis.legalAudit,
+					quoteAnalysis.legalAudit = {
+						...quoteAnalysis.legalAudit,
 						// SIRET officiel validé par Sirene (pas celui extrait du devis)
 						siret: companyInfo.siret,
 						siretValid: true,
@@ -127,21 +134,21 @@ export async function generateQuoteAnalysis(
 						// assurances vient du 1er call GPT, on le préserve via spread
 					};
 				} else {
-					technicalAnalysis.legalAudit = {
-						...technicalAnalysis.legalAudit,
+					quoteAnalysis.legalAudit = {
+						...quoteAnalysis.legalAudit,
 						siretValid: false,
 					};
 				}
 			} catch (error) {
 				console.warn("Erreur SIRET/BODACC/RGE:", error);
-				technicalAnalysis.legalAudit = {
-					...technicalAnalysis.legalAudit,
+				quoteAnalysis.legalAudit = {
+					...quoteAnalysis.legalAudit,
 					siretValid: false,
 				};
 			}
 		} else {
-			technicalAnalysis.legalAudit = {
-				...technicalAnalysis.legalAudit,
+			quoteAnalysis.legalAudit = {
+				...quoteAnalysis.legalAudit,
 				siretValid: false,
 			};
 		}
@@ -150,24 +157,25 @@ export async function generateQuoteAnalysis(
 		// APPEL 2: SCORE FINAL + VERDICT
 		// ========================================
 
-		onProgress("FINAL_VERDICT");
 		const { result: finalAnalysis, fullPromptCapture } =
-			await generateFinalAnalysisAndReport({
-				technicalAnalysis,
-				openai,
-				healthInfo: healthInfo || undefined,
-				rgeInfo: rgeInfo || undefined,
-				ctx,
-			});
+			fastify.config.FAKE_DATA === "true"
+				? await mockGenerateFinalAnalysisAndReport(quoteAnalysis)
+				: await generateFinalAnalysisAndReport({
+						quoteAnalysis,
+						openai,
+						healthInfo: healthInfo || undefined,
+						rgeInfo: rgeInfo || undefined,
+						context,
+					});
 
 		// ========================================
 		// NORMALISATION & RETOUR
 		// ========================================
 
-		onProgress("NORMALIZATION");
+		await onProgress("NORMALIZATION");
 		const result = normalizeQuoteResult(finalAnalysis, fullPromptCapture);
 
-		onProgress("COMPLETED");
+		await onProgress("COMPLETED");
 		return result as any;
 	} catch (error) {
 		await onProgress("ERROR");

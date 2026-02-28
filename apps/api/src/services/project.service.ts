@@ -622,7 +622,7 @@ export class ProjectService {
 			chatState: ChatState;
 			type: ProjectAnalysisType;
 			category: ProjectCategory;
-			onProgress: (status: string) => Promise<void>;
+			onProgress: (status: string, message?: Message) => Promise<void>;
 		},
 	) {
 		const project = await this.verifyProjectOwnership(
@@ -637,7 +637,7 @@ export class ProjectService {
 			throw new Error("Erreur lors de l'analyse la categorie et manquante");
 		}
 
-		onProgress("DATA_FETCH");
+		await onProgress("DATA_FETCH");
 		const history = await this.extractChatHistory(chatState, type);
 		const files = await this.extractFileContent(
 			chatState.messages,
@@ -645,28 +645,27 @@ export class ProjectService {
 			projectId,
 		);
 		const postalCode = project.zipCode;
+
+		const baseContext = {
+			category,
+			history,
+			files,
+			postalCode,
+			projectId,
+			activeGroupId: chatState.activeGroupId,
+		};
 		let aiResult: any;
 		switch (type) {
 			case "simulation": {
 				aiResult = await this.aiService.generateSimulation(
-					{
-						category,
-						history,
-						files,
-						postalCode,
-					},
+					baseContext,
 					onProgress,
 				);
 				break;
 			}
 			case "quote_analysis": {
 				aiResult = await this.aiService.generateQuoteAnalysis(
-					{
-						category,
-						history,
-						files,
-						postalCode,
-					},
+					baseContext,
 					onProgress,
 				);
 				break;
@@ -692,7 +691,7 @@ export class ProjectService {
 				.eq("id", projectId);
 		}
 
-		onProgress("SAVE_ANALYSIS");
+		await onProgress("SAVE_ANALYSIS");
 		const { data: analysis, error: analysisError } = await this.fastify.supabase
 			.from("project_analyses")
 			.insert({
@@ -724,13 +723,13 @@ export class ProjectService {
 
 		if (comparisonContext && comparisonContext.quotes.length > 1) {
 			try {
-				onProgress("Comparaison des analyses");
+				await onProgress("Comparaison des analyses");
 				const autoComparison = await this.aiService.generateComparison({
-					category,
+					...baseContext,
 					...comparisonContext,
 				});
 
-				onProgress("SAVE_COMPARISON");
+				await onProgress("SAVE_COMPARISON");
 				const { data: newAnalysisComparison, error: analysisError } =
 					await this.fastify.supabase
 						.from("project_analyses")

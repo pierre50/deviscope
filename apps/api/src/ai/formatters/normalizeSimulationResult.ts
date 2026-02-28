@@ -4,7 +4,7 @@ import type {
 	AnalyzeProjectResult,
 	ProjectClassification,
 } from "../simulation/analyzeProjectContext";
-import { aidesParWorkType } from "../simulation/workTypePricing";
+import { aidesParWorkType } from "../simulation/helpers/workTypePricing";
 
 // ─────────────────────────────────────────────
 // HELPERS

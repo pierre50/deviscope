@@ -2,13 +2,13 @@ import type { AIContext } from "@deviscope/shared";
 import type OpenAI from "openai";
 
 export async function generateFinalAnalysisAndReport({
-	technicalAnalysis,
+	quoteAnalysis,
 	openai,
 	healthInfo,
 	rgeInfo,
-	ctx,
+	context,
 }: {
-	technicalAnalysis: any;
+	quoteAnalysis: any;
 	openai: OpenAI;
 	healthInfo?: {
 		siretValid: boolean;
@@ -17,35 +17,35 @@ export async function generateFinalAnalysisAndReport({
 		historique?: Array<{ type: string; date: string; daysAgo: number }>;
 	};
 	rgeInfo?: { isRge: boolean; message: string; certifications: any[] };
-	ctx: AIContext;
+	context: AIContext;
 }) {
-	if (!technicalAnalysis?.extraction) {
+	if (!quoteAnalysis?.extraction) {
 		throw new Error("Invalid technicalAnalysis payload");
 	}
 
 	const insuranceMention =
-		typeof technicalAnalysis.legalAudit?.insuranceMention === "boolean"
-			? technicalAnalysis.legalAudit.insuranceMention
+		typeof quoteAnalysis.legalAudit?.insuranceMention === "boolean"
+			? quoteAnalysis.legalAudit.insuranceMention
 			: false;
 
 	const scoringData = {
 		// ===== Classification =====
-		classification: technicalAnalysis.classification,
-		intent: technicalAnalysis.classification?.intent,
-		standing: technicalAnalysis.classification?.standing,
-		complexity: technicalAnalysis.classification?.complexity,
-		activeWorkTypes: technicalAnalysis.classification?.activeWorkTypes ?? [],
+		classification: quoteAnalysis.classification,
+		intent: quoteAnalysis.classification?.intent,
+		standing: quoteAnalysis.classification?.standing,
+		complexity: quoteAnalysis.classification?.complexity,
+		activeWorkTypes: quoteAnalysis.classification?.activeWorkTypes ?? [],
 
 		// ===== Financial & Structure =====
-		totalTtc: technicalAnalysis.extraction?.totalTtc,
-		totalHt: technicalAnalysis.extraction?.totalHt,
-		delaiExecution: technicalAnalysis.extraction?.delaiExecution,
-		conditionsPaiement: technicalAnalysis.extraction?.conditionsPaiement,
-		validite: technicalAnalysis.extraction?.validite,
-		garanties: technicalAnalysis.extraction?.garanties,
+		totalTtc: quoteAnalysis.extraction?.totalTtc,
+		totalHt: quoteAnalysis.extraction?.totalHt,
+		delaiExecution: quoteAnalysis.extraction?.delaiExecution,
+		conditionsPaiement: quoteAnalysis.extraction?.conditionsPaiement,
+		validite: quoteAnalysis.extraction?.validite,
+		garanties: quoteAnalysis.extraction?.garanties,
 
 		postes:
-			technicalAnalysis.extraction?.postes
+			quoteAnalysis.extraction?.postes
 				?.filter(
 					(p: any) => p.prixUnitaireHt !== 0 && p.label && p.label.length < 80,
 				)
@@ -55,13 +55,13 @@ export async function generateFinalAnalysisAndReport({
 				})) ?? [],
 
 		// ===== Technical =====
-		visualSummary: technicalAnalysis.technicalAnalysis?.visualSummary,
-		materialQuality: technicalAnalysis.technicalAnalysis?.materialQuality,
+		visualSummary: quoteAnalysis.technicalAnalysis?.visualSummary,
+		materialQuality: quoteAnalysis.technicalAnalysis?.materialQuality,
 
 		// ===== Legal =====
 		insuranceMention,
-		missingLegalFields: technicalAnalysis.legalAudit?.missingLegalFields ?? [],
-		categoryControls: technicalAnalysis.categoryControls?.missing ?? [],
+		missingLegalFields: quoteAnalysis.legalAudit?.missingLegalFields ?? [],
+		categoryControls: quoteAnalysis.categoryControls?.missing ?? [],
 
 		legal: {
 			siretValid: healthInfo?.siretValid ?? false,
@@ -72,12 +72,12 @@ export async function generateFinalAnalysisAndReport({
 		},
 
 		// ===== Context =====
-		postalCode: ctx.postalCode,
+		postalCode: context.postalCode,
 	};
 
 	const systemPrompt = buildCombinedPrompt(
-		ctx,
-		technicalAnalysis.classification,
+		context,
+		quoteAnalysis.classification,
 	);
 	const userPrompt = JSON.stringify(scoringData);
 
@@ -101,7 +101,7 @@ export async function generateFinalAnalysisAndReport({
 
 	return {
 		result: {
-			...technicalAnalysis,
+			...quoteAnalysis,
 			titre: result.titre,
 			expertAnalysis: {
 				globalScore: result.globalScore,

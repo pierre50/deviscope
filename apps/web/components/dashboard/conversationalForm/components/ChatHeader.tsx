@@ -2,7 +2,6 @@
 
 import { STORAGE_KEYS } from "@deviscope/shared";
 import { RotateCcw } from "lucide-react";
-import { toast } from "sonner";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -16,7 +15,7 @@ import {
 } from "@/components/ui/AlertDialog";
 import { Brand } from "@/components/ui/Brand";
 import { Button } from "@/components/ui/Button";
-import { Typography } from "@/components/ui/Typography";
+import { LogoIcon } from "@/components/ui/LogoIcon";
 import { useProject } from "@/context/project/ProjectProvider";
 import { useUser } from "@/context/UserContext";
 import { useConversationalForm } from "../context/ConversationalFormProvider";
@@ -45,16 +44,15 @@ export function ChatHeader({ projectId }: ChatHeaderProps) {
 
 	return (
 		<div className="flex-none w-full bg-white border-b relative">
-			<div className="px-6 py-4 flex justify-between items-center">
-				<div className="flex items-center gap-2 flex-1">
-					<Brand />
-				</div>
+			<div className="px-6 py-2 flex justify-between items-center">
+				<LogoIcon size={20} />
 
 				<div className="flex justify-end flex-1">
 					{!projectId && !profile && messagesCount > 1 && (
 						<AlertDialog>
 							<AlertDialogTrigger asChild>
 								<Button
+									size="sm"
 									loading={isDeleting}
 									leftIcon={RotateCcw}
 									variant="ghost"

@@ -55,9 +55,9 @@ async function handleResponse(res: Response) {
 export const apiClient = {
 	async get(endpoint: string) {
 		const headers = await getAuthHeaders();
-		const finalUrl = endpoint.startsWith("http")
-			? endpoint
-			: `${API_URL}${endpoint}`;
+		const isAbsolute =
+			endpoint.startsWith("http") || endpoint.startsWith("blob:");
+		const finalUrl = isAbsolute ? endpoint : `${API_URL}${endpoint}`;
 		const res = await fetch(finalUrl, {
 			method: "GET",
 			headers,

@@ -7,6 +7,7 @@ import type {
 	StepId,
 } from "@deviscope/shared";
 import { Check, ExternalLink, Trash2 } from "lucide-react";
+import { StreamingText } from "@/components/dashboard/conversationalForm/components/StreamingText";
 import { Button } from "@/components/ui/Button";
 import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
 import { Typography } from "@/components/ui/Typography";
@@ -44,6 +45,7 @@ export const ChatMessageItem = ({
 	activeGroupId,
 	groupId,
 	metadata,
+	isStreaming,
 	onSelect,
 	onMultipleSelect,
 	onDeleteMessage,
@@ -133,8 +135,11 @@ export const ChatMessageItem = ({
 							<div className="p-4">
 								{role === "bot" ? (
 									<div className="text-left max-w-none wrap-break-words">
-										{/* Le MarkdownRenderer doit idéalement utiliser tes variants Typo en interne */}
-										<MarkdownRenderer content={(content as string) || ""} />
+										{isStreaming ? (
+											<StreamingText content={(content as string) || ""} />
+										) : (
+											<MarkdownRenderer content={(content as string) || ""} />
+										)}
 
 										{linkedAnalysis && (
 											<div className="mt-4 pt-4 border-t border-slate-100 flex justify-end">

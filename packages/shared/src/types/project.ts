@@ -97,6 +97,7 @@ export interface Message {
 	groupId: string;
 	removeAfterUse?: boolean;
 	metadata?: any;
+	isStreaming?: boolean;
 }
 
 export interface ProjectFile {
@@ -214,6 +215,7 @@ export type ProjectJobResult = {
 	analysis: ProjectAnalysis;
 	autoComparison?: ComparisonContext;
 	userError: string;
+	message?: Message;
 	updatedName?: string;
 };
 
@@ -224,6 +226,8 @@ export interface AIContext {
 	files?: ExtractedContent[];
 	category: ProjectCategory;
 	quotes?: ProjectAnalysis<QuoteAnalysis.Data>[];
+	projectId: string;
+	activeGroupId: string;
 }
 
 export type AIImageContent = {

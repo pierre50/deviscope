@@ -1,6 +1,9 @@
-import type { AideFinanciere } from "@deviscope/shared";
+import type { SimulationAnalysis } from "@deviscope/shared";
 
-export const aidesParWorkType: Record<string, AideFinanciere[]> = {
+export const aidesParWorkType: Record<
+	string,
+	SimulationAnalysis.AideFinanciere[]
+> = {
 	isolation: [
 		{
 			nom: "MaPrimeRénov' Isolation",

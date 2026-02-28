@@ -28,7 +28,7 @@ export const ANALYSIS_STEP_LABELS: Record<string, string> = {
 	DATA_FETCH: "Récupération des données d'expertise...",
 	SAVE_ANALYSIS: "Finalisation du rapport...",
 	SAVE_COMPARISON: "Sauvegarde de la comparaison...",
-	PROJECT_ANALYSIS: "Analyse des données fournis...",
+	SIMULATION_ANALYSIS: "Analyse des données fournis...",
 	ERROR: "Une erreur est survenue lors de l'analyse.",
 };
 

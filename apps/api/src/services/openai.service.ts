@@ -1,4 +1,5 @@
 import type { AIContext } from "@deviscope/shared";
+import type { FastifyInstance } from "fastify";
 import OpenAI from "openai";
 import { generateComparison } from "@/ai/comparison/generateComparison";
 import { generateQuoteAnalysis } from "@/ai/quote/generateQuoteAnalysis";
@@ -13,7 +14,7 @@ export class AIService {
 	private bodacc: BodaccService;
 	private rge: RgeService;
 
-	constructor(private fastify: any) {
+	constructor(private fastify: FastifyInstance) {
 		this.openai = new OpenAI({
 			apiKey: fastify.config.OPENAI_API_KEY,
 		});
@@ -28,7 +29,7 @@ export class AIService {
 	) {
 		return await generateSimulation(
 			context,
-			{ openai: this.openai },
+			{ openai: this.openai, fastify: this.fastify },
 			onProgress,
 		);
 	}
@@ -44,6 +45,7 @@ export class AIService {
 				sirene: this.sirene,
 				bodacc: this.bodacc,
 				rge: this.rge,
+				fastify: this.fastify,
 			},
 			onProgress,
 		);
