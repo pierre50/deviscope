@@ -38,11 +38,6 @@
 		"stripe": "^20.3.0",
 		"zod": "^3.25.76"
 	},
-	"tsup": {
-		"noExternal": [
-			"@deviscope/shared"
-		]
-	},
 	"devDependencies": {
 		"@repo/typescript-config": "workspace:*",
 		"@types/node": "^20.19.30",

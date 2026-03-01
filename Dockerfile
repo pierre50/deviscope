@@ -9,19 +9,17 @@ RUN npm install -g pnpm
 
 WORKDIR /app
 
-COPY pnpm-lock.yaml ./
-COPY pnpm-workspace.yaml ./
-COPY package.json ./
-COPY packages/ ./packages/
-COPY apps/api/ ./apps/api/
+COPY . .
 
 RUN pnpm install --frozen-lockfile
 
-# Build shared en premier
+# build shared first
 RUN pnpm --filter @deviscope/shared build
 
-# Puis l'api
+# build api after
 RUN pnpm --filter api build
+
+RUN mkdir -p /app/tmp
 
 EXPOSE 8080
 
