@@ -675,6 +675,8 @@ export class ProjectService {
 			throw new Error("Erreur lors de l'analyse problème avec l'IA");
 		}
 
+		await onProgress("SAVE_ANALYSIS");
+
 		let updatedName: string | undefined;
 		if (aiResult.data?.entete?.titre && !project.name) {
 			updatedName = aiResult.data.entete.titre;
@@ -766,7 +768,7 @@ export class ProjectService {
 					this.fastify,
 				);
 
-				await onProgress("SIMULATION_GEN", comparisonMessage);
+				await onProgress("SAVE_COMPARISON", comparisonMessage);
 
 				analysisComparison = newAnalysisComparison;
 

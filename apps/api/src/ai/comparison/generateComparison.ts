@@ -23,6 +23,8 @@ export async function generateComparison(
 	}
 
 	try {
+		await onProgress("START_COMPARISON");
+
 		const preGeneratedData = preGenerateComparisonData(quotes);
 		const preparedQuotes = prepareQuotesForComparison(quotes);
 		const tableauComparatif = buildComparisonTable(preparedQuotes);

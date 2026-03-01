@@ -3,7 +3,6 @@ import type { FastifyInstance } from "fastify";
 import type OpenAI from "openai";
 import { normalizeSimulationResult } from "../formatters/normalizeSimulationResult";
 import { buildPartialMessage } from "./messages/buildPartialMessage";
-import { buildSimulationFinalMessage } from "./messages/buildSimulationFinalMessage";
 import { mockAnalyzeProjectContext } from "./mockScript/mockAnalyzeProjectContext";
 import { mockRunSimulationGeneration } from "./mockScript/mockRunSimulationGeneration";
 import {

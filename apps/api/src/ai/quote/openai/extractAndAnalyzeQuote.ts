@@ -3,11 +3,11 @@ import type OpenAI from "openai";
 import { BUILDING_CONTROLS } from "../../helpers/categoryControls";
 import { AVAILABLE_WORKTYPES } from "../../helpers/getWorkTypes";
 
-export async function extractAndAnalyzeQuote(ctx: AIContext, openai: OpenAI) {
-	if (!ctx.files?.length) {
-		return { userError: "Fichier requis pour une analyse de devis" };
-	}
-	const images = ctx.files
+export async function extractAndAnalyzeQuote(
+	context: AIContext,
+	openai: OpenAI,
+) {
+	const images = (context.files || [])
 		.filter((file) => file.type === "image_url")
 		.map((file) => ({
 			type: "image_url" as const,
@@ -17,10 +17,14 @@ export async function extractAndAnalyzeQuote(ctx: AIContext, openai: OpenAI) {
 			},
 		}));
 
+	if (!context.files?.length) {
+		return { userError: "Fichier requis pour une analyse de devis" };
+	}
+
 	const messages: AIMessage[] = [
 		{
 			role: "system",
-			content: buildExpertSystemPrompt(ctx.category, ctx.postalCode),
+			content: buildExpertSystemPrompt(context.category, context.postalCode),
 		},
 		{
 			role: "user",
@@ -93,7 +97,7 @@ export async function extractAndAnalyzeQuote(ctx: AIContext, openai: OpenAI) {
 	);
 
 	result.categoryControls = {
-		category: ctx.category,
+		category: context.category,
 		detected,
 		missing: findMissingControls(BUILDING_CONTROLS, detected),
 	};

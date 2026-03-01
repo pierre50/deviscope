@@ -3,6 +3,7 @@ import type {
 	Message,
 	ProjectAnalysisType,
 	ProjectJob,
+	ProjectJobResult,
 } from "@deviscope/shared";
 import { useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
@@ -10,7 +11,6 @@ import { useProject } from "@/context/project/ProjectProvider";
 import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 import { useConversationalForm } from "../context/ConversationalFormProvider";
-import { getAnalyseMessage } from "../helpers";
 
 export const useExpertise = () => {
 	const { setProfile } = useUser();
@@ -84,8 +84,22 @@ export const useExpertise = () => {
 		return job.id;
 	};
 
-	const handleCompleteAnalysis = (result: any) => {
+	const handleCompleteAnalysis = (result: ProjectJobResult) => {
 		if (result.userError) {
+			const successMessage: Message = {
+				id: crypto.randomUUID(),
+				role: "bot",
+				content: result.userError,
+				type: "text",
+				metadata: {
+					analysisId: result.analysis?.id,
+					type: result.analysis?.type,
+				},
+				stepId: currentStep,
+				groupId: activeGroupId,
+			};
+			const newMessages = [...messages, successMessage];
+
 			const firstAnswsers =
 				answers?.[activeGroupId]?.["START"] ||
 				answers?.[activeGroupId]?.["AFTER_ANALYSIS_HUB"];
@@ -93,7 +107,7 @@ export const useExpertise = () => {
 				firstAnswsers?.[0] === "QUOTE_ANALYZE"
 					? "QUOTE_COLLECT"
 					: "INFO_COLLECT";
-			handleNext(getLastInputStepId);
+			handleNext(getLastInputStepId, { messages: newMessages });
 		} else {
 			handleNext(stepData.nextStep, {
 				value: result.analysis.id,

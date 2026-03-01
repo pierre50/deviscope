@@ -14,9 +14,12 @@ export const StreamingText = ({
 	const [isDone, setIsDone] = useState(false);
 	const indexRef = useRef(0);
 	const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-	const statusKey = analyzeJob?.status || "START";
-	const isError = statusKey === "ERROR";
 
+	const isError = (analyzeJob?.status || "START") === "ERROR";
+	// Doit s'arrêter si : plus dernier message, analyse terminée, ou erreur
+	const shouldStop = !isLast || !isAnalyzing || isError;
+
+	// Typewriter au montage / changement de content
 	useEffect(() => {
 		indexRef.current = 0;
 		setDisplayed("");
@@ -36,21 +39,24 @@ export const StreamingText = ({
 		};
 	}, [content]);
 
+	// Accélère x10 quand shouldStop — transition douce au lieu de coupure brutale
 	useEffect(() => {
-		if ((!isAnalyzing || isError) && !isDone) {
-			if (intervalRef.current) clearInterval(intervalRef.current);
-			setDisplayed(content);
-			setIsDone(true);
-		}
-	}, [isAnalyzing, content, isError, isDone]);
+		if (isDone || !shouldStop) return;
 
-	useEffect(() => {
-		if (!isLast) {
+		if (intervalRef.current) clearInterval(intervalRef.current);
+		intervalRef.current = setInterval(() => {
+			if (indexRef.current >= content.length) {
+				clearInterval(intervalRef.current!);
+				setIsDone(true);
+				return;
+			}
+			setDisplayed(content.slice(0, ++indexRef.current));
+		}, 4);
+
+		return () => {
 			if (intervalRef.current) clearInterval(intervalRef.current);
-			setDisplayed(content);
-			setIsDone(true);
-		}
-	}, [isLast, content]);
+		};
+	}, [shouldStop, content, isDone]);
 
 	return (
 		<div className="relative">

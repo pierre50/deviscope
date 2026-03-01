@@ -29,18 +29,18 @@ export async function generateQuoteAnalysis(
 		// ========================================
 		// APPEL 1: EXTRACTION & ANALYSE TECHNIQUE
 		// ========================================
-
 		await onProgress("FILE_ANALYSIS");
 		const quoteAnalysis =
 			fastify.config.FAKE_DATA === "true"
 				? await mockExtractAndAnalyzeQuote()
 				: await extractAndAnalyzeQuote(context, openai);
 
-		if (!quoteAnalysis?.extraction) {
-			return { userError: "Analyse technique invalide" };
-		}
 		if (quoteAnalysis?.userError) {
 			return { userError: quoteAnalysis.userError };
+		}
+
+		if (!quoteAnalysis?.extraction) {
+			return { userError: "Analyse technique invalide" };
 		}
 
 		const analysisMessage = await buildQuotePartialMessage(
@@ -48,7 +48,7 @@ export async function generateQuoteAnalysis(
 			context,
 			fastify,
 		);
-		await onProgress("SIRET_CHECK", analysisMessage);
+		await onProgress("LEGAL_CHECK", analysisMessage);
 
 		// ========================================
 		// VÉRIFICATION LÉGALE (SANS APPEL IA)
@@ -144,6 +144,8 @@ export async function generateQuoteAnalysis(
 				siretValid: false,
 			};
 		}
+
+		await onProgress("FINAL_VERDICT");
 
 		// ========================================
 		// APPEL 2: SCORE FINAL + VERDICT
