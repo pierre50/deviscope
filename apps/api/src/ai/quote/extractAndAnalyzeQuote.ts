@@ -25,7 +25,10 @@ export async function extractAndAnalyzeQuote(ctx: AIContext, openai: OpenAI) {
 		{
 			role: "user",
 			content: [
-				{ type: "text", text: "Extract structured data. JSON only." },
+				{
+					type: "text",
+					text: "Extrait les données structurées. JSON uniquement.",
+				},
 				...images,
 			],
 		},
@@ -49,11 +52,11 @@ export async function extractAndAnalyzeQuote(ctx: AIContext, openai: OpenAI) {
 		throw new Error("Invalid JSON returned by OpenAI");
 	}
 
-	if (result.error === "INSUFFICIENT_INPUT") {
+	if (result.error === "DONNEES_INSUFFISANTES") {
 		return { userError: result.message };
 	}
 
-	// Backend SIRET normalization
+	// Normalisation SIRET
 	if (result.extraction?.siret) {
 		result.extraction.siret = result.extraction.siret.replace(/\D/g, "");
 		if (result.extraction.siret.length !== 14) {
@@ -61,7 +64,7 @@ export async function extractAndAnalyzeQuote(ctx: AIContext, openai: OpenAI) {
 		}
 	}
 
-	// Backend SIREN normalization
+	// Normalisation SIREN
 	if (result.extraction?.siren) {
 		result.extraction.siren = result.extraction.siren.replace(/\D/g, "");
 		if (result.extraction.siren.length !== 9) {
@@ -69,7 +72,7 @@ export async function extractAndAnalyzeQuote(ctx: AIContext, openai: OpenAI) {
 		}
 	}
 
-	// Calcul totalTtc par poste si absent (devis sans colonne TTC)
+	// Calcul totalTtc par poste si absent
 	if (result.extraction?.postes) {
 		const tauxTva = result.extraction.tauxTva ?? 0;
 		result.extraction.postes = result.extraction.postes.map((p: any) => ({
@@ -83,7 +86,7 @@ export async function extractAndAnalyzeQuote(ctx: AIContext, openai: OpenAI) {
 		}));
 	}
 
-	// Category controls detection (backend only)
+	// Détection des contrôles catégorie
 	const detected = extractCategoryControls(
 		result.extraction,
 		result.legalAudit,
@@ -102,7 +105,6 @@ function extractCategoryControls(
 	extraction: any,
 	legalAudit: any,
 ): Record<string, boolean> {
-	// On scanne aussi legalAudit pour les assurances extraites par GPT
 	const text = (
 		JSON.stringify(extraction) + JSON.stringify(legalAudit ?? {})
 	).toLowerCase();
@@ -145,14 +147,14 @@ export function buildExpertSystemPrompt(
 	category: ProjectCategory,
 	postalCode?: string,
 ): string {
-	return `You extract structured data from a French construction quote.
+	return `Tu es un expert en analyse de devis de construction français.
 
-Category: ${category.toUpperCase()}${postalCode ? ` - ${postalCode}` : ""}
+Catégorie : ${category.toUpperCase()}${postalCode ? ` - ${postalCode}` : ""}
 
-If the document is not a valid quote:
-{"error":"INSUFFICIENT_INPUT","message":"Valid quote required."}
+Si le document n'est pas un devis valide :
+{"error":"DONNEES_INSUFFISANTES","message":"Un devis valide est requis."}
 
-Return strict JSON:
+Retourne un JSON strict :
 
 {
   "extraction": {
@@ -214,18 +216,18 @@ Return strict JSON:
   }
 }
 
-Rules:
-- ALL text fields must be in French
-- JSON only, no explanations
-- Missing fields = null
-- Numeric values only (no units in numbers)
-- SIRET: 14 digits after keyword "Siret" or "SIRET", remove spaces. If unsure, return null.
-- SIREN: first 9 digits of SIRET, or last 9 digits of TVA number (FR82XXXXXXXXX). Always extract even if SIRET uncertain.
-- visualSummary: 1-2 phrases décrivant ce que couvre le devis, en français.
-- materialQuality: évaluer selon les marques, noms de produits et spécifications mentionnés.
-- assurances: chercher PARTOUT dans le document (en-tête, pied de page, CGV, corps du devis). Extraire CHAQUE mention d'assurance ou garantie (décennale, RC pro, responsabilité civile...). Même si assureur/police/validité sont absents, créer l'entrée avec type renseigné et autres champs null. Si aucune mention, retourner [].
-- postes totalTtc: calculer si absent = totalHt * (1 + tauxTva/100)
-- WorkTypes must be chosen strictly from: [${AVAILABLE_WORKTYPES.join(", ")}]
-- Percentages must sum to 100
+Règles :
+- Les valeurs d'énumération restent telles quelles (REPARATION, PROJET, LUXE, STANDARD, BAS, simple, moyenne, complexe, HAUTE, CORRECTE, BASSE, NON_PRECISÉE)
+- JSON uniquement, aucune explication
+- Champs manquants = null
+- Valeurs numériques uniquement (pas d'unités dans les nombres)
+- SIRET : 14 chiffres après le mot-clé "Siret" ou "SIRET", supprimer les espaces. En cas de doute, retourner null.
+- SIREN : 9 premiers chiffres du SIRET, ou 9 derniers chiffres du numéro de TVA (FR82XXXXXXXXX). Toujours extraire même si SIRET incertain.
+- visualSummary : 1-2 phrases décrivant ce que couvre le devis.
+- materialQuality : évaluer selon les marques, noms de produits et spécifications mentionnés.
+- assurances : chercher PARTOUT dans le document (en-tête, pied de page, CGV, corps du devis). Extraire CHAQUE mention d'assurance ou garantie (décennale, RC pro, responsabilité civile...). Même si assureur/police/validité sont absents, créer l'entrée avec type renseigné et autres champs null. Si aucune mention, retourner [].
+- postes totalTtc : calculer si absent = totalHt * (1 + tauxTva/100)
+- Les workTypes doivent être choisis strictement parmi : [${AVAILABLE_WORKTYPES.join(", ")}]
+- La somme des pourcentages doit être égale à 100
 `;
 }

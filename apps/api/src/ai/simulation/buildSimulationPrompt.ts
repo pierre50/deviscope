@@ -22,7 +22,7 @@ const metreEstimeStructure = `"metreEstime":{ "items":[{ "label":string, "valeur
 // ─────────────────────────────────────────────
 
 function formatAnalysisToText(analysis: any): string {
-	if (!analysis) return "NO TECHNICAL ANALYSIS AVAILABLE.";
+	if (!analysis) return "AUCUNE DONNÉE TECHNIQUE DISPONIBLE.";
 
 	const {
 		classification: c,
@@ -31,7 +31,7 @@ function formatAnalysisToText(analysis: any): string {
 	} = analysis;
 
 	const fmtList = (list: string[]) =>
-		list && list.length > 0 ? list.join(", ") : "None";
+		list && list.length > 0 ? list.join(", ") : "Non renseigné";
 
 	const dims = t.dimensionsEstimated || {};
 	const dimStr = Object.entries(dims)
@@ -41,25 +41,25 @@ function formatAnalysisToText(analysis: any): string {
 
 	return `
 ### 1. CLASSIFICATION
-- Intent: ${c.intent}
-- Standing: ${c.standing}
-- Emergency: ${c.isEmergency ? "YES (+20% on labor)" : "No"}
-- Size: ${c.estimatedSize}
-- WorkTypes: ${c.activeWorkTypes?.map((w: any) => `${w.workType} (${w.pourcentage}%)`).join(", ") || "N/A"}
-- Overall Confidence: ${c.confidence || 0}
+- Intention : ${c.intent}
+- Gamme : ${c.standing}
+- Urgence : ${c.isEmergency ? "OUI (+20% main d'œuvre)" : "Non"}
+- Taille : ${c.estimatedSize}
+- Corps de métier : ${c.activeWorkTypes?.map((w: any) => `${w.workType} (${w.pourcentage}%)`).join(", ") || "N/A"}
+- Confiance globale : ${c.confidence || 0}
 
-### 2. TECHNICAL SPECS
-- Dimensions: ${dimStr || "Not measured"}
-- Materials: ${fmtList(t.materials)}
-- Current State: ${t.currentState || "Unknown"}
-- Visible Defects: ${fmtList(t.defectsVisible)}
-- Access Constraints: ${fmtList(t.accessConstraints)}
-- Complexity: ${t.workComplexity}
+### 2. DONNÉES TECHNIQUES
+- Dimensions : ${dimStr || "Non mesurées"}
+- Matériaux : ${fmtList(t.materials)}
+- État actuel : ${t.currentState || "Inconnu"}
+- Défauts visibles : ${fmtList(t.defectsVisible)}
+- Contraintes d'accès : ${fmtList(t.accessConstraints)}
+- Complexité : ${t.workComplexity}
 
-### 3. EXPERT RISKS & TIMING
-- Hidden Risks: ${fmtList(nvc)}
-- Estimated Duration: ${analysis.estimatedWorkDuration || "To be defined"}
-- Visual Evidence Score: ${analysis.confidenceVisual || 0}/100
+### 3. RISQUES ET DÉLAIS
+- Risques cachés : ${fmtList(nvc)}
+- Durée estimée : ${analysis.estimatedWorkDuration || "À définir"}
+- Score de confiance visuelle : ${analysis.confidenceVisual || 0}/100
 `.trim();
 }
 
@@ -210,30 +210,28 @@ Coefficient : x${coefficient.toFixed(2)} (Déjà appliqué aux tarifs).
 2. STRUCTURE JSON ATTENDUE :
 {
   ${genericStructure},
-  "expertiseVisuelle": "Analyse technique concise (max 20 mots, en français)",
+  "expertiseVisuelle": "Analyse technique concise (max 20 mots)",
   ${metreEstimeStructure},
   "chiffrage": {
     "detailsGeneraux": [
       {
-        "item": "Désignation en français",
+        "item": "Désignation",
         "quantite": "Valeur + Unité",
         "tempsEstime": number,
         "tauxHoraire": number,
         "fournitures": number,
         "remarque": "Détails techniques / normes",
-        "gamme": "bas"|"moyen"|"haut"
+        "gamme": "bas" | "moyen" | "haut"
       }
     ]
   },
   "scenariosDecouverte": [{ "risque": string, "impact": "+X€ à +Y€", "probabilite": "faible|moyenne|haute", "action": string }],
   "conseilsTechniques": [string, string],
   "fiabiliteEstimation": {
-    "niveauRisque": "STABLE"|"INCERTAIN"|"RISQUÉ",
+    "niveauRisque": "STABLE" | "INCERTAIN" | "RISQUÉ",
     "facteursLimitants": [string]
   }
 }
-
-3. LANGUE : Tous les champs texte doivent être en français. Aucun anglais.
 `.trim();
 }
 
@@ -285,7 +283,6 @@ Générer une simulation de devis réaliste.
 - Gamme cible : ${classification.standing}
 - Localisation : ${regionInfo.region}
 - Précision : Élevée (calculs vérifiables).
-- Langue : Français uniquement.
 `.trim();
 
 	return (
@@ -315,21 +312,21 @@ export async function buildSimulationPrompt(
 	);
 
 	const userPrompt = `
-### TECHNICAL DATA
+### DONNÉES TECHNIQUES
 ${formatAnalysisToText(cleanedAnalysis)}
 
 ${textFromFiles ? `### DOCUMENTS\n${textFromFiles}` : ""}
 
-### USER REQUEST
-${userDescription || "No description provided."}
+### DEMANDE UTILISATEUR
+${userDescription || "Aucune description fournie."}
 
-### MISSION: SENIOR ESTIMATOR
-1. TECHNICAL BREAKDOWN: Provide "tempsEstime", "tauxHoraire", "fournitures" for EACH line.
-2. EXPERTISE: 
-   - "expertiseVisuelle": 2 tech sentences max.
-   - "scenariosDecouverte": 3 risks (max 15 words each).
-   - "conseilsTechniques": 3 specific tips.
-3. CONSTRAINTS: No empty fields. Use strict JSON format.
+### MISSION : ESTIMATEUR SENIOR
+1. DÉCOMPOSITION TECHNIQUE : Fournir "tempsEstime", "tauxHoraire", "fournitures" pour CHAQUE ligne.
+2. EXPERTISE :
+   - "expertiseVisuelle" : 2 phrases techniques maximum.
+   - "scenariosDecouverte" : 3 risques (15 mots maximum chacun).
+   - "conseilsTechniques" : 3 conseils spécifiques.
+3. CONTRAINTES : Aucun champ vide. Respecter le format JSON strict.
 `.trim();
 
 	const fullPromptCapture = { system: systemPrompt, user: userPrompt };

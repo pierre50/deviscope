@@ -123,12 +123,21 @@ export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll needs to trigger whenever messages array updates
 	useEffect(() => {
-		if (scrollContainerRef.current) {
-			scrollContainerRef.current.scrollTo({
-				top: scrollContainerRef.current.scrollHeight,
+		const container = scrollContainerRef.current;
+		if (!container) return;
+
+		const resizeObserver = new ResizeObserver(() => {
+			container.scrollTo({
+				top: container.scrollHeight,
 				behavior: "instant",
 			});
+		});
+
+		if (container.firstChild) {
+			resizeObserver.observe(container.firstChild as Element);
 		}
+
+		return () => resizeObserver.disconnect();
 	}, [messages]);
 
 	return (

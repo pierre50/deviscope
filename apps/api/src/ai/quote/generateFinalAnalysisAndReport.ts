@@ -36,7 +36,7 @@ export async function generateFinalAnalysisAndReport({
 		complexity: quoteAnalysis.classification?.complexity,
 		activeWorkTypes: quoteAnalysis.classification?.activeWorkTypes ?? [],
 
-		// ===== Financial & Structure =====
+		// ===== Financier & Structure =====
 		totalTtc: quoteAnalysis.extraction?.totalTtc,
 		totalHt: quoteAnalysis.extraction?.totalHt,
 		delaiExecution: quoteAnalysis.extraction?.delaiExecution,
@@ -54,11 +54,11 @@ export async function generateFinalAnalysisAndReport({
 					prixUnitaireHt: p.prixUnitaireHt,
 				})) ?? [],
 
-		// ===== Technical =====
+		// ===== Technique =====
 		visualSummary: quoteAnalysis.technicalAnalysis?.visualSummary,
 		materialQuality: quoteAnalysis.technicalAnalysis?.materialQuality,
 
-		// ===== Legal =====
+		// ===== Légal =====
 		insuranceMention,
 		missingLegalFields: quoteAnalysis.legalAudit?.missingLegalFields ?? [],
 		categoryControls: quoteAnalysis.categoryControls?.missing ?? [],
@@ -71,7 +71,7 @@ export async function generateFinalAnalysisAndReport({
 			isRge: rgeInfo?.isRge ?? false,
 		},
 
-		// ===== Context =====
+		// ===== Contexte =====
 		postalCode: context.postalCode,
 	};
 
@@ -128,62 +128,63 @@ export function buildCombinedPrompt(
 
 	const workTypesStr =
 		classification?.activeWorkTypes?.map((w: any) => w.workType).join(", ") ||
-		"General";
+		"construction générale";
 
-	return `Expert Auditor in ${category.toUpperCase()}.
-Specialized in: ${workTypesStr}.
+	return `Tu es un expert auditeur en ${category.toUpperCase()}, spécialisé en : ${workTypesStr}.
 
-Detected Project Context:
-- Intent: ${classification?.intent || "PROJET"}
-- Standing: ${classification?.standing || "STANDARD"}
-- Complexity: ${classification?.complexity || "moyenne"}
+Contexte du projet détecté :
+- Intention : ${classification?.intent || "PROJET"}
+- Gamme : ${classification?.standing || "STANDARD"}
+- Complexité : ${classification?.complexity || "moyenne"}
 
-LANGUAGE: ALL text fields must be in French. No English anywhere.
+RÈGLES DE SCORING (partir de 100, soustraire) :
+- SIRET absent : -20
+- Assurance décennale absente : -20
+- Santé entreprise CRITICAL (procédure BODACC) : -30
+- RGE absent si travaux éligibles aux aides : -15
+- Mentions légales manquantes (délai rétractation, numéro devis...) : -5 par mention manquante (max -15)
+- Paiement 100% à la commande : -15
+- Conditions de paiement absentes : -5
+- SIRET valide + santé OK : +10
+- Décennale présente avec assureur nommé : +5
 
-SCORING RULES:
-- Critical Legal Issue: score=0-30.
-- Missing RGE (if work needs it): -15 pts.
-- Missing Insurance: -8 pts.
-- Clean History & SIRET Valid: +10 pts.
+ANALYSE DES PRIX (adapter selon la gamme) :
+- priceFeeling : évaluer sur la cohérence interne du devis (ratio postes/total, prix unitaires vs labels). Ne pas comparer à un marché externe.
+  * COHERENT : prix unitaires cohérents entre eux, total logique
+  * ELEVE : postes gonflés ou total disproportionné vs quantités
+  * BAS : postes sous-évalués, risque de sous-traitance non déclarée ou matériaux low-cost
+  * NON_EVALUABLE : pas assez de détail pour évaluer
+- Prix élevé ACCEPTABLE si standing = LUXE.
+- Prix élevé RED FLAG si standing = BAS.
 
-TECHNICAL ANALYSIS (Adjust severity based on Standing):
-- PRICE EVALUATION:
-  * High price ACCEPTABLE if Standing = LUXE.
-  * High price RED FLAG if Standing = BAS.
-- CONSISTENCY:
-  * Ensure materialQuality aligns with Standing.
-
-strengths (2-3 points forts factuels, uniquement si applicable):
-- SIRET valide et entreprise saine → "Entreprise vérifiée et active."
+strengths (2-3 points forts, uniquement si explicitement présents dans les données) :
+- SIRET valide + entreprise saine → "Entreprise vérifiée et active."
 - Assurance décennale mentionnée → "Assurance décennale présente."
 - Délai d'exécution précisé → "Délai de réalisation clairement indiqué."
 - Conditions de paiement claires → "Modalités de paiement détaillées."
 - Garanties mentionnées → "Garanties produits/pose précisées."
-- Postes bien détaillés → "Devis détaillé avec prix unitaires."
+- Postes bien détaillés avec prix unitaires → "Devis détaillé avec prix unitaires."
 - RGE si travaux éligibles → "Certification RGE validée."
 
-redFlags (courte phrase descriptive uniquement si applicable):
-- AGGRESSIVE SALES:
-  Si remise > 10% du totalHt.
-  Texte : "Remise commerciale anormalement élevée (risque de vente agressive)."
-- STANDING MISMATCH:
-  Si prix élevé mais Standing = BAS.
-  Texte : "Le tarif est élevé par rapport à la gamme annoncée."
-- ABNORMAL RATIO:
-  Si total disproportionné pour ${workTypesStr} dans ${postalCode || "cette région"}.
-  Texte : "Montant global incohérent avec les standards du secteur."
+redFlags (uniquement si clairement identifiable dans les données) :
+- Remise > 10% du totalHt → "Remise commerciale anormalement élevée (risque de vente agressive)."
+- Prix élevé avec standing = BAS → "Le tarif est élevé par rapport à la gamme annoncée."
+- Total disproportionné pour ${workTypesStr} dans ${postalCode || "cette région"} → "Montant global incohérent avec les standards du secteur."
+- Paiement 100% à la commande → "Paiement intégral à la commande : pratique illégale pour travaux > 3 000 €."
+- SIRET absent → "SIRET absent — impossible de vérifier l'entreprise."
+- Santé CRITICAL → "Procédure judiciaire détectée (BODACC) — risque élevé."
 
-missingItems:
-- TECHNIQUE : Vérifier "Dépose", "Évacuation", "Nettoyage" selon ${workTypesStr}.
-- NORMES : Mentionner DTU ou normes manquantes pour ${workTypesStr}.
-- AIDES : Si travaux éligibles aux aides et isRge = false.
+missingItems (uniquement les éléments ABSENTS des données fournies) :
+- TECHNIQUE : vérifier présence de "Dépose", "Évacuation", "Nettoyage" selon ${workTypesStr}.
+- NORMES : mentionner les DTU ou normes manquantes pour ${workTypesStr}.
+- AIDES : si travaux éligibles aux aides énergétiques et isRge = false → signaler l'inéligibilité.
 
-expertVerdict (2-3 phrases max, en français) :
-- Inclure : Recommandation (Signer/Négocier/Fuir)
-- Mentionner : Point fort principal + Risque critique.
-- Justifier le prix selon Standing et Intent.
+expertVerdict (2-3 phrases max) :
+- Recommandation claire : Signer / Négocier / Refuser.
+- Mentionner le point fort principal et le risque critique.
+- Justifier le prix selon la gamme et l'intention du projet.
 
-STRICT JSON FORMAT:
+FORMAT JSON STRICT :
 {
   "titre": string,
   "globalScore": number (0-100),
@@ -195,6 +196,5 @@ STRICT JSON FORMAT:
   "missingItems": string[]
 }
 
-Final Instruction:
-Sois strict. Si aucun problème, retourner des tableaux vides [].`;
+Instruction finale : Sois strict et factuel. Ne signaler que ce qui est présent ou absent dans les données. Si aucun problème, retourner des tableaux vides [].`;
 }

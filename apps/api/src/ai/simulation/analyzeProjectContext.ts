@@ -78,11 +78,11 @@ RULES:
 STRICT JSON STRUCTURE (Omit null/empty fields):
 {
   "classification": {
-    "intent": "REPARATION | PROJET",
+    "intent": "REPARATION" | "PROJET",
     "activeWorkTypes": [{"workType": string, "confidence": number, "pourcentage": number}],
-    "standing": "BAS | STANDARD | LUXE",
+    "standing": "BAS" | "STANDARD" | "LUXE",
     "isEmergency": boolean,
-    "estimatedSize": "PETIT | MOYEN | GROS",
+    "estimatedSize": "PETIT" | "MOYEN | "GROS",
     "confidence": number,
     "commentaire": string
   },
@@ -92,7 +92,7 @@ STRICT JSON STRUCTURE (Omit null/empty fields):
     "currentState": string,
     "defectsVisible": [],
     "accessConstraints": [],
-    "workComplexity": "simple | moyenne | complexe"
+    "workComplexity": "simple" | "moyenne" | "complexe"
   },
   "notVisibleButCritical": [],
   "estimatedWorkDuration": string,

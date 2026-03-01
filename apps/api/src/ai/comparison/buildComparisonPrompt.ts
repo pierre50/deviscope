@@ -50,7 +50,6 @@ MISSION:
 4. Scorer 0-10 et classer — NE PAS changer rangs/notes des données préliminaires fournies
 
 REGLES:
-- Français uniquement
 - Objectif et factuel, uniquement sur données fournies
 - Ne jamais recommander un devis CRITICAL ou non conforme
 - Noms d'entreprises exacts
