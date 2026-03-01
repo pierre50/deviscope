@@ -17,6 +17,10 @@ COPY apps/api/ ./apps/api/
 
 RUN pnpm install --frozen-lockfile
 
+# Build shared en premier
+RUN pnpm --filter @deviscope/shared build
+
+# Puis l'api
 RUN pnpm --filter api build
 
 EXPOSE 8080
