@@ -890,6 +890,10 @@ export class ProjectService {
 						};
 
 						try {
+							this.fastify.log.info(
+								`Buffer size: ${buffer.length}, contentType: ${contentType}`,
+							);
+
 							const convert = fromBuffer(buffer, options);
 							const output = await convert.bulk(-1, {
 								responseType: "base64",
