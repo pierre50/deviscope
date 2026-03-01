@@ -1,4 +1,4 @@
-import type { AIContext, Message, ProjectAnalysis } from "@deviscope/shared";
+import type { AIContext, Message, QuoteAnalysis } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import type OpenAI from "openai";
 import type { BodaccService } from "@/services/bodacc.service";
@@ -24,7 +24,7 @@ export async function generateQuoteAnalysis(
 		fastify: FastifyInstance;
 	},
 	onProgress: (status: string, message?: Message) => Promise<void>,
-): Promise<ProjectAnalysis | { userError: string }> {
+): Promise<QuoteAnalysis.Result> {
 	const { openai, sirene, bodacc, rge, fastify } = apis;
 	const { category } = context;
 
@@ -83,7 +83,6 @@ export async function generateQuoteAnalysis(
 							: await sirene.getCompanyBySiret(rawSiret);
 				}
 
-				// Fallback SIREN si SIRET invalide ou introuvable
 				if (!companyInfo && rawSiren?.length === 9) {
 					companyInfo = await sirene.getCompanyBySiren(rawSiren);
 				}
@@ -117,7 +116,6 @@ export async function generateQuoteAnalysis(
 
 					quoteAnalysis.legalAudit = {
 						...quoteAnalysis.legalAudit,
-						// SIRET officiel validé par Sirene (pas celui extrait du devis)
 						siret: companyInfo.siret,
 						siretValid: true,
 						companyName: companyInfo.name,
@@ -131,7 +129,6 @@ export async function generateQuoteAnalysis(
 						isRge: rgeInfo?.isRge || false,
 						rgeMessage: rgeInfo?.message || "Non applicable",
 						certifications: rgeInfo?.certifications || [],
-						// assurances vient du 1er call GPT, on le préserve via spread
 					};
 				} else {
 					quoteAnalysis.legalAudit = {
@@ -172,11 +169,7 @@ export async function generateQuoteAnalysis(
 		// NORMALISATION & RETOUR
 		// ========================================
 
-		await onProgress("NORMALIZATION");
-		const result = normalizeQuoteResult(finalAnalysis, fullPromptCapture);
-
-		await onProgress("COMPLETED");
-		return result as any;
+		return normalizeQuoteResult(finalAnalysis, fullPromptCapture);
 	} catch (error) {
 		await onProgress("ERROR");
 		throw error;

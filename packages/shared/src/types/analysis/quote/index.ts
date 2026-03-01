@@ -101,11 +101,12 @@ export namespace QuoteAnalysis {
 	}
 
 	export interface Result {
-		data: Data;
-		metadata: {
+		data?: Data;
+		metadata?: {
 			generatedAt: string;
 			fullPrompt: { system: string; user: string };
 			version: string;
 		};
+		userError?: string;
 	}
 }

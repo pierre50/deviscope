@@ -17,7 +17,40 @@ export interface ComparisonTableRow {
 	ecartMax: string;
 }
 
-// WorkTypes pour lesquels RGE est pertinent (aides énergétiques)
+export interface ComparisonPreGeneratedData {
+	classementFinal: Array<{
+		rang: number;
+		devis: string;
+		note: number;
+		justification: string;
+	}>;
+	analyseParDevis: Array<{
+		devisId: string;
+		entreprise: string;
+		totalHt: number;
+		totalTtc: number;
+		noteGlobale: number;
+		conformite: {
+			mentionsLegales: boolean;
+			assurances: boolean;
+			garanties: boolean;
+			delais: boolean;
+			isRge: boolean;
+			santeOk: boolean;
+		};
+		pointsForts: string[];
+		pointsFaibles: string[];
+	}>;
+	alertesCritiques: Array<{
+		type: string;
+		gravite: "haute" | "moyenne" | "faible";
+		devisConcerne: string;
+		description: string;
+		recommandation: string;
+	}>;
+	syntheseExecutive: string;
+}
+
 const RGE_RELEVANT_WORKTYPES = [
 	"isolation",
 	"menuiserie",
@@ -115,7 +148,7 @@ export function buildComparisonTable(
 
 export function preGenerateComparisonData(
 	quotes: ProjectAnalysis<QuoteAnalysis.Data>[],
-) {
+): ComparisonPreGeneratedData {
 	if (quotes.length === 0) {
 		return {
 			classementFinal: [],

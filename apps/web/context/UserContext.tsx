@@ -63,7 +63,6 @@ export function UserProvider({ children }: { children: ReactNode }) {
 		if (!token) {
 			setProfile(null);
 			setLoading(false);
-			// On ne redirige pas systématiquement ici pour laisser le AuthGuard gérer
 			return;
 		}
 
@@ -72,7 +71,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
 			if (res?.data) {
 				setProfile(res.data);
 			} else {
-				throw new Error("Profil vide");
+				logout();
 			}
 		} catch (err) {
 			console.error("Session invalide", err);
@@ -92,7 +91,8 @@ export function UserProvider({ children }: { children: ReactNode }) {
 				if (res?.data) {
 					setProfile(res.data);
 				} else {
-					throw new Error("Profil vide");
+					logout();
+					return;
 				}
 
 				const projectId = localStorage.getItem(STORAGE_KEYS.TEMP_PROJECT_ID);

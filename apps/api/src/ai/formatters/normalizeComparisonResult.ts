@@ -2,7 +2,8 @@ import type { ComparisonAnalysis } from "@deviscope/shared";
 
 export function normalizeComparisonResult(
 	rawData: any,
-): ComparisonAnalysis.Data {
+	fullPrompt: { system: string; user: string },
+): ComparisonAnalysis.Result {
 	const classementFinal = (rawData.classementFinal || []).map(
 		(item: any, index: number) => ({
 			rang: item.rang || index + 1,
@@ -70,21 +71,25 @@ export function normalizeComparisonResult(
 	// Fix : unification de toutes les variantes de clé nextSteps, sans doublon
 	const nextSteps = [
 		...(Array.isArray(rawData.nextSteps) ? rawData.nextSteps.map(String) : []),
-		...(Array.isArray(rawData.next_steps)
-			? rawData.next_steps.map(String)
-			: []),
 		...(Array.isArray(rawData.prochainesEtapes)
 			? rawData.prochainesEtapes.map(String)
 			: []),
 	];
 
 	return {
-		syntheseExecutive: String(rawData.syntheseExecutive || ""),
-		classementFinal,
-		analyseParDevis,
-		alertesCritiques,
-		recommandationFinale,
-		nextSteps: [...new Set(nextSteps)],
-		tableauComparatif: rawData.tableauComparatif || [],
+		data: {
+			syntheseExecutive: String(rawData.syntheseExecutive || ""),
+			classementFinal,
+			analyseParDevis,
+			alertesCritiques,
+			recommandationFinale,
+			nextSteps: [...new Set(nextSteps)],
+			tableauComparatif: rawData.tableauComparatif || [],
+		},
+		metadata: {
+			generatedAt: new Date().toISOString(),
+			fullPrompt,
+			version: "2.2",
+		},
 	};
 }

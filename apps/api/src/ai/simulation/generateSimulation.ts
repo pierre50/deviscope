@@ -1,4 +1,4 @@
-import type { AIContext, Message } from "@deviscope/shared";
+import type { AIContext, Message, SimulationAnalysis } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import type OpenAI from "openai";
 import { normalizeSimulationResult } from "../formatters/normalizeSimulationResult";
@@ -15,7 +15,7 @@ export async function generateSimulation(
 	context: AIContext,
 	apis: { openai: OpenAI; fastify: FastifyInstance },
 	onProgress: (status: string, message?: Message) => Promise<void>,
-) {
+): Promise<SimulationAnalysis.Result> {
 	const { openai, fastify } = apis;
 	const userDescription = context.history;
 

@@ -1,4 +1,4 @@
-import type { AIContext } from "@deviscope/shared";
+import type { AIContext, Message } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import OpenAI from "openai";
 import { generateComparison } from "@/ai/comparison/generateComparison";
@@ -25,7 +25,7 @@ export class AIService {
 
 	async generateSimulation(
 		context: AIContext,
-		onProgress: (status: string) => Promise<void>,
+		onProgress: (status: string, message?: Message) => Promise<void>,
 	) {
 		return await generateSimulation(
 			context,
@@ -36,7 +36,7 @@ export class AIService {
 
 	async generateQuoteAnalysis(
 		context: AIContext,
-		onProgress: (status: string) => Promise<void>,
+		onProgress: (status: string, message?: Message) => Promise<void>,
 	) {
 		return await generateQuoteAnalysis(
 			context,
@@ -51,9 +51,17 @@ export class AIService {
 		);
 	}
 
-	async generateComparison(context: AIContext) {
-		return await generateComparison(context, {
-			openai: this.openai,
-		});
+	async generateComparison(
+		context: AIContext,
+		onProgress: (status: string, message?: Message) => Promise<void>,
+	) {
+		return await generateComparison(
+			context,
+			{
+				openai: this.openai,
+				fastify: this.fastify,
+			},
+			onProgress,
+		);
 	}
 }

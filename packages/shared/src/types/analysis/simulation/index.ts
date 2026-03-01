@@ -8,14 +8,13 @@ export namespace SimulationAnalysis {
 	};
 
 	export interface Result {
-		id?: string;
 		data?: Data;
 		metadata?: Metadata;
-		rawAnalysis?: any;
-		groupId?: string;
+		userError?: string;
 	}
 
 	export interface Entete {
+		titre?: string;
 		titreMetier?: string;
 		localisationStylisee?: string;
 		syntheseProjet?: string;

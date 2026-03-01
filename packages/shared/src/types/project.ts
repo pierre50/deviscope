@@ -177,7 +177,8 @@ export type ProjectListItem = Pick<
 export type AnalysisData =
 	| QuoteAnalysis.Data
 	| SimulationAnalysis.Data
-	| ComparisonAnalysis.Data;
+	| ComparisonAnalysis.Data
+	| { userError: string };
 
 export interface ProjectAnalysis<T = AnalysisData> {
 	id: string;

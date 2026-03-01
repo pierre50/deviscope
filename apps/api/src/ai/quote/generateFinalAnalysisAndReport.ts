@@ -120,7 +120,7 @@ export async function generateFinalAnalysisAndReport({
 	};
 }
 
-export function buildCombinedPrompt(
+function buildCombinedPrompt(
 	context: AIContext,
 	classification?: any,
 ): string {

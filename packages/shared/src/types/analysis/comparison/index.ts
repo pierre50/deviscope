@@ -54,4 +54,13 @@ export namespace ComparisonAnalysis {
 		tableauComparatif?: ComparisonRow[];
 		recommandationFinale?: FinalRecommendation;
 	};
+
+	export type Result = {
+		data: Data;
+		metadata?: {
+			generatedAt: string;
+			fullPrompt: { system: string; user: string };
+			version: string;
+		};
+	};
 }

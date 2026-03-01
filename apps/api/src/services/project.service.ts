@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import type {
 	ChatState,
+	ComparisonAnalysis,
 	ComparisonContext,
 	ExtractedContent,
 	Message,
@@ -12,6 +13,7 @@ import type {
 	ProjectJob,
 	ProjectListItem,
 	QuoteAnalysis,
+	SimulationAnalysis,
 	StepId,
 } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
@@ -127,17 +129,14 @@ export class ProjectService {
 
 		if (Object.keys(updateData).length === 0) return null;
 
-		// ✅ Double vérification: userId OU sessionId
 		let query = this.fastify.supabase
 			.from("projects")
 			.update(updateData)
 			.eq("id", id);
 
 		if (userId) {
-			// Utilisateur authentifié
 			query = query.eq("user_id", userId);
 		} else {
-			// Utilisateur anonyme: vérifier sessionId ET user_id null
 			query = query.eq("session_id", sessionId).is("user_id", null);
 		}
 
@@ -151,12 +150,7 @@ export class ProjectService {
 	 * Supprimer un projet
 	 * ✅ Supporté: userId peut être null, sessionId pour vérification
 	 */
-	async delete(
-		id: string,
-		userId: string | null, // ✅ Peut être null
-		sessionId: string, // ✅ Pour vérification propriété
-	) {
-		// Récupérer les fichiers à supprimer
+	async delete(id: string, userId: string | null, sessionId: string) {
 		let fileQuery = this.fastify.supabase
 			.from("project_files")
 			.select("storage_path")
@@ -187,7 +181,6 @@ export class ProjectService {
 			}
 		}
 
-		// Supprimer le projet
 		let deleteQuery = this.fastify.supabase
 			.from("projects")
 			.delete()
@@ -211,7 +204,6 @@ export class ProjectService {
 	 * Appelé quand l'utilisateur veut créer un nouveau projet en invité
 	 */
 	async deleteSessionProjects(sessionId: string) {
-		// Récupérer tous les projets de cette session
 		const { data: projects } = await this.fastify.supabase
 			.from("projects")
 			.select("id")
@@ -220,7 +212,6 @@ export class ProjectService {
 
 		if (!projects?.length) return { deletedCount: 0 };
 
-		// Supprimer chaque projet
 		for (const project of projects) {
 			try {
 				await this.delete(project.id, null, sessionId);
@@ -248,7 +239,7 @@ export class ProjectService {
 			.single();
 
 		if (error) {
-			if (error.code === "PGRST116") return null; // Not found
+			if (error.code === "PGRST116") return null;
 			throw error;
 		}
 
@@ -286,7 +277,6 @@ export class ProjectService {
 		const fileId = crypto.randomUUID();
 		const safeFileName = fileName.replace(/[^a-z0-9.]/gi, "_").toLowerCase();
 
-		// ✅ Chemin inclut userId ou sessionId
 		const storagePath = userId
 			? `${userId}/${project.id}/${fileId}_${safeFileName}`
 			: `sessions/${sessionId}/${project.id}/${fileId}_${safeFileName}`;
@@ -654,7 +644,7 @@ export class ProjectService {
 			projectId,
 			activeGroupId: chatState.activeGroupId,
 		};
-		let aiResult: any;
+		let aiResult: SimulationAnalysis.Result | QuoteAnalysis.Result;
 		switch (type) {
 			case "simulation": {
 				aiResult = await this.aiService.generateSimulation(
@@ -691,7 +681,6 @@ export class ProjectService {
 				.eq("id", projectId);
 		}
 
-		await onProgress("SAVE_ANALYSIS");
 		const { data: analysis, error: analysisError } = await this.fastify.supabase
 			.from("project_analyses")
 			.insert({
@@ -701,7 +690,6 @@ export class ProjectService {
 				user_id: userId,
 				data: aiResult.data,
 				metadata: aiResult.metadata,
-				raw_analysis: aiResult.rawAnalysis,
 			})
 			.select()
 			.single();
@@ -719,17 +707,19 @@ export class ProjectService {
 			userId,
 		);
 
-		let analysisComparison: ProjectAnalysis | null = null;
+		let analysisComparison: ProjectAnalysis<ComparisonAnalysis.Data> | null =
+			null;
 
 		if (comparisonContext && comparisonContext.quotes.length > 1) {
 			try {
-				await onProgress("Comparaison des analyses");
-				const autoComparison = await this.aiService.generateComparison({
-					...baseContext,
-					...comparisonContext,
-				});
+				const autoComparison = await this.aiService.generateComparison(
+					{
+						...baseContext,
+						...comparisonContext,
+					},
+					onProgress,
+				);
 
-				await onProgress("SAVE_COMPARISON");
 				const { data: newAnalysisComparison, error: analysisError } =
 					await this.fastify.supabase
 						.from("project_analyses")
@@ -740,7 +730,6 @@ export class ProjectService {
 							user_id: userId,
 							data: autoComparison.data,
 							metadata: autoComparison.metadata,
-							raw_analysis: autoComparison.rawAnalysis,
 						})
 						.select()
 						.single();

@@ -1,10 +1,12 @@
-import type { ProjectCategory } from "@deviscope/shared";
+import type { AIContext, ProjectCategory } from "@deviscope/shared";
+import type OpenAI from "openai";
 import type {
+	ComparisonPreGeneratedData,
 	ComparisonTableRow,
 	PreparedQuoteData,
 } from "./prepareComparisonData";
 
-export function buildComparisonPrompt(
+function buildComparisonPrompt(
 	category: ProjectCategory,
 	preparedQuotes: PreparedQuoteData[],
 	tableauComparatif: ComparisonTableRow[],
@@ -92,4 +94,61 @@ JSON STRICT:
   },
   "prochainesEtapes": string[]
 }`;
+}
+
+export async function generateFinalComparison({
+	openai,
+	preparedQuotes,
+	tableauComparatif,
+	preGeneratedData,
+	context,
+}: {
+	openai: OpenAI;
+	preparedQuotes: PreparedQuoteData[];
+	tableauComparatif: ComparisonTableRow[];
+	preGeneratedData: ComparisonPreGeneratedData;
+	context: AIContext;
+}) {
+	const { category } = context;
+
+	const systemPrompt = buildComparisonPrompt(
+		category,
+		preparedQuotes,
+		tableauComparatif,
+	);
+
+	const userPrompt = `Données préliminaires:
+${JSON.stringify(preGeneratedData, null, 2)}
+
+Enrichis UNIQUEMENT:
+1. syntheseExecutive: plus détaillée et professionnelle
+2. classementFinal[].justification: pourquoi ce classement (prix, qualité, conformité)
+3. recommandationFinale.raisons: 3-4 raisons solides
+4. recommandationFinale.conditions: conditions à vérifier avant signature
+5. prochainesEtapes: actions concrètes et actionnables
+
+NE PAS modifier: rangs, notes, alertesCritiques.
+Retourner le JSON complet.`;
+
+	const fullPromptCapture = { system: systemPrompt, user: userPrompt };
+
+	const response = await openai.chat.completions.create({
+		model: "gpt-4o-mini",
+		messages: [
+			{ role: "system", content: systemPrompt },
+			{ role: "user", content: userPrompt },
+		],
+		response_format: { type: "json_object" },
+		temperature: 0.3,
+		max_tokens: 4000,
+	});
+
+	const rawContent = response.choices[0]?.message?.content;
+	if (!rawContent) {
+		throw new Error("Pas de réponse IA pour la comparaison");
+	}
+
+	const result = JSON.parse(rawContent);
+
+	return { result, fullPromptCapture };
 }
