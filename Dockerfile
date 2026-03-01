@@ -5,16 +5,23 @@ RUN apt-get update && apt-get install -y \
     ghostscript \
     && rm -rf /var/lib/apt/lists/*
 
+# Install pnpm
+RUN npm install -g pnpm
+
 WORKDIR /app
 
-# Monorepo — copie tout depuis la racine
-COPY package*.json ./
+# Copie les fichiers workspace
+COPY pnpm-lock.yaml ./
+COPY pnpm-workspace.yaml ./
+COPY package.json ./
+
+# Copie les packages et l'api
 COPY packages/ ./packages/
 COPY apps/api/ ./apps/api/
 
-RUN npm install
+RUN pnpm install --frozen-lockfile
 
-RUN cd apps/api && npm run build
+RUN pnpm --filter api build
 
 EXPOSE 8080
 
