@@ -1,10 +1,10 @@
 import type { AIContext, SimulationAnalysis } from "@deviscope/shared";
 import { workTypePricing } from "../helpers/getWorkTypes";
+import { aidesParWorkType } from "../simulation/helpers/workTypePricing";
 import type {
 	AnalyzeProjectResult,
 	ProjectClassification,
-} from "../simulation/analyzeProjectContext";
-import { aidesParWorkType } from "../simulation/helpers/workTypePricing";
+} from "../simulation/openai/analyzeProjectContext";
 
 // ─────────────────────────────────────────────
 // HELPERS

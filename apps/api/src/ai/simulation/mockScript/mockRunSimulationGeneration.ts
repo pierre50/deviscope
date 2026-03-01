@@ -1,4 +1,4 @@
-import type { ProjectClassification } from "../analyzeProjectContext";
+import type { ProjectClassification } from "../openai/analyzeProjectContext";
 
 interface SimulationGenerationResult {
 	result: any;

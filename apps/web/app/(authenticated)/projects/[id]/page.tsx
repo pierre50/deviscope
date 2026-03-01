@@ -147,7 +147,7 @@ export default function ProjectPage() {
 										"Analyse Devis"}
 								</Typography>
 								{lastQuoteAnalysis.data?.legalAudit?.isRge && (
-									<Badge variant="success">RGE</Badge>
+									<Badge variant="successGlass">RGE</Badge>
 								)}
 							</div>
 

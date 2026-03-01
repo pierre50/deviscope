@@ -5,14 +5,12 @@ import type { BodaccService } from "@/services/bodacc.service";
 import type { RgeService } from "@/services/rge.services";
 import type { SireneService } from "@/services/sirene.service";
 import { normalizeQuoteResult } from "../formatters/normalizeQuoteResult";
-import { buildQuotePartialMessage } from "./buildQuotePartialMessage";
-import { extractAndAnalyzeQuote } from "./extractAndAnalyzeQuote";
-import { generateFinalAnalysisAndReport } from "./generateFinalAnalysisAndReport";
+import { buildQuotePartialMessage } from "./messages/buildQuotePartialMessage";
 import { mockExtractAndAnalyzeQuote } from "./mockScript/mockExtractAndAnalyzeQuote";
 import { mockGenerateFinalAnalysisAndReport } from "./mockScript/mockGenerateFinalAnalysisAndReport";
 import { mockGetCompanyBySiret } from "./mockScript/mockGetCompanyBySiret";
-
-const RGE_CATEGORIES = ["building", "garden"];
+import { extractAndAnalyzeQuote } from "./openai/extractAndAnalyzeQuote";
+import { generateFinalAnalysisAndReport } from "./openai/generateFinalAnalysisAndReport";
 
 export async function generateQuoteAnalysis(
 	context: AIContext,
@@ -26,7 +24,6 @@ export async function generateQuoteAnalysis(
 	onProgress: (status: string, message?: Message) => Promise<void>,
 ): Promise<QuoteAnalysis.Result> {
 	const { openai, sirene, bodacc, rge, fastify } = apis;
-	const { category } = context;
 
 	try {
 		// ========================================
@@ -90,9 +87,7 @@ export async function generateQuoteAnalysis(
 				if (companyInfo) {
 					const [health, rgeStatus] = await Promise.all([
 						bodacc.checkHealth(companyInfo.siret),
-						RGE_CATEGORIES.includes(category)
-							? rge.checkStatus(companyInfo.siret)
-							: Promise.resolve(null),
+						rge.checkStatus(companyInfo.siret),
 					]);
 
 					if (rgeStatus) {

@@ -2,7 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
 import { useProject } from "@/context/project/ProjectProvider";
 
-export const StreamingText = ({ content }: { content: string }) => {
+export const StreamingText = ({
+	content,
+	isLast,
+}: {
+	content: string;
+	isLast: boolean;
+}) => {
 	const { isAnalyzing, analyzeJob } = useProject();
 	const [displayed, setDisplayed] = useState("");
 	const [isDone, setIsDone] = useState(false);
@@ -37,6 +43,14 @@ export const StreamingText = ({ content }: { content: string }) => {
 			setIsDone(true);
 		}
 	}, [isAnalyzing, content, isError, isDone]);
+
+	useEffect(() => {
+		if (!isLast) {
+			if (intervalRef.current) clearInterval(intervalRef.current);
+			setDisplayed(content);
+			setIsDone(true);
+		}
+	}, [isLast, content]);
 
 	return (
 		<div className="relative">

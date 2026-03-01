@@ -28,6 +28,7 @@ interface ChatMessageItemProps extends Message {
 		value: any,
 	) => void;
 	fromOptions?: boolean;
+	isLast: boolean;
 	onDeleteMessage?: () => void;
 }
 
@@ -46,6 +47,7 @@ export const ChatMessageItem = ({
 	groupId,
 	metadata,
 	isStreaming,
+	isLast,
 	onSelect,
 	onMultipleSelect,
 	onDeleteMessage,
@@ -136,7 +138,10 @@ export const ChatMessageItem = ({
 								{role === "bot" ? (
 									<div className="text-left max-w-none wrap-break-words">
 										{isStreaming ? (
-											<StreamingText content={(content as string) || ""} />
+											<StreamingText
+												content={(content as string) || ""}
+												isLast={isLast}
+											/>
 										) : (
 											<MarkdownRenderer content={(content as string) || ""} />
 										)}

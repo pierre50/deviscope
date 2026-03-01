@@ -2,13 +2,13 @@ import type { AIContext, ComparisonAnalysis, Message } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import type OpenAI from "openai";
 import { normalizeComparisonResult } from "../formatters/normalizeComparisonResult";
-import { generateFinalComparison } from "./generateFinalComparison";
-import { mockGenerateFinalComparison } from "./mockScript/mockGenerateFinalComparison";
 import {
 	buildComparisonTable,
 	preGenerateComparisonData,
 	prepareQuotesForComparison,
-} from "./prepareComparisonData";
+} from "./helpers/prepareComparisonData";
+import { mockGenerateFinalComparison } from "./mockScript/mockGenerateFinalComparison";
+import { generateFinalComparison } from "./openai/generateFinalComparison";
 
 export async function generateComparison(
 	context: AIContext,
@@ -39,9 +39,7 @@ export async function generateComparison(
 					});
 
 		const nextStepsFromGpt =
-			finalAnalysis.prochainesEtapes ||
-			finalAnalysis.nextSteps ||
-			null;
+			finalAnalysis.prochainesEtapes || finalAnalysis.nextSteps || null;
 
 		const finalData = {
 			syntheseExecutive:

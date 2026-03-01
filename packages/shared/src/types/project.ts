@@ -135,6 +135,7 @@ export type ProjectJob = {
 	progress: number;
 	status: string;
 	result: ProjectJobResult;
+	messages: Message[];
 	processedAt?: Date;
 };
 
@@ -216,7 +217,6 @@ export type ProjectJobResult = {
 	analysis: ProjectAnalysis;
 	autoComparison?: ComparisonContext;
 	userError: string;
-	message?: Message;
 	updatedName?: string;
 };
 

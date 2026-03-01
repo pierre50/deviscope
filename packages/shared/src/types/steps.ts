@@ -174,6 +174,7 @@ export type StepConfigOption = {
 	iconName?: IconName;
 	actionStep?: ActionStep;
 	colorScheme?: "blue" | "purple" | "emerald" | "orange" | "gray";
+	condition?: string;
 };
 
 export interface ConditionalStep {

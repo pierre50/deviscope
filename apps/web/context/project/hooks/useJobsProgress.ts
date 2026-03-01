@@ -37,6 +37,7 @@ export const useJobsProgress = ({
 									progress: result.data.progress ?? job.progress,
 									status: result.data.status ?? job.status,
 									result: result.data.result,
+									messages: result.data.messages || [],
 								}
 							: job;
 					});

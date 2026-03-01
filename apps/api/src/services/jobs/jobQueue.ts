@@ -1,5 +1,6 @@
 import type {
 	ChatState,
+	Message,
 	ProjectAnalysis,
 	ProjectAnalysisType,
 	ProjectCategory,
@@ -22,6 +23,7 @@ export interface JobResult {
 	progress: number;
 	createdAt?: Date;
 	completedAt?: Date;
+	messages?: Message[];
 	error?: any;
 	result?: any;
 }
@@ -72,6 +74,7 @@ export async function getJobStatus(jobId: string): Promise<JobResult> {
 		status: record.status,
 		progress: record.progress,
 		result: job?.returnvalue ?? record.result ?? null,
+		messages: record.messages || [],
 		error: record.error ?? null,
 	};
 }

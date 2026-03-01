@@ -261,7 +261,7 @@ export const useChatLogic = ({
 
 		let nextActiveGroupId = activeGroupId;
 
-		if (value === "ANALYZE_DONE") {
+		if (nextStep === "ANALYZE_DONE") {
 			nextActiveGroupId = crypto.randomUUID();
 			setActiveGroupId(nextActiveGroupId);
 		}

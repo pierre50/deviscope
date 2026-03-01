@@ -1,4 +1,4 @@
-import type { ComparisonPreGeneratedData } from "../prepareComparisonData";
+import type { ComparisonPreGeneratedData } from "../helpers/prepareComparisonData";
 
 const MOCK_COMPARISONS = [
 	// Cas 1 : 3 devis SDB — recommandation claire

@@ -30,8 +30,8 @@ export const ChatMessages = ({
 
 	return (
 		<div className="p-6 space-y-6">
-			{messages.map((message, i) => {
-				const isLast = i === messages.length - 1;
+			{messages.map((message, index) => {
+				const isLast = index === messages.length - 1;
 
 				if (message.type === "options" && !isLast) {
 					return null;
@@ -40,6 +40,7 @@ export const ChatMessages = ({
 				return (
 					<ChatMessageItem
 						key={message.id}
+						isLast={isLast}
 						optionsMode={optionsMode}
 						activeGroupId={activeGroupId}
 						{...message}

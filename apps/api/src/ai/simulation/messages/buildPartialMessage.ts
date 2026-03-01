@@ -1,10 +1,11 @@
 import type { AIContext, Message } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
+import { newMessage } from "@/ai/helpers/message";
 import {
 	isWorkType,
 	WORKTYPES_FR,
 	type WorkType,
-} from "../helpers/getWorkTypes";
+} from "../../helpers/getWorkTypes";
 
 const COMPLEXITY_FR = {
 	simple: "simple",
@@ -154,21 +155,11 @@ export async function buildPartialMessage(
 
 	blocks.push("*Construction de l'estimation détaillée en cours...*");
 
-	const message = blocks.join("\n\n");
+	const content = blocks.join("\n\n");
 
-	const finalMessage = {
-		id: crypto.randomUUID(),
-		groupId: activeGroupId,
-		role: "bot",
-		type: "text",
-		content: message,
-		stepId: "ANALYZE_CONFIRM",
-	} as Message;
-
-	await fastify.supabase.rpc("append_chat_message", {
-		p_project_id: projectId,
-		p_new_msg: finalMessage,
-	});
-
-	return finalMessage;
+	return await newMessage(
+		projectId,
+		{ groupId: activeGroupId, content },
+		fastify,
+	);
 }

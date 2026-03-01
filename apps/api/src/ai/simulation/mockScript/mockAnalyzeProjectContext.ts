@@ -1,4 +1,4 @@
-import type { AnalyzeProjectResult } from "../analyzeProjectContext";
+import type { AnalyzeProjectResult } from "../openai/analyzeProjectContext";
 
 const MOCK_CASES: AnalyzeProjectResult[] = [
 	{

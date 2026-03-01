@@ -24,6 +24,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { IconBox } from "@/components/ui/IconBox";
 import { Typography } from "@/components/ui/Typography";
+import { useProject } from "@/context/project/ProjectProvider";
 import { cn } from "@/lib/utils";
 
 interface ChatOptionsProps {
@@ -58,6 +59,29 @@ const iconMap = {
 	TreePine,
 } as const;
 
+// Filtre les options selon les conditions HAS_*/HAS_NOT_*
+function filterOptions(
+	options: StepConfigOption[],
+	countSimulation: number,
+	countQuote: number,
+): StepConfigOption[] {
+	const conditionMap: Record<string, boolean> = {
+		HAS_SIMULATION: countSimulation > 0,
+		HAS_NOT_SIMULATION: countSimulation === 0,
+		HAS_QUOTE_ANALYSIS: countQuote > 0,
+		HAS_NOT_QUOTE_ANALYSIS: countQuote === 0,
+	};
+
+	// Déduplique par value — garde la première option dont la condition est remplie
+	const seen = new Set<string>();
+	return options.filter((opt) => {
+		if (seen.has(opt.value)) return false;
+		const conditionOk = !opt.condition || conditionMap[opt.condition] === true;
+		if (conditionOk) seen.add(opt.value);
+		return conditionOk;
+	});
+}
+
 export const ChatOptions = ({
 	options,
 	mode = "single",
@@ -65,9 +89,26 @@ export const ChatOptions = ({
 	onSelect,
 	onMultipleSelect,
 }: ChatOptionsProps) => {
+	const { analyses } = useProject();
 	const [selectedValues, setSelectedValues] = useState<string[]>([]);
 	const isMultiple = mode === "multiple";
-	const isSmartMode = options.some((opt) => opt.description || opt.iconName);
+
+	const countQuoteAnalysis = analyses.filter(
+		(analyse) => analyse.type === "quote_analysis",
+	).length;
+	const countSimulationAnalysis = analyses.filter(
+		(analyse) => analyse.type === "simulation",
+	).length;
+
+	const filteredOptions = filterOptions(
+		options,
+		countSimulationAnalysis,
+		countQuoteAnalysis,
+	);
+
+	const isSmartMode = filteredOptions.some(
+		(opt) => opt.description || opt.iconName,
+	);
 
 	const handleToggle = (opt: StepConfigOption) => {
 		if (isMultiple) {
@@ -82,7 +123,7 @@ export const ChatOptions = ({
 	};
 
 	const handleConfirmMultiple = () => {
-		const selectedLabels = options
+		const selectedLabels = filteredOptions
 			.filter((opt) => selectedValues.includes(opt.value))
 			.map((opt) => opt.label)
 			.join(", ");
@@ -93,7 +134,7 @@ export const ChatOptions = ({
 		if (isSmartMode) {
 			return (
 				<div className="grid grid-cols-1 gap-3 w-full max-w-lg animate-in fade-in slide-in-from-bottom-2 duration-500">
-					{options.map((opt) => {
+					{filteredOptions.map((opt) => {
 						const Icon = opt.iconName ? iconMap[opt.iconName] : null;
 						const isSelected = selectedValues.includes(opt.value);
 
@@ -156,13 +197,13 @@ export const ChatOptions = ({
 
 		return (
 			<div className="flex flex-wrap gap-2 animate-in fade-in slide-in-from-bottom-2 duration-500">
-				{options.map((opt) => {
+				{filteredOptions.map((opt) => {
 					const isSelected = selectedValues.includes(opt.value);
 					return (
 						<Button
 							key={opt.value}
 							variant={isSelected ? "default" : "outline"}
-							shape="pill" // 2k26 : on aime le pill pour les tags
+							shape="pill"
 							onClick={() => handleToggle(opt)}
 						>
 							<Typography

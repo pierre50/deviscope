@@ -1,6 +1,6 @@
-import type { StepConfig } from "@deviscope/shared";
+import type { StepConfig, StepId } from "@deviscope/shared";
 
-export const coreSteps: Partial<Record<string, StepConfig>> = {
+export const coreSteps: Partial<Record<StepId, StepConfig>> = {
 	START: {
 		question: "Par où on commence ?",
 		description:
@@ -30,45 +30,43 @@ export const coreSteps: Partial<Record<string, StepConfig>> = {
 	},
 
 	AFTER_ANALYSIS_HUB: {
-		question: "Que souhaitez-vous faire ?",
+		question: "Et maintenant ?",
 		options: [
 			{
-				// TODO si simulation existe déjà change le text en refaireSimulation
-				label: "Obtenir mon estimation IA",
 				value: "SIMULATION",
-				iconName: "Sparkles",
-				colorScheme: "blue",
+				label: "Faire une estimation",
 				description:
-					"Je vais chiffrer moi-même les réparations pour voir si elles correspondent à votre budget ou vos devis.",
+					"Obtenez une estimation IA de vos travaux à partir de photos ou d'une description.",
+				iconName: "Calculator",
 				nextStep: "INFO_COLLECT",
+				condition: "HAS_NOT_SIMULATION",
 			},
 			{
-				label: "Comparer avec un ou plusieurs devis",
+				value: "SIMULATION",
+				label: "Refaire mon estimation",
+				description: "Relancer une estimation remplacera la précédente.",
+				iconName: "Calculator",
+				nextStep: "INFO_COLLECT",
+				condition: "HAS_SIMULATION",
+			},
+			{
 				value: "QUOTE_ANALYZE",
-				colorScheme: "emerald",
-				iconName: "FileSearch",
+				label: "Analyser un devis",
 				description:
-					"Vérifiez la cohérence des tarifs et prestations de vos documents par rapport à mon expertise.",
+					"Je vérifie la conformité légale, les tarifs et les prestations.",
+				iconName: "FileSearch",
 				nextStep: "QUOTE_COLLECT",
-			},
-			/*{
-				label: "Trouver un pro autour de moi",
-				value: "FIND_LOCAL_PRO",
-				iconName: "MapPin",
-				colorScheme: "purple",
-				description: "Voir les entreprises recommandées dans votre secteur.",
-				nextStep: "PRO_SEARCH_RADIUS",
+				condition: "HAS_NOT_QUOTE_ANALYSIS",
 			},
 			{
-				value: "SIGNATURE",
-				label: "Signer un Devis",
+				value: "QUOTE_ANALYZE",
+				label: "Analyser un nouveau devis",
 				description:
-					"Ajouter votre signature, la date et la mention 'Bon pour accord' sur un PDF.",
-				iconName: "PenTool",
-				tag: "signature",
-				colorScheme: "orange",
-				nextStep: "SIGN_START",
-			},*/
+					"J'analyse ce devis et le compare automatiquement avec vos devis existants.",
+				iconName: "FileSearch",
+				nextStep: "QUOTE_COLLECT",
+				condition: "HAS_QUOTE_ANALYSIS",
+			},
 			{
 				label: "Terminer et archiver le projet",
 				value: "FINISH_AND_ARCHIVE",

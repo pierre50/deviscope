@@ -4,7 +4,7 @@ import type {
 	ProjectAnalysisType,
 	ProjectJob,
 } from "@deviscope/shared";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
 import { useProject } from "@/context/project/ProjectProvider";
 import { useUser } from "@/context/UserContext";
@@ -34,6 +34,8 @@ export const useExpertise = () => {
 		handleNext,
 		stepData,
 	} = useConversationalForm();
+
+	const lastSeenIndexRef = useRef(0);
 
 	const currentAction = useMemo<ProjectAnalysisType>(() => {
 		const firstAnswsers =
@@ -74,11 +76,7 @@ export const useExpertise = () => {
 
 		setProfile((prev) => {
 			if (!prev) return prev;
-
-			return {
-				...prev,
-				analysesRemaining,
-			};
+			return { ...prev, analysesRemaining };
 		});
 
 		await refreshJobs();
@@ -87,21 +85,6 @@ export const useExpertise = () => {
 	};
 
 	const handleCompleteAnalysis = (result: any) => {
-		const successMessage: Message = {
-			id: crypto.randomUUID(),
-			role: "bot",
-			content:
-				result.userError ||
-				getAnalyseMessage(result.analysis.type, result.analysis.data),
-			type: "text",
-			metadata: {
-				analysisId: result.analysis?.id,
-				type: result.analysis?.type,
-			},
-			stepId: currentStep,
-			groupId: activeGroupId,
-		};
-		const newMessages = [...messages, successMessage];
 		if (result.userError) {
 			const firstAnswsers =
 				answers?.[activeGroupId]?.["START"] ||
@@ -110,13 +93,10 @@ export const useExpertise = () => {
 				firstAnswsers?.[0] === "QUOTE_ANALYZE"
 					? "QUOTE_COLLECT"
 					: "INFO_COLLECT";
-			handleNext(getLastInputStepId, {
-				messages: newMessages,
-			});
+			handleNext(getLastInputStepId);
 		} else {
 			handleNext(stepData.nextStep, {
 				value: result.analysis.id,
-				messages: newMessages,
 				name: result.updatedName,
 			});
 		}
@@ -136,6 +116,41 @@ export const useExpertise = () => {
 		}
 	};
 
+	// Reset lastSeenIndex quand le job démarre/termine
+	useEffect(() => {
+		if (!isAnalyzing) {
+			lastSeenIndexRef.current = 0;
+		}
+	}, [isAnalyzing]);
+
+	// Affiche les messages intermédiaires depuis job.messages[]
+	// biome-ignore lint/correctness/useExhaustiveDependencies: onmounted init step
+	useEffect(() => {
+		if (!isAnalyzing || !analyzeJob?.messages?.length) return;
+
+		const newEntries = analyzeJob.messages.slice(lastSeenIndexRef.current);
+		if (!newEntries.length) return;
+
+		setMessages((prev) => {
+			const toAdd = newEntries.filter(
+				(msg: Message) => msg && !prev.some((m) => m.id === msg.id),
+			);
+
+			if (!toAdd.length) return prev;
+
+			return [
+				...prev,
+				...toAdd.map((msg) => ({
+					...msg,
+					id: msg.id ?? crypto.randomUUID(),
+					isStreaming: true,
+				})),
+			];
+		});
+
+		lastSeenIndexRef.current = analyzeJob.messages.length;
+	}, [analyzeJob?.messages, isAnalyzing]);
+
 	// biome-ignore lint/correctness/useExhaustiveDependencies: onmounted init step
 	useEffect(() => {
 		if (completedResult && !isAnalyzing) {
@@ -143,27 +158,6 @@ export const useExpertise = () => {
 			setCompletedResult(null);
 		}
 	}, [completedResult, isAnalyzing]);
-
-	// biome-ignore lint/correctness/useExhaustiveDependencies: onmounted init step
-	useEffect(() => {
-		const partialMsg = analyzeJob?.result?.message;
-
-		if (
-			isAnalyzing &&
-			partialMsg &&
-			analyzeJob.progress < 100 &&
-			!messages.some((m) => m.id === partialMsg.id)
-		) {
-			setMessages((prev) => [
-				...prev,
-				{
-					...partialMsg,
-					id: partialMsg.id ?? crypto.randomUUID(),
-					isStreaming: true,
-				} as Message,
-			]);
-		}
-	}, [analyzeJob, isAnalyzing]);
 
 	return {
 		handleStartExpertise,

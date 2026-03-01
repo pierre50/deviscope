@@ -2,14 +2,15 @@ import type { AIContext, Message, SimulationAnalysis } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import type OpenAI from "openai";
 import { normalizeSimulationResult } from "../formatters/normalizeSimulationResult";
+import { buildPartialMessage } from "./messages/buildPartialMessage";
+import { buildSimulationFinalMessage } from "./messages/buildSimulationFinalMessage";
+import { mockAnalyzeProjectContext } from "./mockScript/mockAnalyzeProjectContext";
+import { mockRunSimulationGeneration } from "./mockScript/mockRunSimulationGeneration";
 import {
 	type AnalyzeProjectResult,
 	analyzeProjectContext,
-} from "./analyzeProjectContext";
-import { buildPartialMessage } from "./buildPartialMessage";
-import { buildSimulationPrompt } from "./buildSimulationPrompt";
-import { mockAnalyzeProjectContext } from "./mockScript/mockAnalyzeProjectContext";
-import { mockRunSimulationGeneration } from "./mockScript/mockRunSimulationGeneration";
+} from "./openai/analyzeProjectContext";
+import { buildSimulationPrompt } from "./openai/buildSimulationPrompt";
 
 export async function generateSimulation(
 	context: AIContext,

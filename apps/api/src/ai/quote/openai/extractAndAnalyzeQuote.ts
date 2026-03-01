@@ -1,7 +1,7 @@
 import type { AIContext, AIMessage, ProjectCategory } from "@deviscope/shared";
 import type OpenAI from "openai";
-import { AVAILABLE_WORKTYPES } from "../helpers/getWorkTypes";
-import { BUILDING_CONTROLS } from "./categoryControls";
+import { BUILDING_CONTROLS } from "../../helpers/categoryControls";
+import { AVAILABLE_WORKTYPES } from "../../helpers/getWorkTypes";
 
 export async function extractAndAnalyzeQuote(ctx: AIContext, openai: OpenAI) {
 	if (!ctx.files?.length) {

@@ -3,8 +3,8 @@ import type OpenAI from "openai";
 import {
 	getRepairTypeInstructions,
 	getWorkTypeInstructions,
-} from "../helpers/getWorkTypes";
-import { resolveRegion } from "../helpers/regionHelper";
+} from "../../helpers/getWorkTypes";
+import { resolveRegion } from "../../helpers/regionHelper";
 import type {
 	AnalyzeProjectResult,
 	ProjectClassification,

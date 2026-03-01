@@ -4,7 +4,7 @@ import type {
 	ComparisonPreGeneratedData,
 	ComparisonTableRow,
 	PreparedQuoteData,
-} from "./prepareComparisonData";
+} from "../helpers/prepareComparisonData";
 
 function buildComparisonPrompt(
 	category: ProjectCategory,

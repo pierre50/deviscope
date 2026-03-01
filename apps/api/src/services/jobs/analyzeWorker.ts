@@ -15,6 +15,7 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 			payload?: {
 				result?: any;
 				error?: any;
+				message?: Message;
 			},
 		) => {
 			if (job.progress() >= 100) {
@@ -25,6 +26,7 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 			const safeProgress = Math.max(0, Math.min(progress, 100));
 
 			const updateData: any = { progress: safeProgress, status };
+
 			if (payload?.result) {
 				updateData.result = payload.result;
 				updateData.error = null;
@@ -36,6 +38,13 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 			}
 
 			try {
+				if (payload?.message) {
+					await fastify.supabase.rpc("append_job_message", {
+						p_job_id: job.id,
+						p_message: payload.message,
+					});
+				}
+
 				const { error: dbError } = await fastify.supabase
 					.from("project_jobs")
 					.update(updateData)
@@ -66,7 +75,7 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 				type,
 				category,
 				onProgress: (status: string, message?: Message) =>
-					updateProgress(50, status, { result: { message } }),
+					updateProgress(50, status, { message }),
 			});
 
 			await updateProgress(100, "COMPLETED", { result });

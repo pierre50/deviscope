@@ -18,6 +18,9 @@ import type {
 } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import { fromBuffer } from "pdf2pic";
+import { buildComparisonFinalMessage } from "@/ai/comparison/messages/buildComparisonFinalMessage";
+import { buildQuoteFinalMessage } from "@/ai/quote/messages/buildQuoteFinalMessage";
+import { buildSimulationFinalMessage } from "@/ai/simulation/messages/buildSimulationFinalMessage";
 import { optimizeImage } from "@/utils/image";
 import { mapToCamel } from "@/utils/mapping";
 import { enqueueAnalysis } from "./jobs/jobQueue";
@@ -691,8 +694,31 @@ export class ProjectService {
 				data: aiResult.data,
 				metadata: aiResult.metadata,
 			})
-			.select()
+			.select("*")
 			.single();
+
+		switch (type) {
+			case "simulation": {
+				const finalMessage = await buildSimulationFinalMessage(
+					analysis,
+					baseContext,
+					this.fastify,
+				);
+				await onProgress("SIMULATION_GEN", finalMessage);
+				break;
+			}
+			case "quote_analysis": {
+				const finalMessage = await buildQuoteFinalMessage(
+					analysis,
+					baseContext,
+					this.fastify,
+				);
+				await onProgress("SIMULATION_GEN", finalMessage);
+				break;
+			}
+			default:
+				throw new Error("Erreur lors de l'analyse le type et manquant");
+		}
 
 		if (analysisError) {
 			this.fastify.log.error(
@@ -731,8 +757,16 @@ export class ProjectService {
 							data: autoComparison.data,
 							metadata: autoComparison.metadata,
 						})
-						.select()
+						.select("*")
 						.single();
+
+				const comparisonMessage = await buildComparisonFinalMessage(
+					newAnalysisComparison,
+					baseContext,
+					this.fastify,
+				);
+
+				await onProgress("SIMULATION_GEN", comparisonMessage);
 
 				analysisComparison = newAnalysisComparison;
 

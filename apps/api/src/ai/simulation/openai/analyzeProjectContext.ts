@@ -4,7 +4,7 @@ import type {
 	ProjectCategory,
 } from "@deviscope/shared";
 import type OpenAI from "openai";
-import { AVAILABLE_WORKTYPES } from "../helpers/getWorkTypes";
+import { AVAILABLE_WORKTYPES } from "../../helpers/getWorkTypes";
 
 export interface ProjectClassification {
 	intent: "REPARATION" | "PROJET";

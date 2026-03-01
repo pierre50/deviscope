@@ -1,23 +1,22 @@
-import type { StepConfig } from "@deviscope/shared";
+import type { StepConfig, StepId } from "@deviscope/shared";
 
-export const commonSteps: Partial<Record<string, StepConfig>> = {
+export const commonSteps: Partial<Record<StepId, StepConfig>> = {
 	INFO_COLLECT: {
-		question:
-			"Décrivez votre projet le plus précisément possible. N'hésitez pas à ajouter des photos, des plans ou des devis existants pour obtenir une analyse ultra-précise.",
+		question: "Décrivez votre projet le plus précisément possible.",
 		description:
-			"Plus j'ai de détails (dimensions, matériaux, état actuel), plus mon estimation sera juste.",
+			"Photos, plans, dimensions, matériaux, état actuel — plus j'ai de détails, plus mon estimation sera juste.",
 		inputMode: "mixed",
 		allowedFileTypes: "all",
-		actionLabel: "J'ai terminer",
+		actionLabel: "J'ai terminé",
 		nextStep: "LOCATION_CHECK",
 	},
 
 	QUOTE_COLLECT: {
-		question: "Ajoutez les fichiers liés à ce devis",
+		question: "Ajoutez le ou les fichiers liés à ce devis.",
 		description:
-			"Téléversez un ou plusieurs fichiers concernant ce devis : PDF du devis, photos du devis papier, photos des travaux ou documents annexes.",
+			"PDF, photo du devis papier, documents annexes — tous les formats sont acceptés.",
 		inputMode: "file-only",
-		actionLabel: "J'ai terminer",
+		actionLabel: "J'ai terminé",
 		nextStep: "LOCATION_CHECK",
 	},
 
