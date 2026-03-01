@@ -7,14 +7,12 @@ RUN apt-get update && apt-get install -y \
 
 WORKDIR /app
 
-# Copie les package.json pour profiter du cache Docker
+# Monorepo — copie tout depuis la racine
 COPY package*.json ./
-COPY apps/api/package*.json ./apps/api/
 COPY packages/ ./packages/
+COPY apps/api/ ./apps/api/
 
 RUN npm install
-
-COPY apps/api/ ./apps/api/
 
 RUN cd apps/api && npm run build
 
