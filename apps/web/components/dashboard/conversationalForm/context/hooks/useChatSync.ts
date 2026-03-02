@@ -28,7 +28,9 @@ export const useChatSync = () => {
 				path,
 				loopIndexes,
 				activeGroupId,
-				messages: messages.filter((message) => message.type !== "options"),
+				messages: messages
+					.map((message) => ({ ...message, isStreaming: false }))
+					.filter((message) => message.type !== "options"),
 			};
 
 			const payload = {

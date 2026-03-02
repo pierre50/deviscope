@@ -138,10 +138,7 @@ export const ChatMessageItem = ({
 								{role === "bot" ? (
 									<div className="text-left max-w-none wrap-break-words">
 										{isStreaming ? (
-											<StreamingText
-												content={(content as string) || ""}
-												isLast={isLast}
-											/>
+											<StreamingText content={(content as string) || ""} />
 										) : (
 											<MarkdownRenderer content={(content as string) || ""} />
 										)}

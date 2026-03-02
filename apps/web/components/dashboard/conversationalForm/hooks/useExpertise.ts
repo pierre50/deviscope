@@ -130,14 +130,12 @@ export const useExpertise = () => {
 		}
 	};
 
-	// Reset lastSeenIndex quand le job démarre/termine
 	useEffect(() => {
 		if (!isAnalyzing) {
 			lastSeenIndexRef.current = 0;
 		}
 	}, [isAnalyzing]);
 
-	// Affiche les messages intermédiaires depuis job.messages[]
 	// biome-ignore lint/correctness/useExhaustiveDependencies: onmounted init step
 	useEffect(() => {
 		if (!isAnalyzing || !analyzeJob?.messages?.length) return;

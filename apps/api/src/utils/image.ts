@@ -6,8 +6,8 @@ export async function optimizeImage(
 	const image = sharp(buffer);
 
 	const resizedBuffer = await image
-		.resize({ width: 1600, withoutEnlargement: true })
-		.jpeg({ quality: 80 })
+		.resize({ width: 1200, withoutEnlargement: true })
+		.jpeg({ quality: 75 })
 		.toBuffer();
 
 	return {

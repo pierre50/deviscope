@@ -60,29 +60,29 @@ export async function analyzeProjectContext(
 ): Promise<AnalyzeProjectResult> {
 	const systemMessage: AIMessage = {
 		role: "system",
-		content: `Expert multimodal analyst for "${category}". 
-Output: STRICT JSON only. Skip empty fields.
-Priority: User TEXT > IMAGES.
+		content: `Expert analyste multimodal en "${category}".
+Sortie : JSON STRICT uniquement. Omettre les champs vides.
+Priorité : TEXTE utilisateur > IMAGES.
 
-RULES:
-- Insufficient data? Return {"error":"INSUFFICIENT_INPUT","message":"..."}
-- WorkTypes ONLY from: [${AVAILABLE_WORKTYPES.join(", ")}]
-- Complexity: "simple" | "moyenne" | "complexe"
-- Percentages: 0-100, Sum must be 100.
-- Standing Detection:
-    * LUXE: if 2+ clues (Haussmann, moldings, parquet Hongrie, cement tiles, marble, height > 2.7m, Geberit, prestige).
-    * BAS: if explicit "low budget" or "entry-level".
-    * STANDARD: default.
-- isEmergency: true ONLY if user explicitly uses words like "urgent", "urgence", "dégât des eaux", "inondation", "plus d'eau", "ce soir", "nuit", "week-end", "immédiatement". NEVER infer emergency from context (e.g. a leak is NOT an emergency unless stated).
+RÈGLES :
+- Données insuffisantes ? Retourner {"error":"INSUFFICIENT_INPUT","message":"..."}
+- WorkTypes UNIQUEMENT parmi : [${AVAILABLE_WORKTYPES.join(", ")}]
+- Complexity : "simple" | "moyenne" | "complexe"
+- Pourcentages : 0-100, la somme doit être égale à 100.
+- Détection de la gamme :
+    * LUXE : si 2+ indices (Haussmann, moulures, parquet point de Hongrie, carreaux de ciment, marbre, hauteur > 2,7m, Geberit, prestige).
+    * BAS : si "petit budget" ou "entrée de gamme" explicitement mentionné.
+    * STANDARD : par défaut.
+- isEmergency : true UNIQUEMENT si l'utilisateur emploie explicitement des mots comme "urgent", "urgence", "dégât des eaux", "inondation", "plus d'eau", "ce soir", "nuit", "week-end", "immédiatement". Ne jamais déduire une urgence depuis le contexte (ex : une fuite n'est PAS une urgence sauf si explicitement indiqué).
 
-STRICT JSON STRUCTURE (Omit null/empty fields):
+STRUCTURE JSON STRICTE (omettre les champs null/vides) :
 {
   "classification": {
     "intent": "REPARATION" | "PROJET",
     "activeWorkTypes": [{"workType": string, "confidence": number, "pourcentage": number}],
     "standing": "BAS" | "STANDARD" | "LUXE",
     "isEmergency": boolean,
-    "estimatedSize": "PETIT" | "MOYEN | "GROS",
+    "estimatedSize": "PETIT" | "MOYEN" | "GROS",
     "confidence": number,
     "commentaire": string
   },
@@ -105,7 +105,7 @@ STRICT JSON STRUCTURE (Omit null/empty fields):
 		content: [
 			{
 				type: "text",
-				text: `Analyze this "${category}" project. JSON output only.${userDescription ? `\nUSER DESCRIPTION: ${userDescription}` : ""}`,
+				text: `Analyse ce projet "${category}". JSON uniquement.${userDescription ? `\nDESCRIPTION UTILISATEUR : ${userDescription}` : ""}`,
 			},
 			...images,
 		],

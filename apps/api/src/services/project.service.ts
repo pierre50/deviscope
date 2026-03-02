@@ -880,13 +880,14 @@ export class ProjectService {
 						const results: ExtractedContent[] = [];
 
 						const options = {
-							density: 300,
 							saveFilename: `page_${Date.now()}`,
 							savePath: "./tmp",
-							format: "png",
-							width: 1654,
 							height: 2339,
+							density: 120,
+							width: 1000,
 							preserveAspectRatio: true,
+							format: "jpeg",
+							quality: 75,
 						};
 
 						try {
@@ -903,7 +904,7 @@ export class ProjectService {
 								results.push({
 									type: "image_url" as const,
 									value: page.base64 || "",
-									mimeType: "image/png",
+									mimeType: "image/jpeg",
 								});
 							});
 						} catch (err) {
