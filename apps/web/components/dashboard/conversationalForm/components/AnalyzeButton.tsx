@@ -39,9 +39,6 @@ export const AnalyzeButton = ({ preventStartAnalyze }: AnalyzeButtonProps) => {
 
 	const {
 		currentStep,
-		answers,
-		path,
-		loopIndexes,
 		activeGroupId,
 		messages,
 		category,
@@ -63,9 +60,6 @@ export const AnalyzeButton = ({ preventStartAnalyze }: AnalyzeButtonProps) => {
 		if (!profile) {
 			const chatState = {
 				currentStep,
-				answers,
-				path,
-				loopIndexes,
 				activeGroupId,
 				messages: messages.filter((message) => message.type !== "options"),
 			};

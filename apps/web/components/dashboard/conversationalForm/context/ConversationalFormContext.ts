@@ -3,7 +3,6 @@ import type {
 	AskStepFn,
 	HandleNextFn,
 	Message,
-	ProjectAnswers,
 	ProjectCategory,
 	StepConfig,
 	StepId,
@@ -23,20 +22,14 @@ export type ConversationalFormContextType = {
 	// State
 	messages: Message[];
 	currentStep: StepId;
-	answers: ProjectAnswers;
 	activeGroupId: string;
-	path: StepId[];
-	loopIndexes: Record<string, number>;
 	name: string;
 	category: ProjectCategory;
 
 	// Setters
 	setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
 	setCurrentStep: React.Dispatch<React.SetStateAction<StepId>>;
-	setAnswers: React.Dispatch<React.SetStateAction<ProjectAnswers>>;
 	setActiveGroupId: React.Dispatch<React.SetStateAction<string>>;
-	setPath: React.Dispatch<React.SetStateAction<StepId[]>>;
-	setLoopIndexes: React.Dispatch<React.SetStateAction<Record<string, number>>>;
 	setName: React.Dispatch<React.SetStateAction<string>>;
 	setCategory: React.Dispatch<React.SetStateAction<ProjectCategory>>;
 
@@ -49,10 +42,7 @@ export type ConversationalFormContextType = {
 		category: ProjectCategory;
 		stepId: StepId;
 		activeGroupId: string;
-		answers: ProjectAnswers;
 		messages: Message[];
-		path: StepId[];
-		loopIndexes: Record<string, number>;
 	};
 
 	// Func
@@ -70,22 +60,16 @@ export const ConversationalFormContext = createContext<
 export const fallbackContext: ConversationalFormContextType = {
 	messages: [],
 	currentStep: "START",
-	answers: {},
 	inputMode: "none",
 	isFileAllowed: false,
 	isTextAllowed: false,
 	activeGroupId: "",
-	path: [],
-	loopIndexes: {},
 	name: "",
 	category: "building",
 	onReset: () => {},
 	setMessages: () => {},
 	setCurrentStep: () => {},
-	setAnswers: () => {},
 	setActiveGroupId: () => {},
-	setPath: () => {},
-	setLoopIndexes: () => {},
 	setName: () => {},
 	setCategory: () => {},
 	enqueue: () => {},
@@ -94,10 +78,7 @@ export const fallbackContext: ConversationalFormContextType = {
 		category: "building",
 		stepId: "START",
 		activeGroupId: "",
-		answers: {},
 		messages: [],
-		path: [],
-		loopIndexes: {},
 	}),
 	stepData: {
 		inputMode: "none",

@@ -11,11 +11,8 @@ export const useChatSync = () => {
 		async ({
 			zipCode,
 			stepId,
-			answers,
 			messages,
-			path,
 			activeGroupId,
-			loopIndexes,
 			name,
 			category,
 		}) => {
@@ -24,9 +21,6 @@ export const useChatSync = () => {
 			}
 			const chatState = {
 				currentStep: stepId,
-				answers,
-				path,
-				loopIndexes,
 				activeGroupId,
 				messages: messages
 					.map((message) => ({ ...message, isStreaming: false }))

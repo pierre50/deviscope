@@ -12,15 +12,11 @@ export type ProjectAnalysisType =
 	| "quote_analysis"
 	| "comparison";
 
-export type LoopIndexes = Record<string, number>;
-
 export type AskStepFn = (
 	stepId: StepId,
 	currentMessages: Message[],
 	context: {
-		answers: ProjectAnswers;
 		groupId: string;
-		loopIndexes?: LoopIndexes;
 	},
 ) => Message[];
 
@@ -32,7 +28,6 @@ export type HandleNextFn = (
 		hideInChat?: boolean;
 		fromOptions?: boolean;
 		messages?: Message[];
-		answers?: ProjectAnswers;
 		name?: string;
 	},
 ) => void;
@@ -46,13 +41,10 @@ export type AddMessagePayload = {
 export interface SyncChatStateParams {
 	zipCode?: string;
 	stepId: StepId;
-	answers: ProjectAnswers;
 	messages: Message[];
 	activeGroupId: string;
-	path: StepId[];
 	name?: string;
 	category: ProjectCategory;
-	loopIndexes: LoopIndexes;
 }
 
 export type PreventStartAnalyzeFn = (
@@ -68,13 +60,6 @@ export type AddMessageFn = (
 	type?: Message["type"],
 ) => Message[];
 
-export interface ProjectGroupAnswers {
-	[stepId: string]: string[];
-}
-
-export interface ProjectAnswers {
-	[groupId: string]: ProjectGroupAnswers;
-}
 export interface FileData {
 	id: string;
 	name: string;
@@ -115,12 +100,9 @@ export interface ProjectFile {
 }
 
 export interface ChatState {
-	path: StepId[];
 	currentStep: StepId;
 	messages: Message[];
 	activeGroupId: string;
-	answers: ProjectAnswers;
-	loopIndexes: LoopIndexes;
 }
 
 export type AnalyseProjectBody = {
@@ -246,12 +228,3 @@ export type AIMessage =
 export type AIContent =
 	| string
 	| Array<{ type: "text"; text: string } | AIImageContent>;
-
-export interface SireneCompany {
-	siret: string;
-	name: string;
-	activityCode: string;
-	fullAddress: string;
-	isClosed: boolean;
-	creationDate: string;
-}

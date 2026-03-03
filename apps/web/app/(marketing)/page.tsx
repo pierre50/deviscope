@@ -48,10 +48,10 @@ export default function MarketingPage() {
 		projectToCreate: Partial<Project>,
 		files: ProjectFile[],
 	) => {
-		const zipCode =
-			projectToCreate?.chatState?.answers?.[
-				projectToCreate?.chatState?.activeGroupId
-			]?.LOCATION_UPDATE?.[0];
+		const zipCode = projectToCreate.chatState?.messages.find(
+			(message) =>
+				message.stepId === "LOCATION_UPDATE" && message.role === "user",
+		)?.content;
 		setZipCode(zipCode);
 		setIsAuthModalOpen(true);
 		if (!project) {

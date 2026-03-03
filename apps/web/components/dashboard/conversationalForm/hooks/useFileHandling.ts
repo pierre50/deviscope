@@ -12,13 +12,9 @@ export const useFileHandling = () => {
 	const {
 		category,
 		currentStep,
-		loopIndexes,
 		messages,
 		setMessages,
-		answers,
-		setAnswers,
 		activeGroupId,
-		path,
 		stepData,
 		syncChatState,
 		addMessage,
@@ -28,21 +24,6 @@ export const useFileHandling = () => {
 		file: ProjectFile,
 		tempMessageId: string,
 	) => {
-		const updatedAnswers = { ...answers };
-
-		if (!updatedAnswers[activeGroupId]) {
-			updatedAnswers[activeGroupId] = {};
-		}
-
-		const existing = updatedAnswers[activeGroupId][currentStep] || [];
-
-		updatedAnswers[activeGroupId][currentStep] = [
-			...(Array.isArray(existing) ? existing : [existing]),
-			file.url,
-		];
-
-		setAnswers(updatedAnswers);
-
 		const userFileMsg: Message = {
 			id: crypto.randomUUID(),
 			role: "user",
@@ -69,10 +50,7 @@ export const useFileHandling = () => {
 			await syncChatState({
 				category,
 				stepId: currentStep,
-				answers: updatedAnswers,
 				messages: finalMessages,
-				path,
-				loopIndexes,
 				activeGroupId,
 			});
 		}
@@ -149,21 +127,6 @@ export const useFileHandling = () => {
 				createdAt: new Date().toISOString(),
 				file: file,
 			};
-			const updatedAnswers = { ...answers };
-
-			if (!updatedAnswers[activeGroupId]) {
-				updatedAnswers[activeGroupId] = {};
-			}
-
-			const existing = updatedAnswers[activeGroupId][currentStep] || [];
-
-			updatedAnswers[activeGroupId][currentStep] = [
-				...(Array.isArray(existing) ? existing : [existing]),
-				tempMessageId,
-			];
-
-			setAnswers(updatedAnswers);
-
 			setFiles((prev) => [...prev, previewProjectFile]);
 		}
 	};

@@ -25,11 +25,8 @@ export const useExpertise = () => {
 	const {
 		category,
 		currentStep,
-		loopIndexes,
 		messages,
-		answers,
 		activeGroupId,
-		path,
 		handleNext,
 		stepData,
 		enqueue,
@@ -38,13 +35,16 @@ export const useExpertise = () => {
 	const lastSeenIndexRef = useRef(0);
 
 	const currentAction = useMemo<ProjectAnalysisType>(() => {
-		const firstAnswsers =
-			answers?.[activeGroupId]?.["START"] ||
-			answers?.[activeGroupId]?.["AFTER_ANALYSIS_HUB"];
-		return firstAnswsers?.[0] === "QUOTE_ANALYZE"
+		const typed = messages.find(
+			(message) =>
+				message.groupId === activeGroupId &&
+				message.role === "bot" &&
+				["QUOTE_COLLECT", "INFO_COLLECT"].includes(message.stepId),
+		);
+		return typed?.stepId === "QUOTE_COLLECT"
 			? "quote_analysis"
 			: "simulation";
-	}, [answers, activeGroupId]);
+	}, [activeGroupId, messages]);
 
 	const createAnalysisJob = async (): Promise<string> => {
 		if (!project?.id) throw new Error("Project ID manquant");
@@ -53,12 +53,9 @@ export const useExpertise = () => {
 			category,
 			type: currentAction,
 			chatState: {
-				answers,
 				messages,
 				activeGroupId,
-				path,
 				currentStep,
-				loopIndexes,
 			},
 		};
 

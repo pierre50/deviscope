@@ -3,7 +3,6 @@ import { useConversationalForm } from "../context/ConversationalFormProvider";
 
 export const useInitChat = () => {
 	const {
-		answers,
 		currentStep,
 		messages,
 		setMessages,
@@ -16,7 +15,7 @@ export const useInitChat = () => {
 	useEffect(() => {
 		const initChat = () => {
 			if (messages.length === 0) {
-				askStep(currentStep, [], { answers, groupId: activeGroupId });
+				askStep(currentStep, [], { groupId: activeGroupId });
 				return;
 			}
 

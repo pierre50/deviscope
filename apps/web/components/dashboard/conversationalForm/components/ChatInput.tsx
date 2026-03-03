@@ -1,6 +1,6 @@
 "use client";
 
-import type { FileType, ProjectAnswers } from "@deviscope/shared";
+import type { FileType } from "@deviscope/shared";
 import { Paperclip, Send } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -27,8 +27,6 @@ export const ChatInput = () => {
 	const {
 		currentStep,
 		stepData,
-		answers,
-		setAnswers,
 		activeGroupId,
 		addMessage,
 		handleNext,
@@ -62,29 +60,11 @@ export const ChatInput = () => {
 	}, [currentStep, inputMode, stepData.allowedFileTypes]);
 
 	const sendMessage = async (text: string) => {
-		const addAnswer = (text: string): ProjectAnswers => {
-			const currentGroupAnswers = answers[activeGroupId] || {};
-			const existing = currentGroupAnswers[currentStep] || [];
-			const currentArray = Array.isArray(existing) ? existing : [existing];
-
-			const updatedAnswers = {
-				...answers,
-				[activeGroupId]: {
-					...currentGroupAnswers,
-					[currentStep]: [...currentArray, text],
-				},
-			};
-
-			setAnswers(updatedAnswers);
-			return updatedAnswers;
-		};
 		const newMessages = addMessage("user", { content: text });
-		const newAnswers = addAnswer(text);
 		if (!stepData.actionLabel && stepData.nextStep) {
 			handleNext(stepData.nextStep, {
 				value: text,
 				messages: newMessages,
-				answers: newAnswers,
 			});
 		}
 	};

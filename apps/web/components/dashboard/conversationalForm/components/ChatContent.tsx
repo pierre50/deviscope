@@ -25,15 +25,11 @@ export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 	const { setProjects } = useProjects();
 	const {
 		category,
-		path,
 		currentStep,
-		loopIndexes,
 		stepData,
 		messages,
 		activeGroupId,
-		answers,
 		setMessages,
-		setAnswers,
 		handleNext,
 		syncChatState,
 	} = useConversationalForm();
@@ -85,39 +81,13 @@ export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 
 		const nextMessages = messages.filter((m) => m.id !== message.id);
 
-		const nextStepValues: string[] = nextMessages
-			.filter(
-				(m: Message) =>
-					m.groupId === targetGroupId &&
-					m.stepId === message.stepId &&
-					m.role === "user",
-			)
-			.map((m: Message) => (m.type === "file" ? m.fileData?.url : m.content))
-			.filter((value): value is string => value != null);
-
-		const nextAnswers = {
-			...answers,
-			[targetGroupId]: {
-				...(answers[targetGroupId] || {}),
-				[message.stepId]: nextStepValues,
-			},
-		};
-
-		if (nextStepValues.length === 0) {
-			delete nextAnswers[targetGroupId]?.[message.stepId];
-		}
-
 		setMessages(nextMessages);
-		setAnswers(nextAnswers);
 
 		syncChatState({
 			category,
 			stepId: currentStep,
 			activeGroupId,
-			answers: nextAnswers,
 			messages: nextMessages,
-			path,
-			loopIndexes,
 		});
 	};
 

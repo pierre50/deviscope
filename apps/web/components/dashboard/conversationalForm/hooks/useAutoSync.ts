@@ -7,16 +7,8 @@ export const useAutoSync = () => {
 	const { profile } = useUser();
 
 	const { isAnalyzing, project } = useProject();
-	const {
-		category,
-		currentStep,
-		loopIndexes,
-		messages,
-		answers,
-		activeGroupId,
-		path,
-		syncChatState,
-	} = useConversationalForm();
+	const { category, currentStep, messages, activeGroupId, syncChatState } =
+		useConversationalForm();
 
 	const isFirstRender = useRef(true);
 
@@ -40,21 +32,10 @@ export const useAutoSync = () => {
 				category,
 				stepId: currentStep,
 				activeGroupId,
-				answers,
 				messages,
-				path,
-				loopIndexes,
 			});
 		}, 2000);
 
 		return () => clearTimeout(timer);
-	}, [
-		messages,
-		answers,
-		currentStep,
-		isAnalyzing,
-		syncChatState,
-		loopIndexes,
-		path,
-	]);
+	}, [messages, currentStep, isAnalyzing, syncChatState]);
 };

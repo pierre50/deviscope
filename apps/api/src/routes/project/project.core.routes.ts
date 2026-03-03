@@ -94,15 +94,6 @@ export async function projectCoreRoutes(fastify: FastifyInstance) {
 			if (Object.keys(idMap).length > 0) {
 				const chatState = projectData.chatState;
 
-				for (const groupId in chatState.answers) {
-					for (const stepId in chatState.answers[groupId]) {
-						chatState.answers[groupId][stepId] =
-							chatState.answers[groupId]?.[stepId]?.map(
-								(val: string) => idMap[val] ?? val,
-							) ?? [];
-					}
-				}
-
 				chatState.messages = (chatState.messages || []).map((msg: any) => {
 					if (msg.fileData?.id && idMap[msg.fileData.id]) {
 						return {

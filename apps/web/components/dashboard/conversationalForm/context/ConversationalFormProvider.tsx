@@ -3,13 +3,12 @@
 import type {
 	Message,
 	Project,
-	ProjectAnswers,
 	ProjectCategory,
 	StepId,
 } from "@deviscope/shared";
 import type React from "react";
 import { useCallback, useContext, useState } from "react";
-import { PROJECT_TREE } from "@/config/steps";
+import { PROJECT_TREE } from "@/config";
 import { useProject } from "@/context/project/ProjectProvider";
 import {
 	ConversationalFormContext,
@@ -36,15 +35,8 @@ export function ConversationalFormProvider({
 	const [currentStep, setCurrentStep] = useState<StepId>(
 		initialData?.chatState.currentStep || "START",
 	);
-	const [answers, setAnswers] = useState<ProjectAnswers>(
-		initialData?.chatState.answers || {},
-	);
 	const [activeGroupId, setActiveGroupId] = useState<string>(
 		initialData?.chatState.activeGroupId || crypto.randomUUID(),
-	);
-	const [path, setPath] = useState<StepId[]>(initialData?.chatState.path || []);
-	const [loopIndexes, setLoopIndexes] = useState<Record<string, number>>(
-		initialData?.chatState.loopIndexes || {},
 	);
 	const [name, setName] = useState<string>(initialData?.name || "");
 	const [category, setCategory] = useState<ProjectCategory>(
@@ -72,18 +64,12 @@ export function ConversationalFormProvider({
 		setCategory,
 		currentStep,
 		setCurrentStep,
-		loopIndexes,
-		setLoopIndexes,
 		messages,
 		setMessages,
-		answers,
-		setAnswers,
 		activeGroupId,
 		setActiveGroupId,
 		name,
 		setName,
-		path,
-		setPath,
 		stepData,
 	});
 
@@ -92,20 +78,9 @@ export function ConversationalFormProvider({
 			category,
 			stepId: currentStep,
 			activeGroupId,
-			answers,
 			messages,
-			path,
-			loopIndexes,
 		}),
-		[
-			category,
-			currentStep,
-			activeGroupId,
-			answers,
-			messages,
-			path,
-			loopIndexes,
-		],
+		[category, currentStep, activeGroupId, messages],
 	);
 
 	return (
@@ -117,19 +92,13 @@ export function ConversationalFormProvider({
 				stepData,
 				messages,
 				currentStep,
-				answers,
 				activeGroupId,
-				path,
-				loopIndexes,
 				name,
 				category,
 				onReset,
 				setMessages,
 				setCurrentStep,
-				setAnswers,
 				setActiveGroupId,
-				setPath,
-				setLoopIndexes,
 				setName,
 				setCategory,
 				enqueue,

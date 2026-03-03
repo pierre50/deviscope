@@ -107,21 +107,12 @@ export class ProjectAnalysisService {
 		}
 
 		if (aiResult.userError) {
-			const { answers, activeGroupId } = chatState;
-			const firstAnswers =
-				answers?.[activeGroupId]?.["START"] ||
-				answers?.[activeGroupId]?.["AFTER_ANALYSIS_HUB"];
-			const getLastInputStepId =
-				firstAnswers?.[0] === "QUOTE_ANALYZE"
-					? "QUOTE_COLLECT"
-					: "INFO_COLLECT";
-
 			const errorMessage = await newMessage(
 				projectId,
 				{
 					content: aiResult.userError,
 					groupId: chatState.activeGroupId,
-					metadata: { nextStep: getLastInputStepId },
+					metadata: { nextStep: "ANALYZE_DONE" },
 				},
 				this.fastify,
 			);

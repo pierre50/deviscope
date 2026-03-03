@@ -193,7 +193,6 @@ export interface StepConfig {
 	actionLabel?: string;
 	nextStep?: StepId;
 	actionStep?: ActionStep;
-	conditionalNextSteps?: ConditionalStep[];
 	isOptional?: boolean;
 	options?: StepConfigOption[];
 	optionsMode?: OptionsMode;

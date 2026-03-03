@@ -7,11 +7,16 @@ import { useConversationalForm } from "../context/ConversationalFormProvider";
 
 export const ActionButton = () => {
 	const { analyzeJob } = useProject();
-	const { stepData, answers, activeGroupId, currentStep, handleNext } =
+	const { stepData, messages, activeGroupId, currentStep, handleNext } =
 		useConversationalForm();
 
 	const isStepValid = useMemo(() => {
-		const currentAnswer = answers?.[activeGroupId]?.[currentStep];
+		const currentAnswer = messages.filter(
+			(message) =>
+				message.stepId === currentStep &&
+				message.groupId === activeGroupId &&
+				message.role === "user",
+		);
 
 		if (stepData.isOptional) {
 			return true;
@@ -29,7 +34,7 @@ export const ActionButton = () => {
 			default:
 				return true;
 		}
-	}, [activeGroupId, stepData, answers, currentStep, stepData.inputMode]);
+	}, [activeGroupId, stepData, messages, currentStep, stepData.inputMode]);
 
 	return (
 		<div className="px-6 py-2 border-t bg-white flex justify-end">
