@@ -48,7 +48,6 @@ export async function profileRoutes(fastify: FastifyInstance) {
 		try {
 			const userId = getAuthenticatedUser(request);
 
-			// ✅ Valider les données entrantes
 			const validation = updateProfileSchema.safeParse(request.body);
 
 			if (!validation.success) {
@@ -82,20 +81,12 @@ export async function profileRoutes(fastify: FastifyInstance) {
 	 */
 	fastify.delete("/me", async (request, reply) => {
 		try {
-			// ✅ Utiliser request.user au lieu d'extraire du header
 			const userId = getAuthenticatedUser(request);
 
-			// ✅ Vérifier que la session est récente (opération sensible)
 			validateSensitiveOperation(request, reply);
-
-			// ⚠️ TODO: Implémenter une double confirmation
-			// Option 1: Email de confirmation
-			// Option 2: Code OTP
-			// Option 3: Mot de passe
 
 			await authService.deleteUserFull(userId);
 
-			// ✅ Invalider la session
 			reply.clearCookie(STORAGE_KEYS.SESSION_ID);
 
 			return reply.status(204).send();
@@ -133,10 +124,8 @@ export async function profileRoutes(fastify: FastifyInstance) {
 			try {
 				const userId = getAuthenticatedUser(request);
 
-				// ✅ Vérifier que la session est récente (opération sensible)
 				validateSensitiveOperation(request, reply);
 
-				// ✅ Valider les données avec Zod
 				const validation = updatePasswordSchema.safeParse(request.body);
 
 				if (!validation.success) {
@@ -148,7 +137,6 @@ export async function profileRoutes(fastify: FastifyInstance) {
 
 				const { currentPassword, newPassword } = validation.data;
 
-				// ✅ Vérifier le mot de passe actuel avant de changer
 				const result = await profileService.updatePassword(
 					userId,
 					currentPassword,
@@ -161,7 +149,6 @@ export async function profileRoutes(fastify: FastifyInstance) {
 					});
 				}
 
-				// ✅ Invalider la session (forcer re-login avec nouveau password)
 				reply.clearCookie(STORAGE_KEYS.SESSION_ID);
 
 				return {
@@ -178,7 +165,6 @@ export async function profileRoutes(fastify: FastifyInstance) {
 
 				fastify.log.error(error);
 
-				// ❌ Ne pas révéler pourquoi l'erreur exacte (sécurité)
 				return reply.status(500).send({
 					message: "Erreur lors de la mise à jour du mot de passe",
 				});

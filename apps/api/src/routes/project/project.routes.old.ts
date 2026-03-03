@@ -16,7 +16,7 @@ import {
 } from "@/routes/guards/project.guards";
 import { getJobStatus } from "@/services/jobs/jobQueue";
 import { ProfileService } from "@/services/profile.service";
-import { ProjectService } from "@/services/project.service";
+import { ProjectService } from "@/services/project";
 
 export async function projectRoutes(fastify: FastifyInstance) {
 	const projectService = new ProjectService(fastify);

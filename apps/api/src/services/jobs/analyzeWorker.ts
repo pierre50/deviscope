@@ -1,6 +1,6 @@
 import type { Message } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
-import { ProjectService } from "../project.service";
+import { ProjectService } from "../project";
 import { getQueue } from "./jobQueue";
 
 export async function setupAnalyzeWorker(fastify: FastifyInstance) {
@@ -70,7 +70,7 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 		try {
 			const projectService = new ProjectService(fastify);
 
-			const result = await projectService.analyze(projectId, userId, {
+			const result = await projectService.analysis.analyze(projectId, userId, {
 				chatState,
 				type,
 				category,
@@ -87,8 +87,19 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 		}
 	});
 
-	analyzeQueue.on("completed", (job) => {
+	analyzeQueue.on("completed", async (job) => {
 		fastify.log.info(`✅ Job ${job.id} completed`);
+		await job.remove();
+
+		setTimeout(
+			async () => {
+				await fastify.supabase
+					.from("project_jobs")
+					.delete()
+					.eq("job_id", job.id);
+			},
+			5 * 60 * 1000,
+		);
 	});
 
 	analyzeQueue.on("failed", (job, err) => {

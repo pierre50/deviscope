@@ -76,7 +76,6 @@ export default function ProjectPage() {
 		const amount =
 			topDevisData?.totalTtc ??
 			lastComparison?.data?.analyseParDevis?.[0]?.totalTtc ??
-			lastQuoteAnalysis?.data?.rawExtraction?.totalTtc ??
 			lastSimulation?.data?.chiffrage?.totalTtcProbable ??
 			0;
 
@@ -84,7 +83,7 @@ export default function ProjectPage() {
 			style: "currency",
 			currency: "EUR",
 		}).format(amount);
-	}, [lastComparison, lastQuoteAnalysis, lastSimulation]);
+	}, [lastComparison, lastSimulation]);
 
 	if (!project) {
 		return;

@@ -4,7 +4,7 @@ import { authRoutes } from "./auth.routes";
 import { billingRoutes } from "./billing.routes";
 import { contactRoutes } from "./contact.routes";
 import { profileRoutes } from "./profile.routes";
-import { projectRoutes } from "./project.routes";
+import { projectRoutes } from "./project/index";
 
 export async function apiRoutes(fastify: FastifyInstance) {
 	fastify.register(contactRoutes);
@@ -20,7 +20,7 @@ export async function apiRoutes(fastify: FastifyInstance) {
 
 	// ✅ SCOPE STRICT (Privé)
 	fastify.register(async (protectedScope) => {
-		protectedScope.addHook("preHandler", authenticate); // Celui qui 401
+		protectedScope.addHook("preHandler", authenticate);
 
 		protectedScope.register(profileRoutes, { prefix: "/profiles" });
 		protectedScope.register(billingRoutes, { prefix: "/billing" });

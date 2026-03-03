@@ -1,0 +1,76 @@
+import type { AnalyseProjectBody } from "@deviscope/shared";
+import type { FastifyInstance } from "fastify";
+import {
+	guardAnalysisLimit,
+	guardAuthenticated,
+	guardProjectOwnership,
+} from "@/routes/guards/project.guards";
+import { getJobStatus } from "@/services/jobs/jobQueue";
+import { ProfileService } from "@/services/profile.service";
+import { ProjectService } from "@/services/project";
+
+export async function projectJobsRoutes(fastify: FastifyInstance) {
+	const projectService = new ProjectService(fastify);
+	const profileService = new ProfileService(fastify);
+
+	/**
+	 * POST /:id/analyze - Lancer une analyse
+	 */
+	fastify.post<{ Params: { id: string }; Body: AnalyseProjectBody }>(
+		"/:id/analyze",
+		async (request, reply) => {
+			const projectId = request.params.id;
+
+			try {
+				const { userId } = guardAuthenticated(request, reply);
+				await guardProjectOwnership(request, reply, projectService, projectId);
+				await guardAnalysisLimit(request, reply, profileService);
+
+				const result = await projectService.jobs.analyzeViaQueue(
+					projectId,
+					userId,
+					request.body,
+				);
+				return reply.status(202).send({ data: result });
+			} catch (error: any) {
+				if (error.statusCode) return error;
+				return reply.status(500).send({ error: error.message });
+			}
+		},
+	);
+
+	/**
+	 * GET /:id/analyze/:jobId - Statut d'une analyse
+	 */
+	fastify.get<{ Params: { id: string; jobId: string } }>(
+		"/:id/analyze/:jobId",
+		async (request, reply) => {
+			try {
+				const jobStatus = await getJobStatus(request.params.jobId);
+				return reply.status(200).send({ data: jobStatus });
+			} catch (error: any) {
+				return reply.status(404).send({ error: error.message });
+			}
+		},
+	);
+
+	/**
+	 * GET /:id/jobs - Lister les jobs actifs
+	 */
+	fastify.get<{ Params: { id: string } }>(
+		"/:id/jobs",
+		async (request, reply) => {
+			try {
+				const { userId } = guardAuthenticated(request, reply);
+				const jobs = await projectService.jobs.getActiveJobs(
+					request.params.id,
+					userId,
+				);
+				return reply.status(200).send({ data: jobs });
+			} catch (error: any) {
+				if (error.statusCode) return error;
+				return reply.status(403).send({ error: error.message });
+			}
+		},
+	);
+}

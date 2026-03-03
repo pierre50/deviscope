@@ -103,12 +103,11 @@ export function validateSensitiveOperation(
 ) {
 	const userId = getAuthenticatedUser(request);
 
-	// ✅ Vérifier que le token est frais (moins de 5 minutes)
 	const tokenIssuedAt = (request.user as any).iat;
 
 	if (tokenIssuedAt) {
 		const ageInSeconds = Math.floor(Date.now() / 1000) - tokenIssuedAt;
-		const maxAgeSeconds = 5 * 60; // 5 minutes
+		const maxAgeSeconds = 5 * 60;
 
 		if (ageInSeconds > maxAgeSeconds) {
 			throw reply.status(401).send({

@@ -27,12 +27,12 @@ export const useExpertise = () => {
 		currentStep,
 		loopIndexes,
 		messages,
-		setMessages,
 		answers,
 		activeGroupId,
 		path,
 		handleNext,
 		stepData,
+		enqueue,
 	} = useConversationalForm();
 
 	const lastSeenIndexRef = useRef(0);
@@ -86,28 +86,7 @@ export const useExpertise = () => {
 
 	const handleCompleteAnalysis = (result: ProjectJobResult) => {
 		if (result.userError) {
-			const successMessage: Message = {
-				id: crypto.randomUUID(),
-				role: "bot",
-				content: result.userError,
-				type: "text",
-				metadata: {
-					analysisId: result.analysis?.id,
-					type: result.analysis?.type,
-				},
-				stepId: currentStep,
-				groupId: activeGroupId,
-			};
-			const newMessages = [...messages, successMessage];
-
-			const firstAnswsers =
-				answers?.[activeGroupId]?.["START"] ||
-				answers?.[activeGroupId]?.["AFTER_ANALYSIS_HUB"];
-			const getLastInputStepId =
-				firstAnswsers?.[0] === "QUOTE_ANALYZE"
-					? "QUOTE_COLLECT"
-					: "INFO_COLLECT";
-			handleNext(getLastInputStepId, { messages: newMessages });
+			// userError géré en amont via les messages du job
 		} else {
 			handleNext(stepData.nextStep, {
 				value: result.analysis.id,
@@ -130,36 +109,24 @@ export const useExpertise = () => {
 		}
 	};
 
+	// Reset lastSeenIndex quand le job démarre/termine
 	useEffect(() => {
 		if (!isAnalyzing) {
 			lastSeenIndexRef.current = 0;
 		}
 	}, [isAnalyzing]);
 
+	// Enqueue les nouveaux messages intermédiaires
 	// biome-ignore lint/correctness/useExhaustiveDependencies: onmounted init step
 	useEffect(() => {
 		if (!isAnalyzing || !analyzeJob?.messages?.length) return;
 
-		const newEntries = analyzeJob.messages.slice(lastSeenIndexRef.current);
+		const newEntries = (analyzeJob.messages as Message[]).slice(
+			lastSeenIndexRef.current,
+		);
 		if (!newEntries.length) return;
 
-		setMessages((prev) => {
-			const toAdd = newEntries.filter(
-				(msg: Message) => msg && !prev.some((m) => m.id === msg.id),
-			);
-
-			if (!toAdd.length) return prev;
-
-			return [
-				...prev,
-				...toAdd.map((msg) => ({
-					...msg,
-					id: msg.id ?? crypto.randomUUID(),
-					isStreaming: true,
-				})),
-			];
-		});
-
+		enqueue(newEntries);
 		lastSeenIndexRef.current = analyzeJob.messages.length;
 	}, [analyzeJob?.messages, isAnalyzing]);
 

@@ -17,6 +17,7 @@ import {
 } from "./ConversationalFormContext";
 import { useChatLogic } from "./hooks/useChatLogic";
 import { useChatSync } from "./hooks/useChatSync";
+import { useMessageQueue } from "./hooks/useMessageQueue";
 
 export function ConversationalFormProvider({
 	children,
@@ -49,6 +50,9 @@ export function ConversationalFormProvider({
 	const [category, setCategory] = useState<ProjectCategory>(
 		initialData?.category || "building",
 	);
+
+	const { enqueue, onStreamComplete, resetQueue } =
+		useMessageQueue(setMessages);
 
 	const stepData = PROJECT_TREE[currentStep] || {
 		inputMode: "none",
@@ -128,6 +132,8 @@ export function ConversationalFormProvider({
 				setLoopIndexes,
 				setName,
 				setCategory,
+				enqueue,
+				onStreamComplete,
 				getChatState,
 				askStep,
 				addMessage,

@@ -4,7 +4,8 @@ import {
 	validateProjectFile,
 } from "@deviscope/shared";
 import type { FastifyReply, FastifyRequest } from "fastify";
-import type { ProjectService } from "@/services/project.service";
+import type { ProfileService } from "@/services/profile.service";
+import type { ProjectService } from "@/services/project";
 
 /**
  * Identifiants de l'utilisateur/session actuelle
@@ -61,7 +62,7 @@ export async function guardProjectOwnership(
 	const identifiers = getIdentifiers(request);
 
 	try {
-		const project = await projectService.getById(projectId);
+		const project = await projectService.core.getById(projectId);
 
 		if (!project) {
 			throw reply.status(404).send({ error: "Projet non trouvé" });
@@ -73,7 +74,6 @@ export async function guardProjectOwnership(
 
 		return { project, ...identifiers };
 	} catch (error: any) {
-		// Si c'est déjà une réponse Fastify, la rejeter
 		if (error.statusCode) throw error;
 		throw error;
 	}
@@ -93,7 +93,7 @@ export async function guardFileOwnership(
 	const identifiers = getIdentifiers(request);
 
 	try {
-		const project = await projectService.getById(projectId);
+		const project = await projectService.core.getById(projectId);
 
 		if (!project) {
 			throw reply.status(404).send({ error: "Projet non trouvé" });
@@ -103,7 +103,7 @@ export async function guardFileOwnership(
 			throw reply.status(403).send({ error: "Accès non autorisé" });
 		}
 
-		const file = await projectService.getFileById(projectId, fileId);
+		const file = await projectService.files.getFileById(projectId, fileId);
 
 		if (!file) {
 			throw reply.status(404).send({ error: "Fichier non trouvé" });
@@ -140,12 +140,12 @@ export function guardAuthenticated(
 export async function guardProjectLimit(
 	request: FastifyRequest,
 	reply: FastifyReply,
-	projectService: any,
+	projectService: ProjectService,
 ) {
 	const identifiers = getIdentifiers(request);
 
 	if (!identifiers.userId) {
-		const sessionCount = await projectService.countBySession(
+		const sessionCount = await projectService.core.countBySession(
 			identifiers.sessionId,
 		);
 
@@ -176,7 +176,6 @@ export async function guardAnalysisLimit(
 
 	const profile = await profileService.getByUserId(identifiers.userId);
 
-	// Pro = illimité
 	if (profile?.planType === "pro") return identifiers;
 
 	if ((profile?.analysesRemaining ?? 0) <= 0) {
@@ -193,15 +192,14 @@ export async function guardAnalysisLimit(
 export async function guardProjectFileQuota(
 	request: FastifyRequest,
 	reply: FastifyReply,
-	projectService: any,
-	profileService: any,
+	projectService: ProjectService,
+	profileService: ProfileService,
 	projectId: string,
 	fileInfo: { name: string; size: number; type: string },
 	activeGroupId: string | null,
 ) {
 	const identifiers = getIdentifiers(request);
 
-	// 1. Récupérer le plan pour extraire les planLimits
 	let plan = FREE_PLAN;
 	if (identifiers.userId) {
 		const profile = await profileService.getByUserId(identifiers.userId);
@@ -210,11 +208,9 @@ export async function guardProjectFileQuota(
 		}
 	}
 
-	// 2. Récupérer les fichiers existants du projet
-	// Note : On ne récupère que le nécessaire (id, name, size, groupId) pour la validation
-	const existingFiles = await projectService.getFilesByProjectId(projectId);
+	const existingFiles =
+		await projectService.files.getFilesByProjectId(projectId);
 
-	// 3. Utiliser ta fonction de validation
 	const validation = validateProjectFile(fileInfo, existingFiles, {
 		activeGroupId,
 		planLimits: plan.limits,

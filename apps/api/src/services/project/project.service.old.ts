@@ -19,12 +19,13 @@ import type {
 import type { FastifyInstance } from "fastify";
 import { fromBuffer } from "pdf2pic";
 import { buildComparisonFinalMessage } from "@/ai/comparison/messages/buildComparisonFinalMessage";
+import { newMessage } from "@/ai/helpers/message";
 import { buildQuoteFinalMessage } from "@/ai/quote/messages/buildQuoteFinalMessage";
 import { buildSimulationFinalMessage } from "@/ai/simulation/messages/buildSimulationFinalMessage";
 import { optimizeImage } from "@/utils/image";
 import { mapToCamel } from "@/utils/mapping";
-import { enqueueAnalysis } from "./jobs/jobQueue";
-import { AIService } from "./openai.service";
+import { enqueueAnalysis } from "../jobs/jobQueue";
+import { AIService } from "../openai.service";
 
 export class ProjectService {
 	private aiService: AIService;
@@ -668,6 +669,28 @@ export class ProjectService {
 		}
 
 		if (aiResult.userError) {
+			const { answers, activeGroupId } = chatState;
+			const firstAnswsers =
+				answers?.[activeGroupId]?.["START"] ||
+				answers?.[activeGroupId]?.["AFTER_ANALYSIS_HUB"];
+			const getLastInputStepId =
+				firstAnswsers?.[0] === "QUOTE_ANALYZE"
+					? "QUOTE_COLLECT"
+					: "INFO_COLLECT";
+			const errorMessage = await newMessage(
+				projectId,
+				{
+					content: aiResult.userError,
+					groupId: chatState.activeGroupId,
+					metadata: {
+						nextStep: getLastInputStepId,
+					},
+				},
+				this.fastify,
+			);
+
+			await onProgress("USER_ERROR", errorMessage);
+
 			return { userError: aiResult.userError };
 		}
 

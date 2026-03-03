@@ -11,7 +11,6 @@ import type {
 	SyncChatStateFn,
 } from "@deviscope/shared";
 import type React from "react";
-
 import { createContext } from "react";
 
 export type ConversationalFormContextType = {
@@ -40,6 +39,10 @@ export type ConversationalFormContextType = {
 	setLoopIndexes: React.Dispatch<React.SetStateAction<Record<string, number>>>;
 	setName: React.Dispatch<React.SetStateAction<string>>;
 	setCategory: React.Dispatch<React.SetStateAction<ProjectCategory>>;
+
+	// Queue
+	enqueue: (messages: Message[]) => void;
+	onStreamComplete: () => void;
 
 	// Helpers
 	getChatState: () => {
@@ -85,6 +88,8 @@ export const fallbackContext: ConversationalFormContextType = {
 	setLoopIndexes: () => {},
 	setName: () => {},
 	setCategory: () => {},
+	enqueue: () => {},
+	onStreamComplete: () => {},
 	getChatState: () => ({
 		category: "building",
 		stepId: "START",

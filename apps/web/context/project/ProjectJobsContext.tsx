@@ -55,9 +55,9 @@ export const useProjectJobs = (
 			if (!projectId) return;
 
 			try {
-				await apiClient.patch(`/projects/${projectId}/jobs/${job.id}`, {
+				/*await apiClient.patch(`/projects/${projectId}/jobs/${job.id}`, {
 					processedAt: new Date().toISOString(),
-				});
+				});*/
 
 				const { analysis, autoComparison, updatedName, userError } =
 					typeof job.result === "string"
@@ -77,12 +77,11 @@ export const useProjectJobs = (
 					[analysis, autoComparison, ...prev].filter(Boolean),
 				);
 
-				setIsWaiting(false);
 				setJobs([]);
 			} catch (err) {
 				console.error("Error finalizing analysis:", err);
 				toast.error("Erreur lors de la finalisation");
-
+			} finally {
 				setIsWaiting(false);
 			}
 		},

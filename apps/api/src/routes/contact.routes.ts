@@ -32,7 +32,6 @@ export async function contactRoutes(fastify: FastifyInstance) {
 	 * ✅ Rate limiting recommandé (1 par IP par 5 min)
 	 */
 	fastify.post<{ Body: ContactInput }>("/contact", async (request, reply) => {
-		// ✅ Valider les données
 		const validation = contactSchema.safeParse(request.body);
 
 		if (!validation.success) {
@@ -44,7 +43,6 @@ export async function contactRoutes(fastify: FastifyInstance) {
 		}
 
 		try {
-			// ✅ Envoyer avec données validées
 			await mailService.sendContactEmail(validation.data);
 
 			return reply.status(200).send({
@@ -54,7 +52,6 @@ export async function contactRoutes(fastify: FastifyInstance) {
 		} catch (error: any) {
 			fastify.log.error(error);
 
-			// ✅ Ne pas révéler les détails techniques
 			return reply.status(500).send({
 				success: false,
 				message: "Erreur lors de l'envoi du message. Veuillez réessayer.",
