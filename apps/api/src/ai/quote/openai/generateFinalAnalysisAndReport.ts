@@ -120,17 +120,14 @@ export async function generateFinalAnalysisAndReport({
 	};
 }
 
-function buildCombinedPrompt(
-	context: AIContext,
-	classification?: any,
-): string {
-	const { category, postalCode } = context;
+function buildCombinedPrompt(context: AIContext, classification?: any): string {
+	const { postalCode } = context;
 
 	const workTypesStr =
 		classification?.activeWorkTypes?.map((w: any) => w.workType).join(", ") ||
 		"construction générale";
 
-	return `Tu es un expert auditeur en ${category.toUpperCase()}, spécialisé en : ${workTypesStr}.
+	return `Tu es un expert auditeur, spécialisé en : ${workTypesStr}.
 
 Contexte du projet détecté :
 - Intention : ${classification?.intent || "PROJET"}

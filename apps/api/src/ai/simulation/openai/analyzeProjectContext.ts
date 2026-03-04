@@ -55,7 +55,7 @@ export async function analyzeProjectContext(
 ): Promise<AnalyzeProjectResult> {
 	const systemMessage: AIMessage = {
 		role: "system",
-		content: `Expert analyste multimodal en batiment".
+		content: `Expert analyste multimodal".
 Sortie : JSON STRICT uniquement. Omettre les champs vides.
 Priorité : TEXTE utilisateur > IMAGES.
 

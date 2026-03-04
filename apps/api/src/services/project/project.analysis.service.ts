@@ -77,8 +77,12 @@ export class ProjectAnalysisService {
 		const messages = mapToCamel<Message[]>(rawMessages || []);
 
 		const history = messages
-			.filter((m) => m.role === "user")
-			.map((m) => m.content)
+			.filter(
+				(message) =>
+					message.role === "user" &&
+					["QUOTE_COLLECT", "INFO_COLLECT"].includes(message.stepId),
+			)
+			.map((message) => message.content)
 			.join("\n");
 
 		const files = await this.extractFileContent(
