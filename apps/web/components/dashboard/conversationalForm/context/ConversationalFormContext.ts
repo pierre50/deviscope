@@ -3,7 +3,6 @@ import type {
 	AskStepFn,
 	HandleNextFn,
 	Message,
-	ProjectCategory,
 	StepConfig,
 	StepId,
 	StepInputMode,
@@ -23,27 +22,15 @@ export type ConversationalFormContextType = {
 	messages: Message[];
 	currentStep: StepId;
 	activeGroupId: string;
-	name: string;
-	category: ProjectCategory;
 
 	// Setters
 	setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
 	setCurrentStep: React.Dispatch<React.SetStateAction<StepId>>;
 	setActiveGroupId: React.Dispatch<React.SetStateAction<string>>;
-	setName: React.Dispatch<React.SetStateAction<string>>;
-	setCategory: React.Dispatch<React.SetStateAction<ProjectCategory>>;
 
 	// Queue
 	enqueue: (messages: Message[]) => void;
 	onStreamComplete: () => void;
-
-	// Helpers
-	getChatState: () => {
-		category: ProjectCategory;
-		stepId: StepId;
-		activeGroupId: string;
-		messages: Message[];
-	};
 
 	// Func
 	onReset: () => void;
@@ -64,22 +51,12 @@ export const fallbackContext: ConversationalFormContextType = {
 	isFileAllowed: false,
 	isTextAllowed: false,
 	activeGroupId: "",
-	name: "",
-	category: "building",
 	onReset: () => {},
 	setMessages: () => {},
 	setCurrentStep: () => {},
 	setActiveGroupId: () => {},
-	setName: () => {},
-	setCategory: () => {},
 	enqueue: () => {},
 	onStreamComplete: () => {},
-	getChatState: () => ({
-		category: "building",
-		stepId: "START",
-		activeGroupId: "",
-		messages: [],
-	}),
 	stepData: {
 		inputMode: "none",
 		allowedFileTypes: "all",

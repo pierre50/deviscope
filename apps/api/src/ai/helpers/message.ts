@@ -10,15 +10,25 @@ export async function newMessage(
 		groupId: payload.groupId,
 		content: payload.content,
 		metadata: payload.metadata,
-		id: crypto.randomUUID(),
 		role: "bot",
 		type: "text",
 		stepId: "ANALYZE_CONFIRM",
 	} as Message;
 
-	await fastify.supabase.rpc("append_chat_message", {
-		p_project_id: projectId,
-		p_new_msg: message,
-	});
-	return message;
+	const { data } = await fastify.supabase
+		.from("project_messages")
+		.insert({
+			id: message.id ?? crypto.randomUUID(),
+			project_id: projectId,
+			group_id: message.groupId,
+			role: message.role,
+			type: message.type ?? "text",
+			content: message.content,
+			metadata: message.metadata ?? null,
+			step_id: message.stepId ?? null,
+		})
+		.select()
+		.single();
+
+	return data;
 }

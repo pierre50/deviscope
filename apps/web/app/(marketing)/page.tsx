@@ -2,7 +2,7 @@
 
 import {
 	FREE_PLAN,
-	type Project,
+	type Message,
 	type ProjectFile,
 	STORAGE_KEYS,
 	SUBSCRIPTION_PLANS,
@@ -45,11 +45,11 @@ export default function MarketingPage() {
 	const [zipCode, setZipCode] = useState<string>();
 
 	const preventStartAnalyze = async (
-		projectToCreate: Partial<Project>,
+		projectToCreate: any,
 		files: ProjectFile[],
 	) => {
-		const zipCode = projectToCreate.chatState?.messages.find(
-			(message) =>
+		const zipCode = (projectToCreate?.messages || []).find(
+			(message: Message) =>
 				message.stepId === "LOCATION_UPDATE" && message.role === "user",
 		)?.content;
 		setZipCode(zipCode);
@@ -60,7 +60,6 @@ export default function MarketingPage() {
 				const projectMetadata = {
 					...projectToCreate,
 					zipCode,
-					chatState: projectToCreate.chatState ?? { currentStep: "START" },
 					files: files.map(({ file, url, ...rest }) => rest),
 				};
 				formData.append("project", JSON.stringify(projectMetadata));
@@ -96,7 +95,7 @@ export default function MarketingPage() {
 						</h1>
 						<Typography
 							variant="p"
-							className="max-w-[500px] text-lg md:text-xl"
+							className="max-w-125 text-lg md:text-xl"
 						>
 							Vous avez des devis pour votre rénovation, toiture ou isolation ?
 							On vous dit lequel choisir. Vous avez une idée de travaux ? On
@@ -127,7 +126,7 @@ export default function MarketingPage() {
 			{/* BLOCK 1B : INFO SIGNUP */}
 			<Alert variant="primary" className="rounded-none text-center">
 				<div className="flex items-center justify-center gap-3">
-					<div className="flex-shrink-0 mt-0.5">
+					<div className="shrink-0 mt-0.5">
 						<ShieldCheck size={20} className="text-primary" />
 					</div>
 					<div>
@@ -250,7 +249,7 @@ export default function MarketingPage() {
 								le dit en 30 secondes.
 							</Typography>
 							<div className="flex items-center gap-4 p-4 ">
-								<div className="h-10 w-10 rounded-full bg-white flex items-center justify-center shadow-sm flex-shrink-0">
+								<div className="h-10 w-10 rounded-full bg-white flex items-center justify-center shadow-sm shrink-0">
 									<div className="h-3 w-3 rounded-full bg-primary" />
 								</div>
 								<Typography variant="p">

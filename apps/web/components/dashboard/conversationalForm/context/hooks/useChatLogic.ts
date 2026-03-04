@@ -3,13 +3,13 @@ import type {
 	AskStepFn,
 	HandleNextFn,
 	Message,
-	ProjectCategory,
 	StepConfig,
 	StepId,
 	SyncChatStateFn,
 } from "@deviscope/shared";
 import { toast } from "sonner";
 import { PROJECT_TREE } from "@/config";
+import { useProject } from "@/context/project/ProjectProvider";
 import { useUser } from "@/context/UserContext";
 import type { ConversationalFormContextType } from "../ConversationalFormContext";
 
@@ -18,14 +18,9 @@ type UseChatLogicProps = Pick<
 	| "messages"
 	| "currentStep"
 	| "activeGroupId"
-	| "name"
-	| "category"
 	| "setMessages"
 	| "setCurrentStep"
 	| "setActiveGroupId"
-	| "setName"
-	| "setCategory"
-	| "stepData"
 > & {
 	syncChatState: SyncChatStateFn;
 	projectId?: string;
@@ -34,17 +29,15 @@ type UseChatLogicProps = Pick<
 export const useChatLogic = ({
 	syncChatState,
 	projectId,
-	category,
-	setCategory,
 	currentStep,
 	setCurrentStep,
 	messages,
 	setMessages,
 	activeGroupId,
 	setActiveGroupId,
-	name,
 }: UseChatLogicProps) => {
 	const { profile } = useUser();
+	const { createMessage } = useProject();
 
 	const resolveNextStep = (
 		currentStepId: StepId,
@@ -93,6 +86,10 @@ export const useChatLogic = ({
 			type: "text",
 			stepId,
 		};
+
+		if (profile) {
+			createMessage(botMessage);
+		}
 		let newMessages = [...currentMessages, botMessage];
 
 		if (
@@ -122,34 +119,23 @@ export const useChatLogic = ({
 			groupId: activeGroupId,
 			role,
 			type,
-			content: payload.content,
-			options: payload.options,
-			fileData: payload.fileData,
 			stepId: currentStep,
+			...payload,
 		};
 
 		const updatedMessages = [...messages, newMessage];
 		setMessages(updatedMessages);
+
+		if (profile) {
+			createMessage(newMessage);
+		}
 		return updatedMessages;
 	};
 
 	const handleNext: HandleNextFn = async (nextStep, params = {}) => {
-		const { label, value, name: updatedName } = params;
-		const finalValue = value;
 		const cleanMessages = (params?.messages || messages).filter(
 			(message) => message.type !== "options" && !message.removeAfterUse,
 		);
-
-		let zipCode: string | undefined;
-		let newCategory = category;
-		if (currentStep === "CATEGORY_SELECTION") {
-			newCategory = finalValue as ProjectCategory;
-			setCategory(newCategory);
-		} else if (currentStep === "LOCATION_CHECK") {
-			zipCode = profile?.zipCode;
-		} else if (currentStep === "LOCATION_UPDATE") {
-			zipCode = value;
-		}
 
 		let nextActiveGroupId = activeGroupId;
 
@@ -160,32 +146,13 @@ export const useChatLogic = ({
 
 		const safeGroupId = nextActiveGroupId ?? "default_session";
 
-		const newName: string = updatedName ?? name ?? "";
-
-		const userMsg =
-			label && !params.hideInChat
-				? {
-						id: crypto.randomUUID(),
-						role: "user" as const,
-						stepId: currentStep,
-						content: label,
-						groupId: safeGroupId,
-						fromOptions: params.fromOptions,
-						type: "text" as const,
-					}
-				: null;
-
-		const messagesAfterUser = userMsg
-			? [...cleanMessages, userMsg]
-			: cleanMessages;
-
-		let targetStep = resolveNextStep(currentStep, messagesAfterUser, nextStep);
+		let targetStep = resolveNextStep(currentStep, cleanMessages, nextStep);
 
 		if (!targetStep) {
 			targetStep = "ANALYZE_CONFIRM";
 		}
 
-		const finalMessages = askStep(targetStep, messagesAfterUser, {
+		askStep(targetStep, cleanMessages, {
 			groupId: safeGroupId,
 		});
 
@@ -193,11 +160,7 @@ export const useChatLogic = ({
 
 		try {
 			const options = {
-				category: newCategory,
-				zipCode,
 				stepId: targetStep,
-				name: newName,
-				messages: finalMessages,
 				activeGroupId: safeGroupId,
 			};
 			await syncChatState(options);

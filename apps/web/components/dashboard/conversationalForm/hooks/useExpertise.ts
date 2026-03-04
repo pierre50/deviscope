@@ -23,7 +23,6 @@ export const useExpertise = () => {
 		setCompletedResult,
 	} = useProject();
 	const {
-		category,
 		currentStep,
 		messages,
 		activeGroupId,
@@ -41,22 +40,16 @@ export const useExpertise = () => {
 				message.role === "bot" &&
 				["QUOTE_COLLECT", "INFO_COLLECT"].includes(message.stepId),
 		);
-		return typed?.stepId === "QUOTE_COLLECT"
-			? "quote_analysis"
-			: "simulation";
+		return typed?.stepId === "QUOTE_COLLECT" ? "quote_analysis" : "simulation";
 	}, [activeGroupId, messages]);
 
 	const createAnalysisJob = async (): Promise<string> => {
 		if (!project?.id) throw new Error("Project ID manquant");
 
 		const projectPayload: AnalyseProjectBody = {
-			category,
 			type: currentAction,
-			chatState: {
-				messages,
-				activeGroupId,
-				currentStep,
-			},
+			activeGroupId,
+			currentStep,
 		};
 
 		const enqueueResponse = await apiClient.post(
@@ -83,12 +76,15 @@ export const useExpertise = () => {
 
 	const handleCompleteAnalysis = (result: ProjectJobResult) => {
 		if (result.userError) {
-			// userError géré en amont via les messages du job
+			const typed = messages.find(
+				(message) =>
+					message.groupId === activeGroupId &&
+					message.role === "bot" &&
+					["QUOTE_COLLECT", "INFO_COLLECT"].includes(message.stepId),
+			);
+			handleNext(typed?.stepId || "INFO_COLLECT");
 		} else {
-			handleNext(stepData.nextStep, {
-				value: result.analysis.id,
-				name: result.updatedName,
-			});
+			handleNext(stepData.nextStep);
 		}
 	};
 

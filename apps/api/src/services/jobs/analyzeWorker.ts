@@ -7,7 +7,7 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 	const analyzeQueue = getQueue();
 
 	analyzeQueue.process(async (job) => {
-		const { projectId, userId, chatState, type, category } = job.data;
+		const { projectId, userId, activeGroupId, currentStep, type } = job.data;
 
 		const updateProgress = async (
 			progress: number,
@@ -24,7 +24,6 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 			}
 
 			const safeProgress = Math.max(0, Math.min(progress, 100));
-
 			const updateData: any = { progress: safeProgress, status };
 
 			if (payload?.result) {
@@ -39,10 +38,10 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 
 			try {
 				if (payload?.message) {
-					await fastify.supabase.rpc("append_job_message", {
-						p_job_id: job.id,
-						p_message: payload.message,
-					});
+					await fastify.supabase
+						.from("project_messages")
+						.update({ job_id: job.id })
+						.eq("id", payload.message.id);
 				}
 
 				const { error: dbError } = await fastify.supabase
@@ -54,10 +53,7 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 					fastify.log.error(`${dbError} DB update failed for job ${job.id}:`);
 				}
 
-				await job.update({
-					...job.data,
-					currentStep: status,
-				});
+				await job.update({ ...job.data });
 
 				if (safeProgress < 100) {
 					await job.progress(safeProgress);
@@ -71,9 +67,9 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 			const projectService = new ProjectService(fastify);
 
 			const result = await projectService.analysis.analyze(projectId, userId, {
-				chatState,
+				activeGroupId,
+				currentStep,
 				type,
-				category,
 				onProgress: (status: string, message?: Message) =>
 					updateProgress(50, status, { message }),
 			});

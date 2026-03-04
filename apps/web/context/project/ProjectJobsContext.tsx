@@ -38,27 +38,16 @@ export const useProjectJobs = (
 
 	const resetJobs = useCallback(async () => {
 		if (analyzeJob?.id && analyzeJob.status === "ERROR") {
-			try {
-				await apiClient.patch(`/projects/${projectId}/jobs/${analyzeJob.id}`, {
-					processedAt: new Date().toISOString(),
-				});
-				setJobs([]);
-				setIsWaiting(false);
-			} catch (err) {
-				console.error("Erreur lors du marquage du job:", err);
-			}
+			setJobs([]);
+			setIsWaiting(false);
 		}
-	}, [analyzeJob, projectId]);
+	}, [analyzeJob]);
 
 	const handleAnalysisComplete = useCallback(
 		async (job: ProjectJob) => {
 			if (!projectId) return;
 
 			try {
-				/*await apiClient.patch(`/projects/${projectId}/jobs/${job.id}`, {
-					processedAt: new Date().toISOString(),
-				});*/
-
 				const { analysis, autoComparison, updatedName, userError } =
 					typeof job.result === "string"
 						? JSON.parse(job.result)

@@ -37,13 +37,7 @@ export const AnalyzeButton = ({ preventStartAnalyze }: AnalyzeButtonProps) => {
 	const { analyzeJob, isAnalyzing, canCreateAnalysis, files, resetJobs } =
 		useProject();
 
-	const {
-		currentStep,
-		activeGroupId,
-		messages,
-		category,
-		name,
-	} = useConversationalForm();
+	const { currentStep, activeGroupId, messages } = useConversationalForm();
 	const { profile } = useUser();
 	const { handleStartExpertise } = useExpertise();
 	const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
@@ -58,15 +52,10 @@ export const AnalyzeButton = ({ preventStartAnalyze }: AnalyzeButtonProps) => {
 			resetJobs();
 		}
 		if (!profile) {
-			const chatState = {
+			const payload = {
 				currentStep,
 				activeGroupId,
-				messages: messages.filter((message) => message.type !== "options"),
-			};
-			const payload = {
-				category,
-				name: name && name.charAt(0).toUpperCase() + name.slice(1),
-				chatState,
+				messages,
 			};
 			preventStartAnalyze
 				? preventStartAnalyze(payload, files)
@@ -115,7 +104,7 @@ export const AnalyzeButton = ({ preventStartAnalyze }: AnalyzeButtonProps) => {
 				{isError && !loading ? "Réessayer l'analyse" : "Lancer l'expertise"}
 			</Button>
 
-			<div className="flex items-center justify-center min-h-[32px] w-full">
+			<div className="flex items-center justify-center min-h-8 w-full">
 				{isError && !loading ? (
 					<div className="flex items-center gap-2">
 						<AlertCircle className="h-3 w-3 text-destructive" />

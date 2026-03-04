@@ -21,6 +21,7 @@ import {
 } from "./ProjectContext";
 import { useProjectFiles } from "./ProjectFilesContext";
 import { useProjectJobs } from "./ProjectJobsContext";
+import { useProjectMessages } from "./ProjectMessagesContext";
 
 export function ProjectProvider({
 	children,
@@ -53,6 +54,14 @@ export function ProjectProvider({
 		resetJobs,
 		setCompletedResult,
 	} = useProjectJobs(setAnalyses, projectId);
+	const {
+		backMessages,
+		setBackMessages,
+		fetchMessages,
+		createMessage,
+		updateMessage,
+		deleteMessage,
+	} = useProjectMessages(projectId);
 
 	const canCreateAnalysis = useMemo(() => {
 		if (isPro) return true;
@@ -66,7 +75,7 @@ export function ProjectProvider({
 			setProjectId?.(null);
 			setProject(null);
 			toast.success("Projet supprimé");
-		} catch (error) {
+		} catch (_) {
 			toast.error("Échec de la suppression");
 		} finally {
 			setIsDeleting(false);
@@ -83,19 +92,18 @@ export function ProjectProvider({
 				fetchJobs(),
 				fetchFiles(),
 				fetchAnalyses(),
+				fetchMessages(),
 			]);
 		} catch (error) {
 			console.error("Erreur chargement projet:", error);
 		} finally {
 			setLoading(false);
 		}
-	}, [projectId, fetchJobs, fetchFiles, fetchAnalyses]);
+	}, [projectId, fetchJobs, fetchFiles, fetchAnalyses, fetchMessages]);
 
 	const updateProject = useCallback(
 		async (payload: Partial<Project>) => {
-			if (!project?.id) {
-				return;
-			}
+			if (!project?.id) return;
 
 			setIsUpdating(true);
 			try {
@@ -124,7 +132,6 @@ export function ProjectProvider({
 		} else if (!projectId) {
 			setLoading(false);
 		}
-
 		prevProjectIdRef.current = projectId;
 	}, [projectId]);
 
@@ -136,6 +143,7 @@ export function ProjectProvider({
 		analyzeJob,
 		files,
 		analyses,
+		backMessages,
 		isUpdating,
 		isDeleting,
 		canCreateAnalysis,
@@ -143,6 +151,7 @@ export function ProjectProvider({
 		setJobs,
 		setFiles,
 		setAnalyses,
+		setBackMessages,
 		setCompletedResult,
 		loading,
 		refreshProject,
@@ -150,10 +159,14 @@ export function ProjectProvider({
 		refreshJobs: fetchJobs,
 		refreshFiles: fetchFiles,
 		refreshAnalyses: fetchAnalyses,
+		refreshMessages: fetchMessages,
 		updateProject,
 		deleteFile,
 		completedResult,
 		resetJobs,
+		createMessage,
+		updateMessage,
+		deleteMessage,
 	};
 
 	return (

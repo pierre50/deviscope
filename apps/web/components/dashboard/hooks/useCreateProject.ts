@@ -23,10 +23,7 @@ export const useCreateProject = () => {
 					? payload
 					: {
 							...payload,
-							chatState: {
-								...payload?.chatState,
-								currentStep: payload?.chatState?.currentStep || "START",
-							},
+							currentStep: payload?.currentStep || "START",
 						};
 
 			const response = await apiClient.post(

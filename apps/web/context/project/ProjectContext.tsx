@@ -1,6 +1,7 @@
 "use client";
 
 import type {
+	Message,
 	Project,
 	ProjectAnalysis,
 	ProjectFile,
@@ -18,11 +19,13 @@ export type ProjectContextType = {
 	analyzeJob?: ProjectJob | null;
 	files: ProjectFile[];
 	analyses: ProjectAnalysis[];
+	backMessages: Message[];
 	completedResult: ProjectJobResult | null;
 	setProject: React.Dispatch<React.SetStateAction<Project | null>>;
 	setJobs: React.Dispatch<React.SetStateAction<ProjectJob[]>>;
 	setFiles: React.Dispatch<React.SetStateAction<ProjectFile[]>>;
 	setAnalyses: React.Dispatch<React.SetStateAction<ProjectAnalysis[]>>;
+	setBackMessages: React.Dispatch<React.SetStateAction<Message[]>>;
 	setCompletedResult: React.Dispatch<
 		React.SetStateAction<ProjectJobResult | null>
 	>;
@@ -32,12 +35,19 @@ export type ProjectContextType = {
 	refreshJobs: () => Promise<void>;
 	refreshFiles: () => Promise<void>;
 	refreshAnalyses: () => Promise<void>;
+	refreshMessages: () => Promise<void>;
 	resetJobs: () => Promise<void>;
 	isUpdating?: boolean;
 	isDeleting?: boolean;
 	updateProject: (payload: Partial<Project>) => Promise<Project>;
 	deleteProject: () => Promise<void>;
 	deleteFile: (fileId: string) => Promise<true | undefined>;
+	createMessage: (message: Partial<Message>) => Promise<Message | undefined>;
+	updateMessage: (
+		messageId: string,
+		patch: { content?: string; metadata?: any },
+	) => Promise<Message | undefined>;
+	deleteMessage: (messageId: string) => Promise<void>;
 };
 
 export const ProjectContext = createContext<ProjectContextType | undefined>(
@@ -52,11 +62,13 @@ export const fallbackProjectContext: ProjectContextType = {
 	analyzeJob: null,
 	files: [],
 	analyses: [],
+	backMessages: [],
 	completedResult: null,
 	setProject: () => {},
 	setJobs: () => {},
 	setFiles: () => {},
 	setAnalyses: () => {},
+	setBackMessages: () => {},
 	setCompletedResult: () => {},
 	loading: false,
 	canCreateAnalysis: true,
@@ -64,17 +76,16 @@ export const fallbackProjectContext: ProjectContextType = {
 	refreshJobs: async () => {},
 	refreshFiles: async () => {},
 	refreshAnalyses: async () => {},
+	refreshMessages: async () => {},
 	resetJobs: async () => {},
 	isUpdating: false,
 	isDeleting: false,
-
 	updateProject: async () => {
 		throw new Error("ProjectProvider not found");
 	},
-	deleteFile: async () => {
-		return undefined;
-	},
-	deleteProject: async () => {
-		return undefined;
-	},
+	deleteFile: async () => undefined,
+	deleteProject: async () => {},
+	createMessage: async () => undefined,
+	updateMessage: async () => undefined,
+	deleteMessage: async () => {},
 };

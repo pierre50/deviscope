@@ -1,9 +1,10 @@
 import type { UserProfile } from "@deviscope/shared";
+import type { FastifyInstance } from "fastify";
 import Stripe from "stripe";
 import { mapToCamel } from "@/utils/mapping";
 
 export class BillingService {
-	constructor(private fastify: any) {}
+	constructor(private fastify: FastifyInstance) {}
 
 	/**
 	 * Récupérer le profil de facturation (plan + stripe customer)

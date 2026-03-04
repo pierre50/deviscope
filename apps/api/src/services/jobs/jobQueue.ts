@@ -1,9 +1,8 @@
 import type {
-	ChatState,
 	Message,
 	ProjectAnalysis,
 	ProjectAnalysisType,
-	ProjectCategory,
+	StepId,
 } from "@deviscope/shared";
 import Bull from "bull";
 import type { FastifyInstance } from "fastify";
@@ -11,10 +10,9 @@ import type { FastifyInstance } from "fastify";
 export interface AnalyzeJobData {
 	projectId: string;
 	userId: string;
-	chatState: ChatState;
-	currentStep: string;
+	activeGroupId: string;
+	currentStep: StepId;
 	type: ProjectAnalysisType;
-	category: ProjectCategory;
 }
 
 export interface JobResult {
@@ -41,9 +39,7 @@ export function initializeQueue(fastify: FastifyInstance) {
 	fastify.log.info("Queue initialized");
 }
 
-export async function enqueueAnalysis(
-	data: Omit<AnalyzeJobData, "dbJobId">,
-): Promise<string> {
+export async function enqueueAnalysis(data: AnalyzeJobData): Promise<string> {
 	if (!analyzeQueue) throw new Error("Queue not initialized");
 
 	const job = await analyzeQueue.add(data, {
@@ -57,25 +53,30 @@ export async function enqueueAnalysis(
 }
 
 export async function getJobStatus(jobId: string): Promise<JobResult> {
-	const { data: record, error } = await fastifyInstance.supabase
-		.from("project_jobs")
-		.select("*")
-		.eq("job_id", jobId)
-		.single();
+	const [jobResult, messagesResult] = await Promise.all([
+		fastifyInstance.supabase
+			.from("project_jobs")
+			.select("*")
+			.eq("job_id", jobId)
+			.single(),
+		fastifyInstance.supabase
+			.from("project_messages")
+			.select("*")
+			.eq("job_id", jobId)
+			.order("created_at", { ascending: true }),
+	]);
 
-	if (error || !record) {
+	if (jobResult.error || !jobResult.data) {
 		throw new Error(`Job ${jobId} not found`);
 	}
 
-	const job = await analyzeQueue.getJob(Number(jobId));
-
 	return {
 		jobId,
-		status: record.status,
-		progress: record.progress,
-		result: job?.returnvalue ?? record.result ?? null,
-		messages: record.messages || [],
-		error: record.error ?? null,
+		status: jobResult.data.status,
+		progress: jobResult.data.progress,
+		result: jobResult.data.result ?? null,
+		messages: messagesResult.data || [],
+		error: jobResult.data.error ?? null,
 	};
 }
 
@@ -117,8 +118,8 @@ export async function cleanupOldJobs(daysOld = 7) {
 	await fastifyInstance.supabase
 		.from("project_jobs")
 		.delete()
-		.lt("processed_at", new Date(Date.now() - daysOld * 24 * 60 * 1000))
-		.not("processed_at", "is", null);
+		.lt("updated_at", new Date(Date.now() - daysOld * 24 * 60 * 1000))
+		.not("updated_at", "is", null);
 }
 
 export function getQueue(): Bull.Queue<AnalyzeJobData> {

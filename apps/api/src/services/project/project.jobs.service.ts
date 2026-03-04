@@ -1,8 +1,7 @@
 import type {
-	ChatState,
 	ProjectAnalysisType,
-	ProjectCategory,
 	ProjectJob,
+	StepId,
 } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import { enqueueAnalysis } from "@/services/jobs/jobQueue";
@@ -22,20 +21,44 @@ export class ProjectJobsService {
 			.from("project_jobs")
 			.select("*")
 			.eq("project_id", projectId)
-			.is("processed_at", null)
+			.lt("progress", 100)
 			.order("created_at", { ascending: false });
 
 		if (error) throw error;
 		return mapToCamel<ProjectJob[]>(data);
 	}
 
+	async getJobWithMessages(jobId: string) {
+		const [jobResult, messagesResult] = await Promise.all([
+			this.fastify.supabase
+				.from("project_jobs")
+				.select("*")
+				.eq("job_id", jobId)
+				.single(),
+			this.fastify.supabase
+				.from("project_messages")
+				.select("*")
+				.eq("job_id", jobId)
+				.order("created_at", { ascending: true }),
+		]);
+
+		if (jobResult.error || !jobResult.data) {
+			throw new Error(`Job ${jobId} not found`);
+		}
+
+		return {
+			...mapToCamel<ProjectJob>(jobResult.data),
+			messages: mapToCamel(messagesResult.data || []),
+		};
+	}
+
 	async analyzeViaQueue(
 		id: string,
 		userId: string,
 		context: {
-			chatState: ChatState;
+			activeGroupId: string;
+			currentStep: StepId;
 			type: ProjectAnalysisType;
-			category: ProjectCategory;
 		},
 	) {
 		await verifyProjectOwnership(id, userId, null, this.fastify);
@@ -59,10 +82,9 @@ export class ProjectJobsService {
 		const job = await enqueueAnalysis({
 			projectId: id,
 			userId,
-			chatState: context.chatState,
+			activeGroupId: context.activeGroupId,
+			currentStep: context.currentStep,
 			type: context.type,
-			category: context.category,
-			currentStep: "START",
 		});
 
 		const { data: jobRecord, error } = await this.fastify.supabase

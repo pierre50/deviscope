@@ -1,4 +1,4 @@
-import type { AIContext, AIMessage, ProjectCategory } from "@deviscope/shared";
+import type { AIContext, AIMessage, QuoteAnalysis } from "@deviscope/shared";
 import type OpenAI from "openai";
 import { BUILDING_CONTROLS } from "../../helpers/categoryControls";
 import { AVAILABLE_WORKTYPES } from "../../helpers/getWorkTypes";
@@ -24,7 +24,7 @@ export async function extractAndAnalyzeQuote(
 	const messages: AIMessage[] = [
 		{
 			role: "system",
-			content: buildExpertSystemPrompt(context.category, context.postalCode),
+			content: buildExpertSystemPrompt(context.postalCode),
 		},
 		{
 			role: "user",
@@ -79,15 +79,17 @@ export async function extractAndAnalyzeQuote(
 	// Calcul totalTtc par poste si absent
 	if (result.extraction?.postes) {
 		const tauxTva = result.extraction.tauxTva ?? 0;
-		result.extraction.postes = result.extraction.postes.map((p: any) => ({
-			...p,
-			totalTtc:
-				p.totalTtc && p.totalTtc !== 0
-					? p.totalTtc
-					: p.totalHt != null
-						? Math.round(p.totalHt * (1 + tauxTva / 100) * 100) / 100
-						: null,
-		}));
+		result.extraction.postes = result.extraction.postes.map(
+			(p: QuoteAnalysis.Poste) => ({
+				...p,
+				totalTtc:
+					p.totalTtc && p.totalTtc !== 0
+						? p.totalTtc
+						: p.totalHt != null
+							? Math.round(p.totalHt * (1 + tauxTva / 100) * 100) / 100
+							: null,
+			}),
+		);
 	}
 
 	// Détection des contrôles catégorie
@@ -97,7 +99,6 @@ export async function extractAndAnalyzeQuote(
 	);
 
 	result.categoryControls = {
-		category: context.category,
 		detected,
 		missing: findMissingControls(BUILDING_CONTROLS, detected),
 	};
@@ -147,13 +148,10 @@ function findMissingControls(
 		}));
 }
 
-export function buildExpertSystemPrompt(
-	category: ProjectCategory,
-	postalCode?: string,
-): string {
+export function buildExpertSystemPrompt(postalCode?: string): string {
 	return `Tu es un expert en analyse de devis de construction français.
-
-Catégorie : ${category.toUpperCase()}${postalCode ? ` - ${postalCode}` : ""}
+	
+${postalCode ? ` - ${postalCode}` : ""}
 
 Si le document n'est pas un devis valide :
 {"error":"DONNEES_INSUFFISANTES","message":"Un devis valide est requis."}

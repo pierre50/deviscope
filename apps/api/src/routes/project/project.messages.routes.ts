@@ -1,9 +1,13 @@
+import type { Message } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import {
 	guardAuthenticated,
 	guardProjectOwnership,
 } from "@/routes/guards/project.guards";
 import { ProjectService } from "@/services/project";
+
+type CreateMessageBody = Omit<Message, "id"> & { id?: string };
+type UpdateMessageBody = Partial<Pick<Message, "content" | "metadata">>;
 
 export async function projectMessagesRoutes(fastify: FastifyInstance) {
 	const projectService = new ProjectService(fastify);
@@ -37,11 +41,11 @@ export async function projectMessagesRoutes(fastify: FastifyInstance) {
 	/**
 	 * POST /:id/messages - Créer un message
 	 */
-	fastify.post<{ Params: { id: string }; Body: any }>(
+	fastify.post<{ Params: { id: string }; Body: CreateMessageBody }>(
 		"/:id/messages",
 		async (request, reply) => {
 			try {
-				guardAuthenticated(request, reply);
+				const { userId } = guardAuthenticated(request, reply);
 				await guardProjectOwnership(
 					request,
 					reply,
@@ -52,6 +56,7 @@ export async function projectMessagesRoutes(fastify: FastifyInstance) {
 				const message = await projectService.messages.create(
 					request.params.id,
 					request.body,
+					userId,
 				);
 				return reply.status(201).send({ data: message });
 			} catch (error: any) {
@@ -66,7 +71,7 @@ export async function projectMessagesRoutes(fastify: FastifyInstance) {
 	 */
 	fastify.patch<{
 		Params: { id: string; messageId: string };
-		Body: { content?: string; metadata?: any };
+		Body: UpdateMessageBody;
 	}>("/:id/messages/:messageId", async (request, reply) => {
 		try {
 			guardAuthenticated(request, reply);

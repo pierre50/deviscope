@@ -38,12 +38,9 @@ function getGammeCoef(
 function resolveTvaRate(
 	workTypes: string[],
 	repartition: { type: string; pourcentage: number }[],
-	category: string,
 ): number {
-	if (!workTypes.length) return category === "building" ? 0.1 : 0.2;
+	if (!workTypes.length) return 0.1;
 
-	// TVA réduite (5.5%) uniquement si le workType concerné dépasse 50% du projet
-	// Évite qu'un simple radiateur tire la TVA globale vers le bas
 	const TVA_REDUITE_WORKTYPES = ["chauffage", "isolation", "menuiserie"];
 	const TVA_SEUIL_REDUCTION = 50;
 
@@ -54,7 +51,6 @@ function resolveTvaRate(
 			const pricing = workTypePricing[wt];
 			if (!pricing) continue;
 			const pct = repartition.find((r) => r.type === wt)?.pourcentage ?? 0;
-			// TVA réduite appliquée seulement si le workType est suffisamment dominant
 			const tvaEffective =
 				TVA_REDUITE_WORKTYPES.includes(wt) &&
 				pricing.tva < 0.1 &&
@@ -72,7 +68,7 @@ function resolveTvaRate(
 		return workTypePricing[firstWorkType].tva;
 	}
 
-	return category === "building" ? 0.1 : 0.2;
+	return 0.1;
 }
 
 // ─────────────────────────────────────────────
@@ -134,7 +130,7 @@ export function normalizeSimulationResult(
 	// ─────────────────────────────────────────────
 	// 3. TVA pondérée
 	// ─────────────────────────────────────────────
-	const tauxFinal = resolveTvaRate(workTypes, repartition, context.category);
+	const tauxFinal = resolveTvaRate(workTypes, repartition);
 	const tvaCalculee = totalHtCalcule * tauxFinal;
 	const totalTtcCalcule = totalHtCalcule + tvaCalculee;
 

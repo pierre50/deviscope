@@ -1,5 +1,6 @@
 import {
 	FREE_PLAN,
+	type Project,
 	SUBSCRIPTION_PLANS,
 	validateProjectFile,
 } from "@deviscope/shared";
@@ -29,7 +30,7 @@ export function getIdentifiers(request: FastifyRequest): RequestIdentifiers {
  * Vérifie si un utilisateur/session possède un projet
  */
 export function isProjectOwner(
-	project: any,
+	project: Project,
 	identifiers: RequestIdentifiers,
 ): boolean {
 	return (
@@ -168,7 +169,7 @@ export async function guardProjectLimit(
 export async function guardAnalysisLimit(
 	request: FastifyRequest,
 	reply: FastifyReply,
-	profileService: any,
+	profileService: ProfileService,
 ) {
 	const identifiers = getIdentifiers(request);
 

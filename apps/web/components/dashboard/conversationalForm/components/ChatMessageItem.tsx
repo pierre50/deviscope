@@ -9,7 +9,6 @@ import type {
 import { Check, ExternalLink, Trash2 } from "lucide-react";
 import { StreamingText } from "@/components/dashboard/conversationalForm/components/StreamingText";
 import { Button } from "@/components/ui/Button";
-import { MarkdownRenderer } from "@/components/ui/MarkdownRenderer";
 import { Typography } from "@/components/ui/Typography";
 import { useProject } from "@/context/project/ProjectProvider";
 import { useUI } from "@/context/UIContext";
@@ -47,7 +46,6 @@ export const ChatMessageItem = ({
 	groupId,
 	metadata,
 	isStreaming,
-	isLast,
 	onSelect,
 	onMultipleSelect,
 	onDeleteMessage,

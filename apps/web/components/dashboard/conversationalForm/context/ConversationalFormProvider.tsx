@@ -1,13 +1,8 @@
 "use client";
 
-import type {
-	Message,
-	Project,
-	ProjectCategory,
-	StepId,
-} from "@deviscope/shared";
+import type { Message, Project, StepId } from "@deviscope/shared";
 import type React from "react";
-import { useCallback, useContext, useState } from "react";
+import { useContext, useState } from "react";
 import { PROJECT_TREE } from "@/config";
 import { useProject } from "@/context/project/ProjectProvider";
 import {
@@ -28,23 +23,16 @@ export function ConversationalFormProvider({
 	children: React.ReactNode;
 	initialData?: Project | null;
 }) {
-	const { isAnalyzing } = useProject();
-	const [messages, setMessages] = useState<Message[]>(
-		initialData?.chatState.messages || [],
-	);
+	const { isAnalyzing, backMessages } = useProject();
+	const [messages, setMessages] = useState<Message[]>(backMessages || []);
 	const [currentStep, setCurrentStep] = useState<StepId>(
-		initialData?.chatState.currentStep || "START",
+		initialData?.currentStep || "START",
 	);
 	const [activeGroupId, setActiveGroupId] = useState<string>(
-		initialData?.chatState.activeGroupId || crypto.randomUUID(),
-	);
-	const [name, setName] = useState<string>(initialData?.name || "");
-	const [category, setCategory] = useState<ProjectCategory>(
-		initialData?.category || "building",
+		initialData?.activeGroupId || crypto.randomUUID(),
 	);
 
-	const { enqueue, onStreamComplete, resetQueue } =
-		useMessageQueue(setMessages);
+	const { enqueue, onStreamComplete } = useMessageQueue(setMessages);
 
 	const stepData = PROJECT_TREE[currentStep] || {
 		inputMode: "none",
@@ -60,28 +48,13 @@ export function ConversationalFormProvider({
 
 	const { askStep, addMessage, handleNext } = useChatLogic({
 		syncChatState,
-		category,
-		setCategory,
 		currentStep,
 		setCurrentStep,
 		messages,
 		setMessages,
 		activeGroupId,
 		setActiveGroupId,
-		name,
-		setName,
-		stepData,
 	});
-
-	const getChatState = useCallback(
-		() => ({
-			category,
-			stepId: currentStep,
-			activeGroupId,
-			messages,
-		}),
-		[category, currentStep, activeGroupId, messages],
-	);
 
 	return (
 		<ConversationalFormContext.Provider
@@ -93,17 +66,12 @@ export function ConversationalFormProvider({
 				messages,
 				currentStep,
 				activeGroupId,
-				name,
-				category,
 				onReset,
 				setMessages,
 				setCurrentStep,
 				setActiveGroupId,
-				setName,
-				setCategory,
 				enqueue,
 				onStreamComplete,
-				getChatState,
 				askStep,
 				addMessage,
 				handleNext,

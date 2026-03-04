@@ -23,28 +23,13 @@ export type AskStepFn = (
 export type HandleNextFn = (
 	nextStep?: StepId,
 	params?: {
-		label?: string;
-		value?: string;
-		hideInChat?: boolean;
-		fromOptions?: boolean;
 		messages?: Message[];
-		name?: string;
 	},
 ) => void;
 
-export type AddMessagePayload = {
-	content?: string;
-	options?: StepConfigOption[];
-	fileData?: FileData;
-};
-
 export interface SyncChatStateParams {
-	zipCode?: string;
 	stepId: StepId;
-	messages: Message[];
 	activeGroupId: string;
-	name?: string;
-	category: ProjectCategory;
 }
 
 export type PreventStartAnalyzeFn = (
@@ -56,7 +41,7 @@ export type SyncChatStateFn = (params: SyncChatStateParams) => void;
 
 export type AddMessageFn = (
 	role: MessageRole,
-	payload: AddMessagePayload,
+	payload: Partial<Message>,
 	type?: Message["type"],
 ) => Message[];
 
@@ -77,8 +62,10 @@ export interface Message {
 	options?: StepConfigOption[];
 	createdAt?: string;
 	stepId: StepId;
+	value?: string;
 	uploading?: boolean;
 	fileData?: FileData;
+	fromOptions?: boolean;
 	groupId: string;
 	removeAfterUse?: boolean;
 	metadata?: any;
@@ -99,16 +86,10 @@ export interface ProjectFile {
 	file?: File;
 }
 
-export interface ChatState {
-	currentStep: StepId;
-	messages: Message[];
-	activeGroupId: string;
-}
-
 export type AnalyseProjectBody = {
 	type: ProjectAnalysisType;
-	category: ProjectCategory;
-	chatState: ChatState;
+	currentStep: StepId;
+	activeGroupId: string;
 };
 
 export type ProjectJob = {
@@ -118,23 +99,22 @@ export type ProjectJob = {
 	status: string;
 	result: ProjectJobResult;
 	messages: Message[];
-	processedAt?: Date;
 };
 
 export interface UpdateProjectBody {
 	name?: string;
 	zipCode?: string;
-	category?: ProjectCategory;
-	chatState?: ChatState;
+	currentStep?: StepId;
+	activeGroupId?: string;
 	status?: "pending" | "archived";
 }
 
 export interface CreateProjectBody {
-	category?: ProjectCategory;
-	name?: string;
-	chatState: Partial<ChatState>;
-	files?: ProjectFile[];
 	zipCode?: string;
+	currentStep?: StepId;
+	activeGroupId?: string;
+	messages?: Message[];
+	files?: ProjectFile[];
 }
 
 export interface Project {
@@ -146,15 +126,18 @@ export interface Project {
 	createdAt: string;
 	updatedAt?: string;
 	totalAmount?: number;
-	chatState: ChatState;
+	currentStep: StepId;
+	activeGroupId: string;
 	status?: "pending" | "archived";
 	activeJobs?: ProjectJob[];
 	zipCode?: string;
+	userId?: string;
+	sessionId?: string;
 }
 
 export type ProjectListItem = Pick<
 	Project,
-	"id" | "status" | "createdAt" | "name"
+	"id" | "status" | "createdAt" | "updatedAt" | "name"
 >;
 
 export type AnalysisData =
@@ -207,7 +190,6 @@ export interface AIContext {
 	history?: string;
 	simulation?: ProjectAnalysis<SimulationAnalysis.Data> | null;
 	files?: ExtractedContent[];
-	category: ProjectCategory;
 	quotes?: ProjectAnalysis<QuoteAnalysis.Data>[];
 	projectId: string;
 	activeGroupId: string;

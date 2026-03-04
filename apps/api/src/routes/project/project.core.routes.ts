@@ -1,6 +1,6 @@
 import type {
-	ChatState,
 	CreateProjectBody,
+	Message,
 	UpdateProjectBody,
 } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
@@ -60,16 +60,16 @@ export async function projectCoreRoutes(fastify: FastifyInstance) {
 
 		try {
 			const newProject = await projectService.core.create({
-				name: projectData.name,
-				category: projectData.category,
 				zipCode: projectData.zipCode,
-				chatState: projectData.chatState,
+				currentStep: projectData.currentStep,
+				activeGroupId: projectData.activeGroupId,
 				userId: identifiers.userId,
 				sessionId: identifiers.sessionId,
 			});
 
 			const idMap: Record<string, string> = {};
 
+			// 1. Upload fichiers → construit idMap
 			if (fileParts.length > 0 && projectData.files) {
 				for (let i = 0; i < fileParts.length; i++) {
 					const fileStream = fileParts[i];
@@ -91,10 +91,9 @@ export async function projectCoreRoutes(fastify: FastifyInstance) {
 				}
 			}
 
-			if (Object.keys(idMap).length > 0) {
-				const chatState = projectData.chatState;
-
-				chatState.messages = (chatState.messages || []).map((msg: any) => {
+			// 2. Insert messages avec ids fichiers corrigés
+			if (projectData.messages?.length) {
+				const correctedMessages = projectData.messages.map((msg) => {
 					if (msg.fileData?.id && idMap[msg.fileData.id]) {
 						return {
 							...msg,
@@ -104,14 +103,11 @@ export async function projectCoreRoutes(fastify: FastifyInstance) {
 					return msg;
 				});
 
-				const updatedProject = await projectService.core.update(
-					newProject.id,
-					identifiers.userId,
-					identifiers.sessionId,
-					{ chatState: chatState as ChatState },
+				await Promise.all(
+					correctedMessages.map((msg) =>
+						projectService.messages.create(newProject.id, msg as Message),
+					),
 				);
-
-				return reply.status(201).send({ data: updatedProject });
 			}
 
 			return reply.status(201).send({ data: newProject });
@@ -172,9 +168,9 @@ export async function projectCoreRoutes(fastify: FastifyInstance) {
 					sessionId,
 					{
 						zipCode: request.body.zipCode,
-						category: request.body.category,
 						name: request.body.name,
-						chatState: request.body.chatState,
+						activeGroupId: request.body.activeGroupId,
+						currentStep: request.body.currentStep,
 						status: request.body.status,
 					},
 				);

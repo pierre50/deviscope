@@ -31,6 +31,7 @@ export class ProjectMessagesService {
 	async create(
 		projectId: string,
 		message: Omit<Message, "id"> & { id?: string },
+		userId?: string,
 	): Promise<Message> {
 		const { data, error } = await this.fastify.supabase
 			.from("project_messages")
@@ -43,12 +44,48 @@ export class ProjectMessagesService {
 				content: message.content,
 				metadata: message.metadata ?? null,
 				step_id: message.stepId ?? null,
+				value: message.value ?? null,
+				description: message.description ?? null,
 			})
 			.select()
 			.single();
 
 		if (error) throw error;
+
+		await this.syncZipCode(projectId, message, userId);
+
 		return mapToCamel<Message>(data);
+	}
+
+	private async syncZipCode(
+		projectId: string,
+		message: Omit<Message, "id"> & { id?: string },
+		userId?: string,
+	): Promise<void> {
+		let zipCode: string | null = null;
+
+		if (
+			message.stepId === "LOCATION_CHECK" &&
+			message.value === "CURRENT_LOCATION"
+		) {
+			if (!userId) return;
+			const { data: profile } = await this.fastify.supabase
+				.from("profiles")
+				.select("zip_code")
+				.eq("id", userId)
+				.single();
+
+			zipCode = profile?.zip_code ?? null;
+		} else if (message.stepId === "LOCATION_UPDATE") {
+			zipCode = message.content ?? null;
+		}
+
+		if (!zipCode) return;
+
+		await this.fastify.supabase
+			.from("projects")
+			.update({ zip_code: zipCode })
+			.eq("id", projectId);
 	}
 
 	async update(

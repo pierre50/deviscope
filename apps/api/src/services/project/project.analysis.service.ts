@@ -1,12 +1,10 @@
 import type {
-	ChatState,
 	ComparisonAnalysis,
 	ComparisonContext,
 	ExtractedContent,
 	Message,
 	ProjectAnalysis,
 	ProjectAnalysisType,
-	ProjectCategory,
 	QuoteAnalysis,
 	SimulationAnalysis,
 	StepId,
@@ -53,9 +51,9 @@ export class ProjectAnalysisService {
 		projectId: string,
 		userId: string,
 		context: {
-			chatState: ChatState;
+			currentStep: StepId;
+			activeGroupId: string;
 			type: ProjectAnalysisType;
-			category: ProjectCategory;
 			onProgress: (status: string, message?: Message) => Promise<void>;
 		},
 	) {
@@ -65,26 +63,40 @@ export class ProjectAnalysisService {
 			"id, zip_code, name",
 			this.fastify,
 		);
-		const { chatState, type, category, onProgress } = context;
-
-		if (!category) throw new Error("Catégorie manquante");
+		const { activeGroupId, type, onProgress } = context;
 
 		await onProgress("DATA_FETCH");
-		const history = this.extractChatHistory(chatState, type);
+
+		const { data: rawMessages } = await this.fastify.supabase
+			.from("project_messages")
+			.select("*")
+			.eq("project_id", projectId)
+			.eq("group_id", activeGroupId)
+			.order("created_at", { ascending: true });
+
+		const messages = mapToCamel<Message[]>(rawMessages || []);
+
+		const history = messages
+			.filter((m) => m.role === "user")
+			.map((m) => m.content)
+			.join("\n");
+
 		const files = await this.extractFileContent(
-			chatState.messages,
-			chatState.activeGroupId,
+			messages,
+			activeGroupId,
 			projectId,
 		);
-		const postalCode = project.zipCode;
+
+		const postalCode =
+			project.zipCode ||
+			messages.find((m) => m.stepId === "LOCATION_UPDATE")?.content;
 
 		const baseContext = {
-			category,
 			history,
 			files,
 			postalCode,
 			projectId,
-			activeGroupId: chatState.activeGroupId,
+			activeGroupId,
 		};
 
 		let aiResult: SimulationAnalysis.Result | QuoteAnalysis.Result;
@@ -111,8 +123,7 @@ export class ProjectAnalysisService {
 				projectId,
 				{
 					content: aiResult.userError,
-					groupId: chatState.activeGroupId,
-					metadata: { nextStep: "ANALYZE_DONE" },
+					groupId: activeGroupId,
 				},
 				this.fastify,
 			);
@@ -139,7 +150,7 @@ export class ProjectAnalysisService {
 			.insert({
 				project_id: projectId,
 				type,
-				group_id: chatState.activeGroupId,
+				group_id: activeGroupId,
 				user_id: userId,
 				data: aiResult.data,
 				metadata: aiResult.metadata,
@@ -191,7 +202,7 @@ export class ProjectAnalysisService {
 						.insert({
 							project_id: projectId,
 							type: "comparison",
-							group_id: chatState.activeGroupId,
+							group_id: activeGroupId,
 							user_id: userId,
 							data: autoComparison.data,
 							metadata: autoComparison.metadata,
@@ -311,22 +322,5 @@ export class ProjectAnalysisService {
 
 		if (!quotes.length) return null;
 		return { quotes };
-	}
-
-	private extractChatHistory(
-		chatState: ChatState,
-		type: ProjectAnalysisType,
-	): string {
-		const neededStepId: StepId =
-			type === "simulation" ? "INFO_COLLECT" : "QUOTE_COLLECT";
-		return chatState.messages
-			.filter(
-				(m) =>
-					m.groupId === chatState.activeGroupId &&
-					m.stepId === neededStepId &&
-					m.role === "user",
-			)
-			.map((m) => m.content)
-			.join("\n");
 	}
 }

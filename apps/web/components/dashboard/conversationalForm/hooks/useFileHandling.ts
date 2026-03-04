@@ -7,16 +7,14 @@ import { useConversationalForm } from "../context/ConversationalFormProvider";
 
 export const useFileHandling = () => {
 	const { plan } = useUser();
-	const { setFiles, files, project } = useProject();
+	const { setFiles, files, project, createMessage } = useProject();
 
 	const {
-		category,
 		currentStep,
 		messages,
 		setMessages,
 		activeGroupId,
 		stepData,
-		syncChatState,
 		addMessage,
 	} = useConversationalForm();
 
@@ -47,20 +45,13 @@ export const useFileHandling = () => {
 		setMessages(finalMessages);
 
 		if (project?.id) {
-			await syncChatState({
-				category,
-				stepId: currentStep,
-				messages: finalMessages,
-				activeGroupId,
-			});
+			createMessage(userFileMsg).catch(console.error);
 		}
 	};
 
 	const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
 		const file = e.target.files?.[0];
-		if (!file) {
-			return;
-		}
+		if (!file) return;
 
 		const validation = validateProjectFile(file, files, {
 			allowedMode: stepData.allowedFileTypes,
@@ -95,9 +86,7 @@ export const useFileHandling = () => {
 		if (project?.id) {
 			try {
 				const formData = new FormData();
-				if (activeGroupId) {
-					formData.append("groupId", activeGroupId);
-				}
+				if (activeGroupId) formData.append("groupId", activeGroupId);
 				formData.append("file", file);
 
 				const { data } = await apiClient.post(
@@ -107,7 +96,6 @@ export const useFileHandling = () => {
 				);
 
 				const finalFile = data.file;
-
 				setFiles((prev) => [...prev, finalFile]);
 				await completeFileChatInteraction(finalFile, tempMessageId);
 			} catch (error) {

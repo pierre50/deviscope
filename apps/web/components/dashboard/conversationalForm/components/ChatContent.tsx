@@ -21,18 +21,10 @@ interface ChatContentFormProps {
 
 export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 	const router = useRouter();
-	const { updateProject, deleteFile } = useProject();
+	const { updateProject, deleteFile, deleteMessage, project } = useProject();
 	const { setProjects } = useProjects();
-	const {
-		category,
-		currentStep,
-		stepData,
-		messages,
-		activeGroupId,
-		setMessages,
-		handleNext,
-		syncChatState,
-	} = useConversationalForm();
+	const { stepData, messages, setMessages, handleNext, addMessage } =
+		useConversationalForm();
 
 	const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -57,9 +49,6 @@ export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 				return;
 			}
 
-			case "SEARCH_PRO":
-				//TOTO: search google API
-				return;
 			default:
 				return;
 		}
@@ -68,8 +57,6 @@ export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 	const onDeleteMessage = async (message: Message) => {
 		const editedMsg = messages.find((m) => m.id === message.id);
 		if (!editedMsg) return;
-
-		const targetGroupId = editedMsg.groupId || activeGroupId;
 
 		if (message.type === "file" && message.fileData?.id) {
 			try {
@@ -80,15 +67,11 @@ export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 		}
 
 		const nextMessages = messages.filter((m) => m.id !== message.id);
-
 		setMessages(nextMessages);
 
-		syncChatState({
-			category,
-			stepId: currentStep,
-			activeGroupId,
-			messages: nextMessages,
-		});
+		if (project?.id) {
+			deleteMessage(message.id);
+		}
 	};
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll needs to trigger whenever messages array updates
@@ -122,25 +105,31 @@ export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 						executeAction(option.actionStep);
 					} else {
 						const targetStep = option.nextStep || stepData.nextStep;
-						handleNext(targetStep, {
-							label: option.label,
+						const newMessages = addMessage("user", {
+							content: option.label,
 							value: option.value,
 							fromOptions: true,
 						});
+						handleNext(targetStep, {
+							messages: newMessages,
+						});
 					}
 				}}
-				onMultipleSelect={(stepId, label, value) => {
+				onMultipleSelect={(stepId, content, value) => {
 					const targetStep = stepId || stepData.nextStep;
-					handleNext(targetStep, {
-						label,
+					const newMessages = addMessage("user", {
+						content,
 						value,
 						fromOptions: true,
+					});
+					handleNext(targetStep, {
+						messages: newMessages,
 					});
 				}}
 				onDeleteMessage={onDeleteMessage}
 			/>
 
-			<div className="sticky bottom-0 bg-gradient-to-t from-white via-white to-transparent space-y-4 z-[50]">
+			<div className="sticky bottom-0 bg-linear-to-t from-white via-white to-transparent space-y-4 z-50">
 				{stepData.actionLabel && <ActionButton />}
 				{stepData.actionStep === "START_ANALYZE" && (
 					<AnalyzeButton preventStartAnalyze={preventStartAnalyze} />

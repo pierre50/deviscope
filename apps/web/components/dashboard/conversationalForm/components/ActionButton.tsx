@@ -42,10 +42,7 @@ export const ActionButton = () => {
 				disabled={!isStepValid || !!analyzeJob}
 				onClick={async () => {
 					if (stepData.nextStep) {
-						handleNext(stepData.nextStep, {
-							label: stepData.actionLabel,
-							hideInChat: true,
-						});
+						handleNext(stepData.nextStep);
 					}
 				}}
 			>

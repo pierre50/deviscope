@@ -37,7 +37,6 @@ export async function generateComparison(
 						preparedQuotes,
 						tableauComparatif,
 						preGeneratedData,
-						context,
 					});
 
 		const nextStepsFromGpt =

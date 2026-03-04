@@ -1,4 +1,4 @@
-import type { AIContext, ProjectCategory } from "@deviscope/shared";
+import type { AIContext } from "@deviscope/shared";
 import type OpenAI from "openai";
 import type {
 	ComparisonPreGeneratedData,
@@ -7,7 +7,6 @@ import type {
 } from "../helpers/prepareComparisonData";
 
 function buildComparisonPrompt(
-	category: ProjectCategory,
 	preparedQuotes: PreparedQuoteData[],
 	tableauComparatif: ComparisonTableRow[],
 ): string {
@@ -29,7 +28,7 @@ function buildComparisonPrompt(
 		)
 		.join("\n\n");
 
-	return `Expert comparaison devis "${category}".
+	return `Expert comparaison devis batiment.
 
 CRITERES OBLIGATOIRES:
 - Assurance décennale, SIRET/RCS/TVA, délai rétractation 14j, garantie parfait achèvement 1an
@@ -101,21 +100,13 @@ export async function generateFinalComparison({
 	preparedQuotes,
 	tableauComparatif,
 	preGeneratedData,
-	context,
 }: {
 	openai: OpenAI;
 	preparedQuotes: PreparedQuoteData[];
 	tableauComparatif: ComparisonTableRow[];
 	preGeneratedData: ComparisonPreGeneratedData;
-	context: AIContext;
 }) {
-	const { category } = context;
-
-	const systemPrompt = buildComparisonPrompt(
-		category,
-		preparedQuotes,
-		tableauComparatif,
-	);
+	const systemPrompt = buildComparisonPrompt(preparedQuotes, tableauComparatif);
 
 	const userPrompt = `Données préliminaires:
 ${JSON.stringify(preGeneratedData, null, 2)}

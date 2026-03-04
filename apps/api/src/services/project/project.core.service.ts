@@ -1,14 +1,9 @@
-import type {
-	ChatState,
-	Project,
-	ProjectCategory,
-	ProjectListItem,
-} from "@deviscope/shared";
+import type { Project, ProjectListItem, StepId } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import { mapToCamel } from "@/utils/mapping";
 
 export class ProjectCoreService {
-	constructor(protected fastify: FastifyInstance) {}
+	constructor(private fastify: FastifyInstance) {}
 
 	async getAll(userId: string): Promise<ProjectListItem[]> {
 		const { data, error } = await this.fastify.supabase
@@ -35,19 +30,20 @@ export class ProjectCoreService {
 
 	async create(payload: {
 		name?: string;
-		chatState?: Partial<ChatState>;
+		currentStep?: StepId;
+		activeGroupId?: string;
 		zipCode?: string;
 		userId: string | null;
 		sessionId: string;
-		category?: ProjectCategory;
 	}): Promise<Project> {
 		const { data, error } = await this.fastify.supabase
 			.from("projects")
 			.insert({
-				category: payload.category || "building",
+				category: "building",
 				name: payload.name,
 				zip_code: payload.zipCode,
-				chat_state: payload.chatState,
+				active_group_id: payload.activeGroupId,
+				current_step: payload.currentStep,
 				user_id: payload.userId,
 				session_id: payload.sessionId,
 			})
@@ -65,23 +61,25 @@ export class ProjectCoreService {
 		payload: {
 			zipCode?: string;
 			name?: string;
-			category?: ProjectCategory;
-			chatState?: ChatState;
+			currentStep?: StepId;
+			activeGroupId?: string;
 			status?: string;
 		},
 	): Promise<Project | null> {
 		const { data: current, error: fetchError } = await this.fastify.supabase
 			.from("projects")
-			.select("id")
+			.select("id, zip_code")
 			.eq("id", id)
 			.single();
 
 		if (fetchError || !current) throw new Error("Projet introuvable");
 
 		const updateData: any = {};
-		if (payload.chatState !== undefined) updateData.chat_state = payload.chatState;
+		if (payload.currentStep !== undefined)
+			updateData.current_step = payload.currentStep;
+		if (payload.activeGroupId !== undefined)
+			updateData.active_group_id = payload.activeGroupId;
 		if (payload.status !== undefined) updateData.status = payload.status;
-		if (payload.category !== undefined) updateData.category = payload.category;
 		if (payload.zipCode !== undefined) updateData.zip_code = payload.zipCode;
 		if (payload.name !== undefined) updateData.name = payload.name;
 
@@ -103,7 +101,11 @@ export class ProjectCoreService {
 		return mapToCamel<Project>(data);
 	}
 
-	async delete(id: string, userId: string | null, sessionId: string): Promise<boolean> {
+	async delete(
+		id: string,
+		userId: string | null,
+		sessionId: string,
+	): Promise<boolean> {
 		let fileQuery = this.fastify.supabase
 			.from("project_files")
 			.select("storage_path")
@@ -122,10 +124,14 @@ export class ProjectCoreService {
 			const { error: storageError } = await this.fastify.supabase.storage
 				.from("project-files")
 				.remove(paths);
-			if (storageError) this.fastify.log.error(storageError, "Erreur Storage delete projet");
+			if (storageError)
+				this.fastify.log.error(storageError, "Erreur Storage delete projet");
 		}
 
-		let deleteQuery = this.fastify.supabase.from("projects").delete().eq("id", id);
+		let deleteQuery = this.fastify.supabase
+			.from("projects")
+			.delete()
+			.eq("id", id);
 
 		if (userId) {
 			deleteQuery = deleteQuery.eq("user_id", userId);
@@ -177,7 +183,11 @@ export class ProjectCoreService {
 		return count || 0;
 	}
 
-	async migrateSessionToUser(sessionId: string, userId: string, projectId: string): Promise<Project> {
+	async migrateSessionToUser(
+		sessionId: string,
+		userId: string,
+		projectId: string,
+	): Promise<Project> {
 		const { data: project } = await this.fastify.supabase
 			.from("projects")
 			.select("id")
@@ -186,7 +196,8 @@ export class ProjectCoreService {
 			.is("user_id", null)
 			.single();
 
-		if (!project) throw new Error("Projet non trouvé ou n'appartient pas à cette session");
+		if (!project)
+			throw new Error("Projet non trouvé ou n'appartient pas à cette session");
 
 		await this.fastify.supabase
 			.from("projects")
@@ -228,6 +239,4 @@ export class ProjectCoreService {
 
 		return mapToCamel<Project>({ ...project, user_id: userId });
 	}
-
-	
 }

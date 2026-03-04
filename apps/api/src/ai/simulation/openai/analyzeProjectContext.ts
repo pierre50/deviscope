@@ -1,8 +1,4 @@
-import type {
-	AIImageContent,
-	AIMessage,
-	ProjectCategory,
-} from "@deviscope/shared";
+import type { AIImageContent, AIMessage } from "@deviscope/shared";
 import type OpenAI from "openai";
 import { AVAILABLE_WORKTYPES } from "../../helpers/getWorkTypes";
 
@@ -54,13 +50,12 @@ export interface AnalyzeProjectResult {
 
 export async function analyzeProjectContext(
 	images: AIImageContent[],
-	category: ProjectCategory,
 	openai: OpenAI,
 	userDescription?: string,
 ): Promise<AnalyzeProjectResult> {
 	const systemMessage: AIMessage = {
 		role: "system",
-		content: `Expert analyste multimodal en "${category}".
+		content: `Expert analyste multimodal en batiment".
 Sortie : JSON STRICT uniquement. Omettre les champs vides.
 Priorité : TEXTE utilisateur > IMAGES.
 
@@ -105,7 +100,7 @@ STRUCTURE JSON STRICTE (omettre les champs null/vides) :
 		content: [
 			{
 				type: "text",
-				text: `Analyse ce projet "${category}". JSON uniquement.${userDescription ? `\nDESCRIPTION UTILISATEUR : ${userDescription}` : ""}`,
+				text: `Analyse ce projet. JSON uniquement.${userDescription ? `\nDESCRIPTION UTILISATEUR : ${userDescription}` : ""}`,
 			},
 			...images,
 		],
@@ -114,7 +109,7 @@ STRUCTURE JSON STRICTE (omettre les champs null/vides) :
 	try {
 		const response = await openai.chat.completions.create({
 			model: images.length > 0 ? "gpt-4o" : "gpt-4o-mini",
-			messages: [systemMessage, userMessage] as any,
+			messages: [systemMessage, userMessage],
 			response_format: { type: "json_object" },
 			temperature: 0.25,
 			max_tokens: 1000,

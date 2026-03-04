@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 import { ChatContent } from "./components/ChatContent";
 import { ChatHeader } from "./components/ChatHeader";
 import { ChatInput } from "./components/ChatInput";
-import { useAutoSync } from "./hooks/useAutoSync";
 import { useInitChat } from "./hooks/useInitChat";
 
 interface ConversationalFormProps {
@@ -20,7 +19,6 @@ export const ConversationalFormContent = ({
 	className,
 }: ConversationalFormProps) => {
 	const { profile } = useUser();
-	useAutoSync();
 
 	useInitChat();
 

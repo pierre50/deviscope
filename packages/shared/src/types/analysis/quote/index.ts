@@ -1,4 +1,13 @@
 export namespace QuoteAnalysis {
+	export interface Poste {
+		label: string;
+		quantite: number;
+		unite?: string;
+		prixUnitaireHt: number;
+		totalHt: number;
+		tva?: number;
+		totalTtc: number;
+	}
 	export interface RawExtraction {
 		entreprise: string;
 		siret: string;
@@ -12,15 +21,7 @@ export namespace QuoteAnalysis {
 		dateDevis: string | null;
 		numeroDevis: string | null;
 		validite?: string;
-		postes: Array<{
-			label: string;
-			quantite: number;
-			unite?: string;
-			prixUnitaireHt: number;
-			totalHt: number;
-			tva?: number;
-			totalTtc: number;
-		}>;
+		postes: Poste[];
 		conditionsPaiement: string | null;
 		delaiExecution: string | null;
 		garanties: string | null;

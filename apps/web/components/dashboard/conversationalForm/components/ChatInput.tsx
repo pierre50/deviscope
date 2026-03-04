@@ -23,11 +23,11 @@ const getAcceptAttribute = (type?: FileType) => {
 export const ChatInput = () => {
 	const [inputValue, setInputValue] = useState("");
 	const fileInputRef = useRef<HTMLInputElement>(null);
+	const [isSending, setIsSending] = useState(false);
 
 	const {
 		currentStep,
 		stepData,
-		activeGroupId,
 		addMessage,
 		handleNext,
 		inputMode,
@@ -60,12 +60,16 @@ export const ChatInput = () => {
 	}, [currentStep, inputMode, stepData.allowedFileTypes]);
 
 	const sendMessage = async (text: string) => {
-		const newMessages = addMessage("user", { content: text });
-		if (!stepData.actionLabel && stepData.nextStep) {
-			handleNext(stepData.nextStep, {
-				value: text,
-				messages: newMessages,
-			});
+		if (isSending) return;
+		setIsSending(true);
+
+		try {
+			const newMessages = addMessage("user", { content: text });
+			if (!stepData.actionLabel && stepData.nextStep) {
+				await handleNext(stepData.nextStep, { messages: newMessages });
+			}
+		} finally {
+			setIsSending(false);
 		}
 	};
 
@@ -99,7 +103,7 @@ export const ChatInput = () => {
 					evt.target.value = "";
 				}}
 				accept={getAcceptAttribute(stepData.allowedFileTypes)}
-				disabled={!isFileAllowed}
+				disabled={!isFileAllowed || isSending}
 			/>
 
 			<Button
@@ -108,12 +112,12 @@ export const ChatInput = () => {
 				leftIcon={Paperclip}
 				size="icon"
 				onClick={() => fileInputRef.current?.click()}
-				disabled={!isFileAllowed}
+				disabled={!isFileAllowed || isSending}
 			/>
 
 			<Input
 				value={inputValue}
-				disabled={!isTextAllowed}
+				disabled={!isTextAllowed || isSending}
 				onChange={(evt) => setInputValue(evt.target.value)}
 				placeholder={placeholder}
 				onKeyDown={(e) => {
@@ -125,7 +129,7 @@ export const ChatInput = () => {
 
 			<Button
 				size="icon"
-				disabled={!isTextAllowed || !inputValue.trim()}
+				disabled={!isTextAllowed || !inputValue.trim() || isSending}
 				leftIcon={Send}
 				onClick={() => {
 					return handleSend();

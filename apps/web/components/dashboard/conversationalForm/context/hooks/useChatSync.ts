@@ -8,30 +8,14 @@ export const useChatSync = () => {
 	const { setProjects } = useProjects();
 
 	const syncChatState: SyncChatStateFn = useCallback(
-		async ({
-			zipCode,
-			stepId,
-			messages,
-			activeGroupId,
-			name,
-			category,
-		}) => {
+		async ({ stepId, activeGroupId }) => {
 			if (!project?.id) {
 				return;
 			}
-			const chatState = {
-				currentStep: stepId,
-				activeGroupId,
-				messages: messages
-					.map((message) => ({ ...message, isStreaming: false }))
-					.filter((message) => message.type !== "options"),
-			};
 
 			const payload = {
-				category,
-				zipCode,
-				name: name && name.charAt(0).toUpperCase() + name.slice(1),
-				chatState,
+				currentStep: stepId,
+				activeGroupId,
 			};
 			const updated = await updateProject(payload);
 			setProjects((prev) =>
@@ -42,6 +26,7 @@ export const useChatSync = () => {
 								name: updated.name,
 								status: updated.status,
 								createdAt: updated.createdAt,
+								updatedAt: updated.updatedAt,
 							}
 						: p,
 				),
