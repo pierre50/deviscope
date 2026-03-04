@@ -7,6 +7,7 @@ import {
 } from "@/routes/guards/project.guards";
 import { ProfileService } from "@/services/profile.service";
 import { ProjectService } from "@/services/project";
+import { getErrorMessage } from "@/utils/utils";
 
 export async function projectFilesRoutes(fastify: FastifyInstance) {
 	const projectService = new ProjectService(fastify);
@@ -62,12 +63,8 @@ export async function projectFilesRoutes(fastify: FastifyInstance) {
 				);
 
 				return { data: { file: fileObject } };
-			} catch (error: any) {
-				if (error.statusCode) return error;
-				request.log.error(error);
-				return reply.status(error.statusCode || 500).send({
-					error: error.message || "Erreur lors de l'upload",
-				});
+			} catch (error: unknown) {
+				return reply.status(500).send({ error: getErrorMessage(error) });
 			}
 		},
 	);
@@ -100,12 +97,8 @@ export async function projectFilesRoutes(fastify: FastifyInstance) {
 			return {
 				data: { success: true, message: "Fichier supprimé avec succès" },
 			};
-		} catch (error: any) {
-			if (error.statusCode) return error;
-			request.log.error(error);
-			return reply.status(error.statusCode || 500).send({
-				error: error.message || "Erreur lors de la suppression",
-			});
+		} catch (error: unknown) {
+			return reply.status(500).send({ error: getErrorMessage(error) });
 		}
 	});
 
@@ -136,10 +129,8 @@ export async function projectFilesRoutes(fastify: FastifyInstance) {
 				.type(mimeType)
 				.header("Cache-Control", "public, max-age=3600")
 				.send(buffer);
-		} catch (error: any) {
-			if (error.statusCode) return error;
-			request.log.error(error);
-			return reply.status(403).send({ error: "Accès refusé" });
+		} catch (error: unknown) {
+			return reply.status(500).send({ error: getErrorMessage(error) });
 		}
 	});
 
@@ -156,13 +147,8 @@ export async function projectFilesRoutes(fastify: FastifyInstance) {
 					userId,
 				);
 				return reply.status(200).send({ data: files });
-			} catch (error: any) {
-				if (error.statusCode) return error;
-				fastify.log.error(
-					`Error fetching files for project ${request.params.id}:`,
-					error,
-				);
-				return reply.status(403).send({ error: error.message });
+			} catch (error: unknown) {
+				return reply.status(500).send({ error: getErrorMessage(error) });
 			}
 		},
 	);

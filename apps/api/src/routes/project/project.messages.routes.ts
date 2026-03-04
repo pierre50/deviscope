@@ -5,6 +5,7 @@ import {
 	guardProjectOwnership,
 } from "@/routes/guards/project.guards";
 import { ProjectService } from "@/services/project";
+import { getErrorMessage } from "@/utils/utils";
 
 type CreateMessageBody = Omit<Message, "id"> & { id?: string };
 type UpdateMessageBody = Partial<Pick<Message, "content" | "metadata">>;
@@ -19,7 +20,6 @@ export async function projectMessagesRoutes(fastify: FastifyInstance) {
 		"/:id/messages",
 		async (request, reply) => {
 			try {
-				guardAuthenticated(request, reply);
 				await guardProjectOwnership(
 					request,
 					reply,
@@ -31,9 +31,8 @@ export async function projectMessagesRoutes(fastify: FastifyInstance) {
 					request.params.id,
 				);
 				return reply.status(200).send({ data: messages });
-			} catch (error: any) {
-				if (error.statusCode) return error;
-				return reply.status(500).send({ error: error.message });
+			} catch (error: unknown) {
+				return reply.status(500).send({ error: getErrorMessage(error) });
 			}
 		},
 	);
@@ -59,9 +58,8 @@ export async function projectMessagesRoutes(fastify: FastifyInstance) {
 					userId,
 				);
 				return reply.status(201).send({ data: message });
-			} catch (error: any) {
-				if (error.statusCode) return error;
-				return reply.status(500).send({ error: error.message });
+			} catch (error: unknown) {
+				return reply.status(500).send({ error: getErrorMessage(error) });
 			}
 		},
 	);
@@ -87,9 +85,8 @@ export async function projectMessagesRoutes(fastify: FastifyInstance) {
 				request.body,
 			);
 			return reply.status(200).send({ data: message });
-		} catch (error: any) {
-			if (error.statusCode) return error;
-			return reply.status(500).send({ error: error.message });
+		} catch (error: unknown) {
+			return reply.status(500).send({ error: getErrorMessage(error) });
 		}
 	});
 
@@ -110,9 +107,8 @@ export async function projectMessagesRoutes(fastify: FastifyInstance) {
 
 				await projectService.messages.delete(request.params.messageId);
 				return reply.status(204).send();
-			} catch (error: any) {
-				if (error.statusCode) return error;
-				return reply.status(500).send({ error: error.message });
+			} catch (error: unknown) {
+				return reply.status(500).send({ error: getErrorMessage(error) });
 			}
 		},
 	);

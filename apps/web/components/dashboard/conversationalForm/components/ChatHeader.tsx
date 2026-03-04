@@ -13,7 +13,6 @@ import {
 	AlertDialogTitle,
 	AlertDialogTrigger,
 } from "@/components/ui/AlertDialog";
-import { Brand } from "@/components/ui/Brand";
 import { Button } from "@/components/ui/Button";
 import { LogoIcon } from "@/components/ui/LogoIcon";
 import { useProject } from "@/context/project/ProjectProvider";

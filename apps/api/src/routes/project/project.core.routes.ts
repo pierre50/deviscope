@@ -11,6 +11,7 @@ import {
 	guardProjectOwnership,
 } from "@/routes/guards/project.guards";
 import { ProjectService } from "@/services/project";
+import { getErrorMessage } from "@/utils/utils";
 
 export async function projectCoreRoutes(fastify: FastifyInstance) {
 	const projectService = new ProjectService(fastify);
@@ -111,8 +112,8 @@ export async function projectCoreRoutes(fastify: FastifyInstance) {
 			}
 
 			return reply.status(201).send({ data: newProject });
-		} catch (error: any) {
-			return reply.status(500).send({ error: error.message });
+		} catch (error: unknown) {
+			return reply.status(500).send({ error: getErrorMessage(error) });
 		}
 	});
 
@@ -124,9 +125,8 @@ export async function projectCoreRoutes(fastify: FastifyInstance) {
 			const { userId } = guardAuthenticated(request, reply);
 			const projects = await projectService.core.getAll(userId);
 			return { data: projects };
-		} catch (error: any) {
-			if (error.statusCode) return error;
-			return reply.status(500).send({ error: error.message });
+		} catch (error: unknown) {
+			return reply.status(500).send({ error: getErrorMessage(error) });
 		}
 	});
 
@@ -142,9 +142,8 @@ export async function projectCoreRoutes(fastify: FastifyInstance) {
 				request.params.id,
 			);
 			return { data: project };
-		} catch (error: any) {
-			if (error.statusCode) return error;
-			return reply.status(500).send({ error: error.message });
+		} catch (error: unknown) {
+			return reply.status(500).send({ error: getErrorMessage(error) });
 		}
 	});
 
@@ -176,11 +175,8 @@ export async function projectCoreRoutes(fastify: FastifyInstance) {
 				);
 
 				return { data: updatedProject };
-			} catch (error: any) {
-				if (error.statusCode) return error;
-				return reply
-					.status(403)
-					.send({ error: "Action non autorisée sur ce projet" });
+			} catch (error: unknown) {
+				return reply.status(500).send({ error: getErrorMessage(error) });
 			}
 		},
 	);
@@ -198,11 +194,8 @@ export async function projectCoreRoutes(fastify: FastifyInstance) {
 			);
 			await projectService.core.delete(project.id, userId, sessionId);
 			return reply.status(204).send();
-		} catch (error: any) {
-			if (error.statusCode) return error;
-			return reply
-				.status(403)
-				.send({ error: "Impossible de supprimer ce projet" });
+		} catch (error: unknown) {
+			return reply.status(500).send({ error: getErrorMessage(error) });
 		}
 	});
 
@@ -230,11 +223,8 @@ export async function projectCoreRoutes(fastify: FastifyInstance) {
 					projectId,
 				);
 				return reply.status(200).send({ success: true, data: updatedProject });
-			} catch (error: any) {
-				fastify.log.error(error);
-				return reply
-					.status(400)
-					.send({ message: "Erreur lors de la migration" });
+			} catch (error: unknown) {
+				return reply.status(500).send({ error: getErrorMessage(error) });
 			}
 		},
 	);

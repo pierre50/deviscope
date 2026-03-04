@@ -91,13 +91,7 @@ export const AnalyzeButton = ({ preventStartAnalyze }: AnalyzeButtonProps) => {
 			<Button
 				size="lg"
 				loading={loading}
-				variant={
-					isError && !loading
-						? "destructive"
-						: canCreateAnalysis
-							? "default"
-							: "secondary"
-				}
+				variant={isError && !loading ? "destructive" : "default"}
 				leftIcon={isError ? RefreshCw : !canCreateAnalysis ? Crown : Rocket}
 				onClick={onFinalClick}
 			>

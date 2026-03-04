@@ -93,10 +93,7 @@ export default function MarketingPage() {
 								ou estimez vos travaux.
 							</span>
 						</h1>
-						<Typography
-							variant="p"
-							className="max-w-125 text-lg md:text-xl"
-						>
+						<Typography variant="p" className="max-w-125 text-lg md:text-xl">
 							Vous avez des devis pour votre rénovation, toiture ou isolation ?
 							On vous dit lequel choisir. Vous avez une idée de travaux ? On
 							vous estime le coût avant de demander des devis.
@@ -119,7 +116,10 @@ export default function MarketingPage() {
 					</div>
 
 					{/* COLONNE DROITE : Le Chat */}
-					<ConversationalForm preventStartAnalyze={preventStartAnalyze} />
+					<ConversationalForm
+						className="h-[calc(100vh-230px)]"
+						preventStartAnalyze={preventStartAnalyze}
+					/>
 				</div>
 			</MarketingSection>
 

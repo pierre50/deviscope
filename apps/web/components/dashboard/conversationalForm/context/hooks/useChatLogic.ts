@@ -80,6 +80,7 @@ export const useChatLogic = ({
 			id: crypto.randomUUID(),
 			role: "bot",
 			groupId,
+			createdAt: new Date().toISOString(),
 			removeAfterUse: step.removeAfterUse,
 			content: formatQuestion(step),
 			description: step.description,
@@ -116,6 +117,7 @@ export const useChatLogic = ({
 	const addMessage: AddMessageFn = (role, payload, type = "text") => {
 		const newMessage = {
 			id: crypto.randomUUID(),
+			createdAt: new Date().toISOString(),
 			groupId: activeGroupId,
 			role,
 			type,

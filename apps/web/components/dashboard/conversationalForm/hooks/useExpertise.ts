@@ -5,7 +5,7 @@ import type {
 	ProjectJob,
 	ProjectJobResult,
 } from "@deviscope/shared";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo } from "react";
 import { toast } from "sonner";
 import { useProject } from "@/context/project/ProjectProvider";
 import { useUser } from "@/context/UserContext";

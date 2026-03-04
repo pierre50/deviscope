@@ -8,6 +8,7 @@ import {
 import { getJobStatus } from "@/services/jobs/jobQueue";
 import { ProfileService } from "@/services/profile.service";
 import { ProjectService } from "@/services/project";
+import { getErrorMessage } from "@/utils/utils";
 
 export async function projectJobsRoutes(fastify: FastifyInstance) {
 	const projectService = new ProjectService(fastify);
@@ -32,9 +33,8 @@ export async function projectJobsRoutes(fastify: FastifyInstance) {
 					request.body,
 				);
 				return reply.status(202).send({ data: result });
-			} catch (error: any) {
-				if (error.statusCode) return error;
-				return reply.status(500).send({ error: error.message });
+			} catch (error: unknown) {
+				return reply.status(500).send({ error: getErrorMessage(error) });
 			}
 		},
 	);
@@ -48,8 +48,8 @@ export async function projectJobsRoutes(fastify: FastifyInstance) {
 			try {
 				const jobStatus = await getJobStatus(request.params.jobId);
 				return reply.status(200).send({ data: jobStatus });
-			} catch (error: any) {
-				return reply.status(404).send({ error: error.message });
+			} catch (error: unknown) {
+				return reply.status(500).send({ error: getErrorMessage(error) });
 			}
 		},
 	);
@@ -67,9 +67,8 @@ export async function projectJobsRoutes(fastify: FastifyInstance) {
 					userId,
 				);
 				return reply.status(200).send({ data: jobs });
-			} catch (error: any) {
-				if (error.statusCode) return error;
-				return reply.status(403).send({ error: error.message });
+			} catch (error: unknown) {
+				return reply.status(500).send({ error: getErrorMessage(error) });
 			}
 		},
 	);

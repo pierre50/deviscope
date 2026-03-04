@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { guardAuthenticated } from "@/routes/guards/project.guards";
 import { ProjectService } from "@/services/project";
+import { getErrorMessage } from "@/utils/utils";
 
 export async function projectAnalysisRoutes(fastify: FastifyInstance) {
 	const projectService = new ProjectService(fastify);
@@ -25,8 +26,8 @@ export async function projectAnalysisRoutes(fastify: FastifyInstance) {
 				}
 
 				return { data: analysis };
-			} catch (error: any) {
-				return reply.status(500).send({ error: error.message });
+			} catch (error: unknown) {
+				return reply.status(500).send({ error: getErrorMessage(error) });
 			}
 		},
 	);

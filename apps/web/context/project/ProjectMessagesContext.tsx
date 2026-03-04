@@ -8,7 +8,12 @@ export const useProjectMessages = (projectId?: string | null) => {
 	const fetchMessages = useCallback(async () => {
 		if (!projectId) return;
 		const { data } = await apiClient.get(`/projects/${projectId}/messages`);
-		setBackMessages(data);
+		const sorted = (data ?? []).sort(
+			(a: Message, b: Message) =>
+				new Date(a.createdAt ?? 0).getTime() -
+				new Date(b.createdAt ?? 0).getTime(),
+		);
+		setBackMessages(sorted);
 	}, [projectId]);
 
 	const createMessage = useCallback(
@@ -42,9 +47,7 @@ export const useProjectMessages = (projectId?: string | null) => {
 	const deleteMessage = useCallback(
 		async (messageId: string) => {
 			if (!projectId) return;
-			await apiClient.delete(
-				`/projects/${projectId}/messages/${messageId}`,
-			);
+			await apiClient.delete(`/projects/${projectId}/messages/${messageId}`);
 			setBackMessages((prev) => prev.filter((m) => m.id !== messageId));
 		},
 		[projectId],
