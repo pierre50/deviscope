@@ -48,6 +48,19 @@ export interface AnalyzeProjectResult {
 	confidenceVisual?: number;
 }
 
+async function withRetry<T>(fn: () => Promise<T>, retries = 2): Promise<T> {
+	for (let i = 0; i <= retries; i++) {
+		try {
+			return await fn();
+		} catch (error) {
+			if (i === retries) throw error;
+			console.warn(`OpenAI retry ${i + 1}/${retries}...`);
+			await new Promise((r) => setTimeout(r, 1000 * (i + 1)));
+		}
+	}
+	throw new Error("Unreachable");
+}
+
 export async function analyzeProjectContext(
 	images: AIImageContent[],
 	openai: OpenAI,
@@ -55,7 +68,7 @@ export async function analyzeProjectContext(
 ): Promise<AnalyzeProjectResult> {
 	const systemMessage: AIMessage = {
 		role: "system",
-		content: `Expert analyste multimodal".
+		content: `Tu es un expert analyste spécialisé dans l'analyse de projets de rénovation et construction.
 Sortie : JSON STRICT uniquement. Omettre les champs vides.
 Priorité : TEXTE utilisateur > IMAGES.
 
@@ -106,7 +119,7 @@ STRUCTURE JSON STRICTE (omettre les champs null/vides) :
 		],
 	};
 
-	try {
+	return withRetry(async () => {
 		const response = await openai.chat.completions.create({
 			model: images.length > 0 ? "gpt-4o" : "gpt-4o-mini",
 			messages: [systemMessage, userMessage],
@@ -115,13 +128,28 @@ STRUCTURE JSON STRICTE (omettre les champs null/vides) :
 			max_tokens: 1000,
 		});
 
-		const content = response.choices[0]?.message?.content;
+		const message = response.choices[0]?.message;
+
+		if (message?.refusal) {
+			console.warn("OpenAI refusal:", message.refusal);
+			throw new Error("OPENAI_REFUSAL");
+		}
+
+		const content = message?.content;
 		if (!content) throw new Error("Réponse vide de l'IA");
 
-		const result = JSON.parse(content);
+		let result: any;
+		try {
+			result = JSON.parse(content);
+		} catch {
+			throw new Error("JSON invalide retourné par l'IA");
+		}
 
 		if (result.error === "INSUFFICIENT_INPUT") {
-			return { userError: result.message };
+			return {
+				userError:
+					"Je n'ai pas assez d'informations pour analyser ce projet. Pouvez-vous décrire les travaux souhaités ou ajouter des photos ?",
+			};
 		}
 
 		if (!result.classification || !result.technicalObservations) {
@@ -131,12 +159,17 @@ STRUCTURE JSON STRICTE (omettre les champs null/vides) :
 		}
 
 		return result as AnalyzeProjectResult;
-	} catch (error) {
+	}).catch((error: unknown) => {
+		const msg = error instanceof Error ? error.message : "erreur inconnue";
+
+		if (msg === "OPENAI_REFUSAL") {
+			return {
+				userError:
+					"L'analyse de votre image n'a pas pu aboutir. Essayez avec une photo plus nette ou décrivez simplement vos travaux en texte.",
+			};
+		}
+
 		console.error("❌ Erreur analyse visuelle:", error);
-		throw new Error(
-			`Analyse visuelle impossible : ${
-				error instanceof Error ? error.message : "erreur inconnue"
-			}`,
-		);
-	}
+		throw new Error(`Analyse visuelle impossible : ${msg}`);
+	});
 }

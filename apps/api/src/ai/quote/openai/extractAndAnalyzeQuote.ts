@@ -3,6 +3,19 @@ import type OpenAI from "openai";
 import { BUILDING_CONTROLS } from "../../helpers/categoryControls";
 import { AVAILABLE_WORKTYPES } from "../../helpers/getWorkTypes";
 
+async function withRetry<T>(fn: () => Promise<T>, retries = 2): Promise<T> {
+	for (let i = 0; i <= retries; i++) {
+		try {
+			return await fn();
+		} catch (error) {
+			if (i === retries) throw error;
+			console.warn(`OpenAI retry ${i + 1}/${retries}...`);
+			await new Promise((r) => setTimeout(r, 1000 * (i + 1)));
+		}
+	}
+	throw new Error("Unreachable");
+}
+
 export async function extractAndAnalyzeQuote(
 	context: AIContext,
 	openai: OpenAI,
@@ -38,72 +51,93 @@ export async function extractAndAnalyzeQuote(
 		},
 	];
 
-	const res = await openai.chat.completions.create({
-		model: "gpt-4o",
-		messages,
-		response_format: { type: "json_object" },
-		temperature: 0.1,
-		max_tokens: 2500,
-	});
+	return withRetry(async () => {
+		const res = await openai.chat.completions.create({
+			model: "gpt-4o",
+			messages,
+			response_format: { type: "json_object" },
+			temperature: 0.1,
+			max_tokens: 2500,
+		});
 
-	const content = res.choices[0]?.message?.content;
-	if (!content) throw new Error("No content returned from OpenAI");
+		const message = res.choices[0]?.message;
 
-	let result: any;
-	try {
-		result = JSON.parse(content);
-	} catch {
-		throw new Error("Invalid JSON returned by OpenAI");
-	}
-
-	if (result.error === "DONNEES_INSUFFISANTES") {
-		return { userError: result.message };
-	}
-
-	// Normalisation SIRET
-	if (result.extraction?.siret) {
-		result.extraction.siret = result.extraction.siret.replace(/\D/g, "");
-		if (result.extraction.siret.length !== 14) {
-			result.extraction.siret = null;
+		if (message?.refusal) {
+			console.warn("OpenAI refusal (quote):", message.refusal);
+			throw new Error("OPENAI_REFUSAL");
 		}
-	}
 
-	// Normalisation SIREN
-	if (result.extraction?.siren) {
-		result.extraction.siren = result.extraction.siren.replace(/\D/g, "");
-		if (result.extraction.siren.length !== 9) {
-			result.extraction.siren = null;
+		const content = message?.content;
+		if (!content) throw new Error("No content returned from OpenAI");
+
+		let result: any;
+		try {
+			result = JSON.parse(content);
+		} catch {
+			throw new Error("Invalid JSON returned by OpenAI");
 		}
-	}
 
-	// Calcul totalTtc par poste si absent
-	if (result.extraction?.postes) {
-		const tauxTva = result.extraction.tauxTva ?? 0;
-		result.extraction.postes = result.extraction.postes.map(
-			(p: QuoteAnalysis.Poste) => ({
-				...p,
-				totalTtc:
-					p.totalTtc && p.totalTtc !== 0
-						? p.totalTtc
-						: p.totalHt != null
-							? Math.round(p.totalHt * (1 + tauxTva / 100) * 100) / 100
-							: null,
-			}),
+		if (result.error === "DONNEES_INSUFFISANTES") {
+			return { userError: result.message };
+		}
+
+		// Normalisation SIRET
+		if (result.extraction?.siret) {
+			result.extraction.siret = result.extraction.siret.replace(/\D/g, "");
+			if (result.extraction.siret.length !== 14) {
+				result.extraction.siret = null;
+			}
+		}
+
+		// Normalisation SIREN
+		if (result.extraction?.siren) {
+			result.extraction.siren = result.extraction.siren.replace(/\D/g, "");
+			if (result.extraction.siren.length !== 9) {
+				result.extraction.siren = null;
+			}
+		}
+
+		// Calcul totalTtc par poste si absent
+		if (result.extraction?.postes) {
+			const tauxTva = result.extraction.tauxTva ?? 0;
+			result.extraction.postes = result.extraction.postes.map(
+				(p: QuoteAnalysis.Poste) => ({
+					...p,
+					totalTtc:
+						p.totalTtc && p.totalTtc !== 0
+							? p.totalTtc
+							: p.totalHt != null
+								? Math.round(p.totalHt * (1 + tauxTva / 100) * 100) / 100
+								: null,
+				}),
+			);
+		}
+
+		// Détection des contrôles catégorie
+		const detected = extractCategoryControls(
+			result.extraction,
+			result.legalAudit,
 		);
-	}
 
-	// Détection des contrôles catégorie
-	const detected = extractCategoryControls(
-		result.extraction,
-		result.legalAudit,
-	);
+		result.categoryControls = {
+			detected,
+			missing: findMissingControls(BUILDING_CONTROLS, detected),
+		};
 
-	result.categoryControls = {
-		detected,
-		missing: findMissingControls(BUILDING_CONTROLS, detected),
-	};
+		return result;
+	}).catch((error: unknown) => {
+		const msg = error instanceof Error ? error.message : "erreur inconnue";
 
-	return result;
+		if (msg === "OPENAI_REFUSAL") {
+			return {
+				userError:
+					"L'analyse de votre devis n'a pas pu aboutir. Vérifiez que le fichier est lisible et réessayez.",
+			};
+		}
+
+		console.error("❌ Erreur analyse devis:", error);
+		throw new Error(`Analyse devis impossible : ${msg}`);
+	});
 }
 
 function extractCategoryControls(
