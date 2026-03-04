@@ -31,8 +31,6 @@ export const useExpertise = () => {
 		enqueue,
 	} = useConversationalForm();
 
-	const lastSeenIndexRef = useRef(0);
-
 	const currentAction = useMemo<ProjectAnalysisType>(() => {
 		const typed = messages.find(
 			(message) =>
@@ -102,25 +100,16 @@ export const useExpertise = () => {
 		}
 	};
 
-	// Reset lastSeenIndex quand le job démarre/termine
-	useEffect(() => {
-		if (!isAnalyzing) {
-			lastSeenIndexRef.current = 0;
-		}
-	}, [isAnalyzing]);
-
-	// Enqueue les nouveaux messages intermédiaires
 	// biome-ignore lint/correctness/useExhaustiveDependencies: onmounted init step
 	useEffect(() => {
 		if (!isAnalyzing || !analyzeJob?.messages?.length) return;
 
-		const newEntries = (analyzeJob.messages as Message[]).slice(
-			lastSeenIndexRef.current,
+		const newEntries = (analyzeJob.messages as Message[]).filter(
+			(m) => !messages.some((existing) => existing.id === m.id),
 		);
 		if (!newEntries.length) return;
 
 		enqueue(newEntries);
-		lastSeenIndexRef.current = analyzeJob.messages.length;
 	}, [analyzeJob?.messages, isAnalyzing]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: onmounted init step
