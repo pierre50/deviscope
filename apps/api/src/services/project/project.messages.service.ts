@@ -44,6 +44,7 @@ export class ProjectMessagesService {
 				content: message.content,
 				metadata: message.metadata ?? null,
 				step_id: message.stepId ?? null,
+				file_data: message.fileData ?? null,
 				value: message.value ?? null,
 				description: message.description ?? null,
 			})
