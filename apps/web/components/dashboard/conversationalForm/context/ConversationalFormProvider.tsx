@@ -2,7 +2,7 @@
 
 import type { Message, Project, StepId } from "@deviscope/shared";
 import type React from "react";
-import { useContext, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { PROJECT_TREE } from "@/config";
 import { useProject } from "@/context/project/ProjectProvider";
 import {
@@ -24,7 +24,8 @@ export function ConversationalFormProvider({
 	initialData?: Project | null;
 }) {
 	const { isAnalyzing, backMessages } = useProject();
-	const [messages, setMessages] = useState<Message[]>(backMessages || []);
+	const messagesRef = useRef<Message[]>(backMessages || []);
+	const [messages, setMessagesState] = useState<Message[]>(backMessages || []);
 	const [currentStep, setCurrentStep] = useState<StepId>(
 		initialData?.currentStep || "START",
 	);
@@ -32,7 +33,19 @@ export function ConversationalFormProvider({
 		initialData?.activeGroupId || crypto.randomUUID(),
 	);
 
-	const { enqueue, onStreamComplete } = useMessageQueue(setMessages);
+	// Setter unifié exposé dans tout le provider
+	const setMessages = (newMessages: Message[]) => {
+		messagesRef.current = newMessages;
+		setMessagesState(newMessages);
+	};
+
+	const {
+		enqueue,
+		onStreamComplete,
+		waitForQueue,
+		markJobCompleted,
+		isQueueBusy,
+	} = useMessageQueue(setMessages, messagesRef);
 
 	const stepData = PROJECT_TREE[currentStep] || {
 		inputMode: "none",
@@ -50,7 +63,7 @@ export function ConversationalFormProvider({
 		syncChatState,
 		currentStep,
 		setCurrentStep,
-		messages,
+		messagesRef,
 		setMessages,
 		activeGroupId,
 		setActiveGroupId,
@@ -72,8 +85,11 @@ export function ConversationalFormProvider({
 				setActiveGroupId,
 				enqueue,
 				onStreamComplete,
+				waitForQueue,
+				isQueueBusy,
 				askStep,
 				addMessage,
+				markJobCompleted,
 				handleNext,
 				syncChatState,
 			}}

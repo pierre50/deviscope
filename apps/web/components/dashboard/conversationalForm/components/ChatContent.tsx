@@ -23,8 +23,14 @@ export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 	const router = useRouter();
 	const { updateProject, deleteFile, deleteMessage, project } = useProject();
 	const { setProjects } = useProjects();
-	const { stepData, messages, setMessages, handleNext, addMessage } =
-		useConversationalForm();
+	const {
+		stepData,
+		messages,
+		setMessages,
+		handleNext,
+		addMessage,
+		isQueueBusy,
+	} = useConversationalForm();
 
 	const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -105,26 +111,22 @@ export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 						executeAction(option.actionStep);
 					} else {
 						const targetStep = option.nextStep || stepData.nextStep;
-						const newMessages = addMessage("user", {
+						addMessage("user", {
 							content: option.label,
 							value: option.value,
 							fromOptions: true,
 						});
-						handleNext(targetStep, {
-							messages: newMessages,
-						});
+						handleNext(targetStep);
 					}
 				}}
 				onMultipleSelect={(stepId, content, value) => {
 					const targetStep = stepId || stepData.nextStep;
-					const newMessages = addMessage("user", {
+					addMessage("user", {
 						content,
 						value,
 						fromOptions: true,
 					});
-					handleNext(targetStep, {
-						messages: newMessages,
-					});
+					handleNext(targetStep);
 				}}
 				onDeleteMessage={onDeleteMessage}
 			/>

@@ -64,9 +64,9 @@ export const ChatInput = () => {
 		setIsSending(true);
 
 		try {
-			const newMessages = addMessage("user", { content: text });
+			addMessage("user", { content: text });
 			if (!stepData.actionLabel && stepData.nextStep) {
-				await handleNext(stepData.nextStep, { messages: newMessages });
+				await handleNext(stepData.nextStep);
 			}
 		} finally {
 			setIsSending(false);

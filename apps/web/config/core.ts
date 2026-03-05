@@ -92,4 +92,11 @@ export const coreSteps: Partial<Record<StepId, StepConfig>> = {
 		isOptional: true,
 		nextStep: "AFTER_ANALYSIS_HUB",
 	},
+
+	ANALYZE_ERROR: {
+		question: "L'analyse a rencontré un problème. Vous pouvez réessayer.",
+		actionStep: "START_ANALYZE",
+		removeAfterUse: true,
+		nextStep: "ANALYZE_DONE",
+	},
 };

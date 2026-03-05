@@ -30,8 +30,8 @@ export const useInitChat = () => {
 				!hasOptionsInMessages &&
 				currentStep !== "ANALYZE_CONFIRM"
 			) {
-				setMessages((prev) => [
-					...prev,
+				setMessages([
+					...messages,
 					{
 						id: crypto.randomUUID(),
 						role: "bot" as const,

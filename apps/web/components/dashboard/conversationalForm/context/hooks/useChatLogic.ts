@@ -7,6 +7,7 @@ import type {
 	StepId,
 	SyncChatStateFn,
 } from "@deviscope/shared";
+import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { PROJECT_TREE } from "@/config";
 import { useProject } from "@/context/project/ProjectProvider";
@@ -15,7 +16,6 @@ import type { ConversationalFormContextType } from "../ConversationalFormContext
 
 type UseChatLogicProps = Pick<
 	ConversationalFormContextType,
-	| "messages"
 	| "currentStep"
 	| "activeGroupId"
 	| "setMessages"
@@ -24,6 +24,7 @@ type UseChatLogicProps = Pick<
 > & {
 	syncChatState: SyncChatStateFn;
 	projectId?: string;
+	messagesRef: React.MutableRefObject<Message[]>;
 };
 
 export const useChatLogic = ({
@@ -31,13 +32,24 @@ export const useChatLogic = ({
 	projectId,
 	currentStep,
 	setCurrentStep,
-	messages,
+	messagesRef,
 	setMessages,
 	activeGroupId,
 	setActiveGroupId,
 }: UseChatLogicProps) => {
 	const { profile } = useUser();
 	const { createMessage } = useProject();
+
+	const activeGroupIdRef = useRef(activeGroupId);
+	const currentStepRef = useRef(currentStep);
+
+	useEffect(() => {
+		activeGroupIdRef.current = activeGroupId;
+	}, [activeGroupId]);
+
+	useEffect(() => {
+		currentStepRef.current = currentStep;
+	}, [currentStep]);
 
 	const resolveNextStep = (
 		currentStepId: StepId,
@@ -115,17 +127,22 @@ export const useChatLogic = ({
 	};
 
 	const addMessage: AddMessageFn = (role, payload, type = "text") => {
+		const currentMessages = messagesRef.current;
+
+		const currentActiveGroupId = activeGroupIdRef.current;
+		const currentStepId = currentStepRef.current;
+
 		const newMessage = {
 			id: crypto.randomUUID(),
 			createdAt: new Date().toISOString(),
-			groupId: activeGroupId,
+			groupId: currentActiveGroupId,
 			role,
 			type,
-			stepId: currentStep,
+			stepId: currentStepId,
 			...payload,
 		};
 
-		const updatedMessages = [...messages, newMessage];
+		const updatedMessages = [...currentMessages, newMessage];
 		setMessages(updatedMessages);
 
 		if (profile) {
@@ -134,12 +151,16 @@ export const useChatLogic = ({
 		return updatedMessages;
 	};
 
-	const handleNext: HandleNextFn = async (nextStep, params = {}) => {
-		const cleanMessages = (params?.messages || messages).filter(
+	const handleNext: HandleNextFn = async (nextStep) => {
+		const currentMessages = messagesRef.current;
+		const currentActiveGroupId = activeGroupIdRef.current;
+		const currentStepId = currentStepRef.current;
+
+		const cleanMessages = currentMessages.filter(
 			(message) => message.type !== "options" && !message.removeAfterUse,
 		);
 
-		let nextActiveGroupId = activeGroupId;
+		let nextActiveGroupId = currentActiveGroupId;
 
 		if (nextStep === "ANALYZE_DONE") {
 			nextActiveGroupId = crypto.randomUUID();
@@ -148,7 +169,7 @@ export const useChatLogic = ({
 
 		const safeGroupId = nextActiveGroupId ?? "default_session";
 
-		let targetStep = resolveNextStep(currentStep, cleanMessages, nextStep);
+		let targetStep = resolveNextStep(currentStepId, cleanMessages, nextStep);
 
 		if (!targetStep) {
 			targetStep = "ANALYZE_CONFIRM";

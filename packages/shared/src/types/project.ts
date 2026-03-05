@@ -179,10 +179,11 @@ export interface ComparisonContext {
 }
 
 export type ProjectJobResult = {
-	analysis: ProjectAnalysis;
+	analysis?: ProjectAnalysis;
 	autoComparison?: ComparisonContext;
-	userError: string;
+	userError?: string;
 	updatedName?: string;
+	nextStepId?: StepId;
 };
 
 export interface AIContext {

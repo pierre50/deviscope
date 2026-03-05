@@ -18,7 +18,7 @@ export async function newMessage(
 	const { data } = await fastify.supabase
 		.from("project_messages")
 		.insert({
-			id: message.id ?? crypto.randomUUID(),
+			id: crypto.randomUUID(),
 			project_id: projectId,
 			group_id: message.groupId,
 			role: message.role,

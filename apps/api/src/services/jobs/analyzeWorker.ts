@@ -63,6 +63,23 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 			}
 		};
 
+		const updateProjectStep = async (step: string) => {
+			try {
+				const { error } = await fastify.supabase
+					.from("projects")
+					.update({ current_step: step })
+					.eq("id", projectId);
+
+				if (error) {
+					fastify.log.error(
+						`Failed to update project step to ${step}: ${error}`,
+					);
+				}
+			} catch (err) {
+				fastify.log.error(`Error updating project step: ${err}`);
+			}
+		};
+
 		try {
 			const projectService = new ProjectService(fastify);
 
@@ -74,11 +91,30 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 					updateProgress(50, status, { message }),
 			});
 
-			await updateProgress(100, "COMPLETED", { result });
+			const userError =
+				typeof result === "string"
+					? JSON.parse(result)?.userError
+					: result?.userError;
+
+			const nextStepId = userError
+				? type === "simulation"
+					? "INFO_COLLECT"
+					: "QUOTE_COLLECT"
+				: "ANALYZE_DONE";
+
+			await updateProjectStep(nextStepId);
+			await updateProgress(100, "COMPLETED", {
+				result: {
+					...(typeof result === "string" ? JSON.parse(result) : result),
+					nextStepId,
+				},
+			});
+
 			return result;
 		} catch (error: any) {
 			await updateProgress(100, "ERROR", { error: error.message });
 			fastify.log.error(`Job ${job.id} failed:`, error);
+			await updateProjectStep("ANALYZE_ERROR");
 			throw error;
 		}
 	});

@@ -18,9 +18,9 @@ export const useExpertise = () => {
 		refreshJobs,
 		project,
 		completedResult,
-		isAnalyzing,
 		analyzeJob,
 		setCompletedResult,
+		setJobs,
 	} = useProject();
 	const {
 		currentStep,
@@ -29,6 +29,8 @@ export const useExpertise = () => {
 		handleNext,
 		stepData,
 		enqueue,
+		waitForQueue,
+		markJobCompleted,
 	} = useConversationalForm();
 
 	const currentAction = useMemo<ProjectAnalysisType>(() => {
@@ -72,18 +74,9 @@ export const useExpertise = () => {
 		return job.id;
 	};
 
+	// Un seul handler pour tous les cas — nextStepId vient du back
 	const handleCompleteAnalysis = (result: ProjectJobResult) => {
-		if (result.userError) {
-			const typed = messages.find(
-				(message) =>
-					message.groupId === activeGroupId &&
-					message.role === "bot" &&
-					["QUOTE_COLLECT", "INFO_COLLECT"].includes(message.stepId),
-			);
-			handleNext(typed?.stepId || "INFO_COLLECT");
-		} else {
-			handleNext(stepData.nextStep);
-		}
+		handleNext(result.nextStepId || stepData.nextStep);
 	};
 
 	const handleStartExpertise = async () => {
@@ -102,23 +95,21 @@ export const useExpertise = () => {
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: onmounted init step
 	useEffect(() => {
-		if (!isAnalyzing || !analyzeJob?.messages?.length) return;
-
-		const newEntries = (analyzeJob.messages as Message[]).filter(
-			(m) => !messages.some((existing) => existing.id === m.id),
-		);
-		if (!newEntries.length) return;
-
-		enqueue(newEntries);
-	}, [analyzeJob?.messages, isAnalyzing]);
+		if (!analyzeJob?.messages?.length) return;
+		enqueue(analyzeJob.messages as Message[]);
+	}, [analyzeJob?.messages]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: onmounted init step
 	useEffect(() => {
-		if (completedResult && !isAnalyzing) {
-			handleCompleteAnalysis(completedResult);
-			setCompletedResult(null);
+		if (completedResult) {
+			markJobCompleted();
+			waitForQueue().then(() => {
+				handleCompleteAnalysis(completedResult);
+				setCompletedResult(null);
+				setJobs([]);
+			});
 		}
-	}, [completedResult, isAnalyzing]);
+	}, [completedResult]);
 
 	return {
 		handleStartExpertise,

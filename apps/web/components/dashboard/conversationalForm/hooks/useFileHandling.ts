@@ -45,7 +45,7 @@ export const useFileHandling = () => {
 		setMessages(finalMessages);
 
 		if (project?.id) {
-			createMessage(userFileMsg).catch(console.error);
+			createMessage(userFileMsg);
 		}
 	};
 
@@ -81,7 +81,7 @@ export const useFileHandling = () => {
 			},
 		};
 
-		setMessages((prev) => [...prev, optimisticFileMsg]);
+		setMessages([...messages, optimisticFileMsg]);
 
 		if (project?.id) {
 			try {

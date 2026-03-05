@@ -24,13 +24,16 @@ export type ConversationalFormContextType = {
 	activeGroupId: string;
 
 	// Setters
-	setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
+	setMessages: (messages: Message[]) => void;
 	setCurrentStep: React.Dispatch<React.SetStateAction<StepId>>;
 	setActiveGroupId: React.Dispatch<React.SetStateAction<string>>;
 
 	// Queue
 	enqueue: (messages: Message[]) => void;
 	onStreamComplete: () => void;
+	waitForQueue: () => Promise<void>;
+	isQueueBusy: boolean;
+	markJobCompleted: () => void;
 
 	// Func
 	onReset: () => void;
@@ -57,6 +60,9 @@ export const fallbackContext: ConversationalFormContextType = {
 	setActiveGroupId: () => {},
 	enqueue: () => {},
 	onStreamComplete: () => {},
+	waitForQueue: () => Promise.resolve(),
+	markJobCompleted: () => {},
+	isQueueBusy: false,
 	stepData: {
 		inputMode: "none",
 		allowedFileTypes: "all",

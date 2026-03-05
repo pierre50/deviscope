@@ -19,7 +19,7 @@ export const useProjectJobs = (
 	const [isWaiting, setIsWaiting] = useState(false);
 
 	const analyzeJob = useMemo(() => jobs?.[0], [jobs]);
-	const isAnalyzing = !!analyzeJob;
+	const isAnalyzing = !!analyzeJob && analyzeJob.status !== "COMPLETED";
 
 	useJobsProgress({ jobs, setJobs, projectId });
 
@@ -48,16 +48,20 @@ export const useProjectJobs = (
 			if (!projectId) return;
 
 			try {
-				const { analysis, autoComparison, updatedName, userError } =
+				const parsed =
 					typeof job.result === "string"
 						? JSON.parse(job.result)
 						: job.result || {};
+
+				const { analysis, autoComparison, updatedName, userError, nextStepId } =
+					parsed;
 
 				const result: ProjectJobResult = {
 					analysis,
 					autoComparison,
 					userError,
 					updatedName,
+					nextStepId,
 				};
 
 				setCompletedResult(result);
@@ -65,8 +69,6 @@ export const useProjectJobs = (
 				setAnalyses((prev) =>
 					[analysis, autoComparison, ...prev].filter(Boolean),
 				);
-
-				setJobs([]);
 			} catch (err) {
 				console.error("Error finalizing analysis:", err);
 				toast.error("Erreur lors de la finalisation");
@@ -77,10 +79,12 @@ export const useProjectJobs = (
 		[projectId, setAnalyses],
 	);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll needs to trigger whenever messages array updates
+	// biome-ignore lint/correctness/useExhaustiveDependencies: status trigger
 	useEffect(() => {
 		if (analyzeJob?.status === "COMPLETED") {
 			handleAnalysisComplete(analyzeJob);
+		} else if (analyzeJob?.status === "ERROR") {
+			setCompletedResult({ nextStepId: "ANALYZE_ERROR" });
 		}
 	}, [analyzeJob?.status, analyzeJob?.id]);
 
