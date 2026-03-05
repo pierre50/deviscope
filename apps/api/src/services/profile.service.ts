@@ -1,4 +1,4 @@
-import type { UserProfile } from "@deviscope/shared";
+import type { UserProfile, UserStats } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import { mapToCamel } from "@/utils/mapping";
 
@@ -59,7 +59,53 @@ export class ProfileService {
 		return mapToCamel<UserProfile>(profile);
 	}
 
-	// ProfileService.ts
+	async getStats(userId: string): Promise<UserStats> {
+		const [
+			{ count: totalSimulations },
+			{ count: totalQuoteAnalyses },
+			{ count: totalProjects },
+			{ data: lastActivity },
+		] = await Promise.all([
+			this.fastify.supabase
+				.from("project_analyses")
+				.select("*", { count: "exact", head: true })
+				.eq("user_id", userId)
+				.eq("type", "simulation"),
+
+			this.fastify.supabase
+				.from("project_analyses")
+				.select("*", { count: "exact", head: true })
+				.eq("user_id", userId)
+				.eq("type", "quote_analysis"),
+
+			this.fastify.supabase
+				.from("projects")
+				.select("*", { count: "exact", head: true })
+				.eq("user_id", userId)
+				.eq("status", "pending"),
+
+			this.fastify.supabase
+				.from("project_analyses")
+				.select("created_at")
+				.eq("user_id", userId)
+				.in("type", ["simulation", "quote_analysis"])
+				.order("created_at", { ascending: false })
+				.limit(1)
+				.single(),
+		]);
+
+		const sims = totalSimulations ?? 0;
+		const quotes = totalQuoteAnalyses ?? 0;
+
+		return {
+			totalSimulations: sims,
+			totalQuoteAnalyses: quotes,
+			totalAnalysesDone: sims + quotes,
+			totalProjects: totalProjects ?? 0,
+			lastActivityAt: lastActivity?.created_at ?? null,
+		};
+	}
+
 	async updatePassword(
 		userId: string,
 		currentPassword: string,

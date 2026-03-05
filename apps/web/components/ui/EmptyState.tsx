@@ -2,8 +2,8 @@
 
 import type { LucideIcon } from "lucide-react";
 import type React from "react";
-import { cn } from "@/lib/utils";
 import { Card, CardContent } from "./Card";
+import { IconBox } from "./IconBox";
 import { Typography } from "./Typography";
 
 interface EmptyStateProps {
@@ -24,9 +24,7 @@ export function EmptyState({
 		<Card variant="dashed">
 			<CardContent className="flex flex-col items-center justify-center text-center">
 				{Icon && (
-					<div className="bg-white p-4 rounded-full shadow-sm mb-4 ring-8 ring-slate-50/50">
-						<Icon className="h-8 w-8 text-muted-foreground" />
-					</div>
+					<IconBox className="mb-6" size="xl" variant="glass" icon={Icon} />
 				)}
 
 				<Typography variant="p" bold color="default">
@@ -34,7 +32,7 @@ export function EmptyState({
 				</Typography>
 
 				{description && (
-					<div className="mt-2 max-w-[300px]">
+					<div className="mt-1 max-w-[300px]">
 						<Typography variant="xs" color="muted">
 							{description}
 						</Typography>

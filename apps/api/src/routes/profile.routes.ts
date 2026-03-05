@@ -171,4 +171,21 @@ export async function profileRoutes(fastify: FastifyInstance) {
 			}
 		},
 	);
+
+	fastify.get("/me/stats", async (request, reply) => {
+		try {
+			const userId = getAuthenticatedUser(request);
+
+			const stats = await profileService.getStats(userId);
+			return { data: { stats } };
+		} catch (error: any) {
+			if (error.message === "UNAUTHORIZED") {
+				return reply.status(401).send({ message: "Non authentifié" });
+			}
+			fastify.log.error(error);
+			return reply
+				.status(500)
+				.send({ message: "Erreur lors de la récupération" });
+		}
+	});
 }

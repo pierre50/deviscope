@@ -24,7 +24,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
 		return (
 			<div className="relative w-full group">
 				{/* Icône de recherche à gauche */}
-				<Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground h-5 w-5 transition-colors group-focus-within:text-primary" />
+				<Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4 transition-colors group-focus-within:text-primary" />
 
 				<Input
 					{...props}
@@ -32,7 +32,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
 					value={value}
 					onChange={onChange}
 					className={cn(
-						"pl-12 pr-10 py-6 text-base rounded-[var(--radius)] border-slate-200 transition-all",
+						"pl-12 pr-10 py-6rounded-[var(--radius)] border-slate-200 transition-all",
 						className,
 					)}
 				/>

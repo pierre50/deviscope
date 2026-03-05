@@ -24,3 +24,11 @@ export interface UserProfile {
 export type InitialSignupValues = {
 	zipCode?: string;
 };
+
+export interface UserStats {
+	totalAnalysesDone: number;
+	totalSimulations: number;
+	totalQuoteAnalyses: number;
+	totalProjects: number;
+	lastActivityAt: string | null;
+}

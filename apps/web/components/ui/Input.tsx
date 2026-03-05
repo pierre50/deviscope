@@ -18,7 +18,7 @@ const inputVariants = cva(
 			size: {
 				default: "h-10",
 				sm: "h-9 px-2 text-xs",
-				lg: "h-12 px-4 text-base",
+				lg: "h-12 px-4",
 			},
 		},
 		defaultVariants: {
