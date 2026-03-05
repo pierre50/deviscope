@@ -41,7 +41,7 @@ export const ActionButton = () => {
 	}, [activeGroupId, stepData, messages, currentStep, stepData.inputMode]);
 
 	return (
-		<div className="px-6 py-2 border-t flex justify-end">
+		<div className="px-6 py-2 flex justify-end">
 			<Button
 				disabled={!isStepValid || !!analyzeJob}
 				onClick={async () => {

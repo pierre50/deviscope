@@ -35,8 +35,8 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 			description: "Extension 15-30m² hors cuisine/SDB",
 		},
 		tauxHoraire: [
-			{ min: 52, max: 68, metier: "Maçon" },
-			{ min: 55, max: 72, metier: "Charpentier" },
+			{ min: 58, max: 75, metier: "Maçon" },
+			{ min: 60, max: 78, metier: "Charpentier" },
 			{ min: 62, max: 80, metier: "Menuisier alu/PVC" },
 			{ min: 55, max: 68, metier: "Couvreur" },
 			{ min: 58, max: 75, metier: "Plaquiste" },
@@ -99,6 +99,24 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				min: 1500,
 				max: 4500,
 				unite: "€ forfait",
+			},
+			{
+				label: "Bardage bois/composite posé",
+				min: 80,
+				max: 160,
+				unite: "€/m²",
+			},
+			{
+				label: "Véranda alu standard 15m²",
+				min: 12000,
+				max: 25000,
+				unite: "€ tout compris",
+			},
+			{
+				label: "Isolation sol dalle béton RE2020",
+				min: 60,
+				max: 110,
+				unite: "€/m²",
 			},
 		],
 		verification: "1500-3500€/m² TTC. Devis < 1500€/m² = second œuvre absent.",
@@ -191,6 +209,30 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				unite: "€ posée",
 			},
 			{ label: "Doublage BA13 Hydrofuge", min: 50, max: 85, unite: "€/m²" },
+			{
+				label: "Douche italienne receveur inclus 90x90",
+				min: 1500,
+				max: 3500,
+				unite: "€ tout compris",
+			},
+			{
+				label: "Baignoire îlot fournie posée",
+				min: 2000,
+				max: 6000,
+				unite: "€ tout compris",
+			},
+			{
+				label: "Ventilation VMC hygro posée",
+				min: 400,
+				max: 900,
+				unite: "€ TTC",
+			},
+			{
+				label: "Sèche-serviettes électrique posé",
+				min: 300,
+				max: 800,
+				unite: "€/unité",
+			},
 		],
 		verification:
 			"STANDARD 6m²: 8000€-12000€ TTC. LUXE: jusqu'à 20000€. > 20000€ sur 6m² = sur-estimation.",
@@ -278,6 +320,24 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				max: 7000,
 				unite: "€ tout compris",
 			},
+			{
+				label: "Pose évier + robinetterie",
+				min: 250,
+				max: 600,
+				unite: "€ posé",
+			},
+			{
+				label: "Carrelage sol cuisine 30m²",
+				min: 1800,
+				max: 4000,
+				unite: "€ tout compris",
+			},
+			{
+				label: "Dépose cuisine + évacuation",
+				min: 400,
+				max: 900,
+				unite: "€ forfait",
+			},
 		],
 		verification:
 			"Pose seule : 1200-3000€. Cuisine complète < 4000€ irréaliste si élec + plomberie incluses.",
@@ -351,6 +411,30 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				max: 950,
 				unite: "€/unité",
 			},
+			{
+				label: "Nettoyage toiture + hydrofugation 100m²",
+				min: 1500,
+				max: 3500,
+				unite: "€ forfait",
+			},
+			{
+				label: "Lucarne rampante posée",
+				min: 3500,
+				max: 8000,
+				unite: "€/unité",
+			},
+			{
+				label: "Isolation sarking 120mm PUR posé",
+				min: 120,
+				max: 200,
+				unite: "€/m²",
+			},
+			{
+				label: "Traitement charpente curatif + préventif",
+				min: 20,
+				max: 45,
+				unite: "€/m²",
+			},
 		],
 		verification:
 			"Min 150€/m² TTC. Tuiles : 180-250€/m². Ardoises naturelles : 300-500€/m². Échafaudage = 15-25% du budget.",
@@ -366,8 +450,8 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 			description: "Ravalement complet maison 80-150m²",
 		},
 		tauxHoraire: [
-			{ min: 48, max: 62, metier: "Façadier" },
-			{ min: 50, max: 65, metier: "Peintre façade" },
+			{ min: 52, max: 68, metier: "Façadier" },
+			{ min: 55, max: 70, metier: "Peintre façade" },
 		],
 		postesObligatoires: [
 			"Échafaudage (> 3m)",
@@ -429,6 +513,24 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				max: 450,
 				unite: "€/ml",
 			},
+			{
+				label: "Jointoiement pierre de taille",
+				min: 80,
+				max: 180,
+				unite: "€/m²",
+			},
+			{
+				label: "Peinture volets bois (paire)",
+				min: 150,
+				max: 350,
+				unite: "€/paire",
+			},
+			{
+				label: "Traitement fissures structurelles injection résine",
+				min: 200,
+				max: 500,
+				unite: "€/ml",
+			},
 		],
 		verification:
 			"Min 60€/m² peinture. Enduit monocouche : 80-120€/m². ITE : 160-300€/m².",
@@ -447,7 +549,7 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				"Variable selon surface et type (combles, ITE, ITI, plancher)",
 		},
 		tauxHoraire: [
-			{ min: 42, max: 58, metier: "Isolateur / souffleur" },
+			{ min: 48, max: 65, metier: "Isolateur / souffleur" },
 			{ min: 50, max: 65, metier: "Plaquiste (ITI/ITE)" },
 		],
 		postesObligatoires: [
@@ -501,6 +603,24 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				max: 1200,
 				unite: "€ forfait",
 			},
+			{
+				label: "Isolation plancher chauffant hydraulique",
+				min: 45,
+				max: 90,
+				unite: "€/m²",
+			},
+			{
+				label: "Isolation toiture terrasse étanchéité + isolant",
+				min: 120,
+				max: 220,
+				unite: "€/m²",
+			},
+			{
+				label: "Audit énergétique DPE",
+				min: 400,
+				max: 800,
+				unite: "€ forfait",
+			},
 		],
 		verification:
 			"Artisan RGE obligatoire pour aides. Combles soufflage : 25-55€/m². ITE : 140-280€/m².",
@@ -514,7 +634,7 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 			max: 35000,
 			description: "1 fenêtre PVC à remplacement complet 10 fenêtres + baie",
 		},
-		tauxHoraire: [{ min: 52, max: 68, metier: "Menuisier poseur" }],
+		tauxHoraire: [{ min: 62, max: 78, metier: "Menuisier poseur" }],
 		postesObligatoires: [
 			"Dépose ancienne menuiserie",
 			"Fourniture menuiserie PVC/alu/bois",
@@ -590,9 +710,21 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				max: 600,
 				unite: "€/fenêtre",
 			},
+			{
+				label: "Porte-fenêtre PVC 2v grande dimension (>2m) avec imposte",
+				min: 1800,
+				max: 4500,
+				unite: "€ posée TTC",
+			},
+			{
+				label: "Option petit bois laiton menuiserie",
+				min: 200,
+				max: 600,
+				unite: "€/menuiserie",
+			},
 		],
 		verification:
-			"Fenêtre PVC posée min 550€ TTC. Moins de 500€ = MO seule ou bas de gamme.",
+			"Fenêtre PVC posée min 550€ TTC. Porte-fenêtre grande dim. avec imposte min 1800€. Moins de 500€ = MO seule ou bas de gamme.",
 	},
 
 	amenagement_interieur: {
@@ -605,7 +737,7 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 			description: "Combles 25-50m² avec Velux, isolation, placo, sol, élec",
 		},
 		tauxHoraire: [
-			{ min: 42, max: 58, metier: "Plaquiste" },
+			{ min: 48, max: 62, metier: "Plaquiste" },
 			{ min: 55, max: 70, metier: "Charpentier" },
 			{ min: 58, max: 72, metier: "Électricien" },
 			{ min: 52, max: 68, metier: "Menuisier" },
@@ -682,9 +814,9 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				"Ouverture mur porteur : 4-10k€. Dalle 30m² : 8-15k€. Fondations + élévation 50m² : 40-80k€",
 		},
 		tauxHoraire: [
-			{ min: 52, max: 72, metier: "Maçon" },
+			{ min: 58, max: 78, metier: "Maçon" },
 			{ min: 62, max: 82, metier: "Chef de chantier" },
-			{ min: 38, max: 50, metier: "Manœuvre" },
+			{ min: 42, max: 55, metier: "Manœuvre" },
 			{ min: 80, max: 120, metier: "Bureau d'études structure" },
 		],
 		postesObligatoires: [
@@ -740,6 +872,24 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				min: 150,
 				max: 450,
 				unite: "€/unité",
+			},
+			{
+				label: "Micropieux fondations spéciales",
+				min: 300,
+				max: 600,
+				unite: "€/ml",
+			},
+			{
+				label: "Reprise en sous-oeuvre",
+				min: 5000,
+				max: 20000,
+				unite: "€ forfait",
+			},
+			{
+				label: "Chape béton autonivelante 6cm",
+				min: 35,
+				max: 65,
+				unite: "€/m²",
 			},
 		],
 		verification:
@@ -847,6 +997,30 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				unite: "€/unité",
 			},
 			{ label: "Dépose baignoire fonte", min: 250, max: 550, unite: "€/unité" },
+			{
+				label: "Adoucisseur d'eau posé",
+				min: 1200,
+				max: 2500,
+				unite: "€ tout compris",
+			},
+			{
+				label: "Ballon solaire thermodynamique posé",
+				min: 3500,
+				max: 6000,
+				unite: "€ TTC",
+			},
+			{
+				label: "Création point d'eau extérieur",
+				min: 400,
+				max: 900,
+				unite: "€ posé",
+			},
+			{
+				label: "Remplacement colonne montante immeuble",
+				min: 800,
+				max: 2000,
+				unite: "€/niveau",
+			},
 		],
 		verification:
 			"PAC air/eau : jamais < 12 000€ HT. Chauffe-eau thermodynamique : min 2500€ TTC posé.",
@@ -954,6 +1128,24 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				max: 400,
 				unite: "€/unité",
 			},
+			{
+				label: "Tableau communicant LINKY posé",
+				min: 1500,
+				max: 3000,
+				unite: "€ TTC",
+			},
+			{
+				label: "Installation photovoltaïque 3kWc",
+				min: 8000,
+				max: 14000,
+				unite: "€ tout compris",
+			},
+			{
+				label: "Groupe électrogène raccordé",
+				min: 3000,
+				max: 8000,
+				unite: "€ posé",
+			},
 		],
 		verification:
 			"Tableau seul min 1200€ TTC. Consuel obligatoire 130-200€. Réno totale avec saignées : rarement < 150€/m² HT.",
@@ -970,7 +1162,7 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				"Rafraîchissement 45m² : 5-12k€. Réno complète second œuvre : 700-1800€/m²",
 		},
 		tauxHoraire: [
-			{ min: 42, max: 58, metier: "Plaquiste / peintre" },
+			{ min: 48, max: 62, metier: "Plaquiste / peintre" },
 			{ min: 52, max: 70, metier: "Carreleur" },
 			{ min: 62, max: 80, metier: "Plombier" },
 			{ min: 58, max: 75, metier: "Électricien" },
@@ -1041,6 +1233,19 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				max: 95,
 				unite: "€/m²",
 			},
+			{
+				label: "Parquet massif point de Hongrie posé",
+				min: 120,
+				max: 250,
+				unite: "€/m²",
+			},
+			{ label: "Moulures plâtre restaurées", min: 80, max: 200, unite: "€/ml" },
+			{
+				label: "Ravalement intérieur pierre apparente",
+				min: 60,
+				max: 150,
+				unite: "€/m²",
+			},
 		],
 		verification:
 			"Rafraîchissement peinture seule : 150-300€/m². Réno complète second œuvre : min 700€/m² TTC.",
@@ -1056,7 +1261,7 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				"Terrasse bois 20m² : 3-6k€. Carrelage 30m² : 4-10k€. Allée 80m² : 3-8k€",
 		},
 		tauxHoraire: [
-			{ min: 42, max: 60, metier: "Maçon paysagiste" },
+			{ min: 48, max: 65, metier: "Maçon paysagiste" },
 			{ min: 52, max: 68, metier: "Carreleur extérieur" },
 			{ min: 45, max: 62, metier: "Menuisier bois" },
 		],
@@ -1113,6 +1318,30 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				max: 350,
 				unite: "€/ml",
 			},
+			{
+				label: "Portail coulissant motorisé posé",
+				min: 2500,
+				max: 6000,
+				unite: "€ tout compris",
+			},
+			{
+				label: "Éclairage extérieur LED encastré sol",
+				min: 150,
+				max: 350,
+				unite: "€/unité",
+			},
+			{
+				label: "Pergola alu autoportante 20m²",
+				min: 5000,
+				max: 12000,
+				unite: "€ posée",
+			},
+			{
+				label: "Piscine coque 8x4m posée",
+				min: 18000,
+				max: 35000,
+				unite: "€ tout compris",
+			},
 		],
 		verification:
 			"Terrasse bois/carrelage : min 80€/m² TTC. Ne pas oublier décaissement 20-40€/m³.",
@@ -1129,7 +1358,7 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 			description: "Appart 60m² : 3000-6000€. Maison 100m² : 5000-12000€",
 		},
 		tauxHoraire: [
-			{ min: 40, max: 55, metier: "Peintre décorateur" },
+			{ min: 45, max: 62, metier: "Peintre décorateur" },
 			{ min: 50, max: 65, metier: "Chef d'équipe peintre" },
 		],
 		postesObligatoires: [
@@ -1192,6 +1421,14 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				max: 50,
 				unite: "€/m²",
 			},
+			{
+				label: "Béton ciré sol 30m²",
+				min: 2500,
+				max: 5000,
+				unite: "€ tout compris",
+			},
+			{ label: "Badigeon chaux murs", min: 20, max: 45, unite: "€/m²" },
+			{ label: "Tadelakt salle de bain", min: 80, max: 180, unite: "€/m²" },
 		],
 		verification:
 			"Peinture seule murs + plafond : 18-40€/m². Maison 100m² : min 3000€ TTC.",
@@ -1255,6 +1492,18 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 			},
 			{ label: "Tubage inox flexible posé", min: 150, max: 250, unite: "€/ml" },
 			{ label: "Ramonage conduit", min: 80, max: 150, unite: "€/unité" },
+			{
+				label: "Cheminée à foyer ouvert maçonnée",
+				min: 3000,
+				max: 8000,
+				unite: "€ tout compris",
+			},
+			{
+				label: "Conduit de fumée double paroi inox neuf",
+				min: 200,
+				max: 400,
+				unite: "€/ml",
+			},
 		],
 		verification:
 			"Vitre seule : 150-400€ TTC posée. Insert complet : min 2500€ TTC.",
@@ -1339,6 +1588,24 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				max: 850,
 				unite: "€ forfait",
 			},
+			{
+				label: "Plancher chauffant électrique 30m²",
+				min: 1500,
+				max: 3000,
+				unite: "€ tout compris",
+			},
+			{
+				label: "Pompe à chaleur géothermique",
+				min: 18000,
+				max: 35000,
+				unite: "€ tout compris",
+			},
+			{
+				label: "Poêle à bois double combustion posé",
+				min: 3000,
+				max: 7000,
+				unite: "€ tout compris",
+			},
 		],
 		verification:
 			"PAC Air/Eau : min 12k€. Vérifier isolation du logement avant.",
@@ -1377,6 +1644,18 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				max: 500,
 				unite: "€ forfait",
 			},
+			{
+				label: "Clim tri-split posée",
+				min: 6500,
+				max: 10000,
+				unite: "€ tout compris",
+			},
+			{
+				label: "Gainable centralisé posé",
+				min: 8000,
+				max: 18000,
+				unite: "€ tout compris",
+			},
 		],
 		verification: "Vérifier puissance BTU adaptée à la surface.",
 	},
@@ -1389,7 +1668,7 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 			max: 8000,
 			description: "Stratifié 30m² : 1500-3000€. Carrelage 30m² : 3000-6000€",
 		},
-		tauxHoraire: [{ min: 40, max: 60, metier: "Solier / Carreleur" }],
+		tauxHoraire: [{ min: 48, max: 68, metier: "Solier / Carreleur" }],
 		postesObligatoires: [
 			"Préparation support (nettoyage, primaire)",
 			"Fourniture + pose revêtement",
@@ -1420,6 +1699,15 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				unite: "€/m²",
 			},
 			{ label: "Ragréage jusqu'à 5mm", min: 20, max: 35, unite: "€/m²" },
+			{ label: "Béton ciré sol posé", min: 80, max: 160, unite: "€/m²" },
+			{
+				label: "Carrelage imitation marbre grand format",
+				min: 120,
+				max: 250,
+				unite: "€/m²",
+			},
+			{ label: "Moquette fournie posée", min: 25, max: 60, unite: "€/m²" },
+			{ label: "Linoléum/vinyle posé", min: 30, max: 70, unite: "€/m²" },
 		],
 		verification: "Carrelage grand format > 60x60 = surcoût de pose important.",
 	},
@@ -1447,6 +1735,18 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				max: 4200,
 				unite: "€ tout compris",
 			},
+			{
+				label: "Rideau métallique motorisé posé",
+				min: 3000,
+				max: 7000,
+				unite: "€ tout compris",
+			},
+			{
+				label: "Portillon sécurisé alu posé",
+				min: 800,
+				max: 2000,
+				unite: "€ tout compris",
+			},
 		],
 		verification: "Urgence : majoration 30-50% sur MO et déplacement.",
 	},
@@ -1459,7 +1759,7 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 			max: 15000,
 			description: "Raccordement égout : 3-6k€. Fosse toutes eaux : 8-12k€",
 		},
-		tauxHoraire: [{ min: 50, max: 70, metier: "Terrassier / Canalisateur" }],
+		tauxHoraire: [{ min: 55, max: 75, metier: "Terrassier / Canalisateur" }],
 		prixUnitaires: [
 			{
 				label: "Raccordement Tout-à-l'égout",
@@ -1474,6 +1774,18 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				unite: "€ tout compris",
 			},
 			{ label: "Pompe de relevage", min: 1200, max: 2500, unite: "€ posée" },
+			{
+				label: "Fosse septique toutes eaux 3000L",
+				min: 6000,
+				max: 10000,
+				unite: "€ tout compris",
+			},
+			{
+				label: "Filtre à sable vertical drainé",
+				min: 5000,
+				max: 9000,
+				unite: "€ tout compris",
+			},
 		],
 		verification:
 			"Vérifier conformité SPANC. Étude de sol souvent obligatoire.",
@@ -1487,7 +1799,7 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 			max: 10000,
 			description: "Cloison : 20-40€/m². Mur porteur : 2000-6000€",
 		},
-		tauxHoraire: [{ min: 45, max: 65, metier: "Maçon / Démolisseur" }],
+		tauxHoraire: [{ min: 50, max: 70, metier: "Maçon / Démolisseur" }],
 		postesObligatoires: [
 			"Protection chantier + zones conservées",
 			"Étaiement si nécessaire",
@@ -1502,6 +1814,13 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				unite: "€ forfait",
 			},
 			{ label: "Benne gravats 8m³", min: 450, max: 750, unite: "€/benne" },
+			{
+				label: "Désamiantage avant démolition",
+				min: 50,
+				max: 150,
+				unite: "€/m²",
+			},
+			{ label: "Démolition plancher bois", min: 30, max: 60, unite: "€/m²" },
 		],
 		verification: "Mur porteur : exiger étude BE + assurance décennale.",
 	},
@@ -1514,7 +1833,7 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 			max: 30000,
 			description: "Réparation : 2-5k€. Charpente neuve : 150-250€/m²",
 		},
-		tauxHoraire: [{ min: 50, max: 70, metier: "Charpentier" }],
+		tauxHoraire: [{ min: 58, max: 75, metier: "Charpentier" }],
 		prixUnitaires: [
 			{
 				label: "Charpente fermette fournie posée",
@@ -1534,6 +1853,18 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				max: 55,
 				unite: "€/m²",
 			},
+			{
+				label: "Remplacement pannes + chevrons 30m²",
+				min: 2500,
+				max: 5000,
+				unite: "€ tout compris",
+			},
+			{
+				label: "Création ouverture charpente Velux",
+				min: 400,
+				max: 900,
+				unite: "€/unité",
+			},
 		],
 		verification:
 			"État des bois (termites, humidité) conditionne tout projet toiture.",
@@ -1547,7 +1878,7 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 			max: 8000,
 			description: "Cloison 10m² : 500-1000€. Plafond 30m² : 2000-4000€",
 		},
-		tauxHoraire: [{ min: 40, max: 55, metier: "Plaquiste / Jointeur" }],
+		tauxHoraire: [{ min: 48, max: 65, metier: "Plaquiste / Jointeur" }],
 		prixUnitaires: [
 			{
 				label: "Cloison placostil fournie posée",
@@ -1562,6 +1893,18 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				unite: "€/m²",
 			},
 			{ label: "Faux-plafond sur ossature", min: 50, max: 100, unite: "€/m²" },
+			{
+				label: "Cloison phonique double plaque BA13",
+				min: 75,
+				max: 130,
+				unite: "€/m²",
+			},
+			{
+				label: "Enduit plâtre traditionnel projeté",
+				min: 25,
+				max: 50,
+				unite: "€/m²",
+			},
 		],
 		verification: "Finition soignée (bandes à joint) prend du temps.",
 	},
@@ -1588,6 +1931,18 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				min: 1500,
 				max: 4000,
 				unite: "€ tout compris",
+			},
+			{
+				label: "Interphone vidéo IP posé",
+				min: 500,
+				max: 1500,
+				unite: "€ tout compris",
+			},
+			{
+				label: "Motorisation volets roulants par pièce",
+				min: 300,
+				max: 700,
+				unite: "€/unité",
 			},
 		],
 		verification: "Attention compatibilité protocoles (Zigbee, Matter...).",
@@ -1644,6 +1999,18 @@ export const workTypePricing: Record<string, WorkTypePrice> = {
 				min: 30,
 				max: 80,
 				unite: "€/ml",
+			},
+			{
+				label: "Claustra verre dépoli sur mesure",
+				min: 300,
+				max: 800,
+				unite: "€/m² posé",
+			},
+			{
+				label: "Vitrage anti-effraction P4A",
+				min: 350,
+				max: 700,
+				unite: "€/m² posé",
 			},
 		],
 		verification: "Vitre < 1m² : 80-250€ TTC. Verrière : min 1500€.",
