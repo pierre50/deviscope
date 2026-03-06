@@ -117,7 +117,9 @@ export class BillingService {
 		});
 
 		for (const sub of subscriptions.data) {
-			await this.stripe.subscriptions.cancel(sub.id);
+			await this.stripe.subscriptions.update(sub.id, {
+				cancel_at_period_end: true,
+			});
 		}
 	}
 }
