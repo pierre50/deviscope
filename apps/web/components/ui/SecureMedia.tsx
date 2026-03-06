@@ -1,4 +1,4 @@
-import { AlertCircle, ImageIcon, Loader2 } from "lucide-react";
+import { AlertCircle, ImageIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { apiClient } from "@/lib/api-client";
 import { PdfPreview } from "./PdfPreview";
@@ -9,6 +9,7 @@ interface SecureMediaProps {
 	type?: string;
 	alt?: string;
 	className?: string;
+	maxPages?: number;
 }
 
 const ImageGhost = ({ className }: { className?: string }) => (
@@ -20,7 +21,7 @@ const ImageGhost = ({ className }: { className?: string }) => (
 				<ImageIcon className="w-8 h-8 opacity-20" />
 			</div>
 			<div className="space-y-1">
-				<Typography color="muted" variant="xs">
+				<Typography color="muted" variant="sm">
 					Analyse du média...
 				</Typography>
 			</div>
@@ -33,6 +34,7 @@ export const SecureMedia = ({
 	type,
 	alt,
 	className,
+	maxPages,
 }: SecureMediaProps) => {
 	const [blobUrl, setBlobUrl] = useState<string>("");
 	const [status, setStatus] = useState<"loading" | "error" | "success">(
@@ -78,7 +80,7 @@ export const SecureMedia = ({
 						<AlertCircle className="w-8 h-8 opacity-20" />
 					</div>
 					<div className="space-y-1">
-						<Typography color="muted" variant="xs">
+						<Typography color="muted" variant="sm">
 							Impossible de charger le média
 						</Typography>
 					</div>
@@ -89,8 +91,8 @@ export const SecureMedia = ({
 
 	if (type === "application/pdf") {
 		return (
-			<div className="group relative cursor-pointer w-full text-left focus:outline-none focus:ring-2 focus:ring-primary rounded-[var(--radius)]">
-				<PdfPreview url={url} />
+			<div className="group relative cursor-pointer w-full text-left focus:outline-none focus:ring-2 focus:ring-primary">
+				<PdfPreview url={url} maxPages={maxPages} />
 			</div>
 		);
 	}

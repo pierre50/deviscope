@@ -11,6 +11,7 @@ import { usePathname } from "next/navigation";
 import type React from "react";
 import { use } from "react";
 import { toast } from "sonner";
+import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -93,7 +94,7 @@ function ProjectLayoutContent({
 
 	if (!project && !loading) {
 		return (
-			<div className="flex flex-col min-h-screen bg-slate-50/50">
+			<div className="flex flex-col min-h-screen bg-background">
 				<main className="flex-1 max-w-7xl w-full mx-auto p-6">
 					<EmptyState
 						icon={AlertCircle}
@@ -106,12 +107,16 @@ function ProjectLayoutContent({
 	}
 
 	return (
-		<div className="flex flex-col min-h-screen bg-slate-50/50">
+		<div className="flex flex-col min-h-screen bg-background">
 			<NavHeader
 				title={
 					<>
 						{project?.name || "Nouveau Projet"}
-						{isArchived && <Badge>Archivé</Badge>}
+						{isArchived && (
+							<Badge className="ml-3" variant="primaryGlass">
+								Archivé
+							</Badge>
+						)}
 					</>
 				}
 				subtitle={`ID: ${projectId.slice(0, 8)}`}
@@ -120,6 +125,7 @@ function ProjectLayoutContent({
 				actions={
 					<div className="flex items-center gap-2">
 						<Button
+							size="sm"
 							variant="outline"
 							onClick={handleToggleArchive}
 							loading={isUpdating}
@@ -140,13 +146,10 @@ function ProjectLayoutContent({
                     ${isChatPage ? "p-0 lg:p-6" : "p-6"}`}
 			>
 				{isArchived && (
-					<div className="mb-6 p-3 bg-amber-50 border border-amber-200 rounded-[var(--radius)] flex items-center justify-between text-amber-800 text-sm">
-						<div className="flex items-center gap-3">
-							<Archive className="h-4 w-4" />
-							Ce projet est archivé. Vous pouvez consulter les données mais les
-							modifications sont limitées.
-						</div>
-					</div>
+					<Alert icon={Archive} variant="primary" className="mb-4">
+						Ce projet est archivé. Vous pouvez consulter les données mais les
+						modifications sont limitées.
+					</Alert>
 				)}
 
 				{loading ? <ProjectSkeleton /> : children}

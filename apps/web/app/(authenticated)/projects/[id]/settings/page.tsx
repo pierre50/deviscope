@@ -114,7 +114,7 @@ export default function SettingsPage() {
 					/>
 				</CardContent>
 				<CardFooter className="full-width flex items-center justify-between gap-4">
-					<Typography variant="xs" italic color="muted">
+					<Typography variant="sm" italic color="muted">
 						L'IA ne renommera plus ce projet automatiquement après
 						enregistrement.
 					</Typography>

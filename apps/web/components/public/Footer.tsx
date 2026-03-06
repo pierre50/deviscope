@@ -68,7 +68,7 @@ export function Footer({
 					{/* Logo & Description */}
 					<div className="col-span-1 md:col-span-2 space-y-4">
 						<Brand />
-						<Typography variant="xs" color="muted" className="max-w-xs">
+						<Typography variant="sm" color="muted" className="max-w-xs">
 							{variant === "marketing"
 								? "L'intelligence artificielle au service de vos devis. Ne signez plus jamais un contrat sans l'avoir analysé."
 								: "L'intelligence artificielle au service de vos devis. Analysez, comprenez, négociez en toute confiance."}
@@ -77,7 +77,7 @@ export function Footer({
 
 					{/* Navigation */}
 					<div className="flex flex-col gap-4">
-						<Typography variant="xs" bold>
+						<Typography variant="sm" bold>
 							{variant === "marketing" ? "Produit" : "Navigation"}
 						</Typography>
 						{navLinks.map((link) => (
@@ -89,7 +89,7 @@ export function Footer({
 									link.target === "_blank" ? "noopener noreferrer" : undefined
 								}
 							>
-								<Typography variant="xs" color="muted">
+								<Typography variant="sm" color="muted">
 									{link.label}
 								</Typography>
 							</Link>
@@ -98,7 +98,7 @@ export function Footer({
 
 					{/* Légal */}
 					<div className="flex flex-col gap-4">
-						<Typography variant="xs" bold>
+						<Typography variant="sm" bold>
 							Ressources
 						</Typography>
 						{legLinks.map((link) => (
@@ -110,7 +110,7 @@ export function Footer({
 									link.target === "_blank" ? "noopener noreferrer" : undefined
 								}
 							>
-								<Typography variant="xs" color="muted">
+								<Typography variant="sm" color="muted">
 									{link.label}
 								</Typography>
 							</Link>
@@ -120,12 +120,12 @@ export function Footer({
 
 				{/* Copyright */}
 				<div className="pt-8 border-t flex flex-col md:flex-row justify-between items-center gap-4">
-					<Typography variant="xs" color="muted">
+					<Typography variant="sm" color="muted">
 						{copyText}
 					</Typography>
 
 					{variant === "dashboard" && (
-						<Typography variant="xs" color="muted">
+						<Typography variant="sm" color="muted">
 							Connecté à votre espace professionnel
 						</Typography>
 					)}

@@ -35,7 +35,7 @@ export const PrintLayout = ({
 						<Typography color="muted" bold>
 							{headerRight || "Rapport d'Expertise"}
 						</Typography>
-						<Typography variant="xs" color="muted">
+						<Typography variant="sm" color="muted">
 							Généré le {new Date().toLocaleDateString("fr-FR")}
 						</Typography>
 					</div>
@@ -44,7 +44,7 @@ export const PrintLayout = ({
 				<div className={cn("w-full", className)}>{children}</div>
 
 				<div className="print-only hidden w-full mt-12 pt-4 border-t border-slate-100">
-					<Typography variant="xs" color="muted" className="text-center block">
+					<Typography variant="sm" color="muted" className="text-center block">
 						Deviscope © 2026 — Analyse de données certifiée. Ce document est une
 						estimation basée sur une analyse IA.
 					</Typography>

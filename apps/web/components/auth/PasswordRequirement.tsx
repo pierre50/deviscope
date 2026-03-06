@@ -34,9 +34,9 @@ export function PasswordRequirements({
 
 function PasswordRequirement({ met, label }: { met: boolean; label: string }) {
 	return (
-		<div className="flex items-center gap-2 text-sm">
+		<div className="flex items-center gap-2">
 			{met ? (
-				<Check className="h-4 w-4 text-green-600 flex-shrink-0" />
+				<Check className="h-4 w-4 text-success flex-shrink-0" />
 			) : (
 				<X className="h-4 w-4 text-muted-foreground flex-shrink-0" />
 			)}

@@ -118,7 +118,7 @@ export default function PrivacyPage() {
 								automatiquement les prix, matériaux et détails techniques.
 							</Typography>
 							<Typography
-								variant="xs"
+								variant="sm"
 								italic
 								color="muted"
 								className="mt-2 block"
@@ -213,7 +213,7 @@ export default function PrivacyPage() {
 							label: "Analytics et logs",
 							desc: "Conservés 90 jours maximum, puis anonymisés.",
 						},
-					].map((item, i) => (
+					].map((item, i: number) => (
 						<div key={i}>
 							<Typography variant="p" bold className="uppercase">
 								{item.label}
@@ -285,7 +285,7 @@ export default function PrivacyPage() {
 
 			{/* Footer */}
 			<div className="pt-8 border-t text-center">
-				<Typography variant="xs" color="muted">
+				<Typography variant="sm" color="muted">
 					Une question sur votre vie privée ?{" "}
 					<Link
 						href="/contact"

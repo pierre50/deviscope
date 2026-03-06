@@ -102,9 +102,9 @@ export function ComparisonDetailPodium({
 										<div className="space-y-2">
 											<Typography variant="p">Points forts</Typography>
 											{devis.pointsForts?.length ? (
-												<List items={devis.pointsForts} size="xs" />
+												<List items={devis.pointsForts} size="sm" />
 											) : (
-												<Typography variant="xs" color="muted" italic>
+												<Typography variant="sm" color="muted" italic>
 													Aucun
 												</Typography>
 											)}
@@ -112,9 +112,9 @@ export function ComparisonDetailPodium({
 										<div className="space-y-2">
 											<Typography variant="p">Vigilances</Typography>
 											{devis.pointsFaibles?.length ? (
-												<List items={devis.pointsFaibles} size="xs" />
+												<List items={devis.pointsFaibles} size="sm" />
 											) : (
-												<Typography variant="xs" color="muted" italic>
+												<Typography variant="sm" color="muted" italic>
 													Aucune
 												</Typography>
 											)}

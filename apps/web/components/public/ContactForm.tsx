@@ -161,7 +161,7 @@ export function ContactForm({ defaultValues }: ContactFormProps) {
 
 			<Button
 				type="submit"
-				variant="default"
+				variant="primary"
 				loading={isSubmitting}
 				disabled={!canSubmit}
 				fullWidth

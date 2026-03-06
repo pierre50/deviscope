@@ -111,9 +111,9 @@ export default function MentionsLegalesPage() {
 						Le site est hébergé et exploité par les prestataires suivants :
 					</Typography>
 					<div className="bg-slate-50 p-4 rounded-[var(--radius)] space-y-3">
-						{providers.map((provider, i) => (
+						{providers.map((provider, i: number) => (
 							<div key={i}>
-								<Typography variant="xs" bold className="uppercase">
+								<Typography variant="sm" bold className="uppercase">
 									{provider.label}
 								</Typography>
 								<Typography variant="p" color="muted">
@@ -163,7 +163,7 @@ export default function MentionsLegalesPage() {
 							"Résultats ou décisions prises basés sur les analyses fournies.",
 						]}
 					/>
-					<Typography variant="xs" italic color="muted" className="block mt-3">
+					<Typography variant="sm" italic color="muted" className="block mt-3">
 						Les analyses fournies sont à titre informatif et ne remplacent pas
 						un conseil juridique ou professionnel.
 					</Typography>
@@ -240,7 +240,7 @@ export default function MentionsLegalesPage() {
 			</div>
 			{/* Footer */}
 			<div className="pt-8 border-t text-center">
-				<Typography variant="xs" color="muted">
+				<Typography variant="sm" color="muted">
 					Une question sur votre vie privée ?{" "}
 					<Link
 						href="/contact"

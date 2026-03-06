@@ -26,7 +26,7 @@ export function AuthForm({
 			)}
 
 			<div className="relative flex pt-3 justify-center">
-				<Typography variant="xs" color="muted">
+				<Typography variant="sm" color="muted">
 					Ou
 				</Typography>
 			</div>

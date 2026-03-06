@@ -66,7 +66,7 @@ export const ChatMessageItem = ({
 			<div className="flex justify-end my-1 mb-6 animate-in fade-in zoom-in-95 duration-200">
 				<div className="bg-muted/50 px-4 py-1.5 rounded-full border border-slate-200 flex items-center gap-2 shadow-sm">
 					<Check className="w-3 h-3 text-success" />
-					<Typography variant="xs" color="default" bold>
+					<Typography variant="sm" color="default" bold>
 						{typeof content === "string" ? content : "Option sélectionnée"}
 					</Typography>
 				</div>
@@ -144,7 +144,7 @@ export const ChatMessageItem = ({
 											<div className="mt-4 pt-4 border-t border-slate-100 flex justify-end">
 												<Button
 													fullWidth
-													variant="default"
+													variant="outline"
 													onClick={() => openAnalysis(linkedAnalysis)}
 												>
 													<ExternalLink size={14} />
@@ -155,7 +155,7 @@ export const ChatMessageItem = ({
 
 										{description && (
 											<div className="mt-3 pt-3 border-t border-slate-100">
-												<Typography variant="xs" color="muted" italic>
+												<Typography variant="sm" color="muted" italic>
 													{description}
 												</Typography>
 											</div>

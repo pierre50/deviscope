@@ -18,7 +18,7 @@ export function SimulationDetailScenarios({
 		<AnalysisActionCard
 			title="Aléas et Scénarios de découverte"
 			footer={
-				<Typography variant="xs" color="muted" italic>
+				<Typography variant="sm" color="muted" italic>
 					* Estimations basées sur les points critiques habituels du métier.
 				</Typography>
 			}
@@ -40,7 +40,7 @@ export function SimulationDetailScenarios({
 								<Typography variant="p" bold>
 									{risque || "—"}
 								</Typography>
-								<Typography variant="xs" color="muted" italic>
+								<Typography variant="sm" color="muted" italic>
 									{row.causeProbable || "Facteur technique imprévu"}
 								</Typography>
 							</div>

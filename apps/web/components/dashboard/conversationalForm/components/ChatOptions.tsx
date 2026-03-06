@@ -168,7 +168,7 @@ export const ChatOptions = ({
 									</Typography>
 
 									{opt.description && (
-										<Typography variant="xs" color="muted">
+										<Typography variant="sm" color="muted">
 											{opt.description}
 										</Typography>
 									)}
@@ -202,7 +202,7 @@ export const ChatOptions = ({
 					return (
 						<Button
 							key={opt.value}
-							variant={isSelected ? "default" : "outline"}
+							variant={isSelected ? "primary" : "outline"}
 							shape="pill"
 							onClick={() => handleToggle(opt)}
 						>

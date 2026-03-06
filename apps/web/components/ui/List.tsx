@@ -44,7 +44,7 @@ const bgColorMap: Record<Color, string> = {
 	primary: "bg-primary",
 	success: "bg-success",
 	error: "bg-destructive",
-	warning: "bg-amber-500",
+	warning: "bg-warning",
 	slate: "bg-slate-300",
 };
 
@@ -88,10 +88,10 @@ export const List = ({
 							<div
 								className={cn(
 									"w-8 h-8 rounded-[var(--radius)] border flex items-center justify-center transition-colors",
-									color === "primary" && "bg-primary/10 border-primary/20",
-									color === "success" && "bg-emerald-100 border-emerald-200",
-									color === "error" && "bg-red-100 border-red-200",
-									color === "warning" && "bg-amber-100 border-amber-200",
+									color === "primary" && "bg-primary/10 border-primary",
+									color === "success" && "bg-success/10 border-success",
+									color === "error" && "bg-destructive/10 border-destructive",
+									color === "warning" && "bg-warning/10 border-warning",
 									color === "slate" && "bg-muted/50 border-slate-200",
 									`border-${color === "primary" ? "primary" : colorMap[color].split("-")[1]}-200`, // Dynamique
 									iconClassName,

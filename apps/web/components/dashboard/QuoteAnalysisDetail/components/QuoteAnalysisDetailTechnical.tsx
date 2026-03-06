@@ -43,7 +43,7 @@ export function QuoteAnalysisDetailTechnical({
 				<div className="flex gap-3 mb-6">
 					{priceFeeling && (
 						<div className="flex flex-col gap-1">
-							<Typography variant="xs" color="muted">
+							<Typography variant="sm" color="muted">
 								Estimation Prix
 							</Typography>
 							<Badge variant={getIndicatorStyle(priceFeeling)}>
@@ -53,7 +53,7 @@ export function QuoteAnalysisDetailTechnical({
 					)}
 					{materialQuality && (
 						<div className="flex flex-col gap-1">
-							<Typography variant="xs" color="muted">
+							<Typography variant="sm" color="muted">
 								Gamme Matériaux
 							</Typography>
 							<Badge variant={getIndicatorStyle(materialQuality)}>
@@ -78,7 +78,7 @@ export function QuoteAnalysisDetailTechnical({
 					{strengths.length > 0 ? (
 						<List items={strengths} />
 					) : (
-						<Typography variant="xs" color="muted" italic>
+						<Typography variant="sm" color="muted" italic>
 							Aucun
 						</Typography>
 					)}
@@ -90,7 +90,7 @@ export function QuoteAnalysisDetailTechnical({
 					{redFlags.length > 0 ? (
 						<List items={redFlags} />
 					) : (
-						<Typography variant="xs" color="muted" italic>
+						<Typography variant="sm" color="muted" italic>
 							Aucun
 						</Typography>
 					)}
@@ -102,7 +102,7 @@ export function QuoteAnalysisDetailTechnical({
 					{missingItems.length > 0 ? (
 						<List items={missingItems} />
 					) : (
-						<Typography variant="xs" color="muted" italic>
+						<Typography variant="sm" color="muted" italic>
 							Aucun
 						</Typography>
 					)}

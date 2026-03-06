@@ -1,7 +1,7 @@
 "use client";
 
 import type { FileData } from "@deviscope/shared";
-import { Download, Eye, Loader2, Trash2 } from "lucide-react";
+import { Download, Eye, Loader2, Trash2, X } from "lucide-react";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -15,9 +15,8 @@ import {
 import { Button } from "@/components/ui/Button";
 import {
 	Dialog,
+	DialogClose,
 	DialogContent,
-	DialogHeader,
-	DialogTitle,
 	DialogTrigger,
 } from "@/components/ui/Dialog";
 import { SecureMedia } from "@/components/ui/SecureMedia";
@@ -68,6 +67,7 @@ export const FilePreview = ({
 								url={fileData.url}
 								alt={fileData.name}
 								type={fileData.type}
+								maxPages={1}
 								className={cn(
 									"h-full w-full object-cover transition-all duration-700",
 									uploading
@@ -83,7 +83,7 @@ export const FilePreview = ({
 										<Loader2 className="h-4 w-4 animate-spin text-primary" />
 									</div>
 									<Typography
-										variant="xs"
+										variant="sm"
 										color="primary"
 										bold
 										className="mt-2 animate-pulse"
@@ -95,98 +95,145 @@ export const FilePreview = ({
 
 							{!uploading && (
 								<div className="absolute inset-0 bg-black/5 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center z-10">
-									<div className="bg-white/90 p-2 rounded-full shadow-sm">
-										<Eye className="h-5 w-5 text-foreground" />
-									</div>
+									<Eye className="h-7 w-7" color="white" />
 								</div>
 							)}
 						</div>
 					</DialogTrigger>
 
-					<DialogContent className="max-w-4xl h-[85vh]">
-						<DialogHeader>
-							<div className="flex items-center justify-between w-full">
-								<DialogTitle>{fileData.name}</DialogTitle>
-								<div className="flex items-center gap-2 mr-8">
-									<Button
-										variant="outline"
-										onClick={handleDownload}
-										leftIcon={Download}
-									>
-										Télécharger
-									</Button>
-								</div>
+					<DialogContent className="max-w-[95vw] w-full h-[90vh] p-0 overflow-hidden bg-secondary border-none shadow-2xl flex flex-col gap-3">
+						<div className="absolute top-0 inset-x-0 h-16 bg-gradient-to-b from-black/60 to-transparent z-50 flex items-center flex-col md:flex-row justify-between px-6">
+							<div className="flex flex-col">
+								<Typography
+									variant="p"
+									className="text-white font-medium truncate max-w-md"
+								>
+									{fileData.name}
+								</Typography>
+								<Typography variant="xs" className="text-white/60">
+									{fileData.size && `${(fileData.size / 1024).toFixed(0)} KB`}
+								</Typography>
 							</div>
-						</DialogHeader>
-						<div className="overflow-y-auto">
-							<SecureMedia url={fileData.url} type={fileData.type} />
+
+							<div className="flex items-center gap-3 mr-8">
+								<Button
+									variant="outline"
+									className="text-white"
+									size="sm"
+									onClick={handleDownload}
+									leftIcon={Download}
+								>
+									Télécharger
+								</Button>
+							</div>
+
+							<DialogClose
+								className={cn(
+									"absolute right-4 top-4 z-10 rounded-full p-1 cursor-pointer transition-all hover:scale-110 active:scale-95 focus:outline-none disabled:pointer-events-none text-white",
+								)}
+							>
+								<X className="h-4 w-4" strokeWidth={2.5} />{" "}
+								<span className="sr-only">Close</span>
+							</DialogClose>
+						</div>
+
+						{/* Zone d'affichage du média */}
+						<div
+							className={cn(
+								"flex-1 w-full flex p-4 pt-20",
+								fileData.type === "application/pdf"
+									? "items-start justify-center overflow-y-auto"
+									: "items-center justify-center overflow-hidden",
+							)}
+						>
+							<div
+								className={cn(
+									"relative w-full flex justify-center",
+									fileData.type === "application/pdf"
+										? "h-full min-h-[80vh]"
+										: "h-full",
+								)}
+							>
+								<SecureMedia
+									url={fileData.url}
+									type={fileData.type}
+									className={cn(
+										"rounded-[var(--radius)] shadow-2xl",
+										fileData.type === "application/pdf"
+											? "w-full h-full border border-white/10"
+											: "max-w-full max-h-full object-contain",
+									)}
+								/>
+							</div>
 						</div>
 					</DialogContent>
 				</Dialog>
 
 				{/* Footer de la Card - Toujours net */}
-				<div className="relative flex items-center justify-between p-2 px-3 border-t bg-white z-30">
+				<div className="relative flex items-center gap-2 justify-between p-2 px-3 border-t bg-white z-30">
 					<div className="flex flex-col min-w-0">
-						<Typography variant="p" className="truncate font-medium text-sm">
+						<Typography variant="p" className="truncate">
 							{fileData.name}
 						</Typography>
-						<Typography variant="xs" color="muted">
+						<Typography variant="sm" color="muted">
 							{uploading
 								? "Traitement..."
 								: fileData.size && `${(fileData.size / 1024).toFixed(0)} KB`}
 						</Typography>
 					</div>
 
-					{!uploading && (
-						<Button
-							variant="ghost"
-							shape="pill"
-							size="icon"
-							className="h-8 w-8 text-muted-foreground hover:text-primary transition-colors"
-							onClick={handleDownload}
-						>
-							<Download className="h-4 w-4" />
-						</Button>
-					)}
-				</div>
-
-				{/* Bouton Delete positionné de manière absolue par rapport à la Card */}
-				{onDelete && !uploading && (
-					<AlertDialog>
-						<AlertDialogTrigger asChild>
+					<div className="flex gap-1">
+						{!uploading && (
 							<Button
-								variant="destructive"
+								variant="outline"
+								shape="pill"
 								size="icon"
-								className="absolute top-2 right-2 h-7 w-7 z-40 opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
-								onClick={(e) => e.stopPropagation()}
+								onClick={handleDownload}
 							>
-								<Trash2 className="h-3.5 w-3.5" />
+								<Download className="h-4 w-4" />
 							</Button>
-						</AlertDialogTrigger>
-						<AlertDialogContent>
-							<AlertDialogHeader>
-								<AlertDialogTitle asChild>
-									<Typography variant="h3">Supprimer le document ?</Typography>
-								</AlertDialogTitle>
-								<Typography variant="p" color="muted">
-									Cette action est irréversible. Le fichier{" "}
-									<strong className="text-foreground">{fileData.name}</strong>{" "}
-									sera définitivement supprimé.
-								</Typography>
-							</AlertDialogHeader>
-							<AlertDialogFooter>
-								<AlertDialogCancel asChild>
-									<Button variant="ghost">Annuler</Button>
-								</AlertDialogCancel>
-								<AlertDialogAction asChild>
-									<Button variant="destructive" onClick={onDelete}>
-										Supprimer
+						)}
+						{/* Bouton Delete positionné de manière absolue par rapport à la Card */}
+						{onDelete && !uploading && (
+							<AlertDialog>
+								<AlertDialogTrigger asChild>
+									<Button
+										variant="destructiveGlass"
+										shape="pill"
+										size="icon"
+										onClick={(e) => e.stopPropagation()}
+									>
+										<Trash2 className="h-3.5 w-3.5" />
 									</Button>
-								</AlertDialogAction>
-							</AlertDialogFooter>
-						</AlertDialogContent>
-					</AlertDialog>
-				)}
+								</AlertDialogTrigger>
+								<AlertDialogContent>
+									<AlertDialogHeader>
+										<AlertDialogTitle asChild>
+											<Typography variant="h3">
+												Supprimer le document ?
+											</Typography>
+										</AlertDialogTitle>
+										<Typography variant="p">
+											Cette action est irréversible. Le fichier{" "}
+											<strong>{fileData.name}</strong> sera définitivement
+											supprimé.
+										</Typography>
+									</AlertDialogHeader>
+									<AlertDialogFooter>
+										<AlertDialogCancel asChild>
+											<Button variant="ghost">Annuler</Button>
+										</AlertDialogCancel>
+										<AlertDialogAction asChild>
+											<Button variant="destructive" onClick={onDelete}>
+												Supprimer
+											</Button>
+										</AlertDialogAction>
+									</AlertDialogFooter>
+								</AlertDialogContent>
+							</AlertDialog>
+						)}
+					</div>
+				</div>
 			</Card>
 		</div>
 	);

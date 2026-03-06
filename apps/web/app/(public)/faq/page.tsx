@@ -229,7 +229,7 @@ export default function FAQPage() {
 							<div className="flex items-center gap-3">
 								<Typography variant="h2">{category.title}</Typography>
 								<Typography
-									variant="xs"
+									variant="sm"
 									color="muted"
 									className="ml-auto font-medium"
 								>
@@ -268,12 +268,7 @@ export default function FAQPage() {
 				</div>
 			) : (
 				<EmptyState
-					title={
-						<>
-							Aucun résultat pour "
-							<span className="text-foreground">{searchQuery}</span>"
-						</>
-					}
+					title={<>Aucun résultat pour "{searchQuery}"</>}
 					description={
 						<>
 							Essayez une autre recherche ou{" "}
@@ -296,7 +291,7 @@ export default function FAQPage() {
 					<Typography variant="h3" color="primary">
 						Vous n'avez pas trouvé votre réponse ?
 					</Typography>
-					<Typography variant="p" color="primary">
+					<Typography variant="p">
 						Notre équipe est là pour vous aider.
 					</Typography>
 					<Button>

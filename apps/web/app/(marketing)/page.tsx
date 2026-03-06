@@ -87,7 +87,7 @@ export default function MarketingPage() {
 				<div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
 					{/* COLONNE GAUCHE : Texte & Accroche */}
 					<div className="text-left space-y-6 animate-in fade-in slide-in-from-left-4 duration-1000">
-						<h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-foreground leading-[1.1]">
+						<h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.1]">
 							Analysez vos devis <br />
 							<span className="text-primary italic">
 								ou estimez vos travaux.
@@ -100,7 +100,7 @@ export default function MarketingPage() {
 						</Typography>
 
 						{/* Trust signals */}
-						<div className="flex flex-col gap-3 pt-4 text-sm font-medium text-foreground">
+						<div className="flex flex-col gap-3 pt-4">
 							<span className="flex items-center gap-2">
 								<ShieldCheck size={16} className="text-primary" />
 								Vérification SIREN & TVA en temps réel
@@ -125,18 +125,8 @@ export default function MarketingPage() {
 
 			{/* BLOCK 1B : INFO SIGNUP */}
 			<Alert variant="primary" className="rounded-none text-center">
-				<div className="flex items-center justify-center gap-3">
-					<div className="shrink-0 mt-0.5">
-						<ShieldCheck size={20} className="text-primary" />
-					</div>
-					<div>
-						<Typography variant="p" className="text-primary" bold>
-							Le process : Répondez aux questions, uploadez vos devis ou
-							décrivez votre projet. Créez un compte gratuit pour voir l'analyse
-							complète.
-						</Typography>
-					</div>
-				</div>
+				Le process : Répondez aux questions, uploadez vos devis ou décrivez
+				votre projet. Créez un compte gratuit pour voir l'analyse complète.
 			</Alert>
 
 			{/* BLOCK 2 : FEATURES */}
@@ -355,7 +345,7 @@ export default function MarketingPage() {
 								unit={FREE_PLAN.unit}
 								features={FREE_PLAN.features}
 								buttonText="Commencer gratuitement"
-								buttonVariant="default"
+								buttonVariant="primary"
 								onAction={() =>
 									window.scrollTo({
 										top: 0,

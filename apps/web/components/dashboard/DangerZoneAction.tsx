@@ -25,6 +25,7 @@ import {
 	CardTitle,
 } from "../ui/Card";
 import { Typography } from "../ui/Typography";
+import { Badge } from "../ui/Badge";
 
 interface DangerZoneActionProps {
 	title: string;
@@ -81,12 +82,12 @@ export function DangerZoneAction({
 							<div className="space-y-4 pt-2">
 								<Typography variant="p">{dialogDescription}</Typography>
 
-								<Alert variant="warning">
+								<Typography variant="div">
 									Pour confirmer, veuillez saisir{" "}
-									<span className="px-1.5 py-0.5 font-mono font-bold bg-amber-100 border border-amber-300 rounded-[var(--radius)] select-all">
+									<Badge variant="outline" className="px-1.5 py-0.5 font-mono font-bold select-all">
 										{confirmationValue}
-									</span>
-								</Alert>
+									</Badge>
+								</Typography>
 
 								<FormField
 									id="confirm-value"

@@ -46,7 +46,7 @@ function LoginContent() {
 								<Button
 									className="mt-4"
 									fullWidth
-									variant="default"
+									variant="primary"
 									onClick={() => router.push("?mode=login")}
 								>
 									Demander un nouveau lien
@@ -64,7 +64,7 @@ function LoginContent() {
 
 export default function LoginPage() {
 	return (
-		<div className="flex items-center justify-center bg-slate-50 px-4">
+		<div className="flex items-center justify-center">
 			<Suspense fallback={<Typography variant="p">Chargement...</Typography>}>
 				<LoginContent />
 			</Suspense>

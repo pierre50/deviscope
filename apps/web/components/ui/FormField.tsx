@@ -26,11 +26,7 @@ export function FormField({
 				<div className="flex justify-between items-center">
 					{label && (
 						<label htmlFor={id}>
-							<Typography
-								variant="p"
-								bold
-								color={error ? "error" : "default"}
-							>
+							<Typography variant="p" bold color={error ? "error" : "default"}>
 								{label}
 							</Typography>
 						</label>
@@ -42,13 +38,13 @@ export function FormField({
 			<div className="relative">{children}</div>
 
 			{helper && !error && (
-				<Typography variant="xs" color="muted">
+				<Typography variant="sm" color="muted">
 					{helper}
 				</Typography>
 			)}
 
 			{error && (
-				<Typography variant="xs" color="error">
+				<Typography variant="sm" color="error">
 					{error}
 				</Typography>
 			)}

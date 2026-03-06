@@ -8,7 +8,7 @@ const buttonVariants = cva(
 	{
 		variants: {
 			variant: {
-				default:
+				primary:
 					"bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90 hover:shadow-primary/30",
 				primaryGlass:
 					"bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 hover:border-primary/30",
@@ -40,13 +40,13 @@ const buttonVariants = cva(
 			},
 			size: {
 				default: "h-10 px-4 py-2",
-				sm: "h-8 px-3 text-xs",
+				sm: "h-8 px-3 text-sm",
 				lg: "h-12 px-8",
 				icon: "h-10 w-10 min-w-10 min-h-10 p-0 gap-0 flex-shrink-0 aspect-square",
 			},
 		},
 		defaultVariants: {
-			variant: "default",
+			variant: "primary",
 			size: "default",
 			shape: "default",
 		},

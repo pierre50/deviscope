@@ -125,7 +125,7 @@ const OnboardingCTA = () => {
 
 							<List
 								variant="checkCircle"
-								size="xs"
+								size="sm"
 								color={action.color}
 								items={action.features}
 							/>
@@ -157,7 +157,7 @@ const QuotaBanner = ({ remaining }: { remaining: number }) => {
 							? "Vous avez épuisé vos analyses gratuites"
 							: "Il vous reste 1 analyse gratuite"}
 					</Typography>
-					<Typography variant="xs" color="muted">
+					<Typography variant="sm" color="muted">
 						Passez Pro pour des analyses illimitées.
 					</Typography>
 				</div>
@@ -214,7 +214,7 @@ export default function DashboardHub() {
 			{/* Stats */}
 			<div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
 				<Callout icon={FileText} iconVariant="primary">
-					<Typography variant="xs" color="muted">
+					<Typography variant="sm" color="muted">
 						Projets actifs
 					</Typography>
 					<StatValue
@@ -224,7 +224,7 @@ export default function DashboardHub() {
 					/>
 				</Callout>
 				<Callout icon={TrendingUp} iconVariant="success">
-					<Typography variant="xs" color="muted">
+					<Typography variant="sm" color="muted">
 						Analyses réalisées
 					</Typography>
 					<StatValue
@@ -236,7 +236,7 @@ export default function DashboardHub() {
 					icon={Zap}
 					iconVariant={analysesRemaining <= 1 && !isPro ? "error" : "muted"}
 				>
-					<Typography variant="xs" color="muted">
+					<Typography variant="sm" color="muted">
 						Analyses restantes
 					</Typography>
 					<StatValue
@@ -249,13 +249,13 @@ export default function DashboardHub() {
 
 			{/* Tabs */}
 			<Tabs defaultValue="active" className="space-y-6">
-				<div className="flex items-center justify-between">
+				<div className="flex gap-4 items-center justify-between sm:flex-row flex-col">
 					<TabsList>
 						<TabsTrigger value="active">En cours</TabsTrigger>
 						<TabsTrigger value="archive">Archives</TabsTrigger>
 					</TabsList>
 					{activeProjects.length > 0 && (
-						<div className="max-w-80">
+						<div className="w-full max-w-none md:max-w-80 ">
 							<SearchInput
 								placeholder="Rechercher un projet..."
 								value={searchTerm}
@@ -276,7 +276,7 @@ export default function DashboardHub() {
 							<>
 								<div className="px-1">
 									<Typography variant="h3">Analyses récentes</Typography>
-									<Typography variant="xs" color="muted">
+									<Typography variant="sm" color="muted">
 										Gérez et suivez vos expertises en temps réel.
 									</Typography>
 								</div>

@@ -153,6 +153,7 @@ export interface ProjectAnalysis<T = AnalysisData> {
 	metadata?: any;
 	groupId: string;
 	createdAt: string;
+	feedbackRating: 0 | 1;
 }
 
 export interface AIHistoryItem {

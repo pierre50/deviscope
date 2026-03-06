@@ -1,6 +1,7 @@
 "use client";
 
 import type { ProjectFile } from "@deviscope/shared";
+import { cn } from "@/lib/utils";
 import { FilePreview } from "./FilePreview";
 
 interface DocumentGridProps {
@@ -11,11 +12,11 @@ interface DocumentGridProps {
 
 export const DocumentGrid = ({
 	files,
-	columns = "grid-cols-2",
+	columns = "xl:grid-cols-2",
 	onDelete,
 }: DocumentGridProps) => {
 	return (
-		<div className={`grid ${columns} gap-3`}>
+		<div className={cn("grid grid-cols-1 gap-3", columns)}>
 			{files.map((file) => (
 				<div
 					key={file.id}

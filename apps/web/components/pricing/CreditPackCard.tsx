@@ -64,8 +64,8 @@ export function CreditPackCard({
 
 			<Button
 				onClick={onAction}
-				loading={isLoading} // Utilisation directe de la prop de ton bouton
-				variant={highlight || isMarketing ? "default" : "outline"}
+				loading={isLoading}
+				variant={highlight || isMarketing ? "primary" : "outline"}
 				className="font-bold min-w-[90px]"
 			>
 				{price}€

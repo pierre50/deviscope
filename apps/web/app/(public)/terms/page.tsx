@@ -97,7 +97,7 @@ export default function TermsPage() {
 							unit={FREE_PLAN.unit}
 							features={FREE_PLAN.features}
 							buttonText="Commencer gratuitement"
-							buttonVariant="default"
+							buttonVariant="primary"
 						/>
 
 						{/* Plan Pro */}

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { PasswordRequirements } from "@/components/auth/PasswordRequirement";
+import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
 import { FormField } from "@/components/ui/FormField";
@@ -90,7 +91,7 @@ export default function ResetPasswordPage() {
 
 	if (isCompleted) {
 		return (
-			<div className="flex items-center justify-center min-h-screen bg-slate-50/50 px-4">
+			<div className="flex items-center justify-center min-h-screen bg-background">
 				<Card className="w-full max-w-md">
 					<CardContent className="flex flex-col items-center justify-center gap-4 text-center">
 						<IconBox icon={CheckCircle2} variant="success" size="xl" />
@@ -107,11 +108,10 @@ export default function ResetPasswordPage() {
 
 	if (error) {
 		return (
-			<div className="flex items-center justify-center min-h-screen bg-slate-50/50 px-4">
+			<div className="flex items-center justify-center min-h-screen bg-background">
 				<Card className="w-full max-w-md">
 					<CardContent className="flex flex-col items-center justify-center gap-4 text-center">
-						<IconBox icon={X} variant="error" size="xl" />
-						<Typography variant="h2">Lien expiré ou invalide</Typography>
+						<Typography variant="h2">Nouveau mot de passe</Typography>
 						<Typography variant="p" color="muted">
 							{error}
 						</Typography>
@@ -125,7 +125,7 @@ export default function ResetPasswordPage() {
 	}
 
 	return (
-		<div className="flex items-center justify-center min-h-screen bg-slate-50/50 px-4">
+		<div className="flex items-center justify-center min-h-screen bg-background">
 			<Card className="w-full max-w-md">
 				<CardContent className="space-y-5">
 					<div className="text-center space-y-2">
@@ -136,12 +136,10 @@ export default function ResetPasswordPage() {
 					</div>
 
 					{!token && (
-						<div className="p-3 bg-amber-50 border border-amber-100 rounded-[var(--radius)]">
-							<Typography variant="xs" color="warning">
-								Aucun jeton de récupération détecté. Assurez-vous d'avoir cliqué
-								sur le lien reçu par email.
-							</Typography>
-						</div>
+						<Alert variant="default">
+							Aucun jeton de récupération détecté. Assurez-vous d'avoir cliqué
+							sur le lien reçu par email.
+						</Alert>
 					)}
 
 					<form onSubmit={handleReset} className="space-y-4">

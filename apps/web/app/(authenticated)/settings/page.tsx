@@ -94,7 +94,7 @@ export default function ProfileSettingsPage() {
 
 					<FormField id="email" label="Email">
 						<Input id="email" value={formData.email} readOnly />
-						<Typography variant="xs" color="muted" italic>
+						<Typography variant="sm" color="muted" italic>
 							L'email ne peut pas être modifié pour le moment.
 						</Typography>
 					</FormField>

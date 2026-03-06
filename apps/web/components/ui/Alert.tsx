@@ -12,11 +12,11 @@ const alertVariants = cva(
 		variants: {
 			variant: {
 				default: "bg-slate-50 border-slate-200 text-foreground",
-				primary: "bg-primary/5 border-primary/20 text-primary",
-				error: "bg-destructive/10 border-red-200 text-red-900",
-				success: "bg-success/10 border-emerald-200 text-emerald-900",
-				warning: "bg-amber-50 border-amber-200 text-amber-900",
-				info: "bg-blue-50 border-blue-200 text-blue-900",
+				primary: "bg-primary/10 border-primary text-primary",
+				error: "bg-destructive/10 border-destructive text-destructive",
+				success: "bg-success/10 border-success text-success",
+				warning: "bg-warning/10 border-warning text-warning",
+				info: "bg-info/10 border-info text-info",
 			},
 		},
 		defaultVariants: {
@@ -45,16 +45,15 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
 				className={cn(alertVariants({ variant }), className)}
 				{...props}
 			>
-				{/* L'icône utilise ton IconBox pour la cohérence */}
 				{Icon && <IconBox icon={Icon} variant={variant as any} size="sm" />}
 
 				<div className="flex-1 flex flex-col gap-1">
 					{title && (
-						<span className="font-bold text-sm leading-none tracking-tight">
+						<span className="font-bold text-base leading-none tracking-tight">
 							{title}
 						</span>
 					)}
-					<div className="text-sm opacity-90 leading-relaxed">{children}</div>
+					<div className="text-base opacity-90 leading-relaxed">{children}</div>
 				</div>
 
 				{onClose && (

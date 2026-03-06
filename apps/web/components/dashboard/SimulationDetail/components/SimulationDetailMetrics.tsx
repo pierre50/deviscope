@@ -72,19 +72,19 @@ function MetricBox({
 		<div className="flex flex-col group cursor-help" title={description}>
 			<div className="flex items-center gap-1.5 mb-2">
 				<Icon className="h-3.5 w-3.5 text-muted-foreground" />
-				<Typography variant="xs" color="muted">
+				<Typography variant="sm" color="muted">
 					{label}
 				</Typography>
 			</div>
 			<div className="flex flex-row items-baseline">
 				<div className="flex items-baseline gap-1">
 					<Typography variant="h3">{value.split(" ")[0]}</Typography>
-					<Typography variant="xs" color="muted">
+					<Typography variant="sm" color="muted">
 						{value.split(" ")[1] || ""}
 					</Typography>
 				</div>
 				{precision && (
-					<Typography variant="xs" color="muted">
+					<Typography variant="sm" color="muted">
 						{precision}
 					</Typography>
 				)}

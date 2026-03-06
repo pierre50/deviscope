@@ -61,7 +61,7 @@ export default function ExpertisePage() {
 										"Estimation de référence"}
 								</Typography>
 								<Typography
-									variant="xs"
+									variant="sm"
 									color="slate"
 									className="flex items-center gap-1 mt-1"
 								>
@@ -73,7 +73,7 @@ export default function ExpertisePage() {
 							<Calculator className={`h-8 w-8 text-white opacity-40`} />
 						</div>
 
-						<div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+						<div className="grid grid-cols-1 xl:grid-cols-4 gap-4">
 							{/* BUDGET - Glassmorphism */}
 							<Callout
 								variant="dark-glass"
@@ -93,7 +93,7 @@ export default function ExpertisePage() {
 								</Typography>
 
 								{simulation.data?.chiffrage?.fourchetteEstimation && (
-									<Typography variant="xs" color="slate" className="mb-2">
+									<Typography variant="sm" color="slate" className="mb-2">
 										Plage :{" "}
 										{Math.round(
 											simulation.data.chiffrage.fourchetteEstimation.min || 0,
@@ -107,10 +107,10 @@ export default function ExpertisePage() {
 								)}
 
 								<div className="flex justify-between items-center mt-auto pt-2 border-t border-white/10">
-									<Typography variant="xs" color="slate" italic>
+									<Typography variant="sm" color="slate" italic>
 										TTC estimé
 									</Typography>
-									<Typography variant="xs" color="slate">
+									<Typography variant="sm" color="slate">
 										TVA (
 										{((simulation.data?.chiffrage?.tauxTva || 0) * 100).toFixed(
 											1,
@@ -160,12 +160,12 @@ export default function ExpertisePage() {
 													>
 														{item.valeur.split(" ")[0]}
 													</Typography>
-													<Typography variant="xs" color="slate">
+													<Typography variant="sm" color="slate">
 														{item.valeur.split(" ")[1]}
 													</Typography>
 												</div>
 												<Typography
-													variant="xs"
+													variant="sm"
 													color="slate"
 													className="text-[10px]"
 												>
@@ -185,7 +185,7 @@ export default function ExpertisePage() {
 												<Typography variant="h2" color="white">
 													{simulation.data.metreEstime.items[0].valeur}
 												</Typography>
-												<Typography variant="xs" color="slate">
+												<Typography variant="sm" color="slate">
 													{simulation.data.metreEstime.items[0].label}
 												</Typography>
 											</div>
@@ -199,7 +199,7 @@ export default function ExpertisePage() {
 									<Typography className="mb-1 flex items-center gap-1">
 										<Info className="h-3 w-3" /> Synthèse Expertise
 									</Typography>
-									<Typography variant="xs" italic className="line-clamp-2">
+									<Typography variant="sm" italic className="line-clamp-2">
 										"
 										{simulation.data?.expertiseVisuelle ||
 											"Analyse technique disponible dans le rapport détaillé."}
@@ -273,9 +273,9 @@ export default function ExpertisePage() {
 
 											<div className="flex items-center gap-3">
 												<div className="flex items-center gap-1">
-													<Typography variant="xs">Score</Typography>
+													<Typography variant="sm">Score</Typography>
 													<Typography
-														variant="xs"
+														variant="sm"
 														bold
 														color={
 															score >= 80
@@ -290,13 +290,13 @@ export default function ExpertisePage() {
 												</div>
 											</div>
 
-											<div className="flex items-center gap-3 text-xs">
+											<div className="flex items-center gap-3">
 												{total ? (
 													<Typography variant="h3">
 														{total.toLocaleString("fr-FR")} €
 													</Typography>
 												) : (
-													<Typography variant="xs" color="muted" italic>
+													<Typography variant="sm" color="muted" italic>
 														Prix non extrait
 													</Typography>
 												)}

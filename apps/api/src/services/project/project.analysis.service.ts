@@ -47,6 +47,26 @@ export class ProjectAnalysisService {
 		return mapToCamel<ProjectAnalysis[]>(data);
 	}
 
+	async submitFeedback(
+		analysisId: string,
+		projectId: string,
+		userId: string,
+		rating: 0 | 1,
+	): Promise<ProjectAnalysis | null> {
+		const { data, error } = await this.fastify.supabase
+			.from("project_analyses")
+			.update({ feedback_rating: rating })
+			.eq("id", analysisId)
+			.eq("project_id", projectId)
+			.eq("user_id", userId)
+			.is("feedback_rating", null)
+			.select()
+			.single();
+
+		if (error) throw new Error("Impossible de soumettre le feedback");
+		return data ? mapToCamel<ProjectAnalysis>(data) : null;
+	}
+
 	async analyze(
 		projectId: string,
 		userId: string,

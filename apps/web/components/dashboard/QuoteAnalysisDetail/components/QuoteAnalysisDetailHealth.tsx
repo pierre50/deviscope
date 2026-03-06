@@ -49,7 +49,7 @@ export function QuoteAnalysisDetailHealth({
 								: "SIRET Inconnu"}
 					</Badge>
 				</div>
-				<Typography color="muted" variant="xs">
+				<Typography color="muted" variant="sm">
 					{!isSiretValid
 						? "Le SIRET est introuvable. Attention, cela peut être une erreur de saisie ou une entreprise inexistante."
 						: isClosed
@@ -82,7 +82,7 @@ export function QuoteAnalysisDetailHealth({
 					Analyse des registres officiels et des procédures judiciaires.
 				</Typography>
 
-				<Typography color="muted" variant="xs">
+				<Typography color="muted" variant="sm">
 					{isCritical
 						? "Une procédure de sauvegarde ou liquidation a été publiée officiellement."
 						: hasRecidive
@@ -102,14 +102,14 @@ export function QuoteAnalysisDetailHealth({
 									className="flex justify-between items-center w-full"
 								>
 									<span className="flex flex-col gap-1">
-										<Typography variant="xs" bold>
+										<Typography variant="sm" bold>
 											{proc.type}
 										</Typography>
-										<Typography variant="xs" color="muted">
+										<Typography variant="sm" color="muted">
 											Publié le {proc.date}
 										</Typography>
 									</span>
-									<Typography variant="xs" italic color="muted">
+									<Typography variant="sm" italic color="muted">
 										-{proc.daysAgo}j
 									</Typography>
 								</span>

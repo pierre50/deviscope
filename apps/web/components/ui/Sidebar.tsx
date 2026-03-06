@@ -453,6 +453,8 @@ const SidebarGroupLabel = React.forwardRef<
 	return (
 		<Typography
 			ref={ref}
+			variant="sm"
+			color="muted"
 			data-sidebar="group-label"
 			className={cn(
 				"flex h-8 shrink-0 items-center px-2 text-sidebar-foreground/70 transition-[margin,opacity] duration-200 ease-linear",
@@ -538,7 +540,7 @@ const sidebarMenuButtonVariants = cva(
 			},
 			size: {
 				default: "h-8 text-sm",
-				sm: "h-7 text-xs",
+				sm: "h-7 text-sm",
 				lg: "h-12 text-sm group-data-[collapsible=icon]:!p-0",
 			},
 		},

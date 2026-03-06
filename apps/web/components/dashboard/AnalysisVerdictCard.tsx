@@ -43,7 +43,7 @@ export function AnalysisVerdictCard({
 					<Typography variant="h3">{title}</Typography>
 
 					<Typography
-						variant="xs"
+						variant="sm"
 						color={colorMapping[variant]}
 						className="mt-1 mb-3 block"
 					>

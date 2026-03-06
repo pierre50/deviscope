@@ -34,7 +34,7 @@ export function ComparisonDetailAlerts({
 						<div className="flex-1 min-w-0">
 							{/* Header */}
 							<div className="flex items-center justify-between gap-3 mb-2">
-								<Typography variant="xs" bold color="error">
+								<Typography variant="sm" bold color="error">
 									{alerte.devisConcerne}
 								</Typography>
 								<Badge
@@ -59,8 +59,8 @@ export function ComparisonDetailAlerts({
 							{/* Recommandation */}
 							{alerte.recommandation && (
 								<Callout variant="muted" className="mt-3">
-									<Typography variant="xs" color="muted">
-										<span className="font-bold text-foreground block mb-1">
+									<Typography variant="sm" color="muted">
+										<span className="font-bold block mb-1">
 											Conseil expert :
 										</span>
 										{alerte.recommandation}

@@ -21,7 +21,7 @@ export function ComparisonDetailTable({
 			key: "poste",
 			label: "Poste",
 			align: "left" as const,
-			render: (val: string) => <Typography variant="xs">{val}</Typography>,
+			render: (val: string) => <Typography variant="sm">{val}</Typography>,
 		},
 		...colonnesDevis.map((col) => ({
 			key: col,
@@ -40,7 +40,7 @@ export function ComparisonDetailTable({
 			render: (val: string, row: ComparisonAnalysis.ComparisonRow) => (
 				<div className="flex flex-col items-end gap-1">
 					<Typography
-						variant="xs"
+						variant="sm"
 						bold
 						color={row.alerte ? "error" : "default"}
 					>
@@ -56,7 +56,7 @@ export function ComparisonDetailTable({
 			title="Tableau comparatif détaillé"
 			footer={
 				<Typography
-					variant="xs"
+					variant="sm"
 					color="muted"
 					italic
 					className="flex-1 text-center"

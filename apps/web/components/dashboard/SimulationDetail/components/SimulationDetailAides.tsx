@@ -18,7 +18,7 @@ export function SimulationDetailAides({
 				<Typography variant="p" bold>
 					{aide.nom}
 				</Typography>
-				<Typography variant="xs" color="muted">
+				<Typography variant="sm" color="muted">
 					{aide.condition} · {aide.source}
 				</Typography>
 			</div>
@@ -33,7 +33,7 @@ export function SimulationDetailAides({
 		<AnalysisActionCard
 			title="Aides financières potentielles"
 			footer={
-				<Typography variant="xs" color="muted" italic>
+				<Typography variant="sm" color="muted" italic>
 					* Estimations indicatives · À valider avec France Rénov
 				</Typography>
 			}

@@ -14,6 +14,7 @@ export const useProjectMessages = (projectId?: string | null) => {
 				new Date(b.createdAt ?? 0).getTime(),
 		);
 		setBackMessages(sorted);
+		
 	}, [projectId]);
 
 	const createMessage = useCallback(

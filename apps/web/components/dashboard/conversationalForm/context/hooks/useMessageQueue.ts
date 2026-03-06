@@ -4,11 +4,14 @@ import { useCallback, useRef, useState } from "react";
 export const useMessageQueue = (
 	setMessages: (messages: Message[]) => void,
 	messagesRef: React.MutableRefObject<Message[]>,
+	initialMessages?: Message[],
 ) => {
 	const queueRef = useRef<Message[]>([]);
 	const isStreamingRef = useRef(false);
 	const onQueueEmptyRef = useRef<(() => void) | null>(null);
-	const enqueuedIdsRef = useRef<Set<string>>(new Set());
+	const enqueuedIdsRef = useRef<Set<string>>(
+		new Set(initialMessages?.map((m) => m.id).filter(Boolean) ?? []),
+	);
 	const jobCompletedRef = useRef(false);
 	const [isQueueBusy, setIsQueueBusy] = useState(false);
 

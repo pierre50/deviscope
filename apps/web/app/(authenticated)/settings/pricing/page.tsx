@@ -84,7 +84,7 @@ export default function PricingSettings() {
 					</div>
 					<CardDescription>
 						Vous utilisez actuellement le plan{" "}
-						<Typography variant="xs" bold color="primary" className="uppercase">
+						<Typography variant="sm" bold color="primary" className="uppercase">
 							{currentPlan.title}
 						</Typography>
 					</CardDescription>
@@ -108,7 +108,7 @@ export default function PricingSettings() {
 									</Typography>
 								</div>
 								{!isUnlimited && (
-									<Typography variant="xs" color="muted">
+									<Typography variant="sm" color="muted">
 										{Math.round(percentage)}%
 									</Typography>
 								)}
@@ -122,7 +122,7 @@ export default function PricingSettings() {
 				</CardContent>
 
 				<CardFooter>
-					<Typography variant="xs" color="muted" italic>
+					<Typography variant="sm" color="muted" italic>
 						{isPro ? (
 							<>Vous profitez d'analyses illimitées.</>
 						) : (
@@ -158,7 +158,7 @@ export default function PricingSettings() {
 
 								<div>
 									<CardTitle>Facturation & Portail</CardTitle>
-									<Typography variant="xs" color="muted">
+									<Typography variant="sm" color="muted">
 										Téléchargez vos factures et modifiez votre moyen de
 										paiement.
 									</Typography>

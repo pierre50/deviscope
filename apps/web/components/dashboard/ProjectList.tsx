@@ -28,7 +28,12 @@ export function ProjectList() {
 	if (activeProjects.length === 0) {
 		return (
 			<div className="px-4 py-2 group-data-[collapsible=icon]:hidden">
-				<Typography italic color="muted" variant="xs" className="whitespace-nowrap">
+				<Typography
+					italic
+					color="muted"
+					variant="sm"
+					className="whitespace-nowrap"
+				>
 					Aucun projet récent
 				</Typography>
 			</div>

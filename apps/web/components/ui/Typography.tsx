@@ -14,10 +14,11 @@ const typoVariants = cva("", {
 			// Body
 			p: "font-normal",
 			div: "font-normal",
+			sm: "text-sm font-normal",
 			xs: "text-xs font-normal",
 		},
 		color: {
-			default: "text-foreground",
+			default: "",
 			muted: "text-muted-foreground",
 			primary: "text-primary",
 			success: "text-success",
@@ -54,9 +55,9 @@ const variantMapping = {
 	h3: "h3",
 	h4: "h4",
 	p: "p",
-	sm: "p",
 	label: "label",
 	xs: "span",
+	sm: "span",
 	div: "div",
 } as const;
 

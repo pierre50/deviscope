@@ -114,7 +114,7 @@ export default function ProjectPage() {
 								{lastComparison.data?.syntheseExecutive &&
 									lastComparison.data?.recommandationFinale
 										?.devisRecommande && (
-										<Typography italic variant="xs" className="line-clamp-3">
+										<Typography italic variant="sm" className="line-clamp-3">
 											"{lastComparison.data?.syntheseExecutive}"
 										</Typography>
 									)}
@@ -125,7 +125,7 @@ export default function ProjectPage() {
 							{displayAmount}
 						</Typography>
 						{lastSimulation?.data?.entete?.titreMetier && (
-							<Typography variant="xs" color="muted">
+							<Typography variant="sm" color="muted">
 								{lastSimulation?.data?.entete?.titreMetier}
 							</Typography>
 						)}
@@ -159,7 +159,7 @@ export default function ProjectPage() {
 										</Badge>
 									))}
 							</div>
-							<Typography italic variant="xs" className="line-clamp-3">
+							<Typography italic variant="sm" className="line-clamp-3">
 								"{lastQuoteAnalysis.data?.verdict?.expertVerdict}"
 							</Typography>
 						</div>
@@ -169,7 +169,7 @@ export default function ProjectPage() {
 					<SheetTrigger asChild>
 						<Callout isClickable icon={Files}>
 							<Typography variant="p">Documents joints</Typography>
-							<Typography variant="xs" color="muted">
+							<Typography variant="sm" color="muted">
 								{files.length} fichiers analysés
 							</Typography>
 						</Callout>
@@ -197,7 +197,7 @@ export default function ProjectPage() {
 				</Sheet>
 				<Callout icon={CheckCircle2}>
 					<Typography variant="p">Conseil Expert</Typography>
-					<Typography variant="xs" color="muted">
+					<Typography variant="sm" color="muted">
 						{lastSimulation?.data?.conseilsTechniques?.[0] ||
 							"Vérifiez bien la date de validité de l'assurance."}
 					</Typography>

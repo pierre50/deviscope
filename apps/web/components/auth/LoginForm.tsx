@@ -100,7 +100,7 @@ export function LoginForm() {
 							type="button"
 							onClick={handleForgotPassword}
 							disabled={resetLoading || !email.trim()}
-							className="text-xs font-medium text-primary hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
+							className="text-sm font-medium text-primary hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
 						>
 							{resetLoading ? "Envoi..." : "Mot de passe oublié ?"}
 						</button>

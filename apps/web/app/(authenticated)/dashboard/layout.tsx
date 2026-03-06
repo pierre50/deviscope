@@ -13,7 +13,7 @@ export default function DashboardLayout({
 	const { profile } = useUser();
 
 	return (
-		<div className="flex flex-col min-h-screen bg-slate-50/50">
+		<div className="flex flex-col min-h-screen bg-background">
 			<NavHeader
 				title="Tableau de Bord"
 				subtitle={`Bienvenue, ${profile?.firstName || "Expert"}`}

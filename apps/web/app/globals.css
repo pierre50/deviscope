@@ -9,7 +9,7 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
-  --body-text: 217 33% 17%;
+  --body-text: 222 47% 11%;
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -163,8 +163,8 @@
     --success: 173 58% 39%;
     --success-foreground: 210 40% 98%;
 
-    --warning: 43 74% 66%;
-    --warning-foreground: 210 40% 98%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 32 95% 15%; 
 
     --info: 207 90% 54%;
     --info-foreground: 210 40% 98%;
@@ -200,7 +200,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply text-sm leading-relaxed antialiased bg-background;
+    @apply text-base leading-relaxed antialiased bg-background;
     color: hsl(var(--body-text));
         font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }

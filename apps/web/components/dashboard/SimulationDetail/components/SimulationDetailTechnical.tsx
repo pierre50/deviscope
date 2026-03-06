@@ -45,7 +45,7 @@ export function SimulationDetailTechnical({
 						align: "left",
 						render: (item, row) => (
 							<div className="space-y-1 py-1">
-								<Typography variant="xs" bold className="leading-tight">
+								<Typography variant="sm" bold className="leading-tight">
 									{item || "—"}
 								</Typography>
 								<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -54,7 +54,7 @@ export function SimulationDetailTechnical({
 									</Badge>
 									{row.remarque && (
 										<Typography
-											variant="xs"
+											variant="sm"
 											color="muted"
 											className="max-w-[250px]"
 										>
@@ -71,11 +71,11 @@ export function SimulationDetailTechnical({
 						align: "center",
 						render: (temps, row) => (
 							<div className="flex flex-col items-center">
-								<Typography variant="xs" bold>
+								<Typography variant="sm" bold>
 									{temps ? `${temps}h` : "—"}
 								</Typography>
 								{row.tauxHoraire && (
-									<Typography variant="xs" color="muted">
+									<Typography variant="sm" color="muted">
 										à {row.tauxHoraire}€/h
 									</Typography>
 								)}
@@ -87,7 +87,7 @@ export function SimulationDetailTechnical({
 						label: "Fournitures",
 						align: "right",
 						render: (val) => (
-							<Typography variant="xs">{formatEuro(val)}</Typography>
+							<Typography variant="sm">{formatEuro(val)}</Typography>
 						),
 					},
 					{
@@ -95,7 +95,7 @@ export function SimulationDetailTechnical({
 						label: "Total HT",
 						align: "right",
 						render: (val) => (
-							<Typography variant="xs" bold color="primary">
+							<Typography variant="sm" bold color="primary">
 								{formatEuro(val)}
 							</Typography>
 						),

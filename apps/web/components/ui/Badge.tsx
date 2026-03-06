@@ -18,10 +18,10 @@ const badgeVariants = cva(
 
 				// Glass - Couleurs douces / Expertise
 				primaryGlass: "bg-primary/10 border-primary/20 text-primary",
-				successGlass: "bg-success/10 border-emerald-500/20 text-success",
-				warningGlass: "bg-amber-500/10 border-amber-500/20 text-amber-700",
+				successGlass: "bg-success/10 border-success/20 text-success",
+				warningGlass: "bg-warning/10 border-warning/20 text-warning",
 				destructiveGlass:
-					"bg-destructive/10 border-red-500/20 text-destructive",
+					"bg-destructive/10 border-destructive/20 text-destructive",
 				glass:
 					"bg-white/10 border-white/20 text-muted-foreground backdrop-blur-md",
 			},
@@ -31,8 +31,8 @@ const badgeVariants = cva(
 				square: "rounded-none",
 			},
 			size: {
-				default: "px-2.5 py-0.5 text-xs font-normal",
-				xs: "text-xs font-normal px-1.5 py-0.5",
+				default: "px-2.5 py-0.5 text-sm font-normal",
+				xs: "text-sm font-normal px-1.5 py-0.5",
 				lg: "px-3 py-1 tex-sm font-normal",
 			},
 			fullWidth: {

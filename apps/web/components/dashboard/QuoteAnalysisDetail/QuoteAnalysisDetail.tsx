@@ -10,6 +10,7 @@ import { AlertTriangle } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PrintLayout } from "@/components/ui/PrintLayout";
 import { AnalysisDocuments } from "../AnalysisDocuments";
+import { AnalysisFeedback } from "../AnalysisFeedback";
 import { QuoteAnalysisDetailAmount } from "./components/QuoteAnalysisDetailAmount";
 import { QuoteAnalysisDetailCompany } from "./components/QuoteAnalysisDetailCompany";
 import { QuoteAnalysisDetailGaranties } from "./components/QuoteAnalysisDetailGaranties";
@@ -78,7 +79,10 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisDetailProps) {
 					<QuoteAnalysisDetailPostes rawExtraction={rawExtraction} />
 				</div>
 			</PrintLayout>
-
+			<AnalysisFeedback
+				analysisId={analysis.id}
+				initialRating={analysis.feedbackRating ?? null}
+			/>
 			{analysis?.groupId && <AnalysisDocuments groupId={analysis.groupId} />}
 		</div>
 	);

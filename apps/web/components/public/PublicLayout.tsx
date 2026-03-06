@@ -31,7 +31,7 @@ export function PublicLayout({
 	background = "default",
 }: PublicLayoutProps) {
 	const backgroundClass = {
-		default: "bg-slate-50",
+		default: "bg-background",
 		gradient: "bg-gradient-to-br from-slate-50 to-blue-50",
 		white: "bg-white",
 	}[background];
@@ -73,7 +73,7 @@ export function PublicLayout({
 			{/* Footer */}
 			{showFooter && (
 				<footer className={cn("py-6 text-center", paddingClass)}>
-					<Typography variant="xs" color="muted">
+					<Typography variant="sm" color="muted">
 						{footerText}
 					</Typography>
 				</footer>

@@ -17,7 +17,7 @@ export function SimulationDetailCost({ chiffrage }: SimulationDetailCostProps) {
 				<Typography variant="h2" color="primary">
 					{chiffrage.totalTtcProbable?.toLocaleString("fr-FR") ?? "—"} €
 				</Typography>
-				<Typography variant="xs" color="muted">
+				<Typography variant="sm" color="muted">
 					TTC (incluant TVA estimée)
 				</Typography>
 			</Callout>

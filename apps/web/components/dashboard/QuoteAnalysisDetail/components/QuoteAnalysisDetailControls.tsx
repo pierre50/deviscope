@@ -74,11 +74,11 @@ export function QuoteAnalysisDetailControls({
 									className="mt-1"
 									items={(legalAudit.certifications || []).map((cert, j) => (
 										<div key={j} className="flex justify-between gap-4">
-											<Typography variant="xs" color="muted">
+											<Typography variant="sm" color="muted">
 												{cert.qualification}
 											</Typography>
 											<Typography
-												variant="xs"
+												variant="sm"
 												italic
 												color="muted"
 												className="w-[10ch] shrink-0 text-right tabular-nums"
@@ -95,7 +95,7 @@ export function QuoteAnalysisDetailControls({
 							)}
 
 							{control.isRge && !control.isOk && (
-								<Typography variant="xs" color="muted" className="mt-1">
+								<Typography variant="sm" color="muted" className="mt-1">
 									{legalAudit.rgeMessage}
 								</Typography>
 							)}
@@ -111,14 +111,14 @@ export function QuoteAnalysisDetailControls({
 												key="assureur"
 												className="flex justify-between gap-4"
 											>
-												<Typography variant="xs" color="muted">
+												<Typography variant="sm" color="muted">
 													{assuranceDecennale.assureur}
 												</Typography>
 											</div>
 										),
 										assuranceDecennale.numeroPolice && (
 											<div key="police" className="flex justify-between gap-4">
-												<Typography variant="xs" color="muted">
+												<Typography variant="sm" color="muted">
 													Police n°{assuranceDecennale.numeroPolice}
 												</Typography>
 											</div>
@@ -128,7 +128,7 @@ export function QuoteAnalysisDetailControls({
 												key="validite"
 												className="flex justify-between gap-4"
 											>
-												<Typography variant="xs" color="muted" italic>
+												<Typography variant="sm" color="muted" italic>
 													Valide jusqu'au{" "}
 													{new Date(
 														assuranceDecennale.validiteJusquau,

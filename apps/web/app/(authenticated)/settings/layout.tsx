@@ -37,7 +37,7 @@ export default function SettingsLayout({
 	];
 
 	return (
-		<div className="flex flex-col min-h-screen bg-slate-50/50">
+		<div className="flex flex-col min-h-screen bg-background">
 			<NavHeader
 				title="Paramètres du compte"
 				subtitle="Gérez vos préférences et votre abonnement"

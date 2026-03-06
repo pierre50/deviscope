@@ -32,7 +32,7 @@ const AnalyzeButtonLoading = ({ label }: { label: string }) => (
 	<div className="flex flex-col items-start gap-2 pt-4 w-full px-4 py-2">
 		<div className="flex items-center gap-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
 			<Loader2 className="h-4 w-4 animate-spin text-primary shrink-0" />
-			<Typography color="primary" variant="xs">
+			<Typography color="primary" variant="sm">
 				{label}
 			</Typography>
 		</div>
@@ -47,7 +47,7 @@ const AnalyzeButtonError = ({ onClick }: { onClick: () => void }) => (
 		</Button>
 		<div className="flex items-center justify-center min-h-8 w-full">
 			<div className="flex items-center gap-2">
-				<Typography variant="xs" className="text-center" color="muted">
+				<Typography variant="sm" className="text-center" color="muted">
 					L'analyse a échoué. Veuillez réessayer.
 				</Typography>
 			</div>
@@ -71,14 +71,14 @@ const AnalyzeButtonStart = ({
 		<Button
 			size="lg"
 			loading={loading}
-			variant="default"
+			variant="primary"
 			leftIcon={!canCreateAnalysis ? Crown : Rocket}
 			onClick={onClick}
 		>
 			Lancer l'expertise
 		</Button>
 		<div className="flex items-center justify-center min-h-8 w-full">
-			<Typography className="text-center" variant="xs" color="muted">
+			<Typography className="text-center" variant="sm" color="muted">
 				{!profile
 					? "Inscrivez-vous pour votre expertise gratuite"
 					: !canCreateAnalysis

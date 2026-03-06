@@ -12,7 +12,7 @@ export function MarkdownRenderer({ content, className }: Props) {
 		<div
 			className={cn(
 				"markdown-content",
-				"prose prose-sm max-w-none dark:prose-invert",
+				"prose max-w-none dark:prose-invert",
 				// Style spécifique pour les tableaux (bordures, padding)
 				"prose-table:border prose-table:rounded-[var(--radius)] prose-table:overflow-hidden",
 				"prose-th:bg-muted/50 prose-th:p-2 prose-th:text-left prose-th:font-bold",

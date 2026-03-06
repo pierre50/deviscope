@@ -45,7 +45,7 @@ export function ConversationalFormProvider({
 		waitForQueue,
 		markJobCompleted,
 		isQueueBusy,
-	} = useMessageQueue(setMessages, messagesRef);
+	} = useMessageQueue(setMessages, messagesRef, backMessages);
 
 	const stepData = PROJECT_TREE[currentStep] || {
 		inputMode: "none",

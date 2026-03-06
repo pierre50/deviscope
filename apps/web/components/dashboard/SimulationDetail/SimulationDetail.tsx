@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { PrintLayout } from "@/components/ui/PrintLayout";
 import { Typography } from "@/components/ui/Typography";
 import { AnalysisDocuments } from "../AnalysisDocuments";
+import { AnalysisFeedback } from "../AnalysisFeedback";
 import { SimulationDetailAdvice } from "./components/SimulationDetailAdvice";
 import { SimulationDetailAides } from "./components/SimulationDetailAides";
 import { SimulationDetailCost } from "./components/SimulationDetailCost";
@@ -91,6 +92,11 @@ export function SimulationDetail({ analysis }: SimulationDetailProps) {
 					<SimulationDetailFooter reliability={reliability} />
 				</div>
 			</PrintLayout>
+
+			<AnalysisFeedback
+				analysisId={analysis.id}
+				initialRating={analysis.feedbackRating ?? null}
+			/>
 
 			{analysis?.groupId && <AnalysisDocuments groupId={analysis.groupId} />}
 		</div>

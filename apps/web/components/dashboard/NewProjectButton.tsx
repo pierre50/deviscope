@@ -58,7 +58,7 @@ export function NewProjectButton({
 					onClick={handleClick}
 					disabled={isCreating}
 					className={cn("gap-2 shadow-sm", className)}
-					variant="default"
+					variant="primary"
 				>
 					{content}
 				</Button>

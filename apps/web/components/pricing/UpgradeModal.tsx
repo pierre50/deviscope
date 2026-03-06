@@ -98,12 +98,12 @@ export function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
 									<Typography>{proPlan.unit}</Typography>
 								</div>
 							</div>
-							<Typography variant="xs">{proPlan.subtitle}</Typography>
+							<Typography variant="sm">{proPlan.subtitle}</Typography>
 						</Callout>
 
 						<div className="space-y-3">
 							<Button
-								variant="default"
+								variant="primary"
 								loading={isLoading}
 								fullWidth
 								rightIcon={Sparkles}
@@ -117,7 +117,7 @@ export function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
 							</Button>
 						</div>
 
-						<Typography variant="xs" color="muted" className="text-center mt-6">
+						<Typography variant="sm" color="muted" className="text-center mt-6">
 							Paiement sécurisé via Stripe. <br />
 							Annulez sans frais supplémentaires en un clic.
 						</Typography>

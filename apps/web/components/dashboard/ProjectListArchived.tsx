@@ -1,13 +1,6 @@
 "use client";
 
 import { ArchiveIcon } from "lucide-react";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/Card";
 import { useProjects } from "@/context/ProjectsContext";
 import { EmptyState } from "../ui/EmptyState";
 import { Typography } from "../ui/Typography";
@@ -29,7 +22,7 @@ export function ProjectListArchived() {
 		<div className="space-y-6">
 			<div className="px-1">
 				<Typography variant="h3">Archives</Typography>
-				<Typography variant="xs" color="muted">
+				<Typography variant="sm" color="muted">
 					Projets mis de côté. Vous pouvez les restaurer à tout moment.
 				</Typography>
 			</div>

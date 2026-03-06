@@ -30,7 +30,7 @@ export function DataPoint({
 			<Icon className="h-4 w-4 text-muted-foreground" />
 
 			<div className="min-w-0 flex flex-col">
-				<Typography variant="xs" color="muted">
+				<Typography variant="sm" color="muted">
 					{label}
 				</Typography>
 

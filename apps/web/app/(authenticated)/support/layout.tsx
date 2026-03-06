@@ -9,7 +9,7 @@ export default function SupportLayout({
 	children: React.ReactNode;
 }) {
 	return (
-		<div className="flex flex-col min-h-screen bg-slate-50/50">
+		<div className="flex flex-col min-h-screen bg-background">
 			<NavHeader
 				title="Support & Assistance"
 				subtitle="Une question ou un problème ? Envoyez-nous un message."

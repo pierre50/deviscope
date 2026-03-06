@@ -45,7 +45,7 @@ export function NavUser() {
 									<Typography variant="p" bold className="truncate">
 										{profile?.firstName || "Utilisateur"}
 									</Typography>
-									<Typography variant="xs" color="muted" className="truncate">
+									<Typography variant="sm" color="muted" className="truncate">
 										{profile?.email}
 									</Typography>
 								</div>

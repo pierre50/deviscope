@@ -24,7 +24,7 @@ export function QuoteAnalysisDetailPostes({
 						key: "label",
 						label: "Désignation",
 						align: "left",
-						render: (val) => <Typography variant="xs">{val || "—"}</Typography>,
+						render: (val) => <Typography variant="sm">{val || "—"}</Typography>,
 					},
 					{
 						key: "quantite",
@@ -41,7 +41,7 @@ export function QuoteAnalysisDetailPostes({
 						label: "P.U. HT",
 						align: "right",
 						render: (val) => (
-							<Typography variant="xs" color="muted" className="font-mono">
+							<Typography variant="sm" color="muted" className="font-mono">
 								{safe(val, 0).toLocaleString("fr-FR")} €
 							</Typography>
 						),

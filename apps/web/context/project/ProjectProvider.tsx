@@ -13,15 +13,15 @@ import {
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api-client";
 import { useUser } from "../UserContext";
-import { useProjectAnalysis } from "./ProjectAnalysisContext";
 import {
 	fallbackProjectContext,
 	ProjectContext,
 	type ProjectContextType,
 } from "./ProjectContext";
-import { useProjectFiles } from "./ProjectFilesContext";
-import { useProjectJobs } from "./ProjectJobsContext";
-import { useProjectMessages } from "./ProjectMessagesContext";
+import { useProjectAnalysis } from "./useProjectAnalysis";
+import { useProjectFiles } from "./useProjectFiles";
+import { useProjectJobs } from "./useProjectJobs";
+import { useProjectMessages } from "./useProjectMessages";
 
 export function ProjectProvider({
 	children,
@@ -41,7 +41,7 @@ export function ProjectProvider({
 
 	const { files, setFiles, fetchFiles, deleteFile } =
 		useProjectFiles(projectId);
-	const { analyses, setAnalyses, fetchAnalyses } =
+	const { analyses, setAnalyses, fetchAnalyses, submitFeedback } =
 		useProjectAnalysis(projectId);
 	const {
 		jobs,
@@ -167,6 +167,7 @@ export function ProjectProvider({
 		createMessage,
 		updateMessage,
 		deleteMessage,
+		submitFeedback,
 	};
 
 	return (

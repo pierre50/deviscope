@@ -33,7 +33,7 @@ export function EmptyState({
 
 				{description && (
 					<div className="mt-1 max-w-[300px]">
-						<Typography variant="xs" color="muted">
+						<Typography variant="sm" color="muted">
 							{description}
 						</Typography>
 					</div>

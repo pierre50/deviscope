@@ -39,7 +39,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
 	if (!mounted || loading) {
 		return (
-			<div className="flex h-screen w-full flex-col items-center justify-center gap-4 bg-white">
+			<div className="flex h-screen w-full flex-col items-center justify-center gap-4 bg-background">
 				<Loader2 className="h-8 w-8 animate-spin text-primary" />
 				<Typography variant="p">
 					Vérification de l'accès...

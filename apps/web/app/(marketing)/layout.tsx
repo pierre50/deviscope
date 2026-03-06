@@ -36,7 +36,7 @@ export default function MarketingLayout({
 					<div className="flex items-center gap-8">
 						<Link
 							href="/"
-							className="text-2xl font-black tracking-tighter text-foreground"
+							className="text-2xl font-black tracking-tighter"
 						>
 							<Brand />
 						</Link>
@@ -84,13 +84,13 @@ export default function MarketingLayout({
 				<main className="flex-1">
 					{APP_CONFIG.IS_BETA && (
 						<Alert
-							variant="warning"
+							variant="default"
 							className="absolute rounded-none text-center"
 						>
 							{APP_CONFIG.BETA_MESSAGE}{" "}
 							<a
 								href="/faq#is-beta"
-								className="underline font-medium hover:text-amber-900"
+								className="underline font-medium"
 							>
 								En savoir plus
 							</a>

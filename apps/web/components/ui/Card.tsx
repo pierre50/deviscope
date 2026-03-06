@@ -17,7 +17,7 @@ export const cardVariants = cva(
 				dashed:
 					"bg-slate-50/50 border-2 border-dashed border-slate-200 shadow-none",
 				error:
-					"bg-destructive/10 border-destructive/20 shadow-none text-red-900",
+					"bg-destructive/10 border-destructive/20 shadow-none [&_h3]:text-destructive",
 				minimal: "bg-transparent border-transparent shadow-none p-0",
 			},
 		},

@@ -48,6 +48,7 @@ export type ProjectContextType = {
 		patch: { content?: string; metadata?: any },
 	) => Promise<Message | undefined>;
 	deleteMessage: (messageId: string) => Promise<void>;
+	submitFeedback: (analysisId: string, rating: 0 | 1) => Promise<void>;
 };
 
 export const ProjectContext = createContext<ProjectContextType | undefined>(
@@ -88,4 +89,5 @@ export const fallbackProjectContext: ProjectContextType = {
 	createMessage: async () => undefined,
 	updateMessage: async () => undefined,
 	deleteMessage: async () => {},
+	submitFeedback: async () => {},
 };

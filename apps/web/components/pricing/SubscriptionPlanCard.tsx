@@ -20,7 +20,7 @@ interface SubscriptionPlanCardProps {
 	features: string[];
 	highlighted?: boolean;
 	buttonText: string;
-	buttonVariant?: "default" | "outline";
+	buttonVariant?: "primary" | "outline";
 	onAction?: () => void;
 	isLoading?: boolean;
 	disabled?: boolean;
@@ -33,9 +33,8 @@ export function SubscriptionPlanCard({
 	price,
 	unit,
 	features,
-	highlighted = false,
 	buttonText,
-	buttonVariant = "default",
+	buttonVariant = "primary",
 	isLoading = false,
 	onAction,
 	badge,
@@ -55,7 +54,7 @@ export function SubscriptionPlanCard({
 			<CardContent className="flex-1">
 				<div className="mb-4 flex items-baseline gap-1">
 					<Typography variant="h1">{price}€</Typography>
-					<Typography variant="xs" color="muted">
+					<Typography variant="sm" color="muted">
 						{unit}
 					</Typography>
 				</div>

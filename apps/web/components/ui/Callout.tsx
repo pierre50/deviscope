@@ -62,13 +62,15 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 					/>
 				)}
 
-				<div className="flex-1 flex flex-col gap-2 min-w-0 w-full">{children}</div>
+				<div className="flex-1 flex flex-col gap-2 min-w-0 w-full">
+					{children}
+				</div>
 
 				{isClickable && (
 					<div className="flex-shrink-0 self-center flex items-center gap-2 pl-2">
 						{actionText && (
 							<Typography
-								variant="xs"
+								variant="sm"
 								color={variant === "dark-glass" ? "white" : "muted"}
 							>
 								{actionText}
