@@ -457,7 +457,7 @@ const SidebarGroupLabel = React.forwardRef<
 			color="muted"
 			data-sidebar="group-label"
 			className={cn(
-				"flex h-8 shrink-0 items-center px-2 text-sidebar-foreground/70 transition-[margin,opacity] duration-200 ease-linear",
+				"flex h-8 shrink-0 items-center px-2 transition-[margin,opacity] duration-200 ease-linear",
 				"group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",
 				className,
 			)}

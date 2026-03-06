@@ -105,8 +105,8 @@ export const FilePreview = ({
 					</DialogTrigger>
 
 					<DialogContent className="max-w-[95vw] w-full h-[90vh] p-0 overflow-hidden bg-secondary border-none shadow-2xl flex flex-col gap-3">
-						<div className="absolute top-0 inset-x-0 h-16 bg-gradient-to-b from-black/60 to-transparent z-50 flex items-center flex-col md:flex-row justify-between px-6">
-							<div className="flex flex-col">
+						<div className="absolute top-0 inset-x-0 h-16 bg-gradient-to-b from-black/60 to-transparent z-50 flex items-center justify-between px-6 gap-2">
+							<div className="flex flex-col min-w-0">
 								<Typography
 									variant="p"
 									className="text-white font-medium truncate max-w-md"
@@ -121,8 +121,14 @@ export const FilePreview = ({
 							<div className="flex items-center gap-3 mr-8">
 								<Button
 									variant="outline"
-									className="text-white"
 									size="sm"
+									className={cn(
+										"h-10 w-10 min-w-10 min-h-10 p-0 flex-shrink-0 aspect-square justify-center",
+										"sm:h-8 sm:w-auto sm:min-w-0 sm:px-3 sm:text-sm sm:aspect-auto sm:gap-2",
+										"border-white/20 text-white transition-all",
+										"hover:bg-white/10 hover:border-white/40 hover:text-primary",
+										"[&_span]:hidden sm:[&_span]:block",
+									)}
 									onClick={handleDownload}
 									leftIcon={Download}
 								>
@@ -136,7 +142,7 @@ export const FilePreview = ({
 								)}
 							>
 								<X className="h-4 w-4" strokeWidth={2.5} />{" "}
-								<span className="sr-only">Close</span>
+								<span className="sr-only">Fermer</span>
 							</DialogClose>
 						</div>
 

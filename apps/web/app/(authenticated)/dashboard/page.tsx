@@ -113,7 +113,6 @@ const OnboardingCTA = () => {
 						icon={action.icon}
 						isClickable
 						size="lg"
-						className="p-6 transition-all hover:border-primary/50"
 						onClick={() => {
 							createProject({ currentStep: action.stepId as StepId });
 						}}
@@ -132,13 +131,11 @@ const OnboardingCTA = () => {
 						</div>
 					</Callout>
 				))}
-				;
 			</div>
 			<Alert icon={TrendingUp} variant="primary">
 				ASTUCE : La comparaison est automatique dès 2 devis analysés. Elle ne
 				consomme pas vos crédits d'analyse.
 			</Alert>
-			;
 		</div>
 	);
 };

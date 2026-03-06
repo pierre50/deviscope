@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { IconBox } from "./IconBox";
 
 const alertVariants = cva(
-	"relative w-full rounded-[var(--radius)] border p-4 flex gap-3 items-start antialiased",
+	"relative w-full rounded-[var(--radius)] border p-3 flex gap-3 items-start antialiased",
 	{
 		variants: {
 			variant: {
@@ -30,12 +30,11 @@ interface AlertProps
 		VariantProps<typeof alertVariants> {
 	icon?: LucideIcon;
 	title?: string;
-	onClose?: () => void;
 }
 
 export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
 	(
-		{ className, variant, icon: Icon, title, children, onClose, ...props },
+		{ className, variant, icon: Icon, title, children, ...props },
 		ref,
 	) => {
 		return (
@@ -55,17 +54,6 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
 					)}
 					<div className="text-base opacity-90 leading-relaxed">{children}</div>
 				</div>
-
-				{onClose && (
-					<button
-						title="Fermer l'alerte"
-						type="button"
-						onClick={onClose}
-						className="flex-shrink-0 p-1 rounded-md hover:bg-black/5 transition-colors"
-					>
-						<X size={16} className="opacity-50 hover:opacity-100" />
-					</button>
-				)}
 			</div>
 		);
 	},

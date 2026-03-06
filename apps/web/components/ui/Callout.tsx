@@ -45,10 +45,10 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 				ref={ref}
 				variant={variant as any}
 				className={cn(
-					"flex flex-row items-start gap-4",
+					"flex flex-row items-start gap-4 group",
 					variant === "minimal" ? "p-0" : size === "default" ? "p-3" : "p-5",
 					isClickable &&
-						"cursor-pointer hover:border-slate-300 active:scale-[0.99]",
+						"cursor-pointer transition-all hover:border-primary/50 active:scale-[0.99]",
 					className,
 				)}
 				{...props}
@@ -79,9 +79,11 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 						<ArrowRight
 							size={16}
 							className={cn(
+								"transition-colors",
 								variant === "dark-glass"
-									? "text-white/70"
+									? "text-white"
 									: "text-muted-foreground",
+								"group-hover:text-primary",
 							)}
 						/>
 					</div>

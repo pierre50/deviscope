@@ -77,7 +77,7 @@ const SheetContent = React.forwardRef<
 				)}
 			>
 				<X className="h-4 w-4" strokeWidth={2.5} />{" "}
-				<span className="sr-only">Close</span>
+				<span className="sr-only">Fermer</span>
 			</SheetPrimitive.Close>
 		</SheetPrimitive.Content>
 	</SheetPortal>

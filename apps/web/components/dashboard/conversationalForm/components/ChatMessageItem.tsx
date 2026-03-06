@@ -102,13 +102,11 @@ export const ChatMessageItem = ({
 							<Button
 								variant="ghost"
 								size="icon"
-								className="h-8 w-8 rounded-full hover:bg-destructive/10"
+								shape="pill"
+								className="hover:text-destructive hover:border hover:border-destructive/20 hover:bg-red-100"
 								onClick={onDeleteMessage}
 							>
-								<Trash2
-									size={14}
-									className="text-muted-foreground hover:text-destructive"
-								/>
+								<Trash2 size={14} />
 							</Button>
 						</div>
 					)}
@@ -119,7 +117,7 @@ export const ChatMessageItem = ({
 							isPureFile
 								? "bg-transparent border-none"
 								: role === "user"
-									? "bg-secondary shadow-md rounded-tr-none"
+									? "bg-slate-800 shadow-md rounded-tr-none"
 									: "bg-white border border-slate-200 shadow-sm rounded-tl-none",
 						)}
 					>
