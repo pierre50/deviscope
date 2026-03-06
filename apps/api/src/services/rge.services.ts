@@ -2,35 +2,47 @@ import type { FastifyInstance } from "fastify";
 
 export interface RgeStatus {
 	isRge: boolean;
-	certifications: any[];
+	certifications: RgeCertification[];
 	message: string;
 }
+
+export interface RgeCertification {
+	qualification: string;
+	organisme: string;
+	dateDebut: string | null;
+	dateFin: string | null;
+}
+
+const RGE_API_URL =
+	"https://data.ademe.fr/data-fair/api/v1/datasets/liste-des-entreprises-rge-2/lines";
 
 export class RgeService {
 	constructor(private fastify: FastifyInstance) {}
 
 	async checkStatus(siret: string): Promise<RgeStatus> {
 		const cleanSiret = siret.replace(/\s/g, "");
-		const now = new Date().toISOString();
 
 		try {
-			// On utilise l'instance Supabase déjà présente sur Fastify
-			const { data, error } = await this.fastify.supabase
-				.from("pros_rge")
-				.select("nom_qualification, organisme, lien_date_debut, lien_date_fin")
-				.eq("siret", cleanSiret)
-				.gt("lien_date_fin", now);
+			const url = `${RGE_API_URL}?qs=siret%3A${cleanSiret}&size=10`;
+			const response = await fetch(url, {
+				headers: { Accept: "application/json" },
+			});
 
-			if (error) {
-				this.fastify.log.error(error);
+			if (!response.ok) {
+				this.fastify.log.error(
+					`RGE API error: ${response.status} ${response.statusText}`,
+				);
 				return {
 					isRge: false,
 					certifications: [],
-					message: "Erreur lors de la requête base de données",
+					message: "Erreur lors de la requête API RGE",
 				};
 			}
 
-			if (!data || data.length === 0) {
+			const data = await response.json();
+			const results = data.results ?? [];
+
+			if (results.length === 0) {
 				return {
 					isRge: false,
 					certifications: [],
@@ -38,15 +50,29 @@ export class RgeService {
 				};
 			}
 
+			const now = new Date();
+			const valid = results.filter((c: any) => {
+				if (!c.lien_date_fin) return true;
+				return new Date(c.lien_date_fin) > now;
+			});
+
+			if (valid.length === 0) {
+				return {
+					isRge: false,
+					certifications: [],
+					message: "Certifications RGE expirées",
+				};
+			}
+
 			return {
 				isRge: true,
-				certifications: data.map((c: any) => ({
-					qualification: c.nom_qualification,
-					organisme: c.organisme,
-					dateDebut: c.lien_date_debut,
-					dateFin: c.lien_date_fin,
+				certifications: valid.map((c: any) => ({
+					qualification: c.nom_qualification ?? null,
+					organisme: c.organisme ?? null,
+					dateDebut: c.lien_date_debut ?? null,
+					dateFin: c.lien_date_fin ?? null,
 				})),
-				message: `${data.length} certification(s) RGE valide(s)`,
+				message: `${valid.length} certification(s) RGE valide(s)`,
 			};
 		} catch (error) {
 			this.fastify.log.error(error);

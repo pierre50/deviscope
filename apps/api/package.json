@@ -7,8 +7,7 @@
 		"dev": "tsx watch src/server.ts",
 		"build": "tsup src/server.ts --format esm --clean",
 		"start": "node dist/server.js",
-		"lint": "eslint src/**/*.ts",
-		"seed:rge": "tsx scripts/seed-rge.ts"
+		"lint": "eslint src/**/*.ts"
 	},
 	"dependencies": {
 		"@deviscope/shared": "workspace:*",
