@@ -10,15 +10,12 @@ export async function apiRoutes(fastify: FastifyInstance) {
 	fastify.register(contactRoutes);
 	fastify.register(authRoutes, { prefix: "/auth" });
 
-	// ✅ SCOPE HYBRIDE (Projets)
-	// Ici on accepte les invités (via session_id) ET les membres (via user_id)
 	fastify.register(async (hybridScope) => {
 		hybridScope.addHook("preHandler", optionalAuthenticate);
 
 		hybridScope.register(projectRoutes, { prefix: "/projects" });
 	});
 
-	// ✅ SCOPE STRICT (Privé)
 	fastify.register(async (protectedScope) => {
 		protectedScope.addHook("preHandler", authenticate);
 

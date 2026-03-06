@@ -135,20 +135,20 @@ export async function buildQuotePartialMessage(
 
 	if (decennale) {
 		const assureur = decennale.assureur ? ` (${decennale.assureur})` : "";
-		legalParts.push(`✓ Garantie décennale${assureur} présente`);
+		legalParts.push(`✅ Garantie décennale${assureur} présente`);
 	}
 
 	if (extraction?.delaiExecution) {
-		legalParts.push(`✓ Délai d'exécution : ${extraction.delaiExecution}`);
+		legalParts.push(`✅ Délai d'exécution : ${extraction.delaiExecution}`);
 	}
 
 	if (legalAudit?.missingLegalFields?.length) {
 		const missing = legalAudit.missingLegalFields.slice(0, 3);
-		legalParts.push(`⚠ Mentions manquantes : ${missing.join(", ")}`);
+		legalParts.push(`⚠️ Mentions manquantes : ${missing.join(", ")}`);
 	}
 
 	if (legalParts.length) {
-		blocks.push(legalParts.join("\n"));
+		blocks.push(legalParts.join("\n\n"));
 	}
 
 	/* ---------- Conclusion ---------- */

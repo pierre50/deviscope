@@ -287,9 +287,9 @@ const SidebarTrigger = React.forwardRef<
 		<Button
 			ref={ref}
 			data-sidebar="trigger"
-			variant="ghost"
-			size="icon"
-			className={cn("h-7 w-7", className)}
+			variant="secondary"
+			size="smallicon"
+			className={cn(className)}
 			onClick={(event) => {
 				onClick?.(event);
 				toggleSidebar();
@@ -453,7 +453,7 @@ const SidebarGroupLabel = React.forwardRef<
 	return (
 		<Typography
 			ref={ref}
-			variant="sm"
+			variant="xs"
 			color="muted"
 			data-sidebar="group-label"
 			className={cn(

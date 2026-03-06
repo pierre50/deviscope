@@ -126,14 +126,15 @@
 
     --radius: 0.75rem;
 
-    --sidebar: hsl(0 0% 98%);
-    --sidebar-foreground: hsl(240 5.3% 26.1%);
-    --sidebar-primary: hsl(240 5.9% 10%);
-    --sidebar-primary-foreground: hsl(0 0% 98%);
-    --sidebar-accent: hsl(240 4.8% 95.9%);
-    --sidebar-accent-foreground: hsl(240 5.9% 10%);
-    --sidebar-border: hsl(220 13% 91%);
-    --sidebar-ring: hsl(217.2 91.2% 59.8%);
+--sidebar: hsl(var(--secondary));               /* Ton bleu nuit profond */
+  --sidebar-foreground: hsl(210 20% 98%);    /* Texte blanc cassé (très lisible) */
+  --sidebar-primary: hsl(217.2 91.2% 59.8%); /* Bleu vif pour les boutons d'action */
+  --sidebar-primary-foreground: hsl(0 0% 100%);
+  --sidebar-accent: hsl(222 40% 18%);        /* Un bleu un peu plus clair pour le hover */
+  --sidebar-accent-foreground: hsl(210 20% 98%);
+  --sidebar-border: hsl(222 30% 18%);        /* Bordures sombres pour rester discret */
+  --sidebar-ring: hsl(var(--primary));
+    
   }
 
   .dark {

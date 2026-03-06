@@ -15,7 +15,6 @@ export async function stripeWebhook(fastify: FastifyInstance) {
 		},
 	);
 
-	// ✅ Récupérer l'utilisateur par Customer ID
 	const getUserByCustomerId = async (
 		customerId: string | Stripe.Customer | Stripe.DeletedCustomer,
 	) => {
@@ -29,7 +28,6 @@ export async function stripeWebhook(fastify: FastifyInstance) {
 		return profiles?.[0]?.id ?? null;
 	};
 
-	// ✅ Mettre à jour le plan
 	const updatePlanType = async (userId: string, planType: "pro" | "free") => {
 		await fastify.supabase
 			.from("profiles")
@@ -39,7 +37,6 @@ export async function stripeWebhook(fastify: FastifyInstance) {
 		fastify.log.info(`✅ Utilisateur ${userId} plan: ${planType}`);
 	};
 
-	// ✅ Nettoyer les projets en trop
 	const deleteExcessProjects = async (userId: string) => {
 		const { data: projects } = await fastify.supabase
 			.from("projects")

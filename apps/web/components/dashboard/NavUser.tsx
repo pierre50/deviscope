@@ -30,7 +30,7 @@ export function NavUser() {
 				<SidebarMenuItem>
 					<DropdownMenu>
 						<DropdownMenuTrigger asChild>
-							<SidebarMenuButton className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground group-data-[collapsible=icon]:justify-center">
+							<SidebarMenuButton className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground group-data-[collapsible=icon]:justify-center h-12">
 								<Avatar className="h-8 w-8 rounded-[var(--radius)]">
 									<AvatarImage
 										src={profile?.avatarUrl}
@@ -42,7 +42,12 @@ export function NavUser() {
 								</Avatar>
 
 								<div className="grid flex-1 text-left group-data-[collapsible=icon]:hidden">
-									<Typography variant="p" bold className="truncate">
+									<Typography
+										variant="p"
+										bold
+										className="truncate"
+										color="white"
+									>
 										{profile?.firstName || "Utilisateur"}
 									</Typography>
 									<Typography variant="sm" color="muted" className="truncate">

@@ -195,7 +195,7 @@ export default function ProjectPage() {
 						</div>
 					</SheetContent>
 				</Sheet>
-				<Callout icon={CheckCircle2}>
+				<Callout icon={CheckCircle2} iconVariant="success">
 					<Typography variant="p">Conseil Expert</Typography>
 					<Typography variant="sm" color="muted">
 						{lastSimulation?.data?.conseilsTechniques?.[0] ||

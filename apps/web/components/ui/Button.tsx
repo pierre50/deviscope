@@ -43,6 +43,7 @@ const buttonVariants = cva(
 				sm: "h-8 px-3 text-sm",
 				lg: "h-12 px-8",
 				icon: "h-10 w-10 min-w-10 min-h-10 p-0 gap-0 flex-shrink-0 aspect-square",
+				smallicon: "h-7 w-7 min-w-7 min-h-7 p-0 gap-0 flex-shrink-0 aspect-square",
 			},
 		},
 		defaultVariants: {

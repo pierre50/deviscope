@@ -9,7 +9,6 @@ import { NewProjectButton } from "@/components/dashboard/NewProjectButton";
 import { ProjectList } from "@/components/dashboard/ProjectList";
 import { SidebarAutoClose } from "@/components/dashboard/SidebarAutoClose";
 import { Footer } from "@/components/public/Footer";
-import { Badge } from "@/components/ui/Badge";
 import { Brand } from "@/components/ui/Brand";
 import {
 	Sidebar,
@@ -81,16 +80,20 @@ export default function AuthenticatedLayout({
 							</SidebarGroup>
 						</SidebarContent>
 						{APP_CONFIG.IS_BETA && (
-							<div className="hidden md:block px-4 py-2 border-t border-slate-100 text-center">
-								<Link
-									href="/faq#is-beta"
-									className="group-data-[collapsible=icon]:hidden"
-								>
-									<Typography color="muted" variant="sm">
-										Version Bêta
-									</Typography>
-								</Link>
-							</div>
+							<>
+								<SidebarSeparator className="my-2" />
+
+								<div className="hidden md:block px-4 text-center">
+									<Link
+										href="/faq#is-beta"
+										className="group-data-[collapsible=icon]:hidden"
+									>
+										<Typography color="muted" variant="xs">
+											Version Bêta
+										</Typography>
+									</Link>
+								</div>
+							</>
 						)}
 
 						<NavUser />

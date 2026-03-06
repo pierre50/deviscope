@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, FolderPlus, Loader2 } from "lucide-react";
+import { ChevronRight, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -9,7 +9,6 @@ import {
 	SidebarMenuItem,
 } from "@/components/ui/Sidebar";
 import { useProjects } from "@/context/ProjectsContext";
-import { EmptyState } from "../ui/EmptyState";
 import { Typography } from "../ui/Typography";
 
 export function ProjectList() {
@@ -55,7 +54,7 @@ export function ProjectList() {
 									<div
 										className={`h-1.5 w-1.5 rounded-full shrink-0 ${isActive ? "bg-primary" : "bg-slate-300"}`}
 									/>
-									<Typography truncate>
+									<Typography truncate color="white">
 										{project.name || "Nouveau Projet"}
 									</Typography>
 								</div>
