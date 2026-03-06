@@ -2109,6 +2109,7 @@ export const getSingleWorkTypeInstruction = (
 	standing?: "BAS" | "STANDARD" | "LUXE",
 ): string => {
 	if (!workType) return "";
+	
 	const pricing = workTypePricing[workType];
 	if (!pricing) return "";
 

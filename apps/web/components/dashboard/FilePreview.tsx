@@ -95,7 +95,10 @@ export const FilePreview = ({
 
 							{!uploading && (
 								<div className="absolute inset-0 bg-black/5 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center z-10">
-									<Eye className="h-7 w-7" color="white" />
+									<Eye
+										className="h-10 w-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]"
+										color="white"
+									/>
 								</div>
 							)}
 						</div>
@@ -129,7 +132,7 @@ export const FilePreview = ({
 
 							<DialogClose
 								className={cn(
-									"absolute right-4 top-4 z-10 rounded-full p-1 cursor-pointer transition-all hover:scale-110 active:scale-95 focus:outline-none disabled:pointer-events-none text-white",
+									"absolute right-4 top-4 z-10 rounded-full p-1 cursor-pointer transition-all focus:outline-none disabled:pointer-events-none text-white",
 								)}
 							>
 								<X className="h-4 w-4" strokeWidth={2.5} />{" "}

@@ -1,5 +1,6 @@
 import type { AIContext } from "@deviscope/shared";
 import type OpenAI from "openai";
+import { workTypePricing } from "../../helpers/getWorkTypes";
 
 export async function generateFinalAnalysisAndReport({
 	quoteAnalysis,
@@ -28,13 +29,40 @@ export async function generateFinalAnalysisAndReport({
 			? quoteAnalysis.legalAudit.insuranceMention
 			: false;
 
+	const activeWorkTypes: Array<{ workType: string }> =
+		quoteAnalysis.classification?.activeWorkTypes ?? [];
+
+	const postes =
+		quoteAnalysis.extraction?.postes
+			?.filter(
+				(p: any) => p.prixUnitaireHt !== 0 && p.label && p.label.length < 80,
+			)
+			.map((p: any) => ({
+				label: p.label,
+				prixUnitaireHt: p.prixUnitaireHt,
+			})) ?? [];
+
+	// Références marché : prixUnitaires + verification uniquement
+	// budgetTypique volontairement exclu (trop large pour être utile)
+	const marketRange = activeWorkTypes
+		.map((w) => {
+			const pricing =
+				workTypePricing[w.workType as keyof typeof workTypePricing];
+			if (!pricing) return null;
+			return {
+				workType: w.workType,
+				prixUnitaires: pricing.prixUnitaires ?? [],
+				verification: pricing.verification ?? null,
+			};
+		})
+		.filter(Boolean);
+
 	const scoringData = {
 		// ===== Classification =====
-		classification: quoteAnalysis.classification,
 		intent: quoteAnalysis.classification?.intent,
 		standing: quoteAnalysis.classification?.standing,
 		complexity: quoteAnalysis.classification?.complexity,
-		activeWorkTypes: quoteAnalysis.classification?.activeWorkTypes ?? [],
+		activeWorkTypes,
 
 		// ===== Financier & Structure =====
 		totalTtc: quoteAnalysis.extraction?.totalTtc,
@@ -44,19 +72,7 @@ export async function generateFinalAnalysisAndReport({
 		validite: quoteAnalysis.extraction?.validite,
 		garanties: quoteAnalysis.extraction?.garanties,
 
-		postes:
-			quoteAnalysis.extraction?.postes
-				?.filter(
-					(p: any) => p.prixUnitaireHt !== 0 && p.label && p.label.length < 80,
-				)
-				.map((p: any) => ({
-					label: p.label,
-					prixUnitaireHt: p.prixUnitaireHt,
-				})) ?? [],
-
-		// ===== Technique =====
-		visualSummary: quoteAnalysis.technicalAnalysis?.visualSummary,
-		materialQuality: quoteAnalysis.technicalAnalysis?.materialQuality,
+		postes,
 
 		// ===== Légal =====
 		insuranceMention,
@@ -71,7 +87,8 @@ export async function generateFinalAnalysisAndReport({
 			isRge: rgeInfo?.isRge ?? false,
 		},
 
-		// ===== Contexte =====
+		// ===== Références marché =====
+		marketRange,
 		postalCode: context.postalCode,
 	};
 
@@ -145,14 +162,23 @@ RÈGLES DE SCORING (partir de 100, soustraire) :
 - SIRET valide + santé OK : +10
 - Décennale présente avec assureur nommé : +5
 
-ANALYSE DES PRIX (adapter selon la gamme) :
-- priceFeeling : évaluer sur la cohérence interne du devis (ratio postes/total, prix unitaires vs labels). Ne pas comparer à un marché externe.
-  * COHERENT : prix unitaires cohérents entre eux, total logique
-  * ELEVE : postes gonflés ou total disproportionné vs quantités
-  * BAS : postes sous-évalués, risque de sous-traitance non déclarée ou matériaux low-cost
-  * NON_EVALUABLE : pas assez de détail pour évaluer
+ANALYSE DES PRIX :
+- priceFeeling : croiser les prix unitaires des postes du devis avec les prixUnitaires de référence fournis dans marketRange.
+  * COHERENT : prix unitaires majoritairement dans [min, max] des références
+  * ELEVE : prix unitaires majoritairement > max des références
+  * BAS : prix unitaires majoritairement < min des références — risque matériaux low-cost ou sous-traitance non déclarée
+  * NON_EVALUABLE : postes sans prix unitaires ou marketRange vide
+- Appliquer aussi la règle "verification" de chaque workType (ex: "Fenêtre PVC posée min 550€ TTC. Moins de 500€ = bas de gamme.").
 - Prix élevé ACCEPTABLE si standing = LUXE.
-- Prix élevé RED FLAG si standing = BAS.
+- Prix élevé RED FLAG si standing = BAS ou STANDARD.
+
+ANALYSE QUALITÉ MATÉRIAUX :
+- materialQuality : inférer depuis les labels ET les prix unitaires des postes, croisés avec les prixUnitaires de référence dans marketRange.
+  * HAUTE : prix unitaires > max des références ET/OU matériaux premium mentionnés (alu, triple vitrage, laiton, grand format...)
+  * CORRECTE : prix unitaires dans [min, max] des références, matériaux standards
+  * BASSE : prix unitaires < min des références ET/OU matériaux entrée de gamme explicitement mentionnés
+  * NON_PRECISÉE : aucun poste ne peut être croisé avec les références ET pas d'indication matériaux dans les labels
+- Ne PAS inférer depuis la description générale — uniquement depuis les postes et leurs prix unitaires.
 
 strengths (2-3 points forts, uniquement si explicitement présents dans les données) :
 - SIRET valide + entreprise saine → "Entreprise vérifiée et active."
@@ -165,8 +191,8 @@ strengths (2-3 points forts, uniquement si explicitement présents dans les donn
 
 redFlags (uniquement si clairement identifiable dans les données) :
 - Remise > 10% du totalHt → "Remise commerciale anormalement élevée (risque de vente agressive)."
-- Prix élevé avec standing = BAS → "Le tarif est élevé par rapport à la gamme annoncée."
-- Total disproportionné pour ${workTypesStr} dans ${postalCode || "cette région"} → "Montant global incohérent avec les standards du secteur."
+- Prix élevé avec standing = BAS ou STANDARD → "Le tarif est élevé par rapport aux standards du marché."
+- Prix unitaires < min des références selon la règle verification → signaler selon la règle du workType.
 - Paiement 100% à la commande → "Paiement intégral à la commande : pratique illégale pour travaux > 3 000 €."
 - SIRET absent → "SIRET absent — impossible de vérifier l'entreprise."
 - Santé CRITICAL → "Procédure judiciaire détectée (BODACC) — risque élevé."
@@ -178,8 +204,8 @@ missingItems (uniquement les éléments ABSENTS des données fournies) :
 
 expertVerdict (2-3 phrases max) :
 - Recommandation claire : Signer / Négocier / Refuser.
-- Mentionner le point fort principal et le risque critique.
-- Justifier le prix selon la gamme et l'intention du projet.
+- Mentionner le point fort principal et le risque critique s'il existe.
+- Justifier le prix en comparant explicitement aux références prixUnitaires du marketRange.
 
 FORMAT JSON STRICT :
 {
@@ -189,7 +215,7 @@ FORMAT JSON STRICT :
   "priceFeeling": "COHERENT"|"ELEVE"|"BAS"|"NON_EVALUABLE",
   "materialQuality": "HAUTE"|"CORRECTE"|"BASSE"|"NON_PRECISÉE",
   "strengths": string[],
-  "redFlags": string[],
+  "redFlags": string[]
   "missingItems": string[]
 }
 

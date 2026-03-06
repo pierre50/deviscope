@@ -72,7 +72,7 @@ const SheetContent = React.forwardRef<
 			{children}
 			<SheetPrimitive.Close
 				className={cn(
-					"absolute right-4 top-4 z-10 rounded-full p-1 cursor-pointer transition-all hover:scale-110 active:scale-95 focus:outline-none disabled:pointer-events-none",
+					"absolute right-4 top-4 z-10 rounded-full p-1 cursor-pointer transition-all focus:outline-none disabled:pointer-events-none",
 					variant === "blank" && " text-white",
 				)}
 			>

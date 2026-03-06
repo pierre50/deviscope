@@ -1,11 +1,14 @@
 import type { FastifyInstance } from "fastify";
+import { BillingService } from "./billing.service";
 import { ProfileService } from "./profile.service";
 
 export class AuthService {
 	private profileService: ProfileService;
+	private billingService: BillingService;
 
 	constructor(private fastify: FastifyInstance) {
 		this.profileService = new ProfileService(fastify);
+		this.billingService = new BillingService(fastify);
 	}
 
 	async signUp(payload: any) {
@@ -174,14 +177,26 @@ export class AuthService {
 	}
 
 	async deleteUserFull(userId: string) {
+		const { data: profile } = await this.fastify.supabase
+			.from("profiles")
+			.select("stripe_customer_id, subscription_status")
+			.eq("id", userId)
+			.single();
+
+		if (
+			profile?.stripe_customer_id &&
+			profile.subscription_status === "active"
+		) {
+			await this.billingService.cancelActiveSubscriptions(
+				profile.stripe_customer_id,
+			);
+		}
+
 		await this.fastify.supabase.storage
 			.from("documents")
 			.remove([`${userId}/`]);
 
-		await this.fastify.supabase.from("profiles").delete().eq("id", userId);
-
 		const { error } = await this.fastify.supabase.auth.admin.deleteUser(userId);
-
 		if (error) throw error;
 	}
 

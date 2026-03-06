@@ -80,7 +80,7 @@ export const List = ({
 					<div
 						className={cn(
 							"flex-shrink-0 flex items-center justify-center",
-							variant === "number" ? "h-8 w-8" : "h-5",
+							variant === "number" ? "h-8 w-8" : "h-5 pt-2",
 						)}
 					>
 						{/* CAS 1 : NUMÉROTATION STYLE "EXPERT" */}

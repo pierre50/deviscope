@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
-import { Alert } from "../ui/Alert";
+import { Badge } from "../ui/Badge";
 import {
 	Card,
 	CardContent,
@@ -25,7 +25,6 @@ import {
 	CardTitle,
 } from "../ui/Card";
 import { Typography } from "../ui/Typography";
-import { Badge } from "../ui/Badge";
 
 interface DangerZoneActionProps {
 	title: string;
@@ -72,7 +71,6 @@ export function DangerZoneAction({
 					</AlertDialogTrigger>
 					<AlertDialogContent>
 						<AlertDialogHeader>
-							{/* On utilise asChild pour laisser AlertDialogTitle gérer la sémantique */}
 							<AlertDialogTitle asChild>
 								<Typography variant="h3" color="error">
 									{dialogTitle}
@@ -84,7 +82,10 @@ export function DangerZoneAction({
 
 								<Typography variant="div">
 									Pour confirmer, veuillez saisir{" "}
-									<Badge variant="outline" className="px-1.5 py-0.5 font-mono font-bold select-all">
+									<Badge
+										variant="outline"
+										className="px-1.5 py-0.5 font-mono font-bold select-all"
+									>
 										{confirmationValue}
 									</Badge>
 								</Typography>
