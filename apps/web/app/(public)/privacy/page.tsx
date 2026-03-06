@@ -66,9 +66,7 @@ export default function PrivacyPage() {
 				</Card>
 			</div>
 
-			{/* Content Sections */}
 			<div className="space-y-8">
-				{/* Section 1 */}
 				<section className="space-y-4">
 					<Typography variant="h2">1. Collecte des données</Typography>
 					<Typography variant="p">
@@ -88,7 +86,6 @@ export default function PrivacyPage() {
 					/>
 				</section>
 
-				{/* Section 2 */}
 				<section className="space-y-4">
 					<Typography variant="h2">2. Utilisation des données</Typography>
 					<Typography variant="p">
@@ -106,12 +103,11 @@ export default function PrivacyPage() {
 					/>
 				</section>
 
-				{/* Section 3 */}
 				<section className="space-y-4">
 					<Typography variant="h2">3. Traitement des documents</Typography>
 					<div className="bg-slate-50 p-4 rounded-[var(--radius)] space-y-4">
 						<div>
-							<Typography variant="h3">Extraction de données (OCR)</Typography>
+							<Typography variant="h3">Analyse de devis (OCR)</Typography>
 							<Typography variant="p" className="mt-2">
 								Lors de l'upload d'un devis ou d'une facture, nous utilisons un
 								service OCR (reconnaissance optique de caractères) pour extraire
@@ -132,15 +128,13 @@ export default function PrivacyPage() {
 							<Typography variant="h3">Simulations de budget</Typography>
 							<Typography variant="p" className="mt-2">
 								Pour les simulations basées sur des photos ou des estimations
-								textuelles, l'OCR n'est{" "}
-								<span className="font-bold">pas utilisé</span>. Les données sont
-								traitées directement par notre IA.
+								textuelles, les photos sont analysées directement par notre IA
+								sans extraction OCR.
 							</Typography>
 						</div>
 					</div>
 				</section>
 
-				{/* Section 4 */}
 				<section className="space-y-4">
 					<Typography variant="h2">
 						4. Partage avec des prestataires tiers
@@ -167,7 +161,6 @@ export default function PrivacyPage() {
 					</Alert>
 				</section>
 
-				{/* Section 5 */}
 				<section className="space-y-4">
 					<Typography variant="h2">
 						5. Utilisation anonymisée des données
@@ -193,7 +186,6 @@ export default function PrivacyPage() {
 					</Typography>
 				</section>
 
-				{/* Section 6 */}
 				<section className="space-y-4">
 					<Typography variant="h2">6. Durée de conservation</Typography>
 					{[
@@ -223,7 +215,6 @@ export default function PrivacyPage() {
 					))}
 				</section>
 
-				{/* Section 7 */}
 				<section className="space-y-4">
 					<Typography variant="h2">7. Cookies et suivi</Typography>
 					<Typography variant="p">
@@ -244,7 +235,6 @@ export default function PrivacyPage() {
 					</Typography>
 				</section>
 
-				{/* Section 8 */}
 				<section className="space-y-4">
 					<Typography variant="h2">8. Vos droits (RGPD)</Typography>
 					<Typography variant="p">
@@ -267,7 +257,6 @@ export default function PrivacyPage() {
 					</Typography>
 				</section>
 
-				{/* Section 9 */}
 				<section className="space-y-4">
 					<Typography variant="h2">9. Sécurité des données</Typography>
 					<List
@@ -283,7 +272,6 @@ export default function PrivacyPage() {
 				</section>
 			</div>
 
-			{/* Footer */}
 			<div className="pt-8 border-t text-center">
 				<Typography variant="sm" color="muted">
 					Une question sur votre vie privée ?{" "}

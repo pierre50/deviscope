@@ -17,7 +17,7 @@ export function MarketingSection({
 }: MarketingSectionProps) {
 	const backgrounds = {
 		white: "bg-white",
-		slate: "bg-slate-50 border-y border-slate-200",
+		slate: "bg-background border-y border-slate-200",
 		dark: "bg-secondary text-white",
 		gradient:
 			"bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-primary/5 via-slate-50 to-white",

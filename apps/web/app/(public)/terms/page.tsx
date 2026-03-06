@@ -18,7 +18,6 @@ export default function TermsPage() {
 
 	return (
 		<div className="space-y-12">
-			{/* Header */}
 			<div className="text-center space-y-4">
 				<Typography variant="h1">Conditions Générales</Typography>
 				<Typography variant="p" color="muted">
@@ -26,7 +25,6 @@ export default function TermsPage() {
 				</Typography>
 			</div>
 
-			{/* Main Pillars */}
 			<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 				<Card>
 					<CardContent>
@@ -69,15 +67,13 @@ export default function TermsPage() {
 				</Card>
 			</div>
 
-			{/* Content Sections */}
 			<div className="space-y-8">
-				{/* Section 1 */}
 				<section className="space-y-4">
 					<Typography variant="h2">1. Objet du service</Typography>
 					<Typography variant="p">
-						Deviscope fournit un outil d'analyse de devis basé sur l'IA. Les
-						résultats sont informatifs et ne remplacent pas une expertise
-						juridique ou professionnelle.
+						Deviscope fournit un outil d'analyse de devis et d'estimation de
+						budget travaux basé sur l'IA. Les résultats sont informatifs et ne
+						remplacent pas une expertise juridique ou professionnelle.
 					</Typography>
 					<Typography variant="p">
 						L'utilisateur reste seul responsable de ses décisions basées sur les
@@ -85,11 +81,9 @@ export default function TermsPage() {
 					</Typography>
 				</section>
 
-				{/* Section 2 */}
 				<section className="space-y-4">
 					<Typography variant="h2">2. Plans et Limites</Typography>
-					<div className="bg-slate-50 p-6 rounded-[var(--radius)] space-y-6">
-						{/* Plan Gratuit */}
+					<div className="p-6 space-y-6">
 						<SubscriptionPlanCard
 							title={FREE_PLAN.title}
 							subtitle={FREE_PLAN.subtitle}
@@ -100,7 +94,6 @@ export default function TermsPage() {
 							buttonVariant="primary"
 						/>
 
-						{/* Plan Pro */}
 						{SUBSCRIPTION_PLANS.length > 0 &&
 							SUBSCRIPTION_PLANS.map((plan) => (
 								<SubscriptionPlanCard
@@ -113,26 +106,24 @@ export default function TermsPage() {
 					</div>
 				</section>
 
-				{/* Section 3 */}
 				<section className="space-y-4">
 					<Typography variant="h2">3. Gestion des Projets</Typography>
 					<List
 						variant="dot"
 						size="default"
 						items={[
-							`Les projets archivés comptent dans votre limite (plan ${FREE_PLAN.title.toLowerCase()}).`,
+							"Le compteur d'analyses s'applique aux simulations et analyses de devis, quelle que soit l'archive ou non du projet.",
 							"Vous pouvez réactiver un projet archivé à tout moment.",
 							"La suppression d'un projet est définitive. Les données ne pourront pas être récupérées.",
 							...(proPlan
 								? [
-										`Pour le plan ${proPlan.title}, les projets sont illimités et aucune limite n'applique.`,
+										`Pour le plan ${proPlan.title}, les analyses sont illimitées et aucun compteur ne s'applique.`,
 									]
 								: []),
 						]}
 					/>
 				</section>
 
-				{/* Section 4 */}
 				<section className="space-y-4">
 					<Typography variant="h2">4. Facturation</Typography>
 					<List
@@ -151,7 +142,6 @@ export default function TermsPage() {
 					/>
 				</section>
 
-				{/* Section 5 */}
 				<section className="space-y-4">
 					<Typography variant="h2">5. Données et Confidentialité</Typography>
 					<List
@@ -166,7 +156,6 @@ export default function TermsPage() {
 					/>
 				</section>
 
-				{/* Section 6 */}
 				<section className="space-y-4">
 					<Typography variant="h2">6. Limitation de Responsabilité</Typography>
 					<Typography variant="p">
@@ -189,7 +178,6 @@ export default function TermsPage() {
 					</Typography>
 				</section>
 
-				{/* Section 7 */}
 				<section className="space-y-4">
 					<Typography variant="h2">7. Modifications des CGU</Typography>
 					<Typography variant="p">

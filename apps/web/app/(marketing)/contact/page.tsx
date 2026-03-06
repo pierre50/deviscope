@@ -11,7 +11,7 @@ import { Typography } from "@/components/ui/Typography";
 
 export default function ContactPage() {
 	return (
-		<div className="min-h-screen bg-white scroll-mt-20">
+		<div className="min-h-screen bg-background scroll-mt-20">
 			{/* Hero Section */}
 			<div className="bg-secondary py-20">
 				<div className="max-w-5xl mx-auto px-6 text-center space-y-4">
@@ -19,8 +19,8 @@ export default function ContactPage() {
 						Une question sur vos devis ?
 					</Typography>
 					<Typography variant="h3" color="slate">
-						Rénovation, isolation, toiture ou salle de bain : je suis là pour
-						vous aider à vérifier et estimer vos devis de travaux.
+						Rénovation, toiture, isolation, salle de bain ou menuiserie : je
+						suis là pour vous aider à vérifier et estimer vos devis de travaux.
 					</Typography>
 				</div>
 			</div>
@@ -39,17 +39,18 @@ export default function ContactPage() {
 								className="space-y-4"
 								items={[
 									<Typography variant="p" key="1">
-										<strong>Analyse multi-domaine :</strong> Habitat,
-										automobile, jardin ou services pro - je décrypte tous vos
-										devis.
+										<strong>Analyse spécialisée Bâtiment :</strong> Rénovation
+										intérieure, toiture, isolation, menuiseries, plomberie,
+										électricité — 27 types de travaux couverts.
 									</Typography>,
 									<Typography variant="p" key="2">
-										<strong>Vérification légale :</strong> Contrôle des SIREN,
-										mentions obligatoires et assurances des prestataires.
+										<strong>Vérification légale :</strong> Contrôle SIRET,
+										BODACC, RGE et assurance décennale de vos artisans.
 									</Typography>,
 									<Typography variant="p" key="3">
-										<strong>Support technique :</strong> Aide sur l'utilisation
-										des outils de simulation et de comparaison.
+										<strong>Estimation avant devis :</strong> Obtenez une
+										fourchette de prix réaliste avant de solliciter des
+										artisans.
 									</Typography>,
 									<Typography variant="p" key="4">
 										<strong>Retours & suggestions :</strong> Vous avez une idée

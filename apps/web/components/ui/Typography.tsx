@@ -18,7 +18,7 @@ const typoVariants = cva("", {
 			xs: "text-xs font-normal",
 		},
 		color: {
-			default: "",
+			default: "text-foreground",
 			muted: "text-muted-foreground",
 			primary: "text-primary",
 			success: "text-success",

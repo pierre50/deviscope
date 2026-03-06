@@ -11,7 +11,7 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
     * BODACC (Santé financière / Procédures).
     * RGE (Certifications énergétiques via DataGouv).
     * Assurance décennale & TVA.
-* **Comparaison** : Multi-devis automatique (jusqu'à 3) gratuite et non décomptée du quota.
+* **Comparaison** : Multi-devis automatique (jusqu'à 3), automatiquement générée après chaque nouvelle analyse de devis. Non décomptée du quota séparément — elle suit les analyses de devis.
 
 ### 2. Estimation de Projet (Simulation)
 * **Input** : Réponses utilisateur au chat conversationnel + Photos du chantier (analyse visuelle par IA).
@@ -21,10 +21,10 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
     * Le code (`normalizeSimulationResult`) recalcule chaque ligne : `totalHt = tempsEstime × tauxHoraire × coefGamme + fournitures × coefGamme`.
     * Les totaux HT, TVA et TTC sont entièrement recalculés côté code — zéro confiance aux totaux IA.
 * **Précision Métier (workTypePricing)** :
-    * **27 types de travaux** couverts.
+    * **27 types de travaux** couverts : extension, salle_de_bain, cuisine, toiture, facade, isolation, menuiserie, amenagement_interieur, gros_oeuvre, plomberie, electricite, renovation_interieure, amenagement_exterieur, peinture, cheminee, reparation, chauffage, climatisation, revetement_sol, serrurerie, assainissement, demolition, charpente, platerie_cloisons, domotique_securite, vitrerie, amenagement_combles.
     * **Plancher de prix** : Correction automatique si total < plancher. Désactivé si `intent === "REPARATION"`.
     * **TVA intelligente** : 5.5% / 10% / 20% pondérée par répartition des workTypes.
-    * **Coefficients régionaux** : Taux horaires ajustés dynamiquement selon le code postal.
+    * **Coefficients régionaux** : Taux horaires ajustés dynamiquement selon le code postal. Base nationale médiane (Centre/Pays de Loire). Paris ×1.49 effectif.
 
 ---
 
@@ -33,6 +33,8 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 * **UI** : Tailwind CSS + Composants Custom.
 * **Backend** : Fastify + Supabase (DB & Auth).
 * **Queue** : Bull (Redis) pour les jobs d'analyse asynchrones.
+* **Email** : Resend.
+* **Paiement** : Stripe (portail facturation accessible depuis page Abonnement).
 * **IA** :
     * `analyzeProjectContext` → **GPT-4o** si images, **GPT-4o-mini** si texte seul (~2s)
     * `generateSimulation` → **GPT-4o** pour PROJET, **GPT-4o-mini** pour REPARATION
@@ -46,11 +48,15 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 ## 📊 LOGIQUE MÉTIER & PRIX
 
 ### WorkTypes et Pricing
-* **27 workTypes** définis dans `workTypePricing.ts`.
-* **Aides financières** (`aidesParWorkType`) : injectées côté code selon les workTypes actifs.
+* **27 workTypes** définis dans `workTypePricing.ts` avec : TVA, budgetTypique, tauxHoraire, postesObligatoires, postesOptionnels, prixUnitaires, verification, permis (si applicable).
+* **Taux horaires** : base nationale médiane, multipliés par `coefficientTarif` régional dans le prompt.
+* **Aides financières** (`aidesParWorkType`) : injectées côté code selon les workTypes actifs. Whitelist prioritaire pour menuiserie, isolation, facade.
+* **`reglesSpecifiques`** : champ optionnel par workType, injecté dans le prompt comme règles métier explicites pour les cas particuliers (ex: grande dimension menuiserie, petit bois laiton).
 
 ### Classification Projet (`analyzeProjectContext`)
 * **Retourne** : `ProjectClassification` avec `intent`, `activeWorkTypes[]`, `standing`, `isEmergency`, `estimatedSize`, `confidence`.
+* **`intent`** : `"REPARATION"` | `"PROJET"` — détermine le modèle GPT et les règles de calcul.
+* **`standing`** : `"BAS"` | `"STANDARD"` | `"LUXE"` — oriente GPT sur la gamme des postes.
 
 ### Gamme par Poste
 * `"gamme": "bas" | "moyen" | "haut"` choisi par GPT ligne par ligne.
@@ -59,6 +65,7 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 ### Niveau de Risque & Fourchette
 * `niveauRisque` : `STABLE` (±10%) | `INCERTAIN` (-15%/+20%) | `RISQUÉ` (-20%/+40%).
 * Majorée si `isEmergency` (+15%) ou `estimatedSize === "GROS"` (max ×1.1).
+* `facteursLimitants` affichés sous "Limites de précision" dans le dashboard.
 
 ---
 
@@ -73,12 +80,13 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 * **Pattern ref + state** : `messagesRef` (sync immédiat) + `setMessages` (rendu React). Le setter unifié met à jour les deux simultanément pour éviter les closures stales dans les callbacks async.
 * `useChatLogic` : `handleNext`, `addMessage`, `askStep` utilisent `messagesRef` pour lire l'état courant sans dépendre des closures.
 
-### Queue de streaming
-* `useMessageQueue` : FIFO, un message streamé à la fois mot par mot.
+### Queue de streaming (`useMessageQueue`)
+* FIFO, un message streamé à la fois mot par mot (vitesse ~30ms/mot).
 * `markJobCompleted()` : quand le job est COMPLETED, les messages restants en queue s'affichent sans animation (instantané).
-* `onQueueDrained` : reset propre (`jobCompletedRef`, `enqueuedIdsRef`) quand la queue se vide — permet une nouvelle analyse propre.
+* `onQueueDrained` : reset propre (`jobCompletedRef`) quand la queue se vide.
 * `waitForQueue()` : Promise qui resolve quand la queue est vide — utilisée pour enchaîner `handleNext` après le streaming.
-* Déduplication via `enqueuedIdsRef` — les mêmes messages renvoyés par le polling ne sont pas re-enqueués.
+* **Déduplication via `enqueuedIdsRef`** — initialisé au mount avec les IDs des messages déjà en DB (via `initialMessages` passé en paramètre) pour éviter les doublons au refresh.
+* Reset de `enqueuedIdsRef` uniquement dans `resetQueue()` au démarrage d'une nouvelle analyse — jamais entre les polls.
 
 ### Gestion des jobs d'analyse (`useProjectJobs` + `analyzeWorker`)
 * Polling toutes les secondes tant que le job n'est pas terminal (`COMPLETED` | `ERROR`).
@@ -91,15 +99,90 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 * `setJobs([])` appelé après `waitForQueue().then()` — jamais avant la fin du streaming.
 
 ### États de l'AnalyzeButton
-* **Loading** : `isAnalyzing || isQueueBusy` → loader avec label du step en cours.
+* **Loading** : `isAnalyzing || isQueueBusy || !!completedResult` → loader avec label du step en cours. Le `completedResult` évite le flash du bouton pendant la transition.
 * **Error** : `currentStep === "ANALYZE_ERROR"` → bouton outline "Réessayer l'analyse".
 * **Start** : état normal → bouton "Lancer l'expertise".
 * Le retry (`onRetryClick`) : `resetJobs()` + `updateProject({ currentStep: "ANALYZE_CONFIRM" })` + `setCurrentStep` + relance l'analyse.
 
 ---
 
-## 🏗️ ARCHITECTURE SIMULATION & ANALYZE
-*(inchangées — voir version précédente)*
+## 🏗️ ARCHITECTURE SIMULATION
+
+```
+Chat (réponses utilisateur)
+        ↓
+analyzeProjectContext(texte + images)   [GPT-4o si images / GPT-4o-mini si texte seul]
+  ├─ Classification : intent, standing, activeWorkTypes[], isEmergency, estimatedSize
+  └─ Observations techniques : matériaux, dimensions, contraintes
+        ↓
+buildSimulationPrompt(classification, région, surface, standing)
+  ├─ REPARATION → getRepairTypeInstructions() : taux horaires + prix unitaires uniquement
+  ├─ PROJET     → getWorkTypeInstructions()   : tarifs, postes, STANDING_PRICE, budget cible
+  ├─ buildProjectContext()      → standing, urgence, taille
+  ├─ buildCalculationRules()    → règles métreur (courte REPARATION / complète PROJET)
+  └─ buildBuildingPrompt()      → format JSON + contrainte langue FR
+        ↓
+GPT-4o (PROJET) / GPT-4o-mini (REPARATION)
+  ├─ tempsEstime, tauxHoraire, fournitures = entiers
+  ├─ totalHt = 0 (calculé par le code)
+  ├─ gamme = "bas" | "moyen" | "haut" par poste
+  └─ fiabiliteEstimation.niveauRisque, facteursLimitants
+        ↓
+normalizeSimulationResult()
+  ├─ Recalcul totalHt : temps × taux × coefGamme + fournitures × coefGamme
+  ├─ TVA pondérée par répartition des workTypes
+  ├─ Plancher de prix (désactivé si REPARATION)
+  ├─ Fourchette selon niveauRisque + isEmergency + estimatedSize
+  └─ Aides financières depuis aidesParWorkType
+        ↓
+Résultat normalisé → Supabase → Dashboard
+```
+
+## 🏗️ ARCHITECTURE ANALYZE (DEVIS)
+
+```
+Upload PDF/Image
+        ↓
+pdf2pic (300dpi, 2480×3508px, preserveAspectRatio)
+  └─ Images base64 des pages
+        ↓
+extractAndAnalyzeQuote()   [GPT-4o, vision]
+  ├─ extraction : entreprise, siret, siren, postes, TVA, conditions...
+  ├─ legalAudit : insuranceMention, assurances[], missingLegalFields
+  ├─ technicalAnalysis : visualSummary (FR), materialQuality
+  └─ classification : intent, standing, activeWorkTypes[]
+        ↓
+generateQuoteAnalysis()
+  ├─ API Sirene : SIRET → companyName, address, activityCode, isClosed
+  │   └─ Fallback SIREN si SIRET invalide
+  ├─ API BODACC : historique procédures, healthStatus
+  └─ API RGE DataGouv : certifications[], isRge, rgeMessage
+        ↓
+generateFinalAnalysisAndReport()   [GPT-4o-mini]
+  ├─ globalScore (0-100), expertVerdict
+  ├─ priceFeeling, materialQuality
+  ├─ strengths[], redFlags[], missingItems[]
+  └─ titre
+        ↓
+normalizeQuoteResult() → Supabase → Dashboard
+        ↓
+Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
+```
+
+---
+
+## 💾 BASE DE DONNÉES (Supabase)
+
+### Tables principales
+* **`profiles`** : `id`, `plan` (FREE/PRO), `analyses_remaining`, `first_name`, `last_name`, `zip_code`, `region`.
+* **`projects`** : `id`, `user_id`, `category`, `status`, `name`, `current_step`, `zip_code`, `active_group_id`.
+* **`project_analyses`** : `id`, `project_id`, `user_id`, `type` (simulation/quote_analysis/comparison), `data`, `metadata`, `raw_analysis`, `group_id`, `feedback_rating` (SMALLINT 0/1 — soumis une seule fois, null = pas encore soumis).
+* **`project_messages`** : `id`, `project_id`, `group_id`, `role`, `type`, `content`, `step_id`, `job_id`, `is_streaming`.
+* **`project_files`** : `id`, `project_id`, `user_id`, `name`, `url`, `type`, `storage_path`, `group_id`.
+
+### Stats utilisateur
+* Route `GET /profiles/me/stats` — retourne `totalAnalysesDone`, `totalSimulations`, `totalQuoteAnalyses`, `totalProjects`, `lastActivityAt` via `Promise.all` de counts sur `project_analyses`.
+* Chargé une seule fois au mount du dashboard, silently fail si erreur.
 
 ---
 
@@ -120,7 +203,9 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 | **FREE** | 0 € | 3 analyses offertes (Analyse ou Estimation) |
 | **PRO** | 29 € / mois | Analyses & Estimations illimitées + Support prioritaire |
 
-* **Compteur** : `analyses_remaining` stocké dans la table `profiles` (Supabase). Décrémenté à chaque nouvelle simulation.
+* **Compteur** : `analyses_remaining` dans `profiles`. Décrémenté à chaque nouvelle simulation ou quote_analysis.
+* **Comparaison** : non décomptée séparément — générée automatiquement après chaque quote_analysis.
+* **Portail facturation** : Stripe, accessible depuis la page Abonnement du dashboard.
 
 ---
 
@@ -130,18 +215,20 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 3. **Signup Wall** : Inscription obligatoire (`AuthModal`) pour générer le résultat.
 4. **Loader** : Étapes progressives avec labels métier (Analyse projet → Génération → Finalisation).
 5. **Streaming** : Messages du bot streamés mot par mot pendant l'analyse (~30s).
-6. **Dashboard** : Décomposition technique par poste, niveau de risque, scénarios d'aléas, conseils d'expert, aides financières, métrés estimatifs.
-7. **Export** : Génération de rapport PDF professionnel.
+6. **Dashboard** : Décomposition technique par poste, fourchette basse/haute, scénarios d'aléas, conseils d'expert, aides financières, métrés estimatifs.
+7. **Feedback** : Bloc 👍/👎 en bas de chaque analyse — "Cette estimation vous a-t-elle semblé réaliste ?" Optimistic update, confettis si 👍, soumis une seule fois (disparaît après).
+8. **Export** : Génération de rapport PDF professionnel.
 
 ---
 
 ## ⚠️ POINTS DE VIGILANCE TECHNIQUES
 
-* **Double majoration régionale** : coefficient régional sur taux horaires uniquement.
+* **Double majoration régionale** : coefficient régional sur taux horaires uniquement. GPT ne re-majore pas.
 * **`tempsEstime`, `tauxHoraire`, `fournitures` = entiers** — pas de strings.
 * **`totalHt = 0` obligatoire** dans le JSON GPT — recalcul entièrement côté code.
 * **Forfait déplacement REPARATION** : `tempsEstime: 0, tauxHoraire: 0, fournitures: X`.
 * **Indice fiabilité supprimé** — seuls `niveauRisque` et `facteursLimitants` utilisés.
 * **Closures stales** : toujours utiliser `messagesRef.current` dans les callbacks async, jamais `messages` du state.
-* **`setJobs([])` tardif** : ne jamais vider les jobs avant `waitForQueue()` — les messages du job doivent être streamés avant.
-* **`enqueuedIdsRef` non resetté entre polls** : reset uniquement dans `resetQueue()` au démarrage d'une nouvelle analyse.
+* **`setJobs([])` tardif** : ne jamais vider les jobs avant `waitForQueue()`.
+* **`enqueuedIdsRef`** : initialisé avec les messages DB au mount, reset uniquement dans `resetQueue()`.
+* **`feedback_rating`** : contrainte DB `CHECK (feedback_rating IN (0, 1))` + `.is("feedback_rating", null)` dans le PATCH pour empêcher la réécriture.
