@@ -9,7 +9,7 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 * **Vérification Légale (APIs)** :
     * SIRET (Existence légale).
     * BODACC (Santé financière / Procédures).
-    * RGE (Certifications énergétiques via DataGouv).
+    * RGE (Certifications énergétiques via API ADEME à la volée — `https://data.ademe.fr/data-fair/api/v1/datasets/liste-des-entreprises-rge-2/lines?qs=siret%3A{siret}&size=10`).
     * Assurance décennale & TVA.
 * **Comparaison** : Multi-devis automatique (jusqu'à 3), automatiquement générée après chaque nouvelle analyse de devis. Non décomptée du quota séparément — elle suit les analyses de devis.
 
@@ -99,7 +99,7 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 * `setJobs([])` appelé après `waitForQueue().then()` — jamais avant la fin du streaming.
 
 ### États de l'AnalyzeButton
-* **Loading** : `isAnalyzing || isQueueBusy || !!completedResult` → loader avec label du step en cours. Le `completedResult` évite le flash du bouton pendant la transition.
+* **Loading** : `isAnalyzing || isQueueBusy || !!completedResult` → loader avec label du step en cours.
 * **Error** : `currentStep === "ANALYZE_ERROR"` → bouton outline "Réessayer l'analyse".
 * **Start** : état normal → bouton "Lancer l'expertise".
 * Le retry (`onRetryClick`) : `resetJobs()` + `updateProject({ currentStep: "ANALYZE_CONFIRM" })` + `setCurrentStep` + relance l'analyse.
@@ -149,18 +149,21 @@ pdf2pic (300dpi, 2480×3508px, preserveAspectRatio)
 extractAndAnalyzeQuote()   [GPT-4o, vision]
   ├─ extraction : entreprise, siret, siren, postes, TVA, conditions...
   ├─ legalAudit : insuranceMention, assurances[], missingLegalFields
-  ├─ technicalAnalysis : visualSummary (FR), materialQuality
+  ├─ technicalAnalysis : materialQuality
   └─ classification : intent, standing, activeWorkTypes[]
         ↓
 generateQuoteAnalysis()
   ├─ API Sirene : SIRET → companyName, address, activityCode, isClosed
   │   └─ Fallback SIREN si SIRET invalide
   ├─ API BODACC : historique procédures, healthStatus
-  └─ API RGE DataGouv : certifications[], isRge, rgeMessage
+  └─ API RGE ADEME (à la volée) : certifications[], isRge, rgeMessage
         ↓
 generateFinalAnalysisAndReport()   [GPT-4o-mini]
+  ├─ marketRange injecté depuis workTypePricing (prixUnitaires + verification par workType)
+  ├─ visualSummary exclu du payload — l'IA ne peut pas l'utiliser pour inférer la gamme
   ├─ globalScore (0-100), expertVerdict
-  ├─ priceFeeling, materialQuality
+  ├─ priceFeeling : croisement postes du devis vs prixUnitaires de référence
+  ├─ materialQuality : inféré par l'IA depuis labels + prix unitaires des postes uniquement
   ├─ strengths[], redFlags[], missingItems[]
   └─ titre
         ↓
@@ -174,7 +177,7 @@ Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
 ## 💾 BASE DE DONNÉES (Supabase)
 
 ### Tables principales
-* **`profiles`** : `id`, `plan` (FREE/PRO), `analyses_remaining`, `first_name`, `last_name`, `zip_code`, `region`.
+* **`profiles`** : `id`, `plan_type` (free/pro/enterprise), `subscription_status` (active/inactive/past_due/canceled), `stripe_customer_id`, `analyses_remaining`, `first_name`, `last_name`, `zip_code`, `region`.
 * **`projects`** : `id`, `user_id`, `category`, `status`, `name`, `current_step`, `zip_code`, `active_group_id`.
 * **`project_analyses`** : `id`, `project_id`, `user_id`, `type` (simulation/quote_analysis/comparison), `data`, `metadata`, `raw_analysis`, `group_id`, `feedback_rating` (SMALLINT 0/1 — soumis une seule fois, null = pas encore soumis).
 * **`project_messages`** : `id`, `project_id`, `group_id`, `role`, `type`, `content`, `step_id`, `job_id`, `is_streaming`.
@@ -183,6 +186,18 @@ Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
 ### Stats utilisateur
 * Route `GET /profiles/me/stats` — retourne `totalAnalysesDone`, `totalSimulations`, `totalQuoteAnalyses`, `totalProjects`, `lastActivityAt` via `Promise.all` de counts sur `project_analyses`.
 * Chargé une seule fois au mount du dashboard, silently fail si erreur.
+
+---
+
+## 💳 BILLING (Stripe)
+
+* `BillingService` — instance Stripe unique dans le service, pas dans les routes.
+* `getBillingProfile(userId)` : récupère `plan_type`, `subscription_status`, `stripe_customer_id`.
+* `getOrCreateCustomer(userId, email)` : vérifie que le `stripe_customer_id` en DB existe réellement côté Stripe via `customers.retrieve()`. Si introuvable ou supprimé → recrée automatiquement et met à jour la DB.
+* `createCheckoutSession(customerId, priceId, userId)` : retourne l'URL de la session checkout.
+* `createPortalSession(customerId)` : retourne l'URL du portail facturation Stripe.
+* `cancelActiveSubscriptions(customerId)` : utilise `cancel_at_period_end: true` — l'accès reste actif jusqu'à fin de période payée, pas de remboursement au prorata.
+* `deleteUserFull` : annule les abonnements Stripe actifs (`subscription_status === "active"`) AVANT de supprimer le compte Supabase.
 
 ---
 
@@ -232,3 +247,7 @@ Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
 * **`setJobs([])` tardif** : ne jamais vider les jobs avant `waitForQueue()`.
 * **`enqueuedIdsRef`** : initialisé avec les messages DB au mount, reset uniquement dans `resetQueue()`.
 * **`feedback_rating`** : contrainte DB `CHECK (feedback_rating IN (0, 1))` + `.is("feedback_rating", null)` dans le PATCH pour empêcher la réécriture.
+* **Stripe `cancel_at_period_end: true`** : ne jamais utiliser `.cancel()` direct — coupe immédiatement et rembourse au prorata.
+* **`getOrCreateCustomer`** : toujours vérifier l'existence du customer Stripe avant usage — le `stripe_customer_id` en DB peut être périmé (env test → prod).
+* **RGE sans DB** : plus de table `pros_rge` ni PostGIS — appel API ADEME à la volée uniquement.
+* **`materialQuality` et `priceFeeling`** : basés sur `marketRange` (prixUnitaires + verification depuis workTypePricing) — jamais inférés depuis `visualSummary` ou description textuelle.
