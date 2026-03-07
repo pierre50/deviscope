@@ -105,7 +105,7 @@ export default function PrivacyPage() {
 
 				<section className="space-y-4">
 					<Typography variant="h2">3. Traitement des documents</Typography>
-					<div className="bg-slate-50 p-4 rounded-[var(--radius)] space-y-4">
+					<div className="bg-slate-50 p-4 rounded-(--radius) space-y-4">
 						<div>
 							<Typography variant="h3">Analyse de devis (OCR)</Typography>
 							<Typography variant="p" className="mt-2">

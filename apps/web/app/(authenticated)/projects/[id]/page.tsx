@@ -1,6 +1,11 @@
 "use client";
 
-import { isComparison, isQuoteAnalysis, isSimulation } from "@deviscope/shared";
+import {
+	type ComparisonAnalysis,
+	isComparison,
+	isQuoteAnalysis,
+	isSimulation,
+} from "@deviscope/shared";
 import {
 	ArrowRight,
 	Building2,
@@ -70,7 +75,8 @@ export default function ProjectPage() {
 	const displayAmount = useMemo(() => {
 		const topDevisName = lastComparison?.data?.classementFinal?.[0]?.devis;
 		const topDevisData = lastComparison?.data?.analyseParDevis?.find(
-			(d: any) => d.entreprise === topDevisName,
+			(d: ComparisonAnalysis.DevisDetailedAnalysis) =>
+				d.entreprise === topDevisName,
 		);
 
 		const amount =
@@ -92,7 +98,7 @@ export default function ProjectPage() {
 	return (
 		<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-104px)] lg:h-[calc(100vh-160px)] min-h-0">
 			<div className="lg:col-span-8 flex flex-col h-full min-h-0 order-first">
-				<ConversationalForm className="border-0 lg:border border-slate-200 rounded-none lg:rounded-[var(--radius)] shadow-none lg:shadow-sm" />{" "}
+				<ConversationalForm className="border-0 lg:border border-slate-200 rounded-none lg:rounded-(--radius) shadow-none lg:shadow-sm" />{" "}
 			</div>
 			<div className="hidden lg:flex lg:col-span-4 flex-col gap-4 lg:pr-2 order-last">
 				{(lastComparison || lastSimulation) && (
@@ -153,9 +159,9 @@ export default function ProjectPage() {
 							<div className="flex flex-wrap gap-1.5">
 								{lastQuoteAnalysis.data?.technicalAnalysis?.strengths
 									?.slice(0, 2)
-									.map((s: string, i: number) => (
-										<Badge key={i} variant="secondary">
-											+ {s}
+									.map((strength: string, index: number) => (
+										<Badge key={index} variant="secondary">
+											+ {strength}
 										</Badge>
 									))}
 							</div>

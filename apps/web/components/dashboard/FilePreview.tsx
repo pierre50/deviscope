@@ -123,7 +123,7 @@ export const FilePreview = ({
 									variant="outline"
 									size="sm"
 									className={cn(
-										"h-10 w-10 min-w-10 min-h-10 p-0 flex-shrink-0 aspect-square justify-center",
+										"h-10 w-10 min-w-10 min-h-10 p-0 shrink-0 aspect-square justify-center",
 										"sm:h-8 sm:w-auto sm:min-w-0 sm:px-3 sm:text-sm sm:aspect-auto sm:gap-2",
 										"border-white/20 text-white transition-all",
 										"hover:bg-white/10 hover:border-white/40 hover:text-primary",
@@ -167,7 +167,7 @@ export const FilePreview = ({
 									url={fileData.url}
 									type={fileData.type}
 									className={cn(
-										"rounded-[var(--radius)] shadow-2xl",
+										"rounded-(--radius) shadow-2xl",
 										fileData.type === "application/pdf"
 											? "w-full h-full border border-white/10"
 											: "max-w-full max-h-full object-contain",

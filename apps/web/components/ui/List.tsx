@@ -79,7 +79,7 @@ export const List = ({
 				<li key={index} className="flex items-start gap-3">
 					<div
 						className={cn(
-							"flex-shrink-0 flex items-center justify-center",
+							"shrink-0 flex items-center justify-center",
 							variant === "number" ? "h-8 w-8" : "h-5 pt-2",
 						)}
 					>
@@ -87,7 +87,7 @@ export const List = ({
 						{variant === "number" ? (
 							<div
 								className={cn(
-									"w-8 h-8 rounded-[var(--radius)] border flex items-center justify-center transition-colors",
+									"w-8 h-8 rounded-(--radius) border flex items-center justify-center transition-colors",
 									color === "primary" && "bg-primary/10 border-primary",
 									color === "success" && "bg-success/10 border-success",
 									color === "error" && "bg-destructive/10 border-destructive",

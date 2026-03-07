@@ -110,7 +110,7 @@ export default function MentionsLegalesPage() {
 					<Typography variant="p">
 						Le site est hébergé et exploité par les prestataires suivants :
 					</Typography>
-					<div className="bg-slate-50 p-4 rounded-[var(--radius)] space-y-3">
+					<div className="bg-slate-50 p-4 rounded-(--radius) space-y-3">
 						{providers.map((provider, i: number) => (
 							<div key={i}>
 								<Typography variant="sm" bold className="uppercase">

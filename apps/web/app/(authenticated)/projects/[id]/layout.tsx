@@ -24,8 +24,8 @@ function ProjectSkeleton() {
 	return (
 		<div className="animate-pulse h-full">
 			<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-104px)] lg:h-[calc(100vh-160px)]">
-				<div className="col-span-12 lg:col-span-8 h-full bg-slate-200 rounded-none lg:rounded-[var(--radius)]" />
-				<div className="hidden lg:block lg:col-span-4 h-full bg-slate-200 rounded-[var(--radius)]" />
+				<div className="col-span-12 lg:col-span-8 h-full bg-slate-200 rounded-none lg:rounded-(--radius)" />
+				<div className="hidden lg:block lg:col-span-4 h-full bg-slate-200 rounded-(--radius)" />
 			</div>
 		</div>
 	);
@@ -52,17 +52,12 @@ function ProjectLayoutContent({
 			setProjects((prev) =>
 				prev.map((p) =>
 					p.id === updated.id
-						? {
-								id: updated.id,
-								name: updated.name,
-								status: updated.status,
-								createdAt: updated.createdAt,
-							}
+						? { ...p, name: updated.name, zipCode: updated.zipCode }
 						: p,
 				),
 			);
 			toast.success(isArchived ? "Projet restauré" : "Projet archivé");
-		} catch (err) {}
+		} catch (_error) {}
 	};
 
 	const tabs = [

@@ -25,6 +25,7 @@ export const useChatSync = () => {
 								id: updated.id,
 								name: updated.name,
 								status: updated.status,
+								currentStep: updated.currentStep,
 								createdAt: updated.createdAt,
 								updatedAt: updated.updatedAt,
 							}

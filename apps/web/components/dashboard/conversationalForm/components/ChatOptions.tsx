@@ -144,7 +144,7 @@ export const ChatOptions = ({
 								type="button"
 								onClick={() => handleToggle(opt)}
 								className={cn(
-									"flex items-start gap-4 p-4 rounded-[var(--radius)] border transition-all duration-200 bg-white",
+									"flex items-start gap-4 p-4 rounded-(--radius) border transition-all duration-200 bg-white",
 									isSelected
 										? "border-primary ring-1 ring-primary/20 bg-primary/[0.02]"
 										: "border-slate-200 hover:border-slate-300 hover:bg-slate-50/50",

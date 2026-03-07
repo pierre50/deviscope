@@ -137,7 +137,7 @@ export interface Project {
 
 export type ProjectListItem = Pick<
 	Project,
-	"id" | "status" | "createdAt" | "updatedAt" | "name"
+	"id" | "status" | "createdAt" | "updatedAt" | "name" | "currentStep"
 >;
 
 export type AnalysisData =

@@ -8,7 +8,7 @@ export class ProjectCoreService {
 	async getAll(userId: string): Promise<ProjectListItem[]> {
 		const { data, error } = await this.fastify.supabase
 			.from("projects")
-			.select("id, status, name, created_at")
+			.select("id, status, name, created_at, current_step")
 			.eq("user_id", userId)
 			.order("created_at", { ascending: false })
 			.limit(50);

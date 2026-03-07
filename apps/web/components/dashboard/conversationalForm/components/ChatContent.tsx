@@ -23,14 +23,8 @@ export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 	const router = useRouter();
 	const { updateProject, deleteFile, deleteMessage, project } = useProject();
 	const { setProjects } = useProjects();
-	const {
-		stepData,
-		messages,
-		setMessages,
-		handleNext,
-		addMessage,
-		isQueueBusy,
-	} = useConversationalForm();
+	const { stepData, messages, setMessages, handleNext, addMessage } =
+		useConversationalForm();
 
 	const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -45,6 +39,7 @@ export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 									id: updated.id,
 									name: updated.name,
 									status: updated.status,
+									currentStep: updated.currentStep,
 									createdAt: updated.createdAt,
 								}
 							: p,

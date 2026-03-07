@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { IconBox } from "./IconBox";
 
 const alertVariants = cva(
-	"relative w-full rounded-[var(--radius)] border p-3 flex gap-3 items-start antialiased",
+	"relative w-full rounded-(--radius) border p-3 flex gap-3 items-start antialiased",
 	{
 		variants: {
 			variant: {
@@ -33,10 +33,7 @@ interface AlertProps
 }
 
 export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
-	(
-		{ className, variant, icon: Icon, title, children, ...props },
-		ref,
-	) => {
+	({ className, variant, icon: Icon, title, children, ...props }, ref) => {
 		return (
 			<div
 				ref={ref}

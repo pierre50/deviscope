@@ -7,24 +7,20 @@ import {
 	Calculator,
 	FileSearch,
 	FileText,
-	Search,
 	TrendingUp,
 	Zap,
 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useCreateProject } from "@/components/dashboard/hooks/useCreateProject";
 import { ProjectItem } from "@/components/dashboard/ProjectItem";
-import { ProjectListArchived } from "@/components/dashboard/ProjectListArchived";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
 import { Card, CardContent } from "@/components/ui/Card";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { IconBox } from "@/components/ui/IconBox";
 import { List } from "@/components/ui/List";
-import { SearchInput } from "@/components/ui/SearchInput";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
 import { Typography } from "@/components/ui/Typography";
 import { useProjects } from "@/context/ProjectsContext";
 import { useUser } from "@/context/UserContext";
@@ -175,7 +171,6 @@ const QuotaBanner = ({ remaining }: { remaining: number }) => {
 export default function DashboardHub() {
 	const { activeProjects, loading } = useProjects();
 	const { profile } = useUser();
-	const [searchTerm, setSearchTerm] = useState("");
 	const [loadingStats, setLoadingStats] = useState(false);
 
 	const [stats, setStats] = useState<UserStats | null>(null);
@@ -195,9 +190,7 @@ export default function DashboardHub() {
 	const isPro = profile?.planType === "pro";
 	const analysesRemaining = profile?.analysesRemaining ?? 3;
 
-	const filteredActiveProjects = activeProjects.filter((project) =>
-		(project.name || "").toLowerCase().includes(searchTerm.toLowerCase()),
-	);
+	const recentProjects = activeProjects.slice(0, 5);
 
 	useEffect(() => {
 		retrieveStats();
@@ -245,62 +238,35 @@ export default function DashboardHub() {
 			</div>
 
 			{/* Tabs */}
-			<Tabs defaultValue="active" className="space-y-6">
-				<div className="flex gap-4 items-center justify-between sm:flex-row flex-col">
-					<TabsList>
-						<TabsTrigger value="active">En cours</TabsTrigger>
-						<TabsTrigger value="archive">Archives</TabsTrigger>
-					</TabsList>
-					{activeProjects.length > 0 && (
-						<div className="w-full max-w-none md:max-w-80 ">
-							<SearchInput
-								placeholder="Rechercher un projet..."
-								value={searchTerm}
-								onChange={(e) => setSearchTerm(e.target.value)}
-								onClear={() => setSearchTerm("")}
-							/>
-						</div>
-					)}
-				</div>
+			<div className="space-y-6">
+				{loading ? (
+					<Typography color="muted" className="p-8 text-center">
+						Chargement...
+					</Typography>
+				) : activeProjects.length > 0 ? (
+					<>
+						<div className="px-1">
+							<div className="flex items-center justify-between">
+								<Typography variant="h3">Projets récents</Typography>
+								<Button variant="link" size="sm">
+									<Link href="/projects">Voir tous les projets</Link>
+								</Button>
+							</div>
 
-				<TabsContent value="active" className="mt-0 border-none outline-none">
-					<div className="space-y-6">
-						{loading ? (
-							<Typography color="muted" className="p-8 text-center">
-								Chargement...
+							<Typography variant="sm" color="muted">
+								Gérez et suivez vos expertises en temps réel.
 							</Typography>
-						) : activeProjects.length > 0 ? (
-							<>
-								<div className="px-1">
-									<Typography variant="h3">Analyses récentes</Typography>
-									<Typography variant="sm" color="muted">
-										Gérez et suivez vos expertises en temps réel.
-									</Typography>
-								</div>
-								{filteredActiveProjects.length > 0 ? (
-									<div className="space-y-4">
-										{filteredActiveProjects.map((project) => (
-											<ProjectItem key={project.id} project={project} />
-										))}
-									</div>
-								) : (
-									<EmptyState
-										title={searchTerm ? "Aucun résultat" : "Coffre-fort vide"}
-										description={`Aucun projet ne correspond à "${searchTerm}".`}
-										icon={searchTerm ? Search : FileText}
-									/>
-								)}
-							</>
-						) : (
-							<OnboardingCTA />
-						)}
-					</div>
-				</TabsContent>
-
-				<TabsContent value="archive">
-					<ProjectListArchived />
-				</TabsContent>
-			</Tabs>
+						</div>
+						<div className="space-y-4">
+							{recentProjects.map((project) => (
+								<ProjectItem key={project.id} project={project} />
+							))}
+						</div>
+					</>
+				) : (
+					<OnboardingCTA />
+				)}
+			</div>
 		</div>
 	);
 }

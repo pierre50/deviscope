@@ -64,7 +64,7 @@ export default function SettingsPage() {
 				);
 				toast.success("Paramètres mis à jour");
 			}
-		} catch (error) {
+		} catch (_error) {
 			toast.error("Erreur lors de la mise à jour");
 		}
 	};
@@ -80,7 +80,7 @@ export default function SettingsPage() {
 
 	if (projectLoading) {
 		return (
-			<div className="flex h-[450px] items-center justify-center">
+			<div className="flex h-112.5 items-center justify-center">
 				<Loader2 className="animate-spin text-muted-foreground" size={32} />
 			</div>
 		);

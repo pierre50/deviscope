@@ -21,8 +21,10 @@ interface CalloutProps extends React.HTMLAttributes<HTMLDivElement> {
 	icon?: LucideIcon;
 	iconVariant?: "primary" | "error" | "success" | "warning" | "muted";
 	isClickable?: boolean;
+	showArrow?: boolean;
 	actionText?: string;
 }
+
 export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 	(
 		{
@@ -31,6 +33,7 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 			size = "default",
 			iconVariant = "muted",
 			isClickable,
+			showArrow = true,
 			icon: Icon,
 			actionText,
 			children,
@@ -48,7 +51,7 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 					"flex flex-row items-start gap-4 group",
 					variant === "minimal" ? "p-0" : size === "default" ? "p-3" : "p-5",
 					isClickable &&
-						"cursor-pointer transition-all hover:border-primary/50 active:scale-[0.99]",
+						"cursor-pointer transition-all hover:border-primary/50",
 					className,
 				)}
 				{...props}
@@ -58,7 +61,7 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 						icon={Icon}
 						variant={iconVariant}
 						size={iconBoxSize as any}
-						className="flex-shrink-0"
+						className="shrink-0"
 					/>
 				)}
 
@@ -66,8 +69,8 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 					{children}
 				</div>
 
-				{isClickable && (
-					<div className="flex-shrink-0 self-center flex items-center gap-2 pl-2">
+				{isClickable && showArrow && (
+					<div className="shrink-0 self-center flex items-center gap-2 pl-2">
 						{actionText && (
 							<Typography
 								variant="sm"

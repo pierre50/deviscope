@@ -3,7 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const iconBoxVariants = cva(
-	"flex-shrink-0 flex items-center justify-center rounded-[calc(var(--radius))] transition-colors",
+	"shrink-0 flex items-center justify-center rounded-[calc(var(--radius))] transition-colors",
 	{
 		variants: {
 			variant: {
@@ -21,7 +21,6 @@ const iconBoxVariants = cva(
 				lg: "h-10 w-10",
 				xl: "h-12 w-12",
 			},
-
 		},
 		defaultVariants: {
 			variant: "muted",

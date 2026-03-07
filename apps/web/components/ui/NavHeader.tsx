@@ -46,10 +46,10 @@ export function NavHeader({
 
 					<div className="min-w-0 flex-1">
 						{loading ? (
-							<div className="flex flex-col gap-[7px]">
-								<div className="h-5 my-[4px] w-48 bg-slate-200 animate-pulse rounded" />
+							<div className="flex flex-col gap-1.75">
+								<div className="h-5 my-1 w-48 bg-slate-200 animate-pulse rounded" />
 								{subtitle && (
-									<div className="h-3 my-[2px] w-24 bg-slate-200 animate-pulse rounded" />
+									<div className="h-3 my-0.5 w-24 bg-slate-200 animate-pulse rounded" />
 								)}
 							</div>
 						) : (
@@ -68,7 +68,7 @@ export function NavHeader({
 				</div>
 
 				{actions && (
-					<div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+					<div className="flex items-center gap-1 sm:gap-2 shrink-0">
 						{actions}
 					</div>
 				)}
@@ -81,7 +81,7 @@ export function NavHeader({
 							key={tab.name}
 							href={tab.href}
 							className={cn(
-								"flex items-center text-sm gap-2 px-3 sm:px-4 py-2 font-medium border-b-2 transition-all -mb-[1px] flex-shrink-0 whitespace-nowrap",
+								"flex items-center text-sm gap-2 px-3 sm:px-4 py-2 font-medium border-b-2 transition-all -mb-px shrink-0 whitespace-nowrap",
 								tab.active
 									? "border-primary text-primary"
 									: "border-transparent hover:border-slate-300",

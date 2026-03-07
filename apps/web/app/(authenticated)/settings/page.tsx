@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Save } from "lucide-react";
+import { Save } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { IdentityFields } from "@/components/auth/IdentifyFields";
@@ -71,7 +71,7 @@ export default function ProfileSettingsPage() {
 			const res = await apiClient.patch("/profiles/me", formData);
 			setProfile(res.data);
 			toast.success("Profil mis à jour !");
-		} catch (err) {
+		} catch (_error) {
 			toast.error("Erreur lors de la sauvegarde");
 		} finally {
 			setIsSaving(false);

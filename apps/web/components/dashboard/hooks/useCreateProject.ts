@@ -1,6 +1,6 @@
 "use client";
 
-import type { CreateProjectBody, ProjectListItem } from "@deviscope/shared";
+import type { CreateProjectBody } from "@deviscope/shared";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -34,15 +34,17 @@ export const useCreateProject = () => {
 
 			const newProject = response.data;
 
-			const projectItem: ProjectListItem = {
-				id: newProject.id,
-				name: newProject.name,
-				status: newProject.status,
-				createdAt: newProject.createdAt,
-			};
-
 			if (profile) {
-				setProjects((prev) => [projectItem, ...prev]);
+				setProjects((prev) => [
+					{
+						id: newProject.id,
+						name: newProject.name,
+						status: newProject.status,
+						createdAt: newProject.createdAt,
+						currentStep: newProject.currentStep,
+					},
+					...prev,
+				]);
 				router.push(`/projects/${newProject.id}`);
 			}
 

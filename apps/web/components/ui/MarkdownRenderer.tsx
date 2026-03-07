@@ -14,7 +14,7 @@ export function MarkdownRenderer({ content, className }: Props) {
 				"markdown-content",
 				"prose max-w-none dark:prose-invert",
 				// Style spécifique pour les tableaux (bordures, padding)
-				"prose-table:border prose-table:rounded-[var(--radius)] prose-table:overflow-hidden",
+				"prose-table:border prose-table:rounded-(--radius) prose-table:overflow-hidden",
 				"prose-th:bg-muted/50 prose-th:p-2 prose-th:text-left prose-th:font-bold",
 				"prose-td:p-2 prose-td:border-t prose-td:border-slate-100",
 				className,

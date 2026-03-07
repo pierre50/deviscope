@@ -7,7 +7,7 @@ import { apiClient } from "@/lib/api-client";
 pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
 const PdfGhost = () => (
-	<div className="w-full aspect-[1/1.41] p-8 space-y-6 animate-pulse bg-white rounded-[var(--radius)]">
+	<div className="w-full aspect-[1/1.41] p-8 space-y-6 animate-pulse bg-white rounded-(--radius)">
 		<div className="flex justify-between items-start">
 			<div className="h-12 w-12 bg-muted/50 rounded" />
 			<div className="space-y-2">
@@ -70,7 +70,7 @@ const PdfPage = ({
 	}, [pdf, pageNumber]);
 
 	return (
-		<div className="relative border shadow-md overflow-hidden bg-white w-full max-w-[800px] rounded-[var(--radius)]">
+		<div className="relative border shadow-md overflow-hidden bg-white w-full max-w-[800px] rounded-(--radius)">
 			{!rendered && <PdfGhost />}
 			<canvas
 				ref={canvasRef}

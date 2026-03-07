@@ -174,11 +174,34 @@ Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
 
 ---
 
+## 🗂️ PAGES & NAVIGATION
+
+### Structure des routes
+* `/dashboard` : Vue résumée — stats (projets actifs, analyses réalisées, analyses restantes), 5 projets récents + lien "Voir tous les projets", OnboardingCTA si aucun projet.
+* `/projects` : Liste complète avec onglets "En cours" / "Archives", recherche, actions (archiver, restaurer, supprimer avec confirmation).
+* `/projects/[id]` : Page projet individuelle avec chat, analyses, fichiers.
+* `/settings/*` : Paramètres compte, abonnement, danger zone.
+
+### Sidebar
+* Affiche les 5 derniers `activeProjects` — lien "Voir tous les projets (N)" si > 5.
+* Lien `/projects` conditionnel — visible uniquement si `activeProjects.length > 0`.
+* `AppSidebar` est un composant enfant de `ProjectsProvider` — il ne peut pas appeler `useProjects()` depuis le layout parent.
+* Icon `FolderOpen` pour le lien Projets.
+
+### ProjectItem
+* Badge de statut dérivé de `currentStep` : "Estimation en cours" (primaryGlass), "Devis en cours" (primaryGlass), "Analysé" (successGlass), "Erreur" (destructiveGlass). Aucun badge si `START` ou step inconnu.
+* `showActions={false}` par défaut — activé uniquement sur `/projects`.
+* Menu `...` (DropdownMenu) avec : Archiver/Restaurer + Supprimer (AlertDialog de confirmation sans saisie).
+* `showArrow={false}` sur le Callout — la flèche est redondante avec le menu.
+* `onSelect={(e) => e.preventDefault()}` sur le trigger Supprimer — empêche la fermeture du dropdown avant l'ouverture de l'AlertDialog.
+
+---
+
 ## 💾 BASE DE DONNÉES (Supabase)
 
 ### Tables principales
 * **`profiles`** : `id`, `plan_type` (free/pro/enterprise), `subscription_status` (active/inactive/past_due/canceled), `stripe_customer_id`, `analyses_remaining`, `first_name`, `last_name`, `zip_code`, `region`.
-* **`projects`** : `id`, `user_id`, `category`, `status`, `name`, `current_step`, `zip_code`, `active_group_id`.
+* **`projects`** : `id`, `user_id`, `category`, `status` (active/archived), `name`, `current_step`, `zip_code`, `active_group_id`.
 * **`project_analyses`** : `id`, `project_id`, `user_id`, `type` (simulation/quote_analysis/comparison), `data`, `metadata`, `raw_analysis`, `group_id`, `feedback_rating` (SMALLINT 0/1 — soumis une seule fois, null = pas encore soumis).
 * **`project_messages`** : `id`, `project_id`, `group_id`, `role`, `type`, `content`, `step_id`, `job_id`, `is_streaming`.
 * **`project_files`** : `id`, `project_id`, `user_id`, `name`, `url`, `type`, `storage_path`, `group_id`.
@@ -198,6 +221,21 @@ Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
 * `createPortalSession(customerId)` : retourne l'URL du portail facturation Stripe.
 * `cancelActiveSubscriptions(customerId)` : utilise `cancel_at_period_end: true` — l'accès reste actif jusqu'à fin de période payée, pas de remboursement au prorata.
 * `deleteUserFull` : annule les abonnements Stripe actifs (`subscription_status === "active"`) AVANT de supprimer le compte Supabase.
+
+---
+
+## 🗂️ CONTEXTS
+
+### `ProjectsContext` (liste globale)
+* Fournit : `projects`, `activeProjects`, `archivedProjects`, `loading`, `refreshProjects`, `deleteProject`, `archiveProject`, `restoreProject`.
+* Optimistic update via `setProjects` directement — pas de `refreshProjects` après chaque action.
+* `deleteProject` / `archiveProject` / `restoreProject` prennent un `projectId: string`.
+* Chargé au mount via `profile?.id` — se recharge si l'user change.
+
+### `ProjectContext` (projet individuel)
+* Fournit tout le détail d'un projet ouvert : `project`, `analyses`, `files`, `backMessages`, `jobs`, etc.
+* `deleteProject` existe aussi ici pour la suppression depuis la page projet — redirige vers `/dashboard` après.
+* `updateProject(payload)` : PATCH optimistic sur le projet courant.
 
 ---
 
@@ -251,3 +289,7 @@ Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
 * **`getOrCreateCustomer`** : toujours vérifier l'existence du customer Stripe avant usage — le `stripe_customer_id` en DB peut être périmé (env test → prod).
 * **RGE sans DB** : plus de table `pros_rge` ni PostGIS — appel API ADEME à la volée uniquement.
 * **`materialQuality` et `priceFeeling`** : basés sur `marketRange` (prixUnitaires + verification depuis workTypePricing) — jamais inférés depuis `visualSummary` ou description textuelle.
+* **`AppSidebar`** : composant enfant de `ProjectsProvider` — ne jamais appeler `useProjects()` depuis le layout parent avant le Provider.
+* **Underline sur les liens** : désactivé dans l'UI dashboard — changement de couleur au hover uniquement.
+* **`showActions={false}`** par défaut sur `ProjectItem` — actions destructives uniquement sur `/projects`, jamais sur le dashboard.
+* **Pas de pagination** sur `/projects` pour l'instant — à implémenter si le volume le justifie.

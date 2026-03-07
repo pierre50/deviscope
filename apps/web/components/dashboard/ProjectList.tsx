@@ -16,6 +16,8 @@ export function ProjectList() {
 
 	const { activeProjects, loading } = useProjects();
 
+	const recentProjects = activeProjects.slice(0, 5);
+
 	if (loading) {
 		return (
 			<div className="flex items-center justify-center py-4">
@@ -41,7 +43,7 @@ export function ProjectList() {
 
 	return (
 		<SidebarMenu className="px-2">
-			{activeProjects.map((project) => {
+			{recentProjects.map((project) => {
 				const isActive = pathname.includes(project.id);
 				return (
 					<SidebarMenuItem key={project.id}>
@@ -66,6 +68,24 @@ export function ProjectList() {
 					</SidebarMenuItem>
 				);
 			})}
+			{activeProjects.length > 5 && (
+				<SidebarMenuItem>
+					<SidebarMenuButton asChild>
+						<Link
+							href="/projects"
+							className="group-data-[collapsible=icon]:justify-center"
+						>
+							<Typography
+								variant="xs"
+								color="muted"
+								className="group-data-[collapsible=icon]:hidden"
+							>
+								Voir tous les projets ({activeProjects.length})
+							</Typography>
+						</Link>
+					</SidebarMenuButton>
+				</SidebarMenuItem>
+			)}
 		</SidebarMenu>
 	);
 }

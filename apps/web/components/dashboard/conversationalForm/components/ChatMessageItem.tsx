@@ -113,7 +113,7 @@ export const ChatMessageItem = ({
 
 					<div
 						className={cn(
-							"flex-1 rounded-[var(--radius)] transition-all duration-300",
+							"flex-1 rounded-(--radius) transition-all duration-300",
 							isPureFile
 								? "bg-transparent border-none"
 								: role === "user"

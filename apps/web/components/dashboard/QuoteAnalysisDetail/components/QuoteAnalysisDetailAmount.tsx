@@ -29,7 +29,7 @@ export function QuoteAnalysisDetailAmount({
 						</Typography>
 					</Callout>
 
-					<div className="flex justify-between items-center px-4 py-4 bg-secondary rounded-[var(--radius)] text-white shadow-lg shadow-slate-200">
+					<div className="flex justify-between items-center px-4 py-4 bg-secondary rounded-(--radius) text-white shadow-lg shadow-slate-200">
 						<Typography variant="p" color="white">
 							Total TTC
 						</Typography>

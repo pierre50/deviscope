@@ -59,7 +59,7 @@ export function ChatHeader({ projectId }: ChatHeaderProps) {
 									Recommencer
 								</Button>
 							</AlertDialogTrigger>
-							<AlertDialogContent className="rounded-[var(--radius)] border-none shadow-2xl">
+							<AlertDialogContent className="rounded-(--radius) border-none shadow-2xl">
 								<AlertDialogHeader>
 									<AlertDialogTitle>Tout recommencer ?</AlertDialogTitle>
 									<AlertDialogDescription>

@@ -8,7 +8,7 @@ export function ChatLoading({ className }: ChatLoadingProps) {
 	return (
 		<div
 			className={cn(
-				"flex flex-col h-full w-full bg-slate-50 overflow-hidden border rounded-[var(--radius)] shadow-xl",
+				"flex flex-col h-full w-full bg-slate-50 overflow-hidden border rounded-(--radius) shadow-xl",
 				className,
 			)}
 		>
@@ -53,7 +53,7 @@ export function ChatLoading({ className }: ChatLoadingProps) {
 
 			{/* Input factice */}
 			<div className="p-4 bg-white border-t">
-				<div className="h-10 w-full bg-muted/50 animate-pulse rounded-[var(--radius)]" />
+				<div className="h-10 w-full bg-muted/50 animate-pulse rounded-(--radius)" />
 			</div>
 		</div>
 	);

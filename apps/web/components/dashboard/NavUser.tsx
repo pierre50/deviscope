@@ -31,12 +31,12 @@ export function NavUser() {
 					<DropdownMenu>
 						<DropdownMenuTrigger asChild>
 							<SidebarMenuButton className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground group-data-[collapsible=icon]:justify-center h-12">
-								<Avatar className="h-8 w-8 rounded-[var(--radius)]">
+								<Avatar className="h-8 w-8 rounded-(--radius)">
 									<AvatarImage
 										src={profile?.avatarUrl}
 										alt={profile?.firstName}
 									/>
-									<AvatarFallback className="rounded-[var(--radius)] bg-primary/10 text-primary font-bold">
+									<AvatarFallback className="rounded-(--radius) bg-primary/10 text-primary font-bold">
 										{initial}
 									</AvatarFallback>
 								</Avatar>
@@ -59,20 +59,20 @@ export function NavUser() {
 						</DropdownMenuTrigger>
 
 						<DropdownMenuContent
-							className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-[var(--radius)]"
+							className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-(--radius)"
 							side="top"
 							align="end"
 							sideOffset={4}
 						>
 							<DropdownMenuGroup>
 								<Link href="/settings" className="w-full">
-									<DropdownMenuItem className="cursor-pointer gap-2">
+									<DropdownMenuItem>
 										<Settings className="h-4 w-4" />
 										<Typography variant="p">Paramètres</Typography>
 									</DropdownMenuItem>
 								</Link>
 								<Link href="/support" className="w-full">
-									<DropdownMenuItem className="cursor-pointer gap-2">
+									<DropdownMenuItem>
 										<Mail className="h-4 w-4" />
 										<Typography variant="p">Nous contacter</Typography>
 									</DropdownMenuItem>

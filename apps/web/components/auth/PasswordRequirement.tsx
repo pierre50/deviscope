@@ -11,7 +11,7 @@ export function PasswordRequirements({
 	validation,
 }: PasswordRequirementsProps) {
 	return (
-		<div className="mt-3 space-y-2 p-3 bg-slate-50 rounded-[var(--radius)]">
+		<div className="mt-3 space-y-2 p-3 bg-slate-50 rounded-(--radius)">
 			<PasswordRequirement
 				met={validation.hasMinLength}
 				label="Au moins 8 caractères"
@@ -36,9 +36,9 @@ function PasswordRequirement({ met, label }: { met: boolean; label: string }) {
 	return (
 		<div className="flex items-center gap-2">
 			{met ? (
-				<Check className="h-4 w-4 text-success flex-shrink-0" />
+				<Check className="h-4 w-4 text-success shrink-0" />
 			) : (
-				<X className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+				<X className="h-4 w-4 text-muted-foreground shrink-0" />
 			)}
 			<span className={met ? "text-foreground" : "text-muted-foreground"}>
 				{label}

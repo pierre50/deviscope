@@ -26,7 +26,7 @@ const badgeVariants = cva(
 					"bg-white/10 border-white/20 text-muted-foreground backdrop-blur-md",
 			},
 			shape: {
-				default: "rounded-[var(--radius)]",
+				default: "rounded-(--radius)",
 				pill: "rounded-full",
 				square: "rounded-none",
 			},

@@ -4,7 +4,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-	"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius)] ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 font-medium text-[hsl(var(--body-text))]",
+	"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-(--radius) ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 font-medium text-[hsl(var(--body-text))]",
 	{
 		variants: {
 			variant: {
@@ -27,10 +27,10 @@ const buttonVariants = cva(
 					"border-2 border-slate-200 bg-transparent hover:border-primary hover:bg-primary/5 hover:text-primary",
 				secondary: "bg-muted/50 text-foreground hover:bg-slate-200",
 				ghost: "hover:bg-muted/50 hover:text-foreground",
-				link: "text-primary underline-offset-4 hover:underline",
+				link: "text-primary",
 			},
 			shape: {
-				default: "rounded-[var(--radius)]",
+				default: "rounded-(--radius)",
 				pill: "rounded-full",
 				square: "rounded-none",
 			},
@@ -42,8 +42,8 @@ const buttonVariants = cva(
 				default: "h-10 px-4 py-2",
 				sm: "h-8 px-3 text-sm",
 				lg: "h-12 px-8",
-				icon: "h-10 w-10 min-w-10 min-h-10 p-0 gap-0 flex-shrink-0 aspect-square",
-				smallicon: "h-7 w-7 min-w-7 min-h-7 p-0 gap-0 flex-shrink-0 aspect-square",
+				icon: "h-10 w-10 min-w-10 min-h-10 p-0 gap-0 shrink-0 aspect-square",
+				smallicon: "h-7 w-7 min-w-7 min-h-7 p-0 gap-0 shrink-0 aspect-square",
 			},
 		},
 		defaultVariants: {
