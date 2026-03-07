@@ -12,10 +12,8 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 	const pathname = usePathname();
 	const [mounted, setMounted] = useState(false);
 
-	// Pages protégées (nécessitent une connexion)
 	const protectedPages = ["/dashboard", "/projects", "/settings", "/support"];
 
-	// Pages d'authentification (redirection si connecté)
 	const authPages = ["/login", "/auth"];
 
 	const isProtected = protectedPages.some((page) => pathname.startsWith(page));
@@ -35,7 +33,8 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 				return;
 			}
 		}
-	}, [profile, loading, pathname, router, mounted]);
+
+	}, [profile, loading, pathname, router, isAuth, isProtected, mounted]);
 
 	if (!mounted || loading) {
 		return (

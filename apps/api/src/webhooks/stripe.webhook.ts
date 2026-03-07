@@ -2,8 +2,6 @@ import { SUBSCRIPTION_PLANS } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import Stripe from "stripe";
 
-const FREE_PROJECT_LIMIT = 5;
-
 export async function stripeWebhook(fastify: FastifyInstance) {
 	const stripe = new Stripe(fastify.config.STRIPE_SECRET_KEY);
 
@@ -28,33 +26,19 @@ export async function stripeWebhook(fastify: FastifyInstance) {
 		return profiles?.[0]?.id ?? null;
 	};
 
-	const updatePlanType = async (userId: string, planType: "pro" | "free") => {
+	const updateProfile = async (
+		userId: string,
+		planType: "pro" | "free",
+		subscriptionStatus: string,
+	) => {
 		await fastify.supabase
 			.from("profiles")
-			.update({ plan_type: planType })
+			.update({ plan_type: planType, subscription_status: subscriptionStatus })
 			.eq("id", userId);
 
-		fastify.log.info(`✅ Utilisateur ${userId} plan: ${planType}`);
-	};
-
-	const deleteExcessProjects = async (userId: string) => {
-		const { data: projects } = await fastify.supabase
-			.from("projects")
-			.select("id")
-			.eq("user_id", userId)
-			.eq("status", "active")
-			.order("created_at", { ascending: false });
-
-		if (projects && projects.length > FREE_PROJECT_LIMIT) {
-			const projectsToDelete = projects.slice(FREE_PROJECT_LIMIT);
-			const idsToDelete = projectsToDelete.map((p) => p.id);
-
-			await fastify.supabase.from("projects").delete().in("id", idsToDelete);
-
-			fastify.log.info(
-				`🗑️ ${idsToDelete.length} projets supprimés pour ${userId}`,
-			);
-		}
+		fastify.log.info(
+			`✅ Utilisateur ${userId} — plan: ${planType}, status: ${subscriptionStatus}`,
+		);
 	};
 
 	fastify.post("/stripe", async (request, reply) => {
@@ -93,13 +77,13 @@ export async function stripeWebhook(fastify: FastifyInstance) {
 						break;
 					}
 
-					if (subscription.status === "canceled" || subscription.cancel_at) {
-						fastify.log.info(`📛 Subscription annulée pour ${userId}`);
-						await updatePlanType(userId, "free");
-						await deleteExcessProjects(userId);
+					// Abonnement effectivement annulé (fin de période atteinte)
+					if (subscription.status === "canceled") {
+						await updateProfile(userId, "free", "canceled");
 						break;
 					}
 
+					// Abonnement actif ou en cours — cancel_at_period_end ne downgrade pas immédiatement
 					const priceId = subscription.items.data[0]?.price.id;
 					const planType = SUBSCRIPTION_PLANS.some(
 						(p) => p.stripePriceId === priceId,
@@ -107,7 +91,7 @@ export async function stripeWebhook(fastify: FastifyInstance) {
 						? "pro"
 						: "free";
 
-					await updatePlanType(userId, planType);
+					await updateProfile(userId, planType, subscription.status);
 					break;
 				}
 
@@ -122,8 +106,34 @@ export async function stripeWebhook(fastify: FastifyInstance) {
 						break;
 					}
 
-					await updatePlanType(userId, "free");
-					await deleteExcessProjects(userId);
+					await updateProfile(userId, "free", "canceled");
+					break;
+				}
+
+				case "invoice.payment_failed": {
+					const invoice = event.data.object as Stripe.Invoice;
+					if (!invoice.customer) {
+						fastify.log.warn(
+							`⚠️ Customer Stripe ${invoice.customer} non trouvé`,
+						);
+						break;
+					}
+
+					const userId = await getUserByCustomerId(invoice.customer);
+
+					if (!userId) {
+						fastify.log.warn(
+							`⚠️ Customer Stripe ${invoice.customer} non trouvé`,
+						);
+						break;
+					}
+
+					await fastify.supabase
+						.from("profiles")
+						.update({ subscription_status: "past_due" })
+						.eq("id", userId);
+
+					fastify.log.info(`⚠️ Paiement échoué pour ${userId} → past_due`);
 					break;
 				}
 
