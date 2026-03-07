@@ -20,6 +20,7 @@ const iconBoxVariants = cva(
 				md: "h-8 w-8",
 				lg: "h-10 w-10",
 				xl: "h-12 w-12",
+				giant: "h-20 w-20",
 			},
 		},
 		defaultVariants: {
@@ -49,6 +50,7 @@ export function IconBox({
 		md: "h-4 w-4",
 		lg: "h-5 w-5",
 		xl: "h-6 w-6",
+		giant: "h-10 w-10",
 	};
 
 	const textSizes = {
@@ -56,6 +58,7 @@ export function IconBox({
 		md: "text-[13px]",
 		lg: "text-[16px]",
 		xl: "text-[20px]",
+		giant: "text-[34px]",
 	};
 
 	return (

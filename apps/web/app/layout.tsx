@@ -28,21 +28,15 @@ export default function RootLayout({
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
-	const isMaintenance = process.env.NEXT_PUBLIC_MAINTENANCE_MODE === "true";
-
 	return (
 		<html lang="fr" suppressHydrationWarning>
 			<body
 				className={`${geistSans.variable} ${geistMono.variable}`}
 				suppressHydrationWarning
 			>
-				{isMaintenance ? (
-					<div />
-				) : (
-					<UserProvider>
-						<AuthGuard>{children}</AuthGuard>
-					</UserProvider>
-				)}
+				<UserProvider>
+					<AuthGuard>{children}</AuthGuard>
+				</UserProvider>
 				<Toaster position="top-right" richColors />
 			</body>
 		</html>

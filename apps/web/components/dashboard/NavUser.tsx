@@ -30,7 +30,7 @@ export function NavUser() {
 				<SidebarMenuItem>
 					<DropdownMenu>
 						<DropdownMenuTrigger asChild>
-							<SidebarMenuButton className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground group-data-[collapsible=icon]:justify-center h-12">
+							<SidebarMenuButton className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground group-data-[collapsible=icon]:justify-center h-12 cursor-pointer">
 								<Avatar className="h-8 w-8 rounded-(--radius)">
 									<AvatarImage
 										src={profile?.avatarUrl}

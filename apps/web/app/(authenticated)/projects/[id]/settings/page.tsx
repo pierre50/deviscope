@@ -129,7 +129,7 @@ export default function SettingsPage() {
 				description="Toutes les analyses, documents et données liés à ce projet seront définitivement effacés."
 				buttonText="Supprimer le projet"
 				dialogTitle="Confirmer la suppression"
-				dialogDescription={`Cette action est irréversible. Toutes les données liées au projet "${project?.name}" seront perdues.`}
+				dialogDescription={`Cette action est irréversible. Toutes les données liées au projet "${project?.name || "Nouveau Projet"} " seront perdues.`}
 				confirmationValue={project?.name || "SUPPRIMER"}
 				onConfirm={handleDelete}
 				isLoading={isDeleting}
