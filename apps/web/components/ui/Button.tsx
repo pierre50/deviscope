@@ -27,6 +27,7 @@ const buttonVariants = cva(
 					"border-2 border-slate-200 bg-transparent hover:border-primary hover:bg-primary/5 hover:text-primary",
 				secondary: "bg-muted/50 text-foreground hover:bg-slate-200",
 				ghost: "hover:bg-muted/50 hover:text-foreground",
+				ghostDark: "hover:bg-muted/10 text-muted-foreground hover:text-white",
 				link: "text-primary",
 			},
 			shape: {

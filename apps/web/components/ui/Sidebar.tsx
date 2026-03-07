@@ -279,7 +279,7 @@ const SidebarTrigger = React.forwardRef<
 		<Button
 			ref={ref}
 			data-sidebar="trigger"
-			variant="secondary"
+			variant="ghostDark"
 			size="smallicon"
 			className={cn(className)}
 			onClick={(event) => {
