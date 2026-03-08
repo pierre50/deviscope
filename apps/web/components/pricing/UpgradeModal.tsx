@@ -44,7 +44,7 @@ export function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
 
 	return (
 		<Dialog open={isOpen} onOpenChange={onClose}>
-			<DialogContent className="max-w-2xl p-0 overflow-hidden border-none">
+			<DialogContent className="max-w-3xl p-0 overflow-hidden border-none">
 				<div className="sr-only">
 					<DialogTitle>Passer au plan Pro Deviscope</DialogTitle>
 					<DialogDescription>
@@ -74,8 +74,7 @@ export function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
 								]}
 								variant="check"
 								color="primary"
-								textColor="slate"
-								iconClassName="bg-primary/20 p-0.5 rounded mt-1"
+								textColor="mutedDark"
 							/>
 						</div>
 					</div>

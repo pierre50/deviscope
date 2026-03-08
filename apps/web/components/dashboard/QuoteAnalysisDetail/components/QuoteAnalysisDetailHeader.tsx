@@ -1,5 +1,3 @@
-"use client";
-
 import type { QuoteAnalysis } from "@deviscope/shared";
 import { StatusBadge } from "components/ui/StatusBadge";
 import { Badge } from "@/components/ui/Badge";

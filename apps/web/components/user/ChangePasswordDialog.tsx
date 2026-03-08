@@ -28,7 +28,6 @@ export function ChangePasswordDialog() {
 	const [newPassword, setNewPassword] = useState("");
 	const [confirmPassword, setConfirmPassword] = useState("");
 
-	// ✅ Validation détaillée du nouveau mot de passe
 	const passwordValidation = validatePasswordFrontend(newPassword);
 	const passwordError =
 		newPassword.length > 0
@@ -81,7 +80,7 @@ export function ChangePasswordDialog() {
 				</Button>
 			</DialogTrigger>
 
-			<DialogContent className="sm:max-w-[400px]">
+			<DialogContent className="sm:max-w-100">
 				<form onSubmit={handleSubmit} className="space-y-4">
 					<DialogHeader>
 						<DialogTitle>Sécurité</DialogTitle>

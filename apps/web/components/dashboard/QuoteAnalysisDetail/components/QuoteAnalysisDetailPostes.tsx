@@ -1,5 +1,3 @@
-"use client";
-
 import type { QuoteAnalysis } from "@deviscope/shared";
 import { safe } from "@deviscope/shared";
 import { Typography } from "@/components/ui/Typography";

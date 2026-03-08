@@ -1,5 +1,3 @@
-"use client";
-
 import type { SimulationAnalysis } from "@deviscope/shared";
 import { Typography } from "@/components/ui/Typography";
 import { Table } from "../../../ui/Table";

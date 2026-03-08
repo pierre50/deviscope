@@ -18,7 +18,7 @@ export default function ContactPage() {
 					<Typography variant="h1" color="white">
 						Une question sur vos devis ?
 					</Typography>
-					<Typography variant="h3" color="slate">
+					<Typography variant="h3" color="mutedDark">
 						Rénovation, toiture, isolation, salle de bain ou menuiserie : je
 						suis là pour vous aider à vérifier et estimer vos devis de travaux.
 					</Typography>

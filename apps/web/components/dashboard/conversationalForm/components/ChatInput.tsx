@@ -129,6 +129,7 @@ export const ChatInput = () => {
 
 			<Button
 				size="icon"
+				aria-label="Envoyer"
 				disabled={!isTextAllowed || !inputValue.trim() || isSending}
 				leftIcon={Send}
 				onClick={() => {

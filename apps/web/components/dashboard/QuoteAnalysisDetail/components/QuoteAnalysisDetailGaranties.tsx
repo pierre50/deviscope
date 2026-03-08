@@ -1,5 +1,3 @@
-"use client";
-
 import type { QuoteAnalysis } from "@deviscope/shared";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
 import { QuoteAnalysisDetailControls } from "./QuoteAnalysisDetailControls";

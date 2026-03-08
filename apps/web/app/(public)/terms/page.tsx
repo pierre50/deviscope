@@ -1,5 +1,3 @@
-"use client";
-
 import { FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
 import { AlertTriangle, CreditCard, Zap } from "lucide-react";
 import { SubscriptionPlanCard } from "@/components/pricing/SubscriptionPlanCard";

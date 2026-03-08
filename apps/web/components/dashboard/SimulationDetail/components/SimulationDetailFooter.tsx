@@ -1,5 +1,3 @@
-"use client";
-
 import type { SimulationAnalysis } from "@deviscope/shared";
 import { Callout } from "@/components/ui/Callout";
 import { List } from "@/components/ui/List";

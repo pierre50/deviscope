@@ -1,5 +1,3 @@
-"use client";
-
 import type { SimulationAnalysis } from "@deviscope/shared";
 import { MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";

@@ -1,5 +1,3 @@
-"use client";
-
 import type { ComparisonAnalysis } from "@deviscope/shared";
 import { Badge } from "@/components/ui/Badge";
 import { Typography } from "@/components/ui/Typography";

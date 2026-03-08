@@ -1,5 +1,3 @@
-"use client";
-
 import type { ProjectAnalysis, SimulationAnalysis } from "@deviscope/shared";
 import { AlertTriangle } from "lucide-react";
 import { Callout } from "@/components/ui/Callout";

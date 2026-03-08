@@ -1,5 +1,3 @@
-"use client";
-
 import { APP_CONFIG } from "@deviscope/shared";
 import { EyeOff, Lock, ShieldCheck } from "lucide-react";
 import Link from "next/link";

@@ -1,6 +1,6 @@
 "use client";
 
-import { APP_CONFIG, FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
+import { APP_CONFIG, SUBSCRIPTION_PLANS } from "@deviscope/shared";
 import { SearchX } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";

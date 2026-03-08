@@ -1,5 +1,3 @@
-"use client";
-
 import type { ComparisonAnalysis } from "@deviscope/shared";
 import { AlertCircle } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";

@@ -109,11 +109,12 @@ export const FilePreview = ({
 							<div className="flex flex-col min-w-0">
 								<Typography
 									variant="p"
-									className="text-white font-medium truncate max-w-md"
+									color="white"
+									className="truncate max-w-md"
 								>
 									{fileData.name}
 								</Typography>
-								<Typography variant="xs" className="text-white/60">
+								<Typography variant="xs" color="mutedDark">
 									{fileData.size && `${(fileData.size / 1024).toFixed(0)} KB`}
 								</Typography>
 							</div>
@@ -122,13 +123,7 @@ export const FilePreview = ({
 								<Button
 									variant="outline"
 									size="sm"
-									className={cn(
-										"h-10 w-10 min-w-10 min-h-10 p-0 shrink-0 aspect-square justify-center",
-										"sm:h-8 sm:w-auto sm:min-w-0 sm:px-3 sm:text-sm sm:aspect-auto sm:gap-2",
-										"border-white/20 text-white transition-all",
-										"hover:bg-white/10 hover:border-white/40 hover:text-primary",
-										"[&_span]:hidden sm:[&_span]:block",
-									)}
+									className="text-white"
 									onClick={handleDownload}
 									leftIcon={Download}
 								>

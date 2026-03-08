@@ -19,7 +19,7 @@ export function AuthModal({
 	open: boolean;
 	defaultMode?: "login" | "signup";
 	onOpenChange: (open: boolean) => void;
-	initialSignupValues: any;
+	initialSignupValues?: any;
 }) {
 	const handleOpenChange = (newOpen: boolean) => {
 		onOpenChange(newOpen);

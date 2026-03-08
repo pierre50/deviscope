@@ -50,11 +50,15 @@ export function NavUser() {
 									>
 										{profile?.firstName || "Utilisateur"}
 									</Typography>
-									<Typography variant="sm" color="muted" className="truncate">
+									<Typography
+										variant="sm"
+										color="mutedDark"
+										className="truncate"
+									>
 										{profile?.email}
 									</Typography>
 								</div>
-								<MoreHorizontal className="ml-auto h-4 w-4 text-muted-foreground-foreground group-data-[collapsible=icon]:hidden" />
+								<MoreHorizontal className="ml-auto h-4 w-4 text-muted-dark group-data-[collapsible=icon]:hidden" />
 							</SidebarMenuButton>
 						</DropdownMenuTrigger>
 

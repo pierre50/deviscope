@@ -34,9 +34,11 @@ export function AnalysisActionCard({
 }: AnalysisActionCardProps) {
 	return (
 		<Card>
-			{title && <CardHeader>
-				<CardTitle>{title}</CardTitle>
-			</CardHeader>}
+			{title && (
+				<CardHeader>
+					<CardTitle>{title}</CardTitle>
+				</CardHeader>
+			)}
 
 			<CardContent className={noPadding ? "p-0" : ""}>{children}</CardContent>
 			{footer && <CardFooter>{footer}</CardFooter>}

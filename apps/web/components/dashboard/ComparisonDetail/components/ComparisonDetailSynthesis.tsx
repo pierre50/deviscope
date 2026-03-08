@@ -1,5 +1,3 @@
-"use client";
-
 import { AnalysisVerdictCard } from "../../AnalysisVerdictCard";
 
 interface ComparisonDetailSynthesisProps {

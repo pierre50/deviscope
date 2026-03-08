@@ -4,7 +4,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-	"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-(--radius) ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 font-medium text-[hsl(var(--body-text))]",
+	"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-(--radius) ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 font-medium",
 	{
 		variants: {
 			variant: {
@@ -27,7 +27,7 @@ const buttonVariants = cva(
 					"border-2 border-slate-200 bg-transparent hover:border-primary hover:bg-primary/5 hover:text-primary",
 				secondary: "bg-muted/50 text-foreground hover:bg-slate-200",
 				ghost: "hover:bg-muted/50 hover:text-foreground",
-				ghostDark: "hover:bg-muted/10 text-muted-foreground hover:text-white",
+				ghostDark: "hover:bg-muted/10 text-muted-dark hover:text-white",
 				link: "text-primary",
 			},
 			shape: {

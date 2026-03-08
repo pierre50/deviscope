@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { DangerZoneAction } from "@/components/dashboard/DangerZoneAction";
-import { Button } from "@/components/ui/Button";
 import {
 	Card,
 	CardContent,
@@ -12,7 +11,6 @@ import {
 	CardTitle,
 } from "@/components/ui/Card";
 import { Separator } from "@/components/ui/Separator";
-import { Typography } from "@/components/ui/Typography";
 import { ChangePasswordDialog } from "@/components/user/ChangePasswordDialog";
 import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";

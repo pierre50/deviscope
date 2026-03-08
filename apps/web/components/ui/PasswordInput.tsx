@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/Button";
 import { Input, type InputProps } from "@/components/ui/Input"; // On importe tes propres InputProps
 import { cn } from "@/lib/utils";
 
-// On hérite de TES props, pas de React.InputHTMLAttributes
 export interface PasswordInputProps extends InputProps {}
 
 const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
@@ -27,7 +26,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
 					variant="ghost"
 					className={cn(
 						"absolute right-0 top-1/2 -translate-y-1/2 h-8 px-3 hover:bg-transparent transition-colors",
-						error ? "text-destructive" : "text-muted-foreground-foreground",
+						error ? "text-destructive" : "text-muted-foreground",
 					)}
 					onClick={() => setShowPassword((prev) => !prev)}
 				>

@@ -446,7 +446,7 @@ const SidebarGroupLabel = React.forwardRef<
 		<Typography
 			ref={ref}
 			variant="xs"
-			color="muted"
+			color="mutedDark"
 			data-sidebar="group-label"
 			className={cn(
 				"flex h-8 shrink-0 items-center px-2 transition-[margin,opacity] duration-200 ease-linear",

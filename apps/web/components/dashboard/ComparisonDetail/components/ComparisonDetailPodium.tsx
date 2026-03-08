@@ -1,5 +1,3 @@
-"use client";
-
 import type { ComparisonAnalysis } from "@deviscope/shared";
 import { CircularGauge } from "components/ui/CircularGauge";
 import { Badge } from "@/components/ui/Badge";

@@ -1,5 +1,3 @@
-"use client";
-
 import type { SimulationAnalysis } from "@deviscope/shared";
 import { Box, HelpCircle, Layers, Ruler, Square } from "lucide-react";
 import { Callout } from "@/components/ui/Callout";

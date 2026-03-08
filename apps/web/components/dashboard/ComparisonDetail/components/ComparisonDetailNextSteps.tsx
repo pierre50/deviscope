@@ -1,5 +1,3 @@
-"use client";
-
 import { List } from "@/components/ui/List";
 import { AnalysisActionCard } from "../../AnalysisActionCard";
 

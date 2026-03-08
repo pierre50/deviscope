@@ -11,7 +11,13 @@ const icons = {
 };
 
 type Size = "default" | "sm" | "xs";
-type Color = "primary" | "success" | "error" | "warning" | "slate";
+type Color =
+	| "primary"
+	| "success"
+	| "error"
+	| "warning"
+	| "mutedDark"
+	| "muted";
 
 const sizeToVariant: Record<Size, "div" | "p" | "xs"> = {
 	default: "div",
@@ -25,7 +31,8 @@ const colorMap: Record<Color, string> = {
 	success: "text-success",
 	error: "text-destructive",
 	warning: "text-warning",
-	slate: "text-muted-foreground",
+	muted: "text-muted-foreground",
+	mutedDark: "text-muted-dark",
 };
 
 interface ListProps
@@ -45,7 +52,8 @@ const bgColorMap: Record<Color, string> = {
 	success: "bg-success",
 	error: "bg-destructive",
 	warning: "bg-warning",
-	slate: "bg-slate-300",
+	muted: "bg-slate-300",
+	mutedDark: "bg-slate-300",
 };
 
 const sizeToSpaceY: Record<Size, string> = {
@@ -57,7 +65,7 @@ const sizeToSpaceY: Record<Size, string> = {
 export const List = ({
 	items,
 	variant = "dot",
-	color = "slate",
+	color = "muted",
 	textColor,
 	italic = false,
 	bold = false,
@@ -83,7 +91,6 @@ export const List = ({
 							variant === "number" ? "h-8 w-8" : "h-5 pt-2",
 						)}
 					>
-						{/* CAS 1 : NUMÉROTATION STYLE "EXPERT" */}
 						{variant === "number" ? (
 							<div
 								className={cn(
@@ -92,7 +99,7 @@ export const List = ({
 									color === "success" && "bg-success/10 border-success",
 									color === "error" && "bg-destructive/10 border-destructive",
 									color === "warning" && "bg-warning/10 border-warning",
-									color === "slate" && "bg-muted/50 border-slate-200",
+									color === "muted" && "bg-muted/50 border-slate-200",
 									`border-${color === "primary" ? "primary" : colorMap[color].split("-")[1]}-200`, // Dynamique
 									iconClassName,
 								)}

@@ -25,7 +25,7 @@ async function handleResponse(res: Response) {
 				try {
 					const errorData = await res.json();
 					errorMessage = errorData.message || errorMessage;
-				} catch (e) {}
+				} catch (_error) {}
 				throw new Error(errorMessage);
 			}
 			localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);

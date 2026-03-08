@@ -21,7 +21,7 @@ export function ProjectList() {
 	if (loading) {
 		return (
 			<div className="flex items-center justify-center py-4">
-				<Loader2 className="h-4 w-4 animate-spin text-muted-foreground-foreground" />
+				<Loader2 className="h-4 w-4 animate-spin " />
 			</div>
 		);
 	}
@@ -31,7 +31,7 @@ export function ProjectList() {
 			<div className="px-4 py-2 group-data-[collapsible=icon]:hidden">
 				<Typography
 					italic
-					color="muted"
+					color="mutedDark"
 					variant="sm"
 					className="whitespace-nowrap"
 				>
@@ -77,7 +77,7 @@ export function ProjectList() {
 						>
 							<Typography
 								variant="xs"
-								color="muted"
+								color="mutedDark"
 								className="group-data-[collapsible=icon]:hidden"
 							>
 								Voir tous les projets ({activeProjects.length})

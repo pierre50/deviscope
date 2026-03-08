@@ -1,6 +1,11 @@
 "use client";
 
-import { isComparison, isQuoteAnalysis, isSimulation } from "@deviscope/shared";
+import {
+	isComparison,
+	isQuoteAnalysis,
+	isSimulation,
+	type SimulationAnalysis,
+} from "@deviscope/shared";
 import {
 	BarChart3,
 	Calculator,
@@ -62,7 +67,7 @@ export default function ExpertisePage() {
 								</Typography>
 								<Typography
 									variant="sm"
-									color="slate"
+									color="muted"
 									className="flex items-center gap-1 mt-1"
 								>
 									<MapPin className="h-3 w-3" />{" "}
@@ -77,10 +82,10 @@ export default function ExpertisePage() {
 							{/* BUDGET - Glassmorphism */}
 							<Callout
 								variant="dark-glass"
-								className="flex flex-col justify-center min-w-[180px] w-full"
+								className="flex flex-col justify-center min-w-45 w-full"
 							>
 								<div className="flex justify-between items-start">
-									<Typography color="slate" bold>
+									<Typography color="muted" bold>
 										Budget Probable
 									</Typography>
 								</div>
@@ -93,7 +98,7 @@ export default function ExpertisePage() {
 								</Typography>
 
 								{simulation.data?.chiffrage?.fourchetteEstimation && (
-									<Typography variant="sm" color="slate" className="mb-2">
+									<Typography variant="sm" color="muted" className="mb-2">
 										Plage :{" "}
 										{Math.round(
 											simulation.data.chiffrage.fourchetteEstimation.min || 0,
@@ -107,10 +112,10 @@ export default function ExpertisePage() {
 								)}
 
 								<div className="flex justify-between items-center mt-auto pt-2 border-t border-white/10">
-									<Typography variant="sm" color="slate" italic>
+									<Typography variant="sm" color="muted" italic>
 										TTC estimé
 									</Typography>
-									<Typography variant="sm" color="slate">
+									<Typography variant="sm" color="muted">
 										TVA (
 										{((simulation.data?.chiffrage?.tauxTva || 0) * 100).toFixed(
 											1,
@@ -129,10 +134,10 @@ export default function ExpertisePage() {
 							{/* MÉTRÉS */}
 							<Callout
 								variant="dark-glass"
-								className="flex flex-col justify-center min-w-[140px]"
+								className="flex flex-col justify-center min-w-35"
 							>
 								<Typography
-									color="slate"
+									color="muted"
 									bold
 									className="flex gap-2 items-center mb-3 text-[10px] uppercase tracking-wider"
 								>
@@ -142,41 +147,43 @@ export default function ExpertisePage() {
 								<div className="space-y-3">
 									{simulation.data?.metreEstime?.items
 										?.filter(
-											(item: any) =>
+											(item: SimulationAnalysis.MetreItem) =>
 												item.label.toLowerCase().includes("sol") ||
 												item.label.toLowerCase().includes("mur"),
 										)
 										.slice(0, 2)
-										.map((item: any, index: number) => (
-											<div
-												key={index}
-												className="border-l-2 border-primary pl-2"
-											>
-												<div className="flex items-baseline gap-1">
+										.map(
+											(item: SimulationAnalysis.MetreItem, index: number) => (
+												<div
+													key={index}
+													className="border-l-2 border-primary pl-2"
+												>
+													<div className="flex items-baseline gap-1">
+														<Typography
+															variant="h2"
+															color="white"
+															className="leading-none"
+														>
+															{item.valeur.split(" ")[0]}
+														</Typography>
+														<Typography variant="sm" color="muted">
+															{item.valeur.split(" ")[1]}
+														</Typography>
+													</div>
 													<Typography
-														variant="h2"
-														color="white"
-														className="leading-none"
+														variant="sm"
+														color="muted"
+														className="text-[10px]"
 													>
-														{item.valeur.split(" ")[0]}
-													</Typography>
-													<Typography variant="sm" color="slate">
-														{item.valeur.split(" ")[1]}
+														{item.label}
 													</Typography>
 												</div>
-												<Typography
-													variant="sm"
-													color="slate"
-													className="text-[10px]"
-												>
-													{item.label}
-												</Typography>
-											</div>
-										))}
+											),
+										)}
 
 									{/* Fallback : si aucun sol/mur n'est trouvé, on affiche le premier item dispos */}
 									{!simulation.data?.metreEstime?.items?.some(
-										(i: any) =>
+										(i: SimulationAnalysis.MetreItem) =>
 											i.label.toLowerCase().includes("sol") ||
 											i.label.toLowerCase().includes("mur"),
 									) &&
@@ -185,7 +192,7 @@ export default function ExpertisePage() {
 												<Typography variant="h2" color="white">
 													{simulation.data.metreEstime.items[0].valeur}
 												</Typography>
-												<Typography variant="sm" color="slate">
+												<Typography variant="sm" color="muted">
 													{simulation.data.metreEstime.items[0].label}
 												</Typography>
 											</div>

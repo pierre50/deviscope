@@ -76,7 +76,7 @@ function AppSidebar() {
 							href="/faq#is-beta"
 							className="group-data-[collapsible=icon]:hidden"
 						>
-							<Typography color="muted" variant="xs">
+							<Typography color="mutedDark" variant="xs">
 								Version Bêta
 							</Typography>
 						</Link>

@@ -1,5 +1,3 @@
-"use client";
-
 import type { ComparisonAnalysis, ProjectAnalysis } from "@deviscope/shared";
 import { AlertTriangle } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
