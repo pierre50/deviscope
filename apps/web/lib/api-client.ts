@@ -20,12 +20,14 @@ async function handleResponse(res: Response) {
 	if (!res.ok) {
 		if (res.status === 401 && typeof window !== "undefined") {
 			const { pathname } = window.location;
-
-			if (pathname === "/" || pathname === "/login") {
-				localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
-				return;
+			if (pathname === "/" || pathname === "/login" || pathname === "/signup") {
+				let errorMessage = "Identifiants invalides";
+				try {
+					const errorData = await res.json();
+					errorMessage = errorData.message || errorMessage;
+				} catch (e) {}
+				throw new Error(errorMessage);
 			}
-
 			localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
 			window.location.href = `/login?next=${encodeURIComponent(pathname)}`;
 			return;

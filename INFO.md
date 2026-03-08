@@ -35,6 +35,7 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 * **Queue** : Bull (Redis) pour les jobs d'analyse asynchrones.
 * **Email** : Resend.
 * **Paiement** : Stripe (portail facturation accessible depuis page Abonnement).
+* **Analytics** : Vercel Analytics (`<Analytics />` dans `RootLayout`) — RGPD-friendly, zéro cookie tiers.
 * **IA** :
     * `analyzeProjectContext` → **GPT-4o** si images, **GPT-4o-mini** si texte seul (~2s)
     * `generateSimulation` → **GPT-4o** pour PROJET, **GPT-4o-mini** pour REPARATION
@@ -179,13 +180,23 @@ Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
 ### Structure des routes
 * `/dashboard` : Vue résumée — stats (projets actifs, analyses réalisées, analyses restantes), 5 projets récents + lien "Voir tous les projets", OnboardingCTA si aucun projet.
 * `/projects` : Liste complète avec onglets "En cours" / "Archives", recherche, actions (archiver, restaurer, supprimer avec confirmation).
-* `/projects/[id]` : Page projet individuelle avec chat, analyses, fichiers.
+* `/projects/[id]` : Page projet individuelle avec chat, analyses, fichiers, onglet settings (renommage, danger zone).
 * `/settings/*` : Paramètres compte, abonnement, danger zone.
+* `/maintenance` : Page de maintenance statique — redirige vers `/` si `NEXT_PUBLIC_MAINTENANCE_MODE !== "true"`.
+
+### Maintenance
+* `middleware.ts` à la racine de `apps/web/` — redirige tout le trafic vers `/maintenance` si `NEXT_PUBLIC_MAINTENANCE_MODE=true`.
+* Activation : variable d'env sur Vercel + redeploy. Pas d'infrastructure supplémentaire.
+
+### Pages légales
+* `/terms` : CGU — plans, limites, facturation, données, responsabilité.
+* `/privacy` : Politique de confidentialité RGPD — collecte, sous-traitants (Supabase, OpenAI, Stripe, Resend), droits utilisateur, durée conservation.
+* `/mentions-legales` : Éditeur (Pierre Nicolas, particulier), hébergeurs, propriété intellectuelle, droit applicable.
 
 ### Sidebar
 * Affiche les 5 derniers `activeProjects` — lien "Voir tous les projets (N)" si > 5.
 * Lien `/projects` conditionnel — visible uniquement si `activeProjects.length > 0`.
-* `AppSidebar` est un composant enfant de `ProjectsProvider` — il ne peut pas appeler `useProjects()` depuis le layout parent.
+* `AppSidebar` est un composant enfant de `ProjectsProvider` — ne jamais appeler `useProjects()` depuis le layout parent avant le Provider.
 * Icon `FolderOpen` pour le lien Projets.
 
 ### ProjectItem
@@ -221,6 +232,32 @@ Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
 * `createPortalSession(customerId)` : retourne l'URL du portail facturation Stripe.
 * `cancelActiveSubscriptions(customerId)` : utilise `cancel_at_period_end: true` — l'accès reste actif jusqu'à fin de période payée, pas de remboursement au prorata.
 * `deleteUserFull` : annule les abonnements Stripe actifs (`subscription_status === "active"`) AVANT de supprimer le compte Supabase.
+
+### Webhook Stripe (`/stripe`)
+* Events écoutés : `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`.
+* `subscription.updated` : sync `plan_type` + `subscription_status`. `cancel_at_period_end` ne downgrade pas immédiatement — downgrade uniquement sur `status === "canceled"`.
+* `invoice.payment_failed` → `subscription_status: "past_due"` sans changer `plan_type`.
+* `subscription.deleted` → `plan_type: "free"` + `subscription_status: "canceled"`.
+
+---
+
+## 📧 EMAILS (Resend)
+
+* Tous les emails produit sont gérés via `MailService` (Resend) — pas Supabase.
+* Supabase gère uniquement le reset password (template HTML personnalisé dans le dashboard Supabase).
+* Template commun via `buildEmail(content, title?)` + helper `cta(label, href)` — zéro répétition.
+* Tous les emails sont **fire and forget** avec `.catch()` — une erreur Resend ne fait jamais planter le flux principal.
+
+### Emails implémentés
+* `sendContactEmail` — formulaire de contact → `APP_CONFIG.SUPPORT_EMAIL`.
+* `sendAlreadyRegisteredEmail(email)` — envoyé uniquement si email existant + **mauvais password** au signup. Message neutre sans confirmer l'existence du compte.
+* `sendWelcomeEmail(email, firstName)` — envoyé après upsert profil réussi dans `AuthService.signUp()`.
+* `sendAnalysisReadyEmail({ email, firstName, projectName, projectId })` — envoyé dans `analyzeQueue.on("completed")` uniquement si `!userError`. Fetch profil + projet + auth user via `Promise.all`.
+
+### Règles
+* Alias email avec `+` bloqués — back (`.refine` Zod) + front (`isEmailValid`).
+* Email déjà existant au signup → tentative de `signIn` silencieux avec le même password. Si succès → session retournée normalement. Si échec → erreur neutre 401.
+* Les emails ne sont jamais envoyés en cas de `userError` (input insuffisant) — uniquement sur vraie analyse réussie.
 
 ---
 
@@ -293,3 +330,9 @@ Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
 * **Underline sur les liens** : désactivé dans l'UI dashboard — changement de couleur au hover uniquement.
 * **`showActions={false}`** par défaut sur `ProjectItem` — actions destructives uniquement sur `/projects`, jamais sur le dashboard.
 * **Pas de pagination** sur `/projects` pour l'instant — à implémenter si le volume le justifie.
+* **Maintenance** : `NEXT_PUBLIC_MAINTENANCE_MODE=true` + redeploy Vercel. Page `/maintenance` redirige vers `/` si mode inactif.
+* **Renommer un projet** : uniquement depuis l'onglet settings de la page projet — pas inline depuis la liste.
+* **Webhook Stripe** : toujours vérifier la signature via `stripe.webhooks.constructEvent` avant tout traitement.
+* **Alias email `+`** : bloqués à la validation Zod (back) et dans `isEmailValid` (front) — message `VALIDATION_MESSAGES.email.alias`.
+* **`sendAlreadyRegisteredEmail`** : envoyé uniquement si le `signIn` de fallback échoue — jamais si le login réussit.
+* **`sendAnalysisReadyEmail`** : fire and forget dans `analyzeQueue.on("completed")` — jamais si `userError`.

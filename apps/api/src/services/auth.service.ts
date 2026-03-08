@@ -1,14 +1,17 @@
 import type { FastifyInstance } from "fastify";
 import { BillingService } from "./billing.service";
+import { MailService } from "./mail.service";
 import { ProfileService } from "./profile.service";
 
 export class AuthService {
 	private profileService: ProfileService;
 	private billingService: BillingService;
+	private mailService: MailService;
 
 	constructor(private fastify: FastifyInstance) {
 		this.profileService = new ProfileService(fastify);
 		this.billingService = new BillingService(fastify);
+		this.mailService = new MailService(fastify);
 	}
 
 	async signUp(payload: any) {
@@ -23,6 +26,37 @@ export class AuthService {
 					data: { first_name: firstName, last_name: lastName },
 				},
 			});
+
+		if (authError?.message?.toLowerCase().includes("already registered")) {
+			const { data: signInData, error: signInError } =
+				await this.fastify.supabase.auth.signInWithPassword({
+					email,
+					password,
+				});
+
+			if (signInError || !signInData.user || !signInData.session) {
+				this.mailService.sendAlreadyRegisteredEmail(email).catch((err) => {
+					this.fastify.log.warn(
+						`Failed to send already registered email: ${err}`,
+					);
+				});
+				throw Object.assign(
+					new Error("Identifiants invalides ou compte déjà existant."),
+					{ statusCode: 401 },
+				);
+			}
+
+			const profile = await this.profileService.getByUserId(signInData.user.id);
+
+			return {
+				session: {
+					accessToken: signInData.session.access_token,
+					refreshToken: signInData.session.refresh_token,
+					expiresAt: signInData.session.expires_at,
+				},
+				profile,
+			};
+		}
 
 		if (authError) throw authError;
 		if (!authData.user || !authData.session)
@@ -41,14 +75,16 @@ export class AuthService {
 						zip_code: zipCode,
 						updated_at: new Date().toISOString(),
 					},
-					{
-						onConflict: "id",
-					},
+					{ onConflict: "id" },
 				);
 
 			if (profileError) throw profileError;
 
 			const profile = await this.profileService.getByUserId(authData.user.id);
+
+			this.mailService.sendWelcomeEmail(email, firstName).catch((err) => {
+				this.fastify.log.warn(`Failed to send welcome email: ${err}`);
+			});
 
 			return {
 				session: {
@@ -107,7 +143,7 @@ export class AuthService {
 			const profileError = new Error(
 				"Profil utilisateur incomplet ou inexistant",
 			);
-			(profileError as any).statusCode = 403; // Forbidden
+			(profileError as any).statusCode = 403;
 			throw profileError;
 		}
 	}
@@ -115,9 +151,7 @@ export class AuthService {
 	async sendResetPasswordEmail(email: string, origin: string) {
 		const { error } = await this.fastify.supabase.auth.resetPasswordForEmail(
 			email,
-			{
-				redirectTo: `${origin}/auth/session?type=recovery`,
-			},
+			{ redirectTo: `${origin}/auth/session?type=recovery` },
 		);
 
 		if (error) throw error;

@@ -8,7 +8,10 @@ import { z } from "zod";
 import { AuthService } from "@/services/auth.service";
 
 const signUpSchema = z.object({
-	email: z.string().email(VALIDATION_MESSAGES.email.invalid),
+	email: z
+		.string()
+		.email(VALIDATION_MESSAGES.email.invalid)
+		.refine((e) => !e.includes("+"), VALIDATION_MESSAGES.email.alias),
 	password: z
 		.string()
 		.min(PASSWORD_MIN_LENGTH, VALIDATION_MESSAGES.password.minLength)
@@ -60,22 +63,12 @@ export async function authRoutes(fastify: FastifyInstance) {
 
 			try {
 				const data = await authService.signUp(validation.data);
-				return reply.status(200).send({
-					data,
-					success: true,
-				});
+				return reply.status(200).send({ data, success: true });
 			} catch (error: any) {
 				fastify.log.error(error);
-
-				if (error.message.includes("already exists")) {
-					return reply.status(409).send({
-						message: "Cet email est déjà utilisé",
-					});
-				}
-
-				return reply.status(400).send({
-					message: error.message || "Erreur lors de l'inscription",
-				});
+				return reply
+					.status(error.statusCode || 400)
+					.send({ message: error.message || "Erreur lors de l'inscription" });
 			}
 		},
 	);

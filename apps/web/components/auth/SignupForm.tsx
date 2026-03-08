@@ -41,7 +41,9 @@ export function SignUpForm({
 			: null;
 
 	const isEmailValid =
-		formData.email.includes("@") && formData.email.includes(".");
+		formData.email.includes("@") &&
+		formData.email.includes(".") &&
+		!formData.email.includes("+");
 
 	const canSubmit =
 		formData.email &&
@@ -72,9 +74,7 @@ export function SignUpForm({
 				await login(session.accessToken, session.refreshToken);
 			}
 		} catch (error: any) {
-			toast.error(
-				error.response?.data?.message || "Erreur lors de l'inscription",
-			);
+			toast.error(error.message || "Erreur lors de l'inscription");
 		} finally {
 			setLoading(false);
 		}

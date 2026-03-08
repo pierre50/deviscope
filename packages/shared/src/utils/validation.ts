@@ -109,6 +109,7 @@ export const VALIDATION_MESSAGES = {
 	email: {
 		invalid: "Email invalide",
 		required: "Email requis",
+		alias: "Les alias email (avec +) ne sont pas acceptés.",
 	},
 	firstName: {
 		required: "Prénom requis",

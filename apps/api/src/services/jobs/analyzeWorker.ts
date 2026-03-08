@@ -1,10 +1,12 @@
 import type { Message } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
+import { MailService } from "../mail.service";
 import { ProjectService } from "../project";
 import { getQueue } from "./jobQueue";
 
 export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 	const analyzeQueue = getQueue();
+	const mailService = new MailService(fastify);
 
 	analyzeQueue.process(async (job) => {
 		const { projectId, userId, activeGroupId, currentStep, type } = job.data;
@@ -121,6 +123,52 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 
 	analyzeQueue.on("completed", async (job) => {
 		fastify.log.info(`✅ Job ${job.id} completed`);
+
+		const { userId, projectId } = job.data;
+
+		const result = job.returnvalue;
+		const userError =
+			typeof result === "string"
+				? JSON.parse(result)?.userError
+				: result?.userError;
+
+		if (!userError) {
+			try {
+				const [profileResult, projectResult, authResult] = await Promise.all([
+					fastify.supabase
+						.from("profiles")
+						.select("first_name")
+						.eq("id", userId)
+						.single(),
+					fastify.supabase
+						.from("projects")
+						.select("name")
+						.eq("id", projectId)
+						.single(),
+					fastify.supabase.auth.admin.getUserById(userId),
+				]);
+
+				const email = authResult.data?.user?.email;
+				const firstName = profileResult.data?.first_name || "vous";
+				const projectName = projectResult.data?.name || "votre projet";
+
+				if (email) {
+					mailService
+						.sendAnalysisReadyEmail({
+							email,
+							firstName,
+							projectName,
+							projectId,
+						})
+						.catch((err: any) => {
+							fastify.log.warn(`Failed to send analysis ready email: ${err}`);
+						});
+				}
+			} catch (err) {
+				fastify.log.warn(`Could not send analysis ready email: ${err}`);
+			}
+		}
+
 		await job.remove();
 
 		setTimeout(
