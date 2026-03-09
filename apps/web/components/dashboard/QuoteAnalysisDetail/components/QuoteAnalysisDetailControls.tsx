@@ -145,29 +145,29 @@ export function QuoteAnalysisDetailControls({
 						</Callout>
 					);
 				})}
-			</div>
 
-			{sortedSecondary.length > 0 && (
-				<div className="space-y-2 px-1">
-					<Typography>Points de contrôle secondaires</Typography>
-					<div className="flex flex-wrap gap-2">
-						{sortedSecondary.map((s, i) => (
-							<Badge
-								key={i}
-								variant={s.isOk ? "successGlass" : "glass"}
-								className="flex items-center gap-1.5 py-1 transition-all"
-							>
-								{s.isOk ? (
-									<CheckCircle2 className="h-3 w-3" />
-								) : (
-									<Circle className="h-3 w-3" />
-								)}
-								{s.label}
-							</Badge>
-						))}
+				{sortedSecondary.length > 0 && (
+					<div className="space-y-2 px-1">
+						<Typography>Points de contrôle secondaires</Typography>
+						<div className="flex flex-wrap gap-2">
+							{sortedSecondary.map((s, i) => (
+								<Badge
+									key={i}
+									variant={s.isOk ? "successGlass" : "glass"}
+									className="flex items-center gap-1.5 py-1 transition-all"
+								>
+									{s.isOk ? (
+										<CheckCircle2 className="h-3 w-3" />
+									) : (
+										<Circle className="h-3 w-3" />
+									)}
+									{s.label}
+								</Badge>
+							))}
+						</div>
 					</div>
-				</div>
-			)}
+				)}
+			</div>
 		</div>
 	);
 }

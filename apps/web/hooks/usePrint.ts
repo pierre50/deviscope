@@ -1,6 +1,51 @@
 import { useRef } from "react";
 import { useReactToPrint } from "react-to-print";
 
+const tailwind = `
+/* --- Espacement (Space Between) --- */
+.space-y-1 > :not(:first-child) { margin-top: 4px; }
+.space-y-2 > :not(:first-child) { margin-top: 8px; }
+.space-y-3 > :not(:first-child) { margin-top: 12px; }
+.space-y-4 > :not(:first-child) { margin-top: 16px; }
+.space-y-6 > :not(:first-child) { margin-top: 24px; }
+.space-y-8 > :not(:first-child) { margin-top: 32px; }
+
+.space-x-1 > :not(:first-child) { margin-left: 4px; }
+.space-x-2 > :not(:first-child) { margin-left: 8px; }
+.space-x-3 > :not(:first-child) { margin-left: 12px; }
+.space-x-4 > :not(:first-child) { margin-left: 16px; }
+
+/* --- Marges (Margins) --- */
+.mt-0 { margin-top: 0; }
+.mt-1 { margin-top: 4px; }
+.mt-2 { margin-top: 8px; }
+.mt-4 { margin-top: 16px; }
+.mt-6 { margin-top: 24px; }
+
+.mb-0 { margin-bottom: 0; }
+.mb-1 { margin-bottom: 4px; }
+.mb-2 { margin-bottom: 8px; }
+.mb-4 { margin-bottom: 16px; }
+.mb-6 { margin-bottom: 24px; }
+
+.mx-auto { margin-left: auto; margin-right: auto; }
+.my-0 { margin-top: 0; margin-bottom: 0; }
+
+/* --- Rembourrage (Paddings) --- */
+.p-0 { padding: 0; }
+.p-1 { padding: 4px; }
+.p-2 { padding: 8px; }
+.p-4 { padding: 16px; }
+
+.py-1 { padding-top: 4px; padding-bottom: 4px; }
+.py-2 { padding-top: 8px; padding-bottom: 8px; }
+.py-4 { padding-top: 16px; padding-bottom: 16px; }
+
+.px-1 { padding-left: 4px; padding-right: 4px; }
+.px-2 { padding-left: 8px; padding-right: 8px; }
+.px-4 { padding-left: 16px; padding-right: 16px; }
+
+`;
 const pageStyle = `
   @page {
     size: A4;
@@ -12,14 +57,13 @@ const pageStyle = `
       margin: 0; 
       padding: 0;
       background: white !important;
-      color: #000 !important;
     }
 
     /* Force le texte en noir */
     * {
       margin: 0;
       padding: 0;
-      color: #000 !important;
+      box-shadow: none !important;
     }
 
     /* Sauf les liens */
@@ -29,18 +73,46 @@ const pageStyle = `
 
     /* Les títles peuvent rester bold mais noir */
     h1, h2, h3, h4, h5, h6 {
-      margin: 4mm 0 2mm 0 !important;
-      font-size: 90% !important;
       color: #000 !important;
+      padding-bottom: 10px;
       font-weight: bold !important;
+    }
+
+    .text-white{
+      color: black;
     }
 
     /* Texte muted -> gris clair (pas trop pâle) */
     .text-muted-foreground,
+    .text-muted-dark,
     [class*="muted"],
     .text-slate-500,
     .text-gray-500 {
       color: #555 !important;
+    }
+
+    /* Success -> Vert foncé */
+    .text-success,
+    .text-green-600,
+    .text-emerald-600,
+    [class*="success"] {
+      color: #166534 !important; /* tailwind green-800 */
+    }
+
+    /* Destructive/Error -> Rouge foncé */
+    .text-destructive,
+    .text-red-600,
+    .text-error,
+    [class*="destructive"] {
+      color: #991b1b !important; /* tailwind red-800 */
+    }
+
+    /* Warning -> Orange/Ambre sombre (le jaune pur est illisible à l'impression) */
+    .text-warning,
+    .text-amber-600,
+    .text-yellow-600,
+    [class*="warning"] {
+      color: #92400e !important; /* tailwind amber-800 */
     }
 
     /* Accent color (primary) -> bleu foncé */
@@ -65,38 +137,20 @@ const pageStyle = `
       display: none !important; 
     }
 
+    ${tailwind}
+
     /* Reste du CSS... */
-    .print-header {
-      margin-bottom: 10mm;
-      padding-bottom: 5mm;
-      border-bottom: 1px solid #d1d5db;
-      font-size: 11px;
-    }
-
-    .print-footer {
-      margin-top: 10mm;
-      padding-top: 5mm;
-      border-top: 1px solid #d1d5db;
-      font-size: 9px;
-      color: #999;
-    }
-
+    .ds-podium,
     .ds-card {
       box-shadow: none !important;
       border: none !important;
       background: white !important;
       border-bottom: 1px solid #f0f0f0 !important;
-      margin: 0 !important;
-      padding: 0 !important;
-    }
-
-    .ds-card > * {
-      padding: 6mm 0 !important;
+      padding: 20px 0 !important;
       margin: 0 !important;
     }
 
     .ds-callout {
-      box-shadow: none !important;
       border: none !important;
       background: white !important;
       padding: 4mm 0 !important;
@@ -104,13 +158,18 @@ const pageStyle = `
       border-bottom: 1px solid #f5f5f5 !important;
     }
 
-    .grid {
-      gap: 6mm !important;
+    .ds-print-footer,
+    .ds-print-header {
+      padding: 20px 0 !important;
+      margin: 0 !important;
+    }
+
+    .ds-badge {
+      padding: 2px 10px;
     }
 
     table {
       font-size: 10px !important;
-      margin: 6mm 0 !important;
     }
 
     thead th,
@@ -119,7 +178,6 @@ const pageStyle = `
     }
 
     p {
-      margin: 0 !important;
       line-height: 1.3 !important;
     }
 
@@ -143,5 +201,59 @@ export const usePrint = (title: string) => {
 		pageStyle,
 	});
 
-	return { printRef, handlePrint };
+	const debugHTML = () => {
+		if (!printRef.current) return;
+
+		const debugStyle = pageStyle
+			.replace("@media print {", "")
+			.replace(/}(\s*)$/, "");
+
+		const parentStyles = Array.from(document.styleSheets)
+			.map((sheet) => {
+				try {
+					return Array.from(sheet.cssRules)
+						.map((rule) => rule.cssText)
+						.join("\n");
+				} catch {
+					return "";
+				}
+			})
+			.join("\n");
+
+		const win = window.open("", "_blank");
+		if (!win) return;
+
+		win.document.write(`
+    <html>
+      <head>
+        <title>Debug Print - ${title}</title>
+        <style>
+          ${parentStyles}
+          ${debugStyle}
+          body {
+            background: #525659;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+          }
+          .print-container {
+            background: white;
+            width: 210mm;
+            min-height: 297mm;
+            padding: 12mm 15mm;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+          }
+        </style>
+      </head>
+      <body>
+        <div class="print-container">
+          ${printRef.current.innerHTML}
+        </div>
+      </body>
+    </html>
+  `);
+		win.document.close();
+	};
+
+	return { printRef, handlePrint, debugHTML };
 };

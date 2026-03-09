@@ -16,18 +16,14 @@ export function QuoteAnalysisDetailAmount({
 	return (
 		<AnalysisActionCard title="Conditions Financières">
 			<div className="space-y-5">
-				<div className="space-y-2">
-					<Callout
-						variant="muted"
-						className="flex justify-between items-center px-4 py-3"
-					>
+				<div className="flex flex-col md:flex-row gap-3">
+					<Callout variant="muted" className="flex-1">
 						<Typography variant="p">Total HT</Typography>
 						<Typography variant="h3">
 							{safe(rawExtraction.totalHt, 0).toLocaleString("fr-FR")} €
 						</Typography>
 					</Callout>
-
-					<div className="flex justify-between items-center px-4 py-4 bg-secondary rounded-(--radius) text-white shadow-lg shadow-slate-200">
+					<Callout variant="dark" className="flex-1">
 						<Typography variant="p" color="white">
 							Total TTC
 						</Typography>
@@ -35,7 +31,7 @@ export function QuoteAnalysisDetailAmount({
 						<Typography variant="h2" color="white" bold>
 							{safe(rawExtraction.totalTtc, 0).toLocaleString("fr-FR")} €
 						</Typography>
-					</div>
+					</Callout>
 				</div>
 
 				{/* Métadonnées : On affine la grille */}

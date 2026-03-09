@@ -53,7 +53,7 @@ export function AnalysisHeaderCard({
 
 					{score && (
 						<div className="flex flex-col items-center gap-2 shrink-0">
-							<CircularGauge score={score} size="lg" />
+							<CircularGauge score={score} size="lg" dark/>
 							<div className="text-center">
 								<Typography variant="sm" color="mutedDark" className="block">
 									{scoreLabel}

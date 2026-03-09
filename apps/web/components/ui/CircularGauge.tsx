@@ -1,18 +1,20 @@
+import { Typography } from "./Typography";
+
 interface GaugeProps {
-	score: number; // On accepte le score (0-100) ou le ratio (0-1)
+	score: number;
 	size?: "sm" | "md" | "lg";
 	showPercentage?: boolean;
+	dark?: boolean;
 }
 
 export function CircularGauge({
 	score,
 	size = "md",
 	showPercentage = false,
+	dark = false,
 }: GaugeProps) {
-	// Normalisation du score : si c'est entre 0 et 1 (ex: 0.85), on passe à 85
 	const value = score <= 1 ? Math.round(score * 100) : score;
 
-	// Configuration des tailles
 	const config = {
 		sm: {
 			container: "w-20 h-20",
@@ -47,11 +49,17 @@ export function CircularGauge({
 			? "text-success"
 			: value < 40
 				? "text-destructive"
-				: "text-muted-foreground";
+				: dark
+					? "text-muted-dark"
+					: "text-muted-foreground";
 
 	return (
-		<div className={`relative ${c.container}`}>
-			<svg className={`${c.container} -rotate-90`}>
+		<div className={`ds-circular-gauge relative ${c.container} ${colorClass} `}>
+			<svg
+				className={`${c.container} -rotate-90`}
+				aria-hidden="true"
+				focusable="false"
+			>
 				<circle
 					cx={c.center}
 					cy={c.center}
@@ -69,15 +77,15 @@ export function CircularGauge({
 					strokeWidth={c.stroke}
 					fill="none"
 					strokeDasharray={`${(value / 100) * c.dash} ${c.dash}`}
-					className={`${colorClass} transition-all duration-1000`}
+					className={`transition-all duration-1000`}
 					strokeLinecap="round"
 				/>
 			</svg>
 			<div className="absolute inset-0 flex flex-col items-center justify-center">
-				<span className={`${c.font} font-black ${colorClass}`}>{value}</span>
-				<span className="text-[10px] font-bold text-muted-foreground opacity-70 uppercase">
+				<span className={`${c.font} font-black`}>{value}</span>
+				<Typography variant="sm" color={dark ? "mutedDark" : "muted"}>
 					{showPercentage ? "%" : "/ 100"}
-				</span>
+				</Typography>
 			</div>
 		</div>
 	);

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ProjectAnalysisType } from "@deviscope/shared";
 import confetti from "canvas-confetti";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { useState } from "react";
@@ -11,11 +12,19 @@ import { useProject } from "@/context/project/ProjectProvider";
 interface AnalysisFeedbackProps {
 	analysisId: string;
 	initialRating?: 0 | 1 | null;
+	type: ProjectAnalysisType;
 }
+
+const MESSAGES = {
+	comparison: "Cette comparaison vous a-t-elle semblée réaliste ?",
+	quote_analysis: "Cette analyse vous a-t-elle semblée réaliste ?",
+	estimation: "Cette estimation vous a-t-elle semblée réaliste ?",
+} as const;
 
 export function AnalysisFeedback({
 	analysisId,
 	initialRating = null,
+	type,
 }: AnalysisFeedbackProps) {
 	const { submitFeedback } = useProject();
 	const [rating, setRating] = useState<0 | 1 | null>(initialRating);
@@ -41,10 +50,13 @@ export function AnalysisFeedback({
 		}
 	};
 
+	const message =
+		MESSAGES[type as keyof typeof MESSAGES] || MESSAGES.estimation;
+
 	return (
 		<div className="flex items-center justify-center gap-4 py-4 border-t border-slate-100">
 			<Typography variant="sm" color="muted">
-				Cette estimation vous a-t-elle semblé réaliste ?
+				{message}
 			</Typography>
 			<Button
 				variant="outline"

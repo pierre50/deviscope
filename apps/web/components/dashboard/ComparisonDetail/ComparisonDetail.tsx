@@ -2,6 +2,7 @@ import type { ComparisonAnalysis, ProjectAnalysis } from "@deviscope/shared";
 import { AlertTriangle } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PrintLayout } from "@/components/ui/PrintLayout";
+import { AnalysisFeedback } from "../AnalysisFeedback";
 import { ComparisonDetailAlerts } from "./components/ComparisonDetailAlerts";
 import { ComparisonDetailHeader } from "./components/ComparisonDetailHeader";
 import { ComparisonDetailNextSteps } from "./components/ComparisonDetailNextSteps";
@@ -66,6 +67,11 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 					)}
 				</div>
 			</PrintLayout>
+			<AnalysisFeedback
+				type="comparison"
+				analysisId={analysis.id}
+				initialRating={analysis.feedbackRating ?? null}
+			/>
 		</div>
 	);
 }

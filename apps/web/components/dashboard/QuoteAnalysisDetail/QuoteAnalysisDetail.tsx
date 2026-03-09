@@ -78,6 +78,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisDetailProps) {
 				</div>
 			</PrintLayout>
 			<AnalysisFeedback
+				type="quote_analysis"
 				analysisId={analysis.id}
 				initialRating={analysis.feedbackRating ?? null}
 			/>

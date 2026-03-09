@@ -92,6 +92,7 @@ export function SimulationDetail({ analysis }: SimulationDetailProps) {
 			</PrintLayout>
 
 			<AnalysisFeedback
+				type="simulation"
 				analysisId={analysis.id}
 				initialRating={analysis.feedbackRating ?? null}
 			/>

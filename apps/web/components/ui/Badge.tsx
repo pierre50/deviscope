@@ -4,11 +4,10 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-	"inline-flex items-center transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 text-medium",
+	"ds-badge inline-flex items-center transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 text-medium",
 	{
 		variants: {
 			variant: {
-				// Solid - Couleurs franches
 				primary:
 					"border-transparent bg-primary text-primary-foreground shadow-sm",
 				secondary: "border-transparent bg-muted/50 text-muted-foreground",

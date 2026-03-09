@@ -24,12 +24,12 @@ export const PrintLayout = ({
 	className,
 }: PrintLayoutProps) => {
 	const { plan } = useUser();
-	const { printRef, handlePrint } = usePrint(fileName);
+	const { printRef, handlePrint, debugHTML } = usePrint(fileName);
 
 	return (
 		<div>
 			<div ref={printRef} className="w-full bg-transparent">
-				<div className="print-only hidden w-full flex items-center justify-between border-b border-slate-200 pb-4 mb-8">
+				<div className="ds-print-header print-only hidden w-full flex items-center justify-between border-b border-slate-200 pb-4">
 					<Brand />
 					<div className="text-right">
 						<Typography color="muted" bold>
@@ -43,7 +43,7 @@ export const PrintLayout = ({
 
 				<div className={cn("w-full", className)}>{children}</div>
 
-				<div className="print-only hidden w-full mt-12 pt-4 border-t border-slate-100">
+				<div className="ds-print-footer print-only hidden w-full mt-12 pt-4 border-t border-slate-100">
 					<Typography variant="sm" color="muted" className="text-center block">
 						Deviscope © 2026 — Analyse de données certifiée. Ce document est une
 						estimation basée sur une analyse IA.

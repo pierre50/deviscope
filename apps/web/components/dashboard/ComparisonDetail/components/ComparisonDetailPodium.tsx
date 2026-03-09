@@ -41,8 +41,8 @@ export function ComparisonDetailPodium({
 					return (
 						<div
 							key={ranking.rang}
-							className={`flex flex-col gap-5 p-6 transition-colors ${
-								isWinner ? "bg-slate-50/60" : "hover:bg-slate-50/20"
+							className={`ds-podium flex flex-col gap-5 p-6 transition-colors ${
+								isWinner ? "bg-slate-50" : ""
 							}`}
 						>
 							<div className="flex flex-col sm:flex-row items-start gap-4">
