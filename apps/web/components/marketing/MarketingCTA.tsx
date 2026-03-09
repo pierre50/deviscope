@@ -9,7 +9,7 @@ export function MarketingCTA() {
 		<MarketingSection variant="dark">
 			<div className="max-w-4xl mx-auto text-center px-6 space-y-8 relative z-10">
 				<h2 className="text-4xl md:text-5xl font-bold">Prêt à tester ?</h2>
-				<Typography variant="p" color="muted" className="text-lg">
+				<Typography variant="p" color="mutedDark" className="text-lg">
 					Créez un compte gratuit. Analysez vos premiers devis ou estimations.
 					Aucune limite de temps.
 				</Typography>

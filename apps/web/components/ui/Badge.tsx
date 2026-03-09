@@ -16,12 +16,12 @@ const badgeVariants = cva(
 				success: "border-transparent bg-success text-white",
 				outline: "border-slate-200 text-foreground bg-transparent",
 
-				// Glass - Couleurs douces / Expertise
-				primaryGlass: "bg-primary/10 border-primary/20 text-primary",
-				successGlass: "bg-success/10 border-success/20 text-success",
-				warningGlass: "bg-warning/10 border-warning/20 text-warning",
+				primaryGlass: "bg-primary/10 border-primary/20 text-blue-700",
+				successGlass: "bg-success/10 border-success/20 text-emerald-700",
+				warningGlass: "bg-warning/10 border-warning/20 text-amber-900",
 				destructiveGlass:
-					"bg-destructive/10 border-destructive/20 text-destructive",
+					"bg-destructive/10 border-destructive/20 text-red-700",
+
 				glass:
 					"bg-white/10 border-white/20 text-muted-foreground backdrop-blur-md",
 			},

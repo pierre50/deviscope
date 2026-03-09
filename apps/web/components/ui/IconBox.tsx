@@ -7,13 +7,13 @@ const iconBoxVariants = cva(
 	{
 		variants: {
 			variant: {
-				primary: "bg-primary/10 text-primary",
-				glass: "bg-white text-muted-foreground",
-				error: "bg-destructive/10 text-destructive",
-				warning: "bg-warning/10 text-warning",
-				success: "bg-success/10 text-success",
-				muted: "bg-muted/50 text-muted-foreground",
-				dark: "bg-white/10 text-white border",
+				primary: "bg-primary/10 text-blue-700 dark:text-blue-400",
+				glass: "bg-white text-slate-600 border border-slate-200",
+				error: "bg-destructive/10 text-red-700 dark:text-red-400",
+				warning: "bg-warning/10 text-amber-800 dark:text-amber-400",
+				success: "bg-success/10 text-emerald-700 dark:text-emerald-400",
+				muted: "bg-muted/50 text-slate-600",
+				dark: "bg-white/10 text-white border-white/20",
 			},
 			size: {
 				sm: "h-6 w-6",
