@@ -191,7 +191,7 @@ Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
 ### Pages légales
 * `/terms` : CGU — plans, limites, facturation, données, responsabilité.
 * `/privacy` : Politique de confidentialité RGPD — collecte, sous-traitants (Supabase, OpenAI, Stripe, Resend), droits utilisateur, durée conservation.
-* `/mentions-legales` : Éditeur (Pierre Nicolas, particulier), hébergeurs, propriété intellectuelle, droit applicable.
+* `/mentions` : Éditeur (Pierre Nicolas, particulier), hébergeurs, propriété intellectuelle, droit applicable.
 
 ### Sidebar
 * Affiche les 5 derniers `activeProjects` — lien "Voir tous les projets (N)" si > 5.
