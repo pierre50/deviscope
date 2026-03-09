@@ -47,12 +47,16 @@ export function SubscriptionPlanCard({
 				</div>
 			)}
 			<CardHeader>
-				<CardTitle>{title}</CardTitle>
+				<CardTitle asChild>
+					<Typography variant="div" className="text-2xl">
+						{title}
+					</Typography>
+				</CardTitle>
 				{subtitle && <CardDescription>{subtitle}</CardDescription>}
 			</CardHeader>
 
 			<CardContent className="flex-1">
-				<div className="mb-4 flex items-baseline gap-1">
+				<div className="mb-4 flex items-baseline gap-2">
 					<Typography variant="h1">{price}€</Typography>
 					<Typography variant="sm" color="muted">
 						{unit}
