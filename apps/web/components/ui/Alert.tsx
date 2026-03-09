@@ -49,7 +49,7 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
 							{title}
 						</span>
 					)}
-					<div className="text-base opacity-90 leading-relaxed">{children}</div>
+					<div className="text-base leading-relaxed">{children}</div>
 				</div>
 			</div>
 		);

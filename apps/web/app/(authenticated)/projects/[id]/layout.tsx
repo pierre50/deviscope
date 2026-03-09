@@ -137,7 +137,6 @@ function ProjectLayoutContent({
 
 			<main
 				className={`flex-1 max-w-7xl w-full mx-auto 
-                    ${isArchived ? "opacity-90" : ""} 
                     ${isChatPage ? "p-0 lg:p-6" : "p-6"}`}
 			>
 				{isArchived && (

@@ -31,7 +31,7 @@ export function CreditPackCard({
 				"group flex items-center justify-between p-5 rounded-(--radius) border transition-all duration-300",
 				isMarketing
 					? "bg-white/5 border-white/10 hover:bg-white/10"
-					: "bg-slate-50/50 border-slate-100 hover:border-primary/20",
+					: "bg-slate-50 border-slate-100 hover:border-primary/20",
 				highlight && "ring-1 ring-primary/30 border-primary/40",
 			)}
 		>

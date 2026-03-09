@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { Callout } from "@/components/ui/Callout";
 import { IconBox } from "@/components/ui/IconBox";
 import { Typography } from "@/components/ui/Typography";
 import { useProject } from "@/context/project/ProjectProvider";
@@ -135,60 +136,30 @@ export const ChatOptions = ({
 			return (
 				<div className="grid grid-cols-1 gap-3 w-full max-w-lg animate-in fade-in slide-in-from-bottom-2 duration-500">
 					{filteredOptions.map((opt) => {
-						const Icon = opt.iconName ? iconMap[opt.iconName] : null;
+						const Icon = opt.iconName ? iconMap[opt.iconName] : undefined;
 						const isSelected = selectedValues.includes(opt.value);
 
 						return (
-							<button
+							<Callout
 								key={opt.value}
-								type="button"
+								isClickable={true}
 								onClick={() => handleToggle(opt)}
-								className={cn(
-									"flex items-start gap-4 p-4 rounded-(--radius) border transition-all duration-200 bg-white cursor-pointer",
-									isSelected
-										? "border-primary ring-1 ring-primary/20 bg-primary/[0.02]"
-										: "border-slate-200 hover:border-slate-300 hover:bg-slate-50/50",
-								)}
+								icon={Icon}
 							>
-								{Icon && (
-									<IconBox
-										icon={Icon}
-										variant={isSelected ? "primary" : "muted"}
-										size="md"
-									/>
-								)}
+								<Typography
+									variant="p"
+									color={isSelected ? "primary" : "default"}
+									bold={isSelected}
+								>
+									{opt.label}
+								</Typography>
 
-								<div className="flex flex-col text-left min-w-0 pt-0.5">
-									<Typography
-										variant="p"
-										color={isSelected ? "primary" : "default"}
-										bold={isSelected}
-									>
-										{opt.label}
+								{opt.description && (
+									<Typography variant="sm" color="muted">
+										{opt.description}
 									</Typography>
-
-									{opt.description && (
-										<Typography variant="sm" color="muted">
-											{opt.description}
-										</Typography>
-									)}
-								</div>
-
-								{isMultiple && (
-									<div
-										className={cn(
-											"ml-auto h-5 w-5 rounded-full border flex items-center justify-center transition-all",
-											isSelected
-												? "bg-primary border-primary"
-												: "border-slate-200 bg-white",
-										)}
-									>
-										{isSelected && (
-											<Check size={12} className="text-white" strokeWidth={3} />
-										)}
-									</div>
 								)}
-							</button>
+							</Callout>
 						);
 					})}
 				</div>

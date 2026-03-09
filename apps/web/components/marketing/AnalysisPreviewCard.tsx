@@ -14,7 +14,7 @@ export function AnalysisPreviewCard({
 	return (
 		<div className={cn("relative group w-full", className)}>
 			<div className="max-h-[380px] overflow-hidden transition-all duration-300">
-				<div className="opacity-90 group-hover:opacity-100 transition-opacity duration-500">
+				<div className="group-hover:opacity-100 transition-opacity duration-500">
 					{children}
 				</div>
 			</div>

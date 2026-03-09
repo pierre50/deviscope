@@ -20,7 +20,7 @@ export function MarketingFeatures() {
 
 				<div className="grid grid-cols-1 md:grid-cols-3 gap-8">
 					{/* Audit légal */}
-					<Card variant="muted" className="border-none bg-slate-50/50">
+					<Card variant="muted" className="border-none bg-slate-50">
 						<CardHeader>
 							<IconBox icon={Search} size="xl" variant="primary" />
 						</CardHeader>

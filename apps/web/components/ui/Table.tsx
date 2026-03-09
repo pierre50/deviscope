@@ -22,7 +22,7 @@ export function Table({ columns, data, horizontalScroll = true }: TableProps) {
 		<div className={horizontalScroll ? "overflow-x-auto -mx-6" : ""}>
 			<table className="w-full border-collapse">
 				<thead>
-					<tr className="bg-slate-50/50 border-y border-slate-100">
+					<tr className="bg-slate-50 border-y border-slate-100">
 						{columns.map((col, i) => (
 							<th
 								key={col.key}
