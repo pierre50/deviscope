@@ -45,6 +45,7 @@ export function ComparisonDetail({ analysis }: ComparisonDetailProps) {
 				<ComparisonDetailHeader
 					classementFinal={classementFinal}
 					analyseParDevis={analyseParDevis}
+					createdAt={analysis.createdAt}
 				/>
 				<div className="p-6 space-y-6">
 					<ComparisonDetailSynthesis

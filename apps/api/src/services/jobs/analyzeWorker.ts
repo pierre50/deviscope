@@ -9,7 +9,14 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 	const mailService = new MailService(fastify);
 
 	analyzeQueue.process(async (job) => {
-		const { projectId, userId, activeGroupId, currentStep, type } = job.data;
+		const {
+			projectId,
+			userId,
+			activeGroupId,
+			currentStep,
+			type,
+			autoComparison,
+		} = job.data;
 
 		const updateProgress = async (
 			progress: number,
@@ -89,6 +96,7 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 				activeGroupId,
 				currentStep,
 				type,
+				autoComparison,
 				onProgress: (status: string, message?: Message) =>
 					updateProgress(50, status, { message }),
 			});

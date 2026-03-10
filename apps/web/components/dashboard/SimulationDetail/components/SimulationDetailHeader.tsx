@@ -5,10 +5,12 @@ import { AnalysisHeaderCard } from "../../AnalysisHeaderCard";
 
 interface SimulationDetailHeaderProps {
 	entete?: SimulationAnalysis.Entete;
+	createdAt: string;
 }
 
 export function SimulationDetailHeader({
 	entete,
+	createdAt,
 }: SimulationDetailHeaderProps) {
 	const badges = (
 		<>
@@ -23,8 +25,9 @@ export function SimulationDetailHeader({
 
 	return (
 		<AnalysisHeaderCard
-			title={entete?.titreMetier || "Simulation Budgétaire"}
-			description={entete?.syntheseProjet}
+			title={entete?.titre || "Simulation Budgétaire"}
+			subtitle={entete?.syntheseProjet}
+			analyzeDate={createdAt}
 			badges={badges}
 		/>
 	);

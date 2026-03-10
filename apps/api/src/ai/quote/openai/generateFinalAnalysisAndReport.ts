@@ -24,26 +24,20 @@ export async function generateFinalAnalysisAndReport({
 		throw new Error("Invalid technicalAnalysis payload");
 	}
 
-	const insuranceMention =
-		typeof quoteAnalysis.legalAudit?.insuranceMention === "boolean"
-			? quoteAnalysis.legalAudit.insuranceMention
-			: false;
-
 	const activeWorkTypes: Array<{ workType: string }> =
 		quoteAnalysis.classification?.activeWorkTypes ?? [];
 
 	const postes =
 		quoteAnalysis.extraction?.postes
-			?.filter(
-				(p: any) => p.prixUnitaireHt !== 0 && p.label && p.label.length < 80,
-			)
+			?.filter((p: any) => p.label && p.label.length < 100)
 			.map((p: any) => ({
 				label: p.label,
 				prixUnitaireHt: p.prixUnitaireHt,
+				estVague: p.estVague,
+				estPhantom: p.estPhantom,
 			})) ?? [];
 
-	// Références marché : prixUnitaires + verification uniquement
-	// budgetTypique volontairement exclu (trop large pour être utile)
+	// Références marché
 	const marketRange = activeWorkTypes
 		.map((w) => {
 			const pricing =
@@ -57,46 +51,36 @@ export async function generateFinalAnalysisAndReport({
 		})
 		.filter(Boolean);
 
-	const scoringData = {
-		// ===== Classification =====
-		intent: quoteAnalysis.classification?.intent,
+	const qualitativeData = {
+		// Ce que GPT doit analyser
 		standing: quoteAnalysis.classification?.standing,
-		complexity: quoteAnalysis.classification?.complexity,
 		activeWorkTypes,
-
-		// ===== Financier & Structure =====
-		totalTtc: quoteAnalysis.extraction?.totalTtc,
-		totalHt: quoteAnalysis.extraction?.totalHt,
-		delaiExecution: quoteAnalysis.extraction?.delaiExecution,
-		conditionsPaiement: quoteAnalysis.extraction?.conditionsPaiement,
-		validite: quoteAnalysis.extraction?.validite,
-		garanties: quoteAnalysis.extraction?.garanties,
-
 		postes,
-
-		// ===== Légal =====
-		insuranceMention,
-		missingLegalFields: quoteAnalysis.legalAudit?.missingLegalFields ?? [],
-		categoryControls: quoteAnalysis.categoryControls?.missing ?? [],
-
-		legal: {
-			siretValid: healthInfo?.siretValid ?? false,
-			healthStatus: healthInfo?.healthStatus ?? "OK",
-			procedureCount: healthInfo?.historique?.length ?? 0,
-			lastProcedureType: healthInfo?.lastProcedureType,
-			isRge: rgeInfo?.isRge ?? false,
-		},
-
-		// ===== Références marché =====
 		marketRange,
-		postalCode: context.postalCode,
+		totalHt: quoteAnalysis.extraction?.totalHt ?? 0,
+		garanties: quoteAnalysis.extraction?.garanties,
+		incoherences: quoteAnalysis.extraction?.incoherences ?? [],
+
+		// Contexte légal pour missingItems
+		isRge: rgeInfo?.isRge ?? false,
+		delaiExecution: quoteAnalysis.extraction?.delaiExecution,
+		assurances: quoteAnalysis.legalAudit?.assurances ?? [],
+		ecoContribution: quoteAnalysis.extraction?.ecoContribution,
+		mediateur: quoteAnalysis.extraction?.mediateur,
+
+		// Contexte pour l'expertVerdict
+		siretValid: healthInfo?.siretValid ?? false,
+		healthStatus: healthInfo?.healthStatus ?? "OK",
+		procedureCount: healthInfo?.historique?.length ?? 0,
+		acomptePercent: quoteAnalysis.extraction?.acompte?.percent ?? null,
+		remise: quoteAnalysis.extraction?.remise ?? null,
 	};
 
-	const systemPrompt = buildCombinedPrompt(
+	const systemPrompt = buildQualitativePrompt(
 		context,
 		quoteAnalysis.classification,
 	);
-	const userPrompt = JSON.stringify(scoringData);
+	const userPrompt = JSON.stringify(qualitativeData);
 
 	const res = await openai.chat.completions.create({
 		model: "gpt-4o-mini",
@@ -106,13 +90,11 @@ export async function generateFinalAnalysisAndReport({
 		],
 		response_format: { type: "json_object" },
 		temperature: 0.2,
-		max_tokens: 1200,
+		max_tokens: 1000,
 	});
 
 	const content = res.choices[0]?.message?.content;
-	if (!content) {
-		throw new Error("No content returned from OpenAI");
-	}
+	if (!content) throw new Error("No content returned from OpenAI");
 
 	const result = JSON.parse(content);
 
@@ -121,14 +103,11 @@ export async function generateFinalAnalysisAndReport({
 			...quoteAnalysis,
 			titre: result.titre,
 			expertAnalysis: {
-				globalScore: result.globalScore,
 				priceFeeling: result.priceFeeling,
 				materialQuality: result.materialQuality,
-				strengths: result.strengths ?? [],
-				redFlags: result.redFlags ?? [],
 				missingItems: result.missingItems ?? [],
+				expertVerdict: result.expertVerdict,
 			},
-			expertVerdict: result.expertVerdict,
 		},
 		fullPromptCapture: {
 			system: systemPrompt,
@@ -137,87 +116,61 @@ export async function generateFinalAnalysisAndReport({
 	};
 }
 
-function buildCombinedPrompt(context: AIContext, classification?: any): string {
-	const { postalCode } = context;
-
+function buildQualitativePrompt(
+	context: AIContext,
+	classification?: any,
+): string {
 	const workTypesStr =
 		classification?.activeWorkTypes?.map((w: any) => w.workType).join(", ") ||
 		"construction générale";
 
-	return `Tu es un expert auditeur, spécialisé en : ${workTypesStr}.
+	return `Tu es un expert auditeur en devis de construction, spécialisé en : ${workTypesStr}.
 
-Contexte du projet détecté :
-- Intention : ${classification?.intent || "PROJET"}
-- Gamme : ${classification?.standing || "STANDARD"}
-- Complexité : ${classification?.complexity || "moyenne"}
+Ton rôle : analyser UNIQUEMENT les aspects qualitatifs du devis. Le scoring et les redFlags déterministes sont calculés séparément.
 
-RÈGLES DE SCORING (partir de 100, soustraire) :
-- SIRET absent : -20
-- Assurance décennale absente : -20
-- Santé entreprise CRITICAL (procédure BODACC) : -30
-- RGE absent si travaux éligibles aux aides : -15
-- Mentions légales manquantes (délai rétractation, numéro devis...) : -5 par mention manquante (max -15)
-- Paiement 100% à la commande : -15
-- Conditions de paiement absentes : -5
-- SIRET valide + santé OK : +10
-- Décennale présente avec assureur nommé : +5
-
-ANALYSE DES PRIX :
-- priceFeeling : croiser les prix unitaires des postes du devis avec les prixUnitaires de référence fournis dans marketRange.
-  * COHERENT : prix unitaires majoritairement dans [min, max] des références
-  * ELEVE : prix unitaires majoritairement > max des références
-  * BAS : prix unitaires majoritairement < min des références — risque matériaux low-cost ou sous-traitance non déclarée
-  * NON_EVALUABLE : postes sans prix unitaires ou marketRange vide
-- Appliquer aussi la règle "verification" de chaque workType (ex: "Fenêtre PVC posée min 550€ TTC. Moins de 500€ = bas de gamme.").
+ANALYSE DES PRIX (priceFeeling) :
+- Croiser les postes avec les prixUnitaires de référence du marketRange.
+- COHERENT : prix majoritairement dans [min, max]
+- ELEVE : prix majoritairement > max
+- BAS : prix majoritairement < min — risque matériaux low-cost ou sous-traitance non déclarée
+- NON_EVALUABLE : postes sans prix unitaires ou marketRange vide
 - Prix élevé ACCEPTABLE si standing = LUXE.
-- Prix élevé RED FLAG si standing = BAS ou STANDARD.
+- Appliquer la règle "verification" de chaque workType.
 
-ANALYSE QUALITÉ MATÉRIAUX :
-- materialQuality : inférer depuis les labels ET les prix unitaires des postes, croisés avec les prixUnitaires de référence dans marketRange.
-  * HAUTE : prix unitaires > max des références ET/OU matériaux premium mentionnés (alu, triple vitrage, laiton, grand format...)
-  * CORRECTE : prix unitaires dans [min, max] des références, matériaux standards
-  * BASSE : prix unitaires < min des références ET/OU matériaux entrée de gamme explicitement mentionnés
-  * NON_PRECISÉE : aucun poste ne peut être croisé avec les références ET pas d'indication matériaux dans les labels
-- Ne PAS inférer depuis la description générale — uniquement depuis les postes et leurs prix unitaires.
+ANALYSE QUALITÉ MATÉRIAUX (materialQuality) :
+- Inférer depuis les labels ET les prix unitaires croisés avec marketRange.
+- HAUTE : prix > max ET/OU matériaux premium (alu, triple vitrage, laiton, grand format...)
+- CORRECTE : prix dans [min, max], matériaux standards
+- BASSE : prix < min ET/OU matériaux entrée de gamme explicitement mentionnés
+- NON_PRECISÉE : aucun croisement possible ET pas d'indication matériaux
+- Ne PAS inférer depuis la description générale.
 
-strengths (2-3 points forts, uniquement si explicitement présents dans les données) :
-- SIRET valide + entreprise saine → "Entreprise vérifiée et active."
-- Assurance décennale mentionnée → "Assurance décennale présente."
-- Délai d'exécution précisé → "Délai de réalisation clairement indiqué."
-- Conditions de paiement claires → "Modalités de paiement détaillées."
-- Garanties mentionnées → "Garanties produits/pose précisées."
-- Postes bien détaillés avec prix unitaires → "Devis détaillé avec prix unitaires."
-- RGE si travaux éligibles → "Certification RGE validée."
+ÉLÉMENTS MANQUANTS (missingItems) — uniquement ce qui est ABSENT :
+- Postes techniques manquants selon ${workTypesStr} (dépose, évacuation, nettoyage, protection chantier...)
+- Normes/DTU manquants pour ${workTypesStr}
+- Si isRge = false et travaux éligibles → signaler l'inéligibilité aux aides
+- Si ecoContribution = null et travaux menuiserie/rénovation → "Éco-contribution REP PMCB non mentionnée (obligatoire)"
+- Si mediateur = null → "Médiateur de la consommation non mentionné (mention obligatoire depuis 2016)"
+- Postes vagues (estVague = true) → signaler le manque de détail
+- Postes fantômes (estPhantom = true) → signaler l'incohérence de prix
+- Incohérences détectées (incoherences[]) → les inclure
 
-redFlags (uniquement si clairement identifiable dans les données) :
-- Remise > 10% du totalHt → "Remise commerciale anormalement élevée (risque de vente agressive)."
-- Prix élevé avec standing = BAS ou STANDARD → "Le tarif est élevé par rapport aux standards du marché."
-- Prix unitaires < min des références selon la règle verification → signaler selon la règle du workType.
-- Paiement 100% à la commande → "Paiement intégral à la commande : pratique illégale pour travaux > 3 000 €."
-- SIRET absent → "SIRET absent — impossible de vérifier l'entreprise."
-- Santé CRITICAL → "Procédure judiciaire détectée (BODACC) — risque élevé."
-
-missingItems (uniquement les éléments ABSENTS des données fournies) :
-- TECHNIQUE : vérifier présence de "Dépose", "Évacuation", "Nettoyage" selon ${workTypesStr}.
-- NORMES : mentionner les DTU ou normes manquantes pour ${workTypesStr}.
-- AIDES : si travaux éligibles aux aides énergétiques et isRge = false → signaler l'inéligibilité.
-
-expertVerdict (2-3 phrases max) :
-- Recommandation claire : Signer / Négocier / Refuser.
+EXPERT VERDICT (2-3 phrases max) :
+- Ne pas mentionner de recommendation (calculée séparément).
 - Mentionner le point fort principal et le risque critique s'il existe.
-- Justifier le prix en comparant explicitement aux références prixUnitaires du marketRange.
+- Justifier le prix en comparant aux références marketRange.
+- Rester factuel et concis.
+
+TITRE : 4-6 mots décrivant le type de travaux (ex: "Remplacement Menuiseries PVC Double Vitrage").
 
 FORMAT JSON STRICT :
 {
   "titre": string,
-  "globalScore": number (0-100),
   "expertVerdict": string,
-  "priceFeeling": "COHERENT"|"ELEVE"|"BAS"|"NON_EVALUABLE",
-  "materialQuality": "HAUTE"|"CORRECTE"|"BASSE"|"NON_PRECISÉE",
-  "strengths": string[],
-  "redFlags": string[]
+  "priceFeeling": "COHERENT" | "ELEVE" | "BAS" | "NON_EVALUABLE",
+  "materialQuality": "HAUTE" | "CORRECTE" | "BASSE" | "NON_PRECISÉE",
   "missingItems": string[]
 }
 
-Instruction finale : Sois strict et factuel. Ne signaler que ce qui est présent ou absent dans les données. Si aucun problème, retourner des tableaux vides [].`;
+Sois strict et factuel. Si aucun élément manquant, retourner [].`;
 }

@@ -44,7 +44,10 @@ export function SimulationDetail({ analysis }: SimulationDetailProps) {
 	return (
 		<div className="max-w-6xl mx-auto">
 			<PrintLayout headerRight="Rapport Deviscope">
-				<SimulationDetailHeader entete={entete} />
+				<SimulationDetailHeader
+					entete={entete}
+					createdAt={analysis.createdAt}
+				/>
 				<div className="p-6 space-y-6">
 					<SimulationDetailCost chiffrage={chiffrage} />
 

@@ -65,7 +65,7 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 					/>
 				)}
 
-				<div className="flex-1 flex flex-col gap-2 min-w-0 w-full">
+				<div className="flex-1 flex flex-col gap-2 min-w-0 w-full h-full">
 					{children}
 				</div>
 
@@ -75,6 +75,7 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 							<Typography
 								variant="sm"
 								color={variant === "dark-glass" ? "white" : "muted"}
+								className="transition-colors group-hover:text-primary"
 							>
 								{actionText}
 							</Typography>

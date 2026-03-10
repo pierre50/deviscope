@@ -15,7 +15,6 @@ export namespace SimulationAnalysis {
 
 	export interface Entete {
 		titre?: string;
-		titreMetier?: string;
 		localisationStylisee?: string;
 		syntheseProjet?: string;
 	}

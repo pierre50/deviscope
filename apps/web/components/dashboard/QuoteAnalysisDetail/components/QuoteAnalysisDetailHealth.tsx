@@ -96,7 +96,7 @@ export function QuoteAnalysisDetailHealth({
 					<div className="pt-3 mt-3 border-t border-current/10 space-y-3">
 						<Typography bold>Détail des publications</Typography>
 						<List
-							items={historique.map((proc, i) => (
+							items={historique.map((proc, i: number) => (
 								<span
 									key={i}
 									className="flex justify-between items-center w-full"

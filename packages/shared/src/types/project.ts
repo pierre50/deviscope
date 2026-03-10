@@ -90,6 +90,7 @@ export type AnalyseProjectBody = {
 	type: ProjectAnalysisType;
 	currentStep: StepId;
 	activeGroupId: string;
+	autoComparison: boolean;
 };
 
 export type ProjectJob = {

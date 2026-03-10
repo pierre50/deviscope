@@ -7,24 +7,50 @@ export namespace QuoteAnalysis {
 		totalHt: number;
 		tva?: number;
 		totalTtc: number;
+		estVague?: boolean;
+		estPhantom?: boolean;
 	}
+
+	export interface Acompte {
+		percent: number | null;
+		montant: number | null;
+		echeances: string[];
+	}
+
+	export interface Remise {
+		percent: number | null;
+		montant: number | null;
+		motif: string | null;
+		dateFinPromo: string | null;
+	}
+
 	export interface RawExtraction {
 		entreprise: string;
 		siret: string;
 		adresse: string;
 		email: string | null;
 		telephone: string | null;
+		contactNom: string | null;
+		contactTelephone: string | null;
+		iban: string | null;
 		tva?: number | null;
 		tauxTva?: number | null;
 		totalTtc: number;
 		totalHt: number;
 		dateDevis: string | null;
+		dateVisite: string | null;
 		numeroDevis: string | null;
-		validite?: string;
+		validiteJours: number | null;
+		expirationDate: string | null;
+		ecoContribution: number | null;
+		acompte: Acompte;
+		remise: Remise;
 		postes: Poste[];
 		conditionsPaiement: string | null;
 		delaiExecution: string | null;
 		garanties: string | null;
+		mediateur: string | null;
+		incoherences: string[];
 	}
 
 	export type LegalAudit = {
@@ -61,16 +87,19 @@ export namespace QuoteAnalysis {
 	};
 
 	export interface TechnicalAnalysis {
-		materialQuality: string;
-		priceFeeling: string;
+		materialQuality: "HAUTE" | "CORRECTE" | "BASSE" | "NON_PRECISÉE";
+		priceFeeling: "COHERENT" | "ELEVE" | "BAS" | "NON_EVALUABLE";
 		visualSummary: string;
 		strengths: string[];
 		redFlags: string[];
 		missingItems: string[];
 	}
 
+	export type Recommendation = "SIGNER" | "NEGOCIER" | "REFUSER";
+
 	export type Verdict = {
 		globalScore: number;
+		recommendation: Recommendation;
 		expertVerdict: string;
 	};
 

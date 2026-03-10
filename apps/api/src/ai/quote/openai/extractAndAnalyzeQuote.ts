@@ -57,7 +57,7 @@ export async function extractAndAnalyzeQuote(
 			messages,
 			response_format: { type: "json_object" },
 			temperature: 0.1,
-			max_tokens: 2500,
+			max_tokens: 3000,
 		});
 
 		const message = res.choices[0]?.message;
@@ -184,8 +184,8 @@ function findMissingControls(
 
 export function buildExpertSystemPrompt(postalCode?: string): string {
 	return `Tu es un expert en analyse de devis de construction français.
-	
-${postalCode ? ` - ${postalCode}` : ""}
+
+${postalCode ? `Code postal du chantier : ${postalCode}` : ""}
 
 Si le document n'est pas un devis valide :
 {"error":"DONNEES_INSUFFISANTES","message":"Un devis valide est requis."}
@@ -200,13 +200,18 @@ Retourne un JSON strict :
     "adresse": string|null,
     "email": string|null,
     "telephone": string|null,
+    "contactNom": string|null,
+    "contactTelephone": string|null,
+    "iban": string|null,
     "totalTtc": number|null,
     "totalHt": number|null,
     "tva": number|null,
     "tauxTva": number|null,
     "dateDevis": string|null,
+    "dateVisite": string|null,
     "numeroDevis": string|null,
-    "validite": string|null,
+    "validiteJours": number|null,
+    "ecoContribution": number|null,
     "postes": [
       {
         "label": string,
@@ -215,12 +220,27 @@ Retourne un JSON strict :
         "prixUnitaireHt": number|null,
         "totalHt": number|null,
         "tva": number|null,
-        "totalTtc": number|null
+        "totalTtc": number|null,
+        "estVague": boolean,
+        "estPhantom": boolean
       }
     ],
+    "acompte": {
+      "percent": number|null,
+      "montant": number|null,
+      "echeances": string[]
+    },
+    "remise": {
+      "percent": number|null,
+      "montant": number|null,
+      "motif": string|null,
+      "dateFinPromo": string|null
+    },
     "conditionsPaiement": string|null,
     "delaiExecution": string|null,
-    "garanties": string|null
+    "garanties": string|null,
+    "mediateur": string|null,
+    "incoherences": string[]
   },
   "classification": {
     "intent": "REPARATION" | "PROJET",
@@ -252,18 +272,49 @@ Retourne un JSON strict :
   }
 }
 
-Règles :
-- Les valeurs d'énumération restent telles quelles (REPARATION, PROJET, LUXE, STANDARD, BAS, simple, moyenne, complexe, HAUTE, CORRECTE, BASSE, NON_PRECISÉE)
+Règles générales :
 - JSON uniquement, aucune explication
 - Champs manquants = null
 - Valeurs numériques uniquement (pas d'unités dans les nombres)
-- SIRET : 14 chiffres après le mot-clé "Siret" ou "SIRET", supprimer les espaces. En cas de doute, retourner null.
+- Les valeurs d'énumération restent telles quelles (REPARATION, PROJET, LUXE, STANDARD, BAS, simple, moyenne, complexe, HAUTE, CORRECTE, BASSE, NON_PRECISÉE)
+
+Dates :
+- dateDevis, dateVisite, remise.dateFinPromo : format ISO YYYY-MM-DD obligatoire. Convertir DD/MM/YYYY → YYYY-MM-DD.
+- validiteJours : convertir la durée de validité en nombre de jours entiers. "1 mois" → 30, "2 mois" → 60, "14 jours" → 14. Chercher dans TOUT le document (corps, bas de page, CGV, italique). Si absent = null.
+
+Entreprise :
+- SIRET : 14 chiffres après "Siret" ou "SIRET", supprimer les espaces. En cas de doute = null.
 - SIREN : 9 premiers chiffres du SIRET, ou 9 derniers chiffres du numéro de TVA (FR82XXXXXXXXX). Toujours extraire même si SIRET incertain.
-- visualSummary : 1-2 phrases décrivant ce que couvre le devis.
-- materialQuality : évaluer selon les marques, noms de produits et spécifications mentionnés.
-- assurances : chercher PARTOUT dans le document (en-tête, pied de page, CGV, corps du devis). Extraire CHAQUE mention d'assurance ou garantie (décennale, RC pro, responsabilité civile...). Même si assureur/police/validité sont absents, créer l'entrée avec type renseigné et autres champs null. Si aucune mention, retourner [].
-- postes totalTtc : calculer si absent = totalHt * (1 + tauxTva/100)
-- Les workTypes doivent être choisis strictement parmi : [${AVAILABLE_WORKTYPES.join(", ")}]
-- La somme des pourcentages doit être égale à 100
+- contactNom / contactTelephone : extraire si différent des coordonnées principales (ex: "Votre contact : M. Dupont 06.XX.XX.XX.XX").
+- iban : extraire si présent, format brut.
+- mediateur : extraire la mention complète du médiateur de la consommation si présente.
+
+Paiement :
+- acompte.percent : % demandé à la commande (ex: 40).
+- acompte.montant : montant TTC demandé à la commande (ex: 1348.89).
+- acompte.echeances : liste des échéances dans l'ordre (ex: ["40% à la commande", "55% à la livraison", "5% à la fin du chantier"]).
+- remise.percent : % de remise par rapport au total HT avant remise.
+- remise.montant : montant HT de la remise (valeur absolue).
+- remise.motif : raison de la remise si précisée.
+- remise.dateFinPromo : date de fin de la promotion si précisée, format ISO YYYY-MM-DD.
+
+Postes :
+- estPhantom : true UNIQUEMENT si prixUnitaireHt = 0 ET totalHt = 0 ET qu'un prix réel pour le même article apparaît sur une autre page du document. Ne pas marquer estPhantom si quantite = 0 OU si totalHt = 0 avec prixUnitaireHt > 0 (poste offert, inclus dans forfait, ou informatif).
+- estVague : true UNIQUEMENT si le poste regroupe 3+ éléments hétérogènes sans aucun prix unitaire par composante ET que le total HT est > 0.
+- totalTtc : calculer si absent = totalHt * (1 + tauxTva/100).
+
+Incohérences (incoherences[]) — signaler UNIQUEMENT si clairement détectable :
+- Somme des postes HT ≠ totalHt déclaré (écart > 0.10€) : ex: "Somme des postes (3 100€) ≠ total HT déclaré (3 196€)"
+- acompte.montant ≠ acompte.percent * totalTtc / 100 (écart > 0.10€)
+- remise.dateFinPromo antérieure à dateDevis
+- TVA appliquée sur un poste semble incorrecte pour le type de travaux
+- Éco-contribution REP PMCB absente pour des travaux de menuiserie/rénovation
+
+Assurances :
+- Chercher PARTOUT dans le document (en-tête, pied de page, CGV, corps).
+- Extraire CHAQUE mention d'assurance ou garantie.
+- Même si assureur/police/validité sont absents, créer l'entrée avec type renseigné et autres champs null.
+
+workTypes : choisir strictement parmi [${AVAILABLE_WORKTYPES.join(", ")}]. Somme des pourcentages = 100.
 `;
 }

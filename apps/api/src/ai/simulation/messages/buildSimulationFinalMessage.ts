@@ -30,15 +30,11 @@ export async function buildSimulationFinalMessage(
 
 	/* ---------- Titre + Synthèse ---------- */
 
-	const metier = entete?.titreMetier || "Expertise Technique";
 	const synthese = entete?.syntheseProjet || "";
 	const lieu = entete?.localisationStylisee || "";
 
 	blocks.push(
-		[
-			`### ${entete?.titre ? `${entete.titre} — ` : ""}${metier}`,
-			[synthese, lieu].filter(Boolean).join(" · "),
-		]
+		[`### ${entete?.titre}`, [synthese, lieu].filter(Boolean).join(" · ")]
 			.filter(Boolean)
 			.join("\n"),
 	);

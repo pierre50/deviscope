@@ -37,28 +37,38 @@ const PdfPage = ({
 	useEffect(() => {
 		if (!pdf || !canvasRef.current) return;
 
+		let cancelled = false;
+
 		const renderPage = async () => {
 			try {
 				if (renderTaskRef.current) {
 					renderTaskRef.current.cancel();
+					renderTaskRef.current = null;
 				}
 
 				const page = await pdf.getPage(pageNumber);
+				if (cancelled) return;
+
 				const viewport = page.getViewport({ scale: 1.5 });
-				const canvas = canvasRef.current!;
+				const canvas = canvasRef.current;
+				if (!canvas || cancelled) return;
+
 				const context = canvas.getContext("2d");
+				if (!context) return;
 
 				canvas.height = viewport.height;
 				canvas.width = viewport.width;
 
 				const renderTask = page.render({
-					canvasContext: context!,
+					canvasContext: context,
 					viewport,
 					canvas,
 				});
 				renderTaskRef.current = renderTask;
+
 				await renderTask.promise;
-				setRendered(true);
+
+				if (!cancelled) setRendered(true);
 			} catch (err: any) {
 				if (err.name !== "RenderingCancelledException") {
 					console.error("Erreur rendu page:", err);
@@ -67,6 +77,14 @@ const PdfPage = ({
 		};
 
 		renderPage();
+
+		return () => {
+			cancelled = true;
+			if (renderTaskRef.current) {
+				renderTaskRef.current.cancel();
+				renderTaskRef.current = null;
+			}
+		};
 	}, [pdf, pageNumber]);
 
 	return (

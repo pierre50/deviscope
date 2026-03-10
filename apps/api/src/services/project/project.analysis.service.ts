@@ -74,6 +74,7 @@ export class ProjectAnalysisService {
 			currentStep: StepId;
 			activeGroupId: string;
 			type: ProjectAnalysisType;
+			autoComparison: boolean;
 			onProgress: (status: string, message?: Message) => Promise<void>;
 		},
 	) {
@@ -83,7 +84,7 @@ export class ProjectAnalysisService {
 			"id, zip_code, name",
 			this.fastify,
 		);
-		const { activeGroupId, type, onProgress } = context;
+		const { activeGroupId, type, autoComparison, onProgress } = context;
 
 		await onProgress("DATA_FETCH");
 
@@ -213,7 +214,11 @@ export class ProjectAnalysisService {
 		let analysisComparison: ProjectAnalysis<ComparisonAnalysis.Data> | null =
 			null;
 
-		if (comparisonContext && comparisonContext.quotes.length > 1) {
+		if (
+			autoComparison &&
+			comparisonContext &&
+			comparisonContext.quotes.length > 1
+		) {
 			try {
 				const autoComparison = await this.aiService.generateComparison(
 					{ ...baseContext, ...comparisonContext },

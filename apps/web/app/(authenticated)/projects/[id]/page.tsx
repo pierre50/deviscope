@@ -130,9 +130,9 @@ export default function ProjectPage() {
 						<Typography variant="h2" color="primary">
 							{displayAmount}
 						</Typography>
-						{lastSimulation?.data?.entete?.titreMetier && (
+						{lastSimulation?.data?.entete?.titre && (
 							<Typography variant="sm" color="muted">
-								{lastSimulation?.data?.entete?.titreMetier}
+								{lastSimulation?.data?.entete?.titre}
 							</Typography>
 						)}
 					</Callout>

@@ -53,6 +53,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisDetailProps) {
 					rawExtraction={rawExtraction}
 					technicalAnalysis={technicalAnalysis}
 					globalScore={globalScore}
+					createdAt={analysis.createdAt}
 				/>
 				<div className="p-6 space-y-6">
 					<QuoteAnalysisDetailVerdict
@@ -63,6 +64,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisDetailProps) {
 					<QuoteAnalysisDetailGaranties
 						legalAudit={legalAudit}
 						categoryControls={categoryControls}
+						rawExtraction={rawExtraction}
 					/>
 
 					<QuoteAnalysisDetailTechnical technicalAnalysis={technicalAnalysis} />

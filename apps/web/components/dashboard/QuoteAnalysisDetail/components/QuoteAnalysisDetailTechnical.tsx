@@ -1,4 +1,8 @@
-import type { QuoteAnalysis } from "@deviscope/shared";
+import {
+	MATERIAL_QUALITY_FR,
+	PRICE_FEELING_FR,
+	type QuoteAnalysis,
+} from "@deviscope/shared";
 import { Badge } from "@/components/ui/Badge";
 import { List } from "@/components/ui/List";
 import { Typography } from "@/components/ui/Typography";
@@ -45,7 +49,7 @@ export function QuoteAnalysisDetailTechnical({
 								Estimation Prix
 							</Typography>
 							<Badge variant={getIndicatorStyle(priceFeeling)}>
-								{priceFeeling}
+								{PRICE_FEELING_FR[priceFeeling]}
 							</Badge>
 						</div>
 					)}
@@ -55,7 +59,7 @@ export function QuoteAnalysisDetailTechnical({
 								Gamme Matériaux
 							</Typography>
 							<Badge variant={getIndicatorStyle(materialQuality)}>
-								{materialQuality}
+								{MATERIAL_QUALITY_FR[materialQuality]}
 							</Badge>
 						</div>
 					)}

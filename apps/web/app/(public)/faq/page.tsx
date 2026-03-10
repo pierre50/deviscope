@@ -201,30 +201,34 @@ const faqCategories = [
 			},
 		],
 	},
-	APP_CONFIG.IS_BETA && {
-		id: "beta-status",
-		title: "À propos",
-		questions: [
-			{
-				id: "who",
-				question: "Qui est derrière Deviscope ?",
-				answer:
-					"Deviscope est un projet français indépendant, conçu pour aider les propriétaires à mieux comprendre et négocier leurs devis de travaux. L'outil est développé par une équipe passionnée par le secteur du bâtiment et les nouvelles technologies. Vous pouvez nous contacter directement à l'adresse de support.",
-			},
-			{
-				id: "is-beta",
-				question: "Deviscope est-il en version stable ?",
-				answer:
-					"Non, Deviscope est actuellement en phase bêta. Les fonctionnalités, les tarifs et l'interface peuvent évoluer à tout moment. Nous travaillons continuellement à améliorer la précision des estimations et la qualité des analyses.",
-			},
-			{
-				id: "data-loss",
-				question: "Mes données peuvent-elles être supprimées ?",
-				answer:
-					"En phase bêta, vos données peuvent être affectées lors de mises à jour majeures ou de changements d'infrastructure. Nous vous recommandons de télécharger régulièrement vos rapports PDF si vous souhaitez les conserver à long terme.",
-			},
-		],
-	},
+	...(APP_CONFIG.IS_BETA
+		? [
+				{
+					id: "beta-status",
+					title: "À propos",
+					questions: [
+						{
+							id: "who",
+							question: "Qui est derrière Deviscope ?",
+							answer:
+								"Deviscope est un projet français indépendant, conçu pour aider les propriétaires à mieux comprendre et négocier leurs devis de travaux. L'outil est développé par une équipe passionnée par le secteur du bâtiment et les nouvelles technologies. Vous pouvez nous contacter directement à l'adresse de support.",
+						},
+						{
+							id: "is-beta",
+							question: "Deviscope est-il en version stable ?",
+							answer:
+								"Non, Deviscope est actuellement en phase bêta. Les fonctionnalités, les tarifs et l'interface peuvent évoluer à tout moment. Nous travaillons continuellement à améliorer la précision des estimations et la qualité des analyses.",
+						},
+						{
+							id: "data-loss",
+							question: "Mes données peuvent-elles être supprimées ?",
+							answer:
+								"En phase bêta, vos données peuvent être affectées lors de mises à jour majeures ou de changements d'infrastructure. Nous vous recommandons de télécharger régulièrement vos rapports PDF si vous souhaitez les conserver à long terme.",
+						},
+					],
+				},
+			]
+		: []),
 ];
 
 export default function FAQPage() {

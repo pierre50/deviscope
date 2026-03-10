@@ -46,6 +46,7 @@ export function MarketingHowItWorks() {
 							<QuoteAnalysisDetailGaranties
 								legalAudit={buildingCaseCritical.legalAudit || {}}
 								categoryControls={buildingCaseCritical.categoryControls}
+								rawExtraction={buildingCaseCritical.rawExtraction}
 							/>
 						</AnalysisPreviewCard>
 					</div>

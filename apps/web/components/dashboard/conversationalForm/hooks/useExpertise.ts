@@ -50,6 +50,7 @@ export const useExpertise = () => {
 			type: currentAction,
 			activeGroupId,
 			currentStep,
+			autoComparison: true,
 		};
 
 		const enqueueResponse = await apiClient.post(

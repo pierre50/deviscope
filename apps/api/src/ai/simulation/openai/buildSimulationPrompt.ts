@@ -14,7 +14,7 @@ import type {
 // STRUCTURE JSON FIXE
 // ─────────────────────────────────────────────
 
-const genericStructure = `"entete":{ "titre":string(max 5 mots), "titreMetier":string, "localisationStylisee":string, "syntheseProjet":string }`;
+const genericStructure = `"entete":{ "titre":string(max 5 mots), "localisationStylisee":string, "syntheseProjet":string }`;
 const metreEstimeStructure = `"metreEstime":{ "items":[{ "label":string, "valeur":string, "precision":string|null, "description":string }] }`;
 
 // ─────────────────────────────────────────────

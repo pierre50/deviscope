@@ -6,35 +6,31 @@ import { AnalysisHeaderCard } from "../../AnalysisHeaderCard";
 interface ComparisonDetailHeaderProps {
 	classementFinal: ComparisonAnalysis.FinalRanking[];
 	analyseParDevis: ComparisonAnalysis.DevisDetailedAnalysis[];
+	createdAt: string;
 }
 
 export function ComparisonDetailHeader({
 	classementFinal,
 	analyseParDevis,
+	createdAt,
 }: ComparisonDetailHeaderProps) {
 	const topDevis = classementFinal?.[0];
+	const winnerHighlight = topDevis ? (
+		<div className="flex items-center gap-2">
+			<Typography variant="h1" color="primary">
+				{topDevis.devis}{" "}
+			</Typography>
+			<Badge variant="primary">Meilleur Choix</Badge>
+		</div>
+	) : null;
 
 	return (
 		<AnalysisHeaderCard
 			title="Synthèse de l'Audit"
+			highlight={winnerHighlight}
 			subtitle={`${analyseParDevis.length} propositions analysées`}
-			score={topDevis ? topDevis.note * 10 : 0}
 			scoreLabel="Meilleur Score"
-			scoreBottomDetail={
-				topDevis && (
-					<Typography color="primary" bold truncate className="max-w-[140px]">
-						{topDevis.devis}
-					</Typography>
-				)
-			}
-			badges={
-				<>
-					<Badge variant="primaryGlass">Audit Multicritères</Badge>
-					<Badge variant="glass">
-						Màj le {new Date().toLocaleDateString("fr-FR")}
-					</Badge>
-				</>
-			}
+			analyzeDate={createdAt}
 		/>
 	);
 }

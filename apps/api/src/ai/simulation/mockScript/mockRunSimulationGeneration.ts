@@ -10,7 +10,6 @@ const MOCK_RESULTS: any[] = [
 	{
 		entete: {
 			titre: "Rénovation Salle de Bain",
-			titreMetier: "Estimateur Senior en Construction",
 			syntheseProjet: "Rénovation complète d'une salle de bain de 8m².",
 			localisationStylisee: "Île-de-France",
 		},
@@ -155,7 +154,6 @@ const MOCK_RESULTS: any[] = [
 	{
 		entete: {
 			titre: "Réparation Robinet Cuisine",
-			titreMetier: "Plombier Dépanneur",
 			syntheseProjet: "Remplacement robinet mitigeur cuisine.",
 			localisationStylisee: "Paris",
 		},
@@ -206,7 +204,6 @@ const MOCK_RESULTS: any[] = [
 	{
 		entete: {
 			titre: "Peinture Appartement Complet",
-			titreMetier: "Estimateur Senior en Construction",
 			syntheseProjet:
 				"Rafraîchissement peinture appartement 60m², parquet et carrelage entrée.",
 			localisationStylisee: "Lyon, Auvergne-Rhône-Alpes",
@@ -337,7 +334,6 @@ const MOCK_RESULTS: any[] = [
 	{
 		entete: {
 			titre: "Rénovation Haussmannien Luxe",
-			titreMetier: "Estimateur Senior Haut de Gamme",
 			syntheseProjet:
 				"Réfection parquet point de Hongrie, restauration moulures, peinture chaux.",
 			localisationStylisee: "Paris 16ème",

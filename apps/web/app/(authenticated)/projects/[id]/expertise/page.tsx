@@ -7,22 +7,20 @@ import {
 	type SimulationAnalysis,
 } from "@deviscope/shared";
 import {
-	BarChart3,
 	Calculator,
 	FileSearch,
 	Image as ImageIcon,
-	Info,
 	LayoutGrid,
 	Loader2,
 	MapPin,
 	TrendingUp,
 } from "lucide-react";
 import { DocumentGrid } from "@/components/dashboard/DocumentGrid";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
 import { Card, CardContent } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { IconBox } from "@/components/ui/IconBox";
 import { Typography } from "@/components/ui/Typography";
 import { useProject } from "@/context/project/ProjectProvider";
 import { useUI } from "@/context/UIContext";
@@ -49,19 +47,13 @@ export default function ExpertisePage() {
 		<div className="max-w-7xl mx-auto space-y-8">
 			{/* 1. SECTION SIMULATION (L'ESTIMATION IA) */}
 			{simulation ? (
-				<Card variant="dark">
+				<Card>
 					<CardContent>
 						{/* Header de la section - Plus "Audit" */}
 						<div className="flex items-start justify-between mb-6">
 							<div>
-								<div className="flex items-center gap-2 mb-2">
-									<Badge variant="glass">
-										{simulation.data?.entete?.titreMetier ||
-											"Analyse Technique"}
-									</Badge>
-								</div>
 								{/* Titre dynamique basé sur la synthèse de l'IA */}
-								<Typography variant="h2" color="white">
+								<Typography variant="h2">
 									{simulation.data?.entete?.syntheseProjet ||
 										"Estimation de référence"}
 								</Typography>
@@ -75,13 +67,13 @@ export default function ExpertisePage() {
 										"Localisation non précisée"}
 								</Typography>
 							</div>
-							<Calculator className={`h-8 w-8 text-white opacity-40`} />
+							<IconBox size="xl" icon={Calculator} />
 						</div>
 
 						<div className="grid grid-cols-1 xl:grid-cols-4 gap-4">
 							{/* BUDGET - Glassmorphism */}
 							<Callout
-								variant="dark-glass"
+								variant="muted"
 								className="flex flex-col justify-center min-w-45 w-full"
 							>
 								<div className="flex justify-between items-start">
@@ -90,7 +82,7 @@ export default function ExpertisePage() {
 									</Typography>
 								</div>
 
-								<Typography variant="h1" color="white" className="my-1">
+								<Typography variant="h1" className="my-1">
 									{Math.round(
 										simulation.data?.chiffrage?.totalTtcProbable || 0,
 									).toLocaleString("fr-FR")}{" "}
@@ -110,38 +102,19 @@ export default function ExpertisePage() {
 										€
 									</Typography>
 								)}
-
-								<div className="flex justify-between items-center mt-auto pt-2 border-t border-white/10">
-									<Typography variant="sm" color="muted" italic>
-										TTC estimé
-									</Typography>
-									<Typography variant="sm" color="muted">
-										TVA (
-										{((simulation.data?.chiffrage?.tauxTva || 0) * 100).toFixed(
-											1,
-										)}
-										%) :{" "}
-										<span className="text-white">
-											{Math.round(
-												simulation.data?.chiffrage?.tva || 0,
-											).toLocaleString("fr-FR")}
-											€
-										</span>
-									</Typography>
-								</div>
 							</Callout>
 
 							{/* MÉTRÉS */}
 							<Callout
-								variant="dark-glass"
+								variant="muted"
 								className="flex flex-col justify-center min-w-35"
 							>
 								<Typography
 									color="muted"
 									bold
-									className="flex gap-2 items-center mb-3 text-[10px] uppercase tracking-wider"
+									className="flex gap-2 items-center mb-3"
 								>
-									<BarChart3 className="h-3 w-3" /> Métrés Principaux
+									Métrés Principaux
 								</Typography>
 
 								<div className="space-y-3">
@@ -159,11 +132,7 @@ export default function ExpertisePage() {
 													className="border-l-2 border-primary pl-2"
 												>
 													<div className="flex items-baseline gap-1">
-														<Typography
-															variant="h2"
-															color="white"
-															className="leading-none"
-														>
+														<Typography variant="h2" className="leading-none">
 															{item.valeur.split(" ")[0]}
 														</Typography>
 														<Typography variant="sm" color="muted">
@@ -189,7 +158,7 @@ export default function ExpertisePage() {
 									) &&
 										simulation.data?.metreEstime?.items?.[0] && (
 											<div>
-												<Typography variant="h2" color="white">
+												<Typography variant="h2">
 													{simulation.data.metreEstime.items[0].valeur}
 												</Typography>
 												<Typography variant="sm" color="muted">
@@ -202,21 +171,18 @@ export default function ExpertisePage() {
 
 							{/* EXPERTISE - Bloc contrasté */}
 							<Callout className="md:col-span-2 flex items-center justify-between">
-								<div className="w-full">
-									<Typography className="mb-1 flex items-center gap-1">
-										<Info className="h-3 w-3" /> Synthèse Expertise
-									</Typography>
+								<div className="flex-1 flex flex-col gap-2 min-w-0 w-full h-full justify-between">
 									<Typography variant="sm" italic className="line-clamp-2">
 										"
 										{simulation.data?.expertiseVisuelle ||
 											"Analyse technique disponible dans le rapport détaillé."}
 										"
 									</Typography>
-								</div>
 
-								<Button onClick={() => openAnalysis(simulation)}>
-									Rapport complet
-								</Button>
+									<Button onClick={() => openAnalysis(simulation)}>
+										Rapport complet
+									</Button>
+								</div>
 							</Callout>
 						</div>
 					</CardContent>

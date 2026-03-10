@@ -1,4 +1,3 @@
-import type { AIContext } from "@deviscope/shared";
 import type OpenAI from "openai";
 import type {
 	ComparisonPreGeneratedData,

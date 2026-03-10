@@ -6,7 +6,7 @@ import type { SimulationAnalysis } from "@deviscope/shared";
  */
 export const SIMULATION_1_BATHROOM_RENOVATION: SimulationAnalysis.Data = {
 	entete: {
-		titreMetier: "Artisan Carreleur Qualifié",
+		titre: "Rénovation Salle de Bain",
 		syntheseProjet:
 			"Rénovation complète de salle de bain avec pose de carrelage et faïence, remplacement des sanitaires.",
 		localisationStylisee: "50320, Manche",
@@ -75,10 +75,7 @@ export const SIMULATION_1_BATHROOM_RENOVATION: SimulationAnalysis.Data = {
 		tauxTva: 0.055,
 		totalHtProbable: 3983,
 		totalTtcProbable: 4202.07,
-		fourchetteEstimation: {
-			min: 3571.76,
-			max: 4832.38,
-		},
+		fourchetteEstimation: { min: 3571.76, max: 4832.38 },
 		detailsGeneraux: [
 			{
 				item: "Dépose carrelage sol + faïence murs",
@@ -134,7 +131,7 @@ export const SIMULATION_1_BATHROOM_RENOVATION: SimulationAnalysis.Data = {
  */
 export const SIMULATION_2_INSULATION_ATTIC: SimulationAnalysis.Data = {
 	entete: {
-		titreMetier: "Spécialiste Isolation Thermique",
+		titre: "Isolation Combles",
 		syntheseProjet:
 			"Isolation complète des combles aménagés avec pose de laine soufflée et membrane pare-vapeur.",
 		localisationStylisee: "75010, Paris",
@@ -183,10 +180,7 @@ export const SIMULATION_2_INSULATION_ATTIC: SimulationAnalysis.Data = {
 		tauxTva: 0.055,
 		totalHtProbable: 7050,
 		totalTtcProbable: 7437.5,
-		fourchetteEstimation: {
-			min: 6800,
-			max: 8200,
-		},
+		fourchetteEstimation: { min: 6800, max: 8200 },
 		detailsGeneraux: [
 			{
 				item: "Laine de roche soufflée (9 m³)",
@@ -240,7 +234,7 @@ export const SIMULATION_2_INSULATION_ATTIC: SimulationAnalysis.Data = {
  */
 export const SIMULATION_3_WINDOW_REPLACEMENT: SimulationAnalysis.Data = {
 	entete: {
-		titreMetier: "Menuisier Aluminium PVC Spécialisé",
+		titre: "Remplacement Fenêtres PVC",
 		syntheseProjet:
 			"Remplacement de 6 fenêtres simples vitrage par fenêtres double vitrage, PVC blanc.",
 		localisationStylisee: "13013, Marseille",
@@ -289,10 +283,7 @@ export const SIMULATION_3_WINDOW_REPLACEMENT: SimulationAnalysis.Data = {
 		tauxTva: 0.055,
 		totalHtProbable: 5000,
 		totalTtcProbable: 5275,
-		fourchetteEstimation: {
-			min: 4500,
-			max: 6200,
-		},
+		fourchetteEstimation: { min: 4500, max: 6200 },
 		detailsGeneraux: [
 			{
 				item: "Fenêtres PVC double vitrage (6x)",

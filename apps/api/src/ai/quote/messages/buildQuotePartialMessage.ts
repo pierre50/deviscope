@@ -1,4 +1,9 @@
-import type { AIContext, Message } from "@deviscope/shared";
+import {
+	type AIContext,
+	COMPLEXITY_FR,
+	MATERIAL_QUALITY_FR,
+	type Message,
+} from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import { newMessage } from "@/ai/helpers/message";
 import {
@@ -6,19 +11,6 @@ import {
 	WORKTYPES_FR,
 	type WorkType,
 } from "../../helpers/getWorkTypes";
-
-const MATERIAL_QUALITY_FR: Record<string, string> = {
-	HAUTE: "haut de gamme",
-	CORRECTE: "correcte",
-	BASSE: "entrée de gamme",
-	NON_PRECISÉE: "non précisée",
-};
-
-const COMPLEXITY_FR: Record<string, string> = {
-	simple: "simple",
-	moyenne: "de complexité moyenne",
-	complexe: "techniquement complexe",
-};
 
 export async function buildQuotePartialMessage(
 	quoteAnalysis: any,
@@ -138,8 +130,34 @@ export async function buildQuotePartialMessage(
 		legalParts.push(`✅ Garantie décennale${assureur} présente`);
 	}
 
+	if (extraction?.dateVisite) {
+		legalParts.push(
+			`✅ Visite technique effectuée le ${new Date(extraction.dateVisite).toLocaleDateString("fr-FR")}`,
+		);
+	}
+
 	if (extraction?.delaiExecution) {
 		legalParts.push(`✅ Délai d'exécution : ${extraction.delaiExecution}`);
+	}
+
+	if (extraction?.acompte?.percent != null) {
+		const montantStr =
+			extraction.acompte.montant != null
+				? ` (${extraction.acompte.montant.toLocaleString("fr-FR")} € TTC)`
+				: "";
+		const alertIcon = extraction.acompte.percent > 30 ? "⚠️" : "💰";
+		legalParts.push(
+			`${alertIcon} Acompte demandé : ${extraction.acompte.percent}%${montantStr}`,
+		);
+	}
+
+	if (extraction?.remise?.percent != null) {
+		const motif = extraction.remise.motif
+			? ` — ${extraction.remise.motif}`
+			: "";
+		legalParts.push(
+			`🏷️ Remise commerciale : ${extraction.remise.percent}%${motif}`,
+		);
 	}
 
 	if (legalAudit?.missingLegalFields?.length) {

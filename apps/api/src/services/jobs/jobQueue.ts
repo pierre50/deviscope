@@ -12,6 +12,7 @@ export interface AnalyzeJobData {
 	userId: string;
 	activeGroupId: string;
 	currentStep: StepId;
+	autoComparison: boolean;
 	type: ProjectAnalysisType;
 }
 

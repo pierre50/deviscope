@@ -14,7 +14,7 @@ const MOCK_QUOTES = [
 			tauxTva: 10,
 			dateDevis: "2024-11-15",
 			numeroDevis: "DEV-2024-0412",
-			validite: "2025-01-15",
+			validite: "4 mois",
 			postes: [
 				{
 					label: "Dépose complète + évacuation",
@@ -161,7 +161,7 @@ const MOCK_QUOTES = [
 		},
 	},
 
-	// Cas 2 : Devis toiture suspect, mentions légales incomplètes
+	// Cas 2 : Devis toiture suspect
 	{
 		extraction: {
 			entreprise: "Couverture Rapide SARL",
@@ -457,11 +457,13 @@ const MOCK_QUOTES = [
 ];
 
 export async function mockExtractAndAnalyzeQuote(): Promise<any> {
-	// Simule le délai OCR + GPT (~5-8s)
 	await new Promise((resolve) =>
 		setTimeout(resolve, 5000 + Math.random() * 3000),
 	);
 
 	const randomIndex = Math.floor(Math.random() * MOCK_QUOTES.length);
-	return MOCK_QUOTES[randomIndex]!;
+	return {
+		...MOCK_QUOTES[randomIndex]!,
+		_mockIndex: randomIndex,
+	};
 }

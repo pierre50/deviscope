@@ -59,6 +59,7 @@ export class ProjectJobsService {
 			activeGroupId: string;
 			currentStep: StepId;
 			type: ProjectAnalysisType;
+			autoComparison: boolean;
 		},
 	) {
 		await verifyProjectOwnership(id, userId, null, this.fastify);
@@ -84,6 +85,7 @@ export class ProjectJobsService {
 			userId,
 			activeGroupId: context.activeGroupId,
 			currentStep: context.currentStep,
+			autoComparison: context.autoComparison,
 			type: context.type,
 		});
 

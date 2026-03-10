@@ -40,6 +40,7 @@ export interface ComparisonPreGeneratedData {
 		};
 		pointsForts: string[];
 		pointsFaibles: string[];
+		missingItems: string[];
 	}>;
 	alertesCritiques: Array<{
 		type: string;
@@ -179,7 +180,13 @@ export function preGenerateComparisonData(
 			rang: index + 1,
 			devis: q.data.rawExtraction?.entreprise || `Devis ${index + 1}`,
 			note: parseFloat(((q.data.verdict?.globalScore || 0) / 10).toFixed(1)),
-			justification: `${q.data.verdict?.expertVerdict?.substring(0, 150)}...`,
+			justification:
+				[
+					q.data.verdict?.recommendation,
+					q.data.verdict?.expertVerdict?.substring(0, 120),
+				]
+					.filter(Boolean)
+					.join(" — ") + "...",
 		}));
 
 	const analyseParDevis = quotes.map((q, index) => {
@@ -198,7 +205,7 @@ export function preGenerateComparisonData(
 				mentionsLegales: (legal?.missingLegalFields?.length ?? 1) === 0,
 				assurances: legal?.insuranceMention || false,
 				garanties: !!raw?.garanties,
-				delais: !!raw?.delaiExecution || !!raw?.validite,
+				delais: !!raw?.delaiExecution || !!raw?.validiteJours,
 				isRge: legal?.isRge || false,
 				santeOk: legal?.healthStatus === "OK",
 			},
@@ -208,9 +215,9 @@ export function preGenerateComparisonData(
 					...(legal?.isRge ? ["RGE certifié"] : []),
 				]),
 			],
-			pointsFaibles: [
-				...new Set([...(tech?.redFlags || []), ...(tech?.missingItems || [])]),
-			],
+			// redFlags uniquement — missingItems dans champ dédié
+			pointsFaibles: [...new Set(tech?.redFlags || [])],
+			missingItems: [...new Set(tech?.missingItems || [])],
 		};
 	});
 
@@ -230,7 +237,8 @@ export function preGenerateComparisonData(
 
 	quotes.forEach((q) => {
 		const legal = q.data.legalAudit;
-		const name = q.data.rawExtraction?.entreprise || "Inconnu";
+		const raw = q.data.rawExtraction;
+		const name = raw?.entreprise || "Inconnu";
 
 		if (legal?.healthStatus === "CRITICAL") {
 			alertesCritiques.push({
@@ -249,6 +257,58 @@ export function preGenerateComparisonData(
 				devisConcerne: name,
 				description: "Non certifié RGE pour des travaux éligibles aux aides.",
 				recommandation: "Inéligible aux aides MaPrimeRénov' / CEE.",
+			});
+		}
+
+		// Acompte > 30%
+		const acomptePercent = raw?.acompte?.percent ?? 0;
+		if (acomptePercent > 30) {
+			const montantStr =
+				raw?.acompte?.montant != null
+					? ` (${raw.acompte.montant.toLocaleString("fr-FR")} € TTC)`
+					: "";
+			alertesCritiques.push({
+				type: "conformite",
+				gravite: acomptePercent > 50 ? "haute" : "moyenne",
+				devisConcerne: name,
+				description: `Acompte de ${acomptePercent}%${montantStr} supérieur au plafond recommandé de 30%.`,
+				recommandation: "Négocier l'acompte à 30% maximum avant signature.",
+			});
+		}
+
+		// Remise anormalement élevée
+		const remisePercent = raw?.remise?.percent ?? 0;
+		if (remisePercent > 30) {
+			alertesCritiques.push({
+				type: "incoherence",
+				gravite: "moyenne",
+				devisConcerne: name,
+				description: `Remise de ${remisePercent}% anormalement élevée — risque de vente agressive.`,
+				recommandation:
+					"Vérifier que le prix avant remise n'est pas artificiellement gonflé.",
+			});
+		}
+
+		// Devis expiré
+		if (raw?.expirationDate && new Date(raw.expirationDate) < new Date()) {
+			alertesCritiques.push({
+				type: "conformite",
+				gravite: "moyenne",
+				devisConcerne: name,
+				description: `Devis expiré le ${new Date(raw.expirationDate).toLocaleDateString("fr-FR")}.`,
+				recommandation:
+					"Demander un nouveau devis à jour avant toute signature.",
+			});
+		}
+
+		// Incohérences détectées par GPT
+		for (const inc of raw?.incoherences ?? []) {
+			alertesCritiques.push({
+				type: "incoherence",
+				gravite: "moyenne",
+				devisConcerne: name,
+				description: inc,
+				recommandation: "Demander une clarification écrite à l'entreprise.",
 			});
 		}
 	});

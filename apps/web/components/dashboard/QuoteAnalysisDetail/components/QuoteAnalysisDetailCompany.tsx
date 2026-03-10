@@ -1,7 +1,15 @@
 "use client";
 
 import type { QuoteAnalysis } from "@deviscope/shared";
-import { Hash, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
+import {
+	CreditCard,
+	Hash,
+	Mail,
+	MapPin,
+	Phone,
+	ShieldCheck,
+	User,
+} from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { DataPoint } from "@/components/ui/DataPoint";
 import { Typography } from "@/components/ui/Typography";
@@ -70,6 +78,17 @@ export function QuoteAnalysisDetailCompany({
 					icon={Mail}
 					className="break-all"
 				/>
+				<DataPoint
+					label="Contact"
+					value={rawExtraction.contactNom}
+					icon={User}
+				/>
+				<DataPoint
+					label="Tél. contact"
+					value={rawExtraction.contactTelephone}
+					icon={Phone}
+				/>
+				<DataPoint label="IBAN" value={rawExtraction.iban} icon={CreditCard} />
 
 				<div className="col-span-2 pt-2 border-t border-slate-50">
 					<DataPoint
