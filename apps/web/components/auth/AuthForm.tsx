@@ -4,6 +4,7 @@ import type { InitialSignupValues } from "@deviscope/shared";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Typography } from "../ui/Typography";
+import { GoogleAuthButton } from "./GoogleAuthButton";
 import { LoginForm } from "./LoginForm";
 import { SignUpForm } from "./SignupForm";
 
@@ -19,6 +20,8 @@ export function AuthForm({
 
 	return (
 		<div className="space-y-4">
+			<GoogleAuthButton />
+
 			{mode === "login" ? (
 				<LoginForm />
 			) : (

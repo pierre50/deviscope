@@ -14,6 +14,54 @@ export class AuthService {
 		this.mailService = new MailService(fastify);
 	}
 
+	async signInWithGoogle(code: string) {
+		// 1. Échanger le code Google contre une session Supabase
+		const { data: authData, error: authError } =
+			await this.fastify.supabase.auth.exchangeCodeForSession(code);
+
+		if (authError || !authData.user || !authData.session) {
+			throw new Error(
+				authError?.message || "Échec de l'authentification Google",
+			);
+		}
+
+		const user = authData.user;
+
+		// 2. Créer ou mettre à jour le profil (Upsert)
+		// Google nous donne souvent le nom dans user_metadata
+		try {
+			const { error: profileError } = await this.fastify.supabase
+				.from("profiles")
+				.upsert(
+					{
+						id: user.id,
+						first_name: user.user_metadata.full_name?.split(" ")[0] || "Prénom",
+						last_name: user.user_metadata.full_name?.split(" ")[1] || "Nom",
+						email: user.email,
+						updated_at: new Date().toISOString(),
+						// On laisse zipCode/region vide au début pour le social login
+					},
+					{ onConflict: "id" },
+				);
+
+			if (profileError) throw profileError;
+
+			const profile = await this.profileService.getByUserId(user.id);
+
+			return {
+				session: {
+					accessToken: authData.session.access_token,
+					refreshToken: authData.session.refresh_token,
+					expiresAt: authData.session.expires_at,
+				},
+				profile,
+			};
+		} catch (error) {
+			this.fastify.log.error(error, "Erreur lors du social sync profile");
+			throw new Error("Impossible de synchroniser votre profil Google.");
+		}
+	}
+
 	async signUp(payload: any) {
 		const { email, password, firstName, lastName, country, region, zipCode } =
 			payload;
