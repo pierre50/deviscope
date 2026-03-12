@@ -240,7 +240,7 @@ export async function authRoutes(fastify: FastifyInstance) {
 	/**
 	 * GET /auth/google - Initier la connexion Google
 	 */
-	fastify.get("/auth/google", async (request, reply) => {
+	fastify.get("/google", async (request, reply) => {
 		const origin = request.headers.origin || fastify.config.FRONTEND_URL;
 
 		const { data, error } = await fastify.supabase.auth.signInWithOAuth({
@@ -266,7 +266,7 @@ export async function authRoutes(fastify: FastifyInstance) {
 	 * GET /google/callback - Échanger le code contre une session Deviscope
 	 * C'est ici que tu créeras le profil si c'est un nouvel utilisateur
 	 */
-	fastify.get("/auth/google/callback", async (request, reply) => {
+	fastify.get("/google/callback", async (request, reply) => {
 		const { code } = request.query as { code: string };
 
 		try {
