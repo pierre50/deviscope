@@ -38,7 +38,7 @@ export const Navbar = () => {
 						<nav className="hidden md:flex gap-8">
 							{[
 								{ name: "Fonctionnalités", href: "/#features" },
-								{ name: "Tarifs", href: "/#pricing" },
+								{ name: "Tarifs", href: "/pricing" },
 								{ name: "Contact", href: "/contact" },
 							].map((item) => (
 								<Link key={item.name} href={item.href}>

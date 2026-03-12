@@ -64,9 +64,7 @@ export function MarketingHero() {
 
 	return (
 		<>
-			<MarketingSection variant="gradient" className="relative overflow-hidden">
-				<HeroBackground />
-
+			<MarketingSection variant="hero">
 				<div className="flex flex-col items-center text-center gap-12">
 					{/* TEXT HERO */}
 					<div className="max-w-3xl space-y-6 animate-in fade-in slide-in-from-top-4 duration-700">

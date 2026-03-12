@@ -2,8 +2,6 @@ import { MarketingCTA } from "@/components/marketing/MarketingCTA";
 import { MarketingFeatures } from "@/components/marketing/MarketingFeatures";
 import { MarketingHero } from "@/components/marketing/MarketingHero";
 import { MarketingHowItWorks } from "@/components/marketing/MarketingHowItWorks";
-import { MarketingPricing } from "@/components/marketing/MarketingPricing";
-import { Alert } from "@/components/ui/Alert";
 
 export const metadata = {
 	title: "Deviscope | Analysez et comparez vos devis travaux avec l'IA",
@@ -41,9 +39,6 @@ export default function MarketingPage() {
 
 			{/* How it works */}
 			<MarketingHowItWorks />
-
-			{/* Pricing */}
-			<MarketingPricing />
 
 			{/* CTA final */}
 			<MarketingCTA />

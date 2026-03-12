@@ -2,7 +2,7 @@
 
 export const HeroBackground = () => {
 	return (
-		<div className="absolute inset-0 -z-10 overflow-hidden bg-white">
+		<div className="absolute inset-0 -z-10 overflow-hidden">
 			{/* léger gradient global */}
 			<div
 				className="absolute inset-0"

@@ -13,6 +13,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
 			changeFrequency: "weekly",
 		},
 		{
+			url: `${baseUrl}/pricing`,
+			lastModified,
+			priority: 0.5,
+			changeFrequency: "monthly",
+		},
+		{
 			url: `${baseUrl}/contact`,
 			lastModified,
 			priority: 0.5,
