@@ -53,6 +53,8 @@ export const useFileHandling = () => {
 		const file = e.target.files?.[0];
 		if (!file) return;
 
+		const createdAt = new Date().toISOString();
+
 		const validation = validateProjectFile(file, files, {
 			allowedMode: stepData.allowedFileTypes,
 			activeGroupId,
@@ -72,6 +74,7 @@ export const useFileHandling = () => {
 			uploading: !!project?.id,
 			stepId: currentStep,
 			groupId: activeGroupId,
+			createdAt,
 			fileData: {
 				id: tempMessageId,
 				name: file.name,
@@ -112,7 +115,7 @@ export const useFileHandling = () => {
 				type: file.type,
 				size: file.size,
 				groupId: activeGroupId,
-				createdAt: new Date().toISOString(),
+				createdAt,
 				file: file,
 			};
 			setFiles((prev) => [...prev, previewProjectFile]);

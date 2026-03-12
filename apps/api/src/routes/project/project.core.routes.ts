@@ -96,9 +96,14 @@ export async function projectCoreRoutes(fastify: FastifyInstance) {
 			if (projectData.messages?.length) {
 				const correctedMessages = projectData.messages.map((msg) => {
 					if (msg.fileData?.id && idMap[msg.fileData.id]) {
+						const newFileId = idMap[msg.fileData.id];
 						return {
 							...msg,
-							fileData: { ...msg.fileData, id: idMap[msg.fileData.id] },
+							fileData: {
+								...msg.fileData,
+								id: newFileId,
+								url: `/projects/${newProject.id}/files/${newFileId}/view`,
+							},
 						};
 					}
 					return msg;
