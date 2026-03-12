@@ -27,8 +27,8 @@ export namespace QuoteAnalysis {
 	export interface RawExtraction {
 		entreprise: string;
 		siret: string;
-		soustraitance: string;
-		tvaIntracom: string;
+		soustraitance?: string;
+		tvaIntracom?: string;
 		adresse: string;
 		email: string | null;
 		telephone: string | null;
