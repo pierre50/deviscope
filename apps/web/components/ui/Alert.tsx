@@ -1,13 +1,13 @@
 "use client";
 
 import { cva, type VariantProps } from "class-variance-authority";
-import { type LucideIcon, X } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { IconBox } from "./IconBox";
 
 const alertVariants = cva(
-	"relative w-full rounded-(--radius) border p-3 flex gap-3 items-start antialiased",
+	"relative w-full rounded-(--radius) border py-2 px-4 flex gap-3 items-start antialiased",
 	{
 		variants: {
 			variant: {
