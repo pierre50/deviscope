@@ -10,8 +10,6 @@ import { MarketingSection } from "@/components/marketing/MarketingSection";
 import { Badge } from "@/components/ui/Badge";
 import { Typography } from "@/components/ui/Typography";
 
-// ... tes imports
-
 export function MarketingHowItWorks() {
 	return (
 		<MarketingSection variant="white" id="how-it-works" className="py-32">

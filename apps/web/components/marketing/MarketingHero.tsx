@@ -14,7 +14,6 @@ import { useCreateProject } from "@/components/dashboard/hooks/useCreateProject"
 import { MarketingSection } from "@/components/marketing/MarketingSection";
 import { Typography } from "@/components/ui/Typography";
 import { useProject } from "@/context/project/ProjectProvider";
-import { HeroBackground } from "./HeroBackground";
 
 export function MarketingHero() {
 	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);

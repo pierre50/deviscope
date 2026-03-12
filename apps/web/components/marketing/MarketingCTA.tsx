@@ -1,8 +1,6 @@
-"use client";
-
 import { MarketingSection } from "@/components/marketing/MarketingSection";
-import { Button } from "@/components/ui/Button";
 import { Typography } from "@/components/ui/Typography";
+import { MarketingCTAButton } from "./MarketingCTAButton";
 
 export function MarketingCTA() {
 	return (
@@ -31,13 +29,7 @@ export function MarketingCTA() {
 						</div>
 
 						<div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-							<Button
-								size="lg"
-								className="h-16 px-12 text-xl font-black bg-white text-slate-950 hover:bg-slate-100 shadow-[0_20px_40px_-10px_rgba(255,255,255,0.2)] transition-all hover:scale-105 active:scale-95"
-								onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-							>
-								Démarrer gratuitement
-							</Button>
+							<MarketingCTAButton />
 						</div>
 
 						<div className="flex items-center justify-center gap-8 pt-4">
