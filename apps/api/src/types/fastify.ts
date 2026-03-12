@@ -24,6 +24,8 @@ interface EnvConfig {
 	JWT_SECRET: string;
 	COOKIE_SECRET: string;
 	FAKE_DATA: string;
+	GOOGLE_CLIENT_ID: string;
+	GOOGLE_CLIENT_SECRET: string;
 }
 
 /**

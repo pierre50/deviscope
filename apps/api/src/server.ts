@@ -39,6 +39,8 @@ const schema = {
 		"RESEND_API_KEY",
 		"JWT_SECRET",
 		"COOKIE_SECRET",
+		"GOOGLE_CLIENT_ID",
+		"GOOGLE_CLIENT_SECRET",
 	],
 	properties: {
 		BACKEND_URL: { type: "string", default: "http://localhost:3002" },
@@ -61,6 +63,8 @@ const schema = {
 		JWT_SECRET: { type: "string" },
 		COOKIE_SECRET: { type: "string" },
 		FAKE_DATA: { type: "string", default: "false" },
+		GOOGLE_CLIENT_ID: { type: "string" },
+		GOOGLE_CLIENT_SECRET: { type: "string" },
 	},
 };
 

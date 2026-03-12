@@ -15,53 +15,110 @@ export class AuthService {
 	}
 
 	async signInWithGoogle(code: string) {
-		// 1. Échanger le code Google contre une session Supabase
+		const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+			method: "POST",
+			headers: { "Content-Type": "application/x-www-form-urlencoded" },
+			body: new URLSearchParams({
+				code,
+				client_id: this.fastify.config.GOOGLE_CLIENT_ID,
+				client_secret: this.fastify.config.GOOGLE_CLIENT_SECRET,
+				redirect_uri: "postmessage",
+				grant_type: "authorization_code",
+			}),
+		});
+
+		const tokens = await tokenRes.json();
+		if (!tokenRes.ok)
+			throw new Error(tokens.error_description || "Échec Google token");
+
+		const userRes = await fetch(
+			"https://www.googleapis.com/oauth2/v3/userinfo",
+			{
+				headers: { Authorization: `Bearer ${tokens.access_token}` },
+			},
+		);
+		const googleUser = await userRes.json();
+
 		const { data: authData, error: authError } =
-			await this.fastify.supabase.auth.exchangeCodeForSession(code);
-
-		if (authError || !authData.user || !authData.session) {
-			throw new Error(
-				authError?.message || "Échec de l'authentification Google",
-			);
-		}
-
-		const user = authData.user;
-
-		// 2. Créer ou mettre à jour le profil (Upsert)
-		// Google nous donne souvent le nom dans user_metadata
-		try {
-			const { error: profileError } = await this.fastify.supabase
-				.from("profiles")
-				.upsert(
-					{
-						id: user.id,
-						first_name: user.user_metadata.full_name?.split(" ")[0] || "Prénom",
-						last_name: user.user_metadata.full_name?.split(" ")[1] || "Nom",
-						email: user.email,
-						updated_at: new Date().toISOString(),
-						// On laisse zipCode/region vide au début pour le social login
-					},
-					{ onConflict: "id" },
-				);
-
-			if (profileError) throw profileError;
-
-			const profile = await this.profileService.getByUserId(user.id);
-
-			return {
-				session: {
-					accessToken: authData.session.access_token,
-					refreshToken: authData.session.refresh_token,
-					expiresAt: authData.session.expires_at,
+			await this.fastify.supabase.auth.admin.createUser({
+				email: googleUser.email,
+				email_confirm: true,
+				user_metadata: {
+					full_name: googleUser.name,
+					avatar_url: googleUser.picture,
+					provider: "google",
 				},
-				profile,
-			};
-		} catch (error) {
-			this.fastify.log.error(error, "Erreur lors du social sync profile");
-			throw new Error("Impossible de synchroniser votre profil Google.");
-		}
-	}
+			});
 
+		// Si l'user existe déjà, on le récupère
+		let userId: string;
+		if (authError?.message?.includes("already been registered")) {
+			const { data: existing } =
+				await this.fastify.supabase.auth.admin.listUsers();
+			const existingUser = existing.users.find(
+				(u) => u.email === googleUser.email,
+			);
+			if (!existingUser) throw new Error("Utilisateur introuvable");
+			userId = existingUser.id;
+		} else if (authError) {
+			throw authError;
+		} else {
+			userId = authData.user.id;
+		}
+
+		const tempPassword = crypto.randomUUID();
+
+		await this.fastify.supabase.auth.admin.updateUserById(userId, {
+			password: tempPassword,
+		});
+
+		const { data: sessionData, error: sessionError } =
+			await this.fastify.supabase.auth.signInWithPassword({
+				email: googleUser.email,
+				password: tempPassword,
+			});
+
+		if (sessionError || !sessionData.session) throw sessionError;
+
+		const firstName =
+			googleUser.given_name || googleUser.name?.split(" ")[0] || "Prénom";
+		const lastName =
+			googleUser.family_name ||
+			googleUser.name?.split(" ").slice(1).join(" ") ||
+			"Nom";
+
+		const { error: profileError } = await this.fastify.supabase
+			.from("profiles")
+			.upsert(
+				{
+					id: userId,
+					first_name: firstName,
+					last_name: lastName,
+					avatar_url: googleUser.picture ?? null,
+					role: "user",
+					plan_type: "free",
+					subscription_status: "inactive",
+					updated_at: new Date().toISOString(),
+				},
+				{
+					onConflict: "id",
+					ignoreDuplicates: false,
+				},
+			);
+
+		if (profileError) throw profileError;
+
+		const profile = await this.profileService.getByUserId(userId);
+
+		return {
+			session: {
+				accessToken: sessionData.session.access_token,
+				refreshToken: sessionData.session.refresh_token,
+				expiresAt: sessionData.session.expires_at,
+			},
+			profile,
+		};
+	}
 	async signUp(payload: any) {
 		const { email, password, firstName, lastName, country, region, zipCode } =
 			payload;

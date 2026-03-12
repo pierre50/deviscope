@@ -1,21 +1,46 @@
+"use client";
+import { useEffect } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
+import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 
 export function GoogleAuthButton() {
-	const handleGoogleLogin = async () => {
-		try {
-			const response = await apiClient.get("/auth/google");
-			if (response.data.url) {
-				window.location.href = response.data.url;
-			}
-		} catch (error) {
-			console.error("Erreur Google Auth:", error);
-		}
+	const { login } = useUser();
+
+	useEffect(() => {
+		const script = document.createElement("script");
+		script.src = "https://accounts.google.com/gsi/client";
+		script.async = true;
+		document.body.appendChild(script);
+		return () => {
+			document.body.removeChild(script);
+		};
+	}, []);
+
+	const handleLogin = () => {
+		const client = (window as any).google.accounts.oauth2.initCodeClient({
+			client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
+			scope: "openid email profile",
+			callback: async ({ code }: { code: string }) => {
+				try {
+					const response = await apiClient.post("/auth/google/callback", {
+						code,
+					});
+					const { session } = response.data;
+					await login(session.accessToken, session.refreshToken);
+				} catch (err) {
+					console.error("Erreur Google Auth:", err);
+					toast.error("Connexion Google échouée, veuillez réessayer");
+				}
+			},
+		});
+		client.requestCode();
 	};
 
 	return (
 		<div className="w-full space-y-4 mb-6">
-			<Button variant="outline" fullWidth onClick={handleGoogleLogin}>
+			<Button variant="outline" fullWidth onClick={handleLogin}>
 				<svg className="w-5 h-5" viewBox="0 0 24 24">
 					<path
 						d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
