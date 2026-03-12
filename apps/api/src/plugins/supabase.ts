@@ -8,20 +8,14 @@ declare module "fastify" {
 }
 
 export default fp(async (fastify) => {
-	const { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY } =
-		fastify.config;
+	const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = fastify.config;
 
-	const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+	const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
 		auth: {
 			flowType: "implicit",
 			autoRefreshToken: false,
 			persistSession: false,
 			detectSessionInUrl: false,
-		},
-		global: {
-			headers: {
-				Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
-			},
 		},
 	});
 
