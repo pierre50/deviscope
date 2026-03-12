@@ -9,6 +9,7 @@ import {
 	Phone,
 	ShieldCheck,
 	User,
+	Users,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { DataPoint } from "@/components/ui/DataPoint";
@@ -31,17 +32,16 @@ export function QuoteAnalysisDetailCompany({
 			)
 		: null;
 
-	// SIRET officiel validé par Sirene, sinon celui extrait du devis
 	const siretDisplay = legalAudit.siret || rawExtraction.siret;
 
 	return (
 		<AnalysisActionCard title="L'entreprise">
-			<div className="flex gap-3 items-center">
+			<div className="flex flex-wrap gap-3 items-center">
 				<Typography variant="p" bold>
 					{legalAudit.companyName || rawExtraction.entreprise}
 				</Typography>
-				{yearsInBusiness !== null && (
-					<div className="flex items-center gap-2">
+				<div className="flex items-center gap-2">
+					{yearsInBusiness !== null && (
 						<Badge
 							variant={yearsInBusiness > 5 ? "successGlass" : "secondary"}
 							className="gap-1.5 py-1"
@@ -49,11 +49,16 @@ export function QuoteAnalysisDetailCompany({
 							<ShieldCheck className="h-3 w-3" />
 							{yearsInBusiness} ans d'existence
 						</Badge>
-					</div>
-				)}
+					)}
+					{rawExtraction.soustraitance && (
+						<Badge variant="warningGlass" className="gap-1.5 py-1">
+							<Users className="h-3 w-3" />
+							Sous-traitance mentionnée
+						</Badge>
+					)}
+				</div>
 			</div>
 
-			{/* Grille d'infos administratives et contact */}
 			<div className="grid grid-cols-2 gap-y-5 gap-x-4 pt-4">
 				<DataPoint
 					label="SIRET"
@@ -67,6 +72,14 @@ export function QuoteAnalysisDetailCompany({
 					icon={Hash}
 					className="font-mono"
 				/>
+				{rawExtraction.tvaIntracom && (
+					<DataPoint
+						label="TVA intracommunautaire"
+						value={rawExtraction.tvaIntracom}
+						icon={Hash}
+						className="font-mono"
+					/>
+				)}
 				<DataPoint
 					label="Téléphone"
 					value={rawExtraction.telephone}

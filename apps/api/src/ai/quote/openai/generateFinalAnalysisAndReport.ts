@@ -1,6 +1,7 @@
 import type { AIContext } from "@deviscope/shared";
 import type OpenAI from "openai";
-import { workTypePricing } from "../../helpers/getWorkTypes";
+import { getRegionFromPostalCode } from "@/ai/helpers/regionHelper";
+import { getQuoteMarketRange } from "../../helpers/getWorkTypes";
 
 export async function generateFinalAnalysisAndReport({
 	quoteAnalysis,
@@ -38,21 +39,13 @@ export async function generateFinalAnalysisAndReport({
 			})) ?? [];
 
 	// Références marché
-	const marketRange = activeWorkTypes
-		.map((w) => {
-			const pricing =
-				workTypePricing[w.workType as keyof typeof workTypePricing];
-			if (!pricing) return null;
-			return {
-				workType: w.workType,
-				prixUnitaires: pricing.prixUnitaires ?? [],
-				verification: pricing.verification ?? null,
-			};
-		})
-		.filter(Boolean);
+	const { coefficientTarif } = context.postalCode
+		? getRegionFromPostalCode(context.postalCode)
+		: { coefficientTarif: 1.0 };
+
+	const marketRange = getQuoteMarketRange(activeWorkTypes, coefficientTarif);
 
 	const qualitativeData = {
-		// Ce que GPT doit analyser
 		standing: quoteAnalysis.classification?.standing,
 		activeWorkTypes,
 		postes,
@@ -61,14 +54,12 @@ export async function generateFinalAnalysisAndReport({
 		garanties: quoteAnalysis.extraction?.garanties,
 		incoherences: quoteAnalysis.extraction?.incoherences ?? [],
 
-		// Contexte légal pour missingItems
 		isRge: rgeInfo?.isRge ?? false,
 		delaiExecution: quoteAnalysis.extraction?.delaiExecution,
 		assurances: quoteAnalysis.legalAudit?.assurances ?? [],
 		ecoContribution: quoteAnalysis.extraction?.ecoContribution,
 		mediateur: quoteAnalysis.extraction?.mediateur,
 
-		// Contexte pour l'expertVerdict
 		siretValid: healthInfo?.siretValid ?? false,
 		healthStatus: healthInfo?.healthStatus ?? "OK",
 		procedureCount: healthInfo?.historique?.length ?? 0,
@@ -76,10 +67,7 @@ export async function generateFinalAnalysisAndReport({
 		remise: quoteAnalysis.extraction?.remise ?? null,
 	};
 
-	const systemPrompt = buildQualitativePrompt(
-		context,
-		quoteAnalysis.classification,
-	);
+	const systemPrompt = buildQualitativePrompt(quoteAnalysis.classification);
 	const userPrompt = JSON.stringify(qualitativeData);
 
 	const res = await openai.chat.completions.create({
@@ -89,8 +77,8 @@ export async function generateFinalAnalysisAndReport({
 			{ role: "user", content: userPrompt },
 		],
 		response_format: { type: "json_object" },
-		temperature: 0.2,
-		max_tokens: 1000,
+		temperature: 0.1,
+		max_tokens: 1500,
 	});
 
 	const content = res.choices[0]?.message?.content;
@@ -116,10 +104,7 @@ export async function generateFinalAnalysisAndReport({
 	};
 }
 
-function buildQualitativePrompt(
-	context: AIContext,
-	classification?: any,
-): string {
+function buildQualitativePrompt(classification?: any): string {
 	const workTypesStr =
 		classification?.activeWorkTypes?.map((w: any) => w.workType).join(", ") ||
 		"construction générale";
@@ -136,6 +121,7 @@ ANALYSE DES PRIX (priceFeeling) :
 - NON_EVALUABLE : postes sans prix unitaires ou marketRange vide
 - Prix élevé ACCEPTABLE si standing = LUXE.
 - Appliquer la règle "verification" de chaque workType.
+- Les prixUnitaires sont déjà ajustés pour la région du chantier — comparer directement sans re-majoration.
 
 ANALYSE QUALITÉ MATÉRIAUX (materialQuality) :
 - Inférer depuis les labels ET les prix unitaires croisés avec marketRange.

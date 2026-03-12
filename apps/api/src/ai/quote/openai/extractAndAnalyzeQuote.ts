@@ -57,7 +57,7 @@ export async function extractAndAnalyzeQuote(
 			messages,
 			response_format: { type: "json_object" },
 			temperature: 0.1,
-			max_tokens: 3000,
+			max_tokens: 4000,
 		});
 
 		const message = res.choices[0]?.message;
@@ -197,6 +197,7 @@ Retourne un JSON strict :
     "entreprise": string,
     "siret": string|null,
     "siren": string|null,
+    "tvaIntracom": string|null,
     "adresse": string|null,
     "email": string|null,
     "telephone": string|null,
@@ -212,6 +213,7 @@ Retourne un JSON strict :
     "numeroDevis": string|null,
     "validiteJours": number|null,
     "ecoContribution": number|null,
+    "soustraitance": boolean,
     "postes": [
       {
         "label": string,
@@ -285,9 +287,11 @@ Dates :
 Entreprise :
 - SIRET : 14 chiffres après "Siret" ou "SIRET", supprimer les espaces. En cas de doute = null.
 - SIREN : 9 premiers chiffres du SIRET, ou 9 derniers chiffres du numéro de TVA (FR82XXXXXXXXX). Toujours extraire même si SIRET incertain.
+- tvaIntracom : numéro de TVA intracommunautaire complet (ex: "FR82123456789"). Extraire si présent, null sinon.
 - contactNom / contactTelephone : extraire si différent des coordonnées principales (ex: "Votre contact : M. Dupont 06.XX.XX.XX.XX").
 - iban : extraire si présent, format brut.
 - mediateur : extraire la mention complète du médiateur de la consommation si présente.
+- soustraitance : true si mention explicite de sous-traitant, sous-traitance, ou entreprise tierce intervenant sur le chantier. false sinon.
 
 Paiement :
 - acompte.percent : % demandé à la commande (ex: 40).
@@ -299,7 +303,7 @@ Paiement :
 - remise.dateFinPromo : date de fin de la promotion si précisée, format ISO YYYY-MM-DD.
 
 Postes :
-- estPhantom : true UNIQUEMENT si prixUnitaireHt = 0 ET totalHt = 0 ET qu'un prix réel pour le même article apparaît sur une autre page du document. Ne pas marquer estPhantom si quantite = 0 OU si totalHt = 0 avec prixUnitaireHt > 0 (poste offert, inclus dans forfait, ou informatif).
+- estPhantom : true UNIQUEMENT si prixUnitaireHt = 0 ET totalHt = 0. Ne pas marquer estPhantom si quantite = 0 OU si totalHt = 0 avec prixUnitaireHt > 0 (poste offert, inclus dans forfait, ou informatif).
 - estVague : true UNIQUEMENT si le poste regroupe 3+ éléments hétérogènes sans aucun prix unitaire par composante ET que le total HT est > 0.
 - totalTtc : calculer si absent = totalHt * (1 + tauxTva/100).
 
@@ -309,6 +313,7 @@ Incohérences (incoherences[]) — signaler UNIQUEMENT si clairement détectable
 - remise.dateFinPromo antérieure à dateDevis
 - TVA appliquée sur un poste semble incorrecte pour le type de travaux
 - Éco-contribution REP PMCB absente pour des travaux de menuiserie/rénovation
+- Acompte > 30% du TTC (pratique abusive)
 
 Assurances :
 - Chercher PARTOUT dans le document (en-tête, pied de page, CGV, corps).

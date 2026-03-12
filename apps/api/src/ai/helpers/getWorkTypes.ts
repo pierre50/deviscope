@@ -2109,7 +2109,7 @@ export const getSingleWorkTypeInstruction = (
 	standing?: "BAS" | "STANDARD" | "LUXE",
 ): string => {
 	if (!workType) return "";
-	
+
 	const pricing = workTypePricing[workType];
 	if (!pricing) return "";
 
@@ -2185,6 +2185,51 @@ export const getWorkTypeInstructions = (
 		.join("\n\n");
 
 	return instructions;
+};
+
+export const getQuoteMarketRange = (
+	workTypes: Array<{ workType: string }>,
+	coefficientTarif: number = 1.0,
+): Array<{
+	workType: string;
+	prixUnitaires: Array<{
+		label: string;
+		min: number;
+		max: number;
+		unite: string;
+	}>;
+	verification: string | null;
+	coefficientTarif: number;
+}> => {
+	return workTypes
+		.map((w) => {
+			const pricing =
+				workTypePricing[w.workType as keyof typeof workTypePricing];
+			if (!pricing) return null;
+
+			return {
+				workType: w.workType,
+				prixUnitaires:
+					pricing.prixUnitaires?.map((pu) => ({
+						...pu,
+						min: Math.round(pu.min * coefficientTarif),
+						max: Math.round(pu.max * coefficientTarif),
+					})) ?? [],
+				verification: pricing.verification ?? null,
+				coefficientTarif,
+			};
+		})
+		.filter(Boolean) as Array<{
+		workType: string;
+		prixUnitaires: Array<{
+			label: string;
+			min: number;
+			max: number;
+			unite: string;
+		}>;
+		verification: string | null;
+		coefficientTarif: number;
+	}>;
 };
 
 export const AVAILABLE_WORKTYPES = [

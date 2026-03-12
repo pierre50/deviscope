@@ -103,6 +103,7 @@ export const useFileHandling = () => {
 				await completeFileChatInteraction(finalFile, tempMessageId);
 			} catch (error) {
 				console.error("Erreur upload:", error);
+				setMessages(messages.filter(({ id }) => id !== tempMessageId));
 				return addMessage("bot", {
 					content: "Erreur lors de l'envoi du fichier au serveur.",
 				});

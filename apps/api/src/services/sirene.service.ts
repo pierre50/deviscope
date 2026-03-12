@@ -9,8 +9,16 @@ export interface SireneCompany {
 	creationDate: string;
 }
 
+export interface BtIndex {
+	value: number;
+	period: string;
+	variationAnnuelle: number | null;
+}
+
 export class SireneService {
 	private readonly apiUrl = "https://api.insee.fr/api-sirene/3.11";
+	private readonly bdmUrl =
+		"https://api.insee.fr/series/BDM/V1/data/SERIES_BDM";
 
 	constructor(private fastify: FastifyInstance) {}
 
@@ -39,6 +47,8 @@ export class SireneService {
 			}
 
 			if (!response.ok) {
+				const body = await response.json().catch(() => response.text());
+				this.fastify.log.error(`Erreur API Sirene ${response.status}:`, body);
 				throw new Error(`Erreur API Sirene: ${response.statusText}`);
 			}
 
@@ -140,6 +150,54 @@ export class SireneService {
 				`Erreur lors de l'appel Sirene pour le SIREN ${siren}`,
 			);
 			throw error;
+		}
+	}
+
+	/**
+	 * Récupère le dernier indice BT01 (coût de la construction)
+	 * Utile pour contextualiser les prix d'un devis par rapport au marché actuel
+	 */
+	async getBtIndex(): Promise<BtIndex | null> {
+		try {
+			const response = await fetch(
+				`${this.bdmUrl}/001565530?lastNObservations=2`,
+				{
+					headers: {
+						Accept: "application/json",
+						"X-INSEE-Api-Key-Integration": this.fastify.config.INSEE_API_KEY,
+					},
+				},
+			);
+
+			if (!response.ok) {
+				this.fastify.log.warn(`BT01 API error: ${response.status}`);
+				return null;
+			}
+
+			const data = await response.json();
+			const obs = data?.seriesObservations?.Observation?.ObsValue ?? [];
+
+			if (obs.length < 1) return null;
+
+			const latest = obs[obs.length - 1];
+			const previous = obs.length >= 2 ? obs[obs.length - 2] : null;
+
+			const value = parseFloat(latest["@value"]);
+			const period = latest["@TIME_PERIOD"];
+			const variationAnnuelle = previous
+				? parseFloat(
+						(
+							((value - parseFloat(previous["@value"])) /
+								parseFloat(previous["@value"])) *
+							100
+						).toFixed(2),
+					)
+				: null;
+
+			return { value, period, variationAnnuelle };
+		} catch (error) {
+			this.fastify.log.error(error, "Erreur BT01");
+			return null;
 		}
 	}
 }

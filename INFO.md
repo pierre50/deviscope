@@ -11,6 +11,8 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
     * BODACC (Santé financière / Procédures).
     * RGE (Certifications énergétiques via API ADEME à la volée — `https://data.ademe.fr/data-fair/api/v1/datasets/liste-des-entreprises-rge-2/lines?qs=siret%3A{siret}&size=10`).
     * Assurance décennale & TVA.
+    * Sous-traitance : détection depuis le contenu du devis (extraction GPT).
+    * TVA intracommunautaire : extraction si présente, affichée dans la fiche entreprise.
 * **Comparaison** : Multi-devis automatique (jusqu'à 3), automatiquement générée après chaque nouvelle analyse de devis. Non décomptée du quota séparément — elle suit les analyses de devis.
 
 ### 2. Estimation de Projet (Simulation)
@@ -39,7 +41,9 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 * **IA** :
     * `analyzeProjectContext` → **GPT-4o** si images, **GPT-4o-mini** si texte seul (~2s)
     * `generateSimulation` → **GPT-4o** pour PROJET, **GPT-4o-mini** pour REPARATION
-    * `max_tokens` adaptatif : 1500 (REPARATION) / 3000 (PROJET)
+    * `extractAndAnalyzeQuote` → **GPT-4o, vision**, `max_tokens: 4000`
+    * `generateFinalAnalysisAndReport` → **GPT-4o-mini**, `max_tokens: 1500`
+    * `max_tokens` adaptatif simulation : 1500 (REPARATION) / 3000 (PROJET)
     * `temperature: 0.1`, `response_format: json_object`
     * Retry automatique (3 tentatives, 1-2s backoff) sur refus OpenAI content moderation
 * **Calculs** : Logique métier entièrement côté code (`normalizeSimulationResult`) — zéro hallucination de calcul par l'IA.
@@ -53,6 +57,7 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 * **Taux horaires** : base nationale médiane, multipliés par `coefficientTarif` régional dans le prompt.
 * **Aides financières** (`aidesParWorkType`) : injectées côté code selon les workTypes actifs. Whitelist prioritaire pour menuiserie, isolation, facade.
 * **`reglesSpecifiques`** : champ optionnel par workType, injecté dans le prompt comme règles métier explicites pour les cas particuliers (ex: grande dimension menuiserie, petit bois laiton).
+* **`getQuoteMarketRange()`** : fonction dédiée à l'analyse de devis — applique le `coefficientTarif` régional sur les `prixUnitaires` avant injection dans le prompt GPT.
 
 ### Classification Projet (`analyzeProjectContext`)
 * **Retourne** : `ProjectClassification` avec `intent`, `activeWorkTypes[]`, `standing`, `isEmergency`, `estimatedSize`, `confidence`.
@@ -147,8 +152,9 @@ Upload PDF/Image
 pdf2pic (300dpi, 2480×3508px, preserveAspectRatio)
   └─ Images base64 des pages
         ↓
-extractAndAnalyzeQuote()   [GPT-4o, vision]
-  ├─ extraction : entreprise, siret, siren, postes, TVA, conditions...
+extractAndAnalyzeQuote()   [GPT-4o, vision, max_tokens: 4000]
+  ├─ extraction : entreprise, siret, siren, tvaIntracom, postes, TVA, conditions...
+  ├─ extraction : soustraitance (boolean), acompte, remise, incoherences[]
   ├─ legalAudit : insuranceMention, assurances[], missingLegalFields
   ├─ technicalAnalysis : materialQuality
   └─ classification : intent, standing, activeWorkTypes[]
@@ -159,16 +165,16 @@ generateQuoteAnalysis()
   ├─ API BODACC : historique procédures, healthStatus
   └─ API RGE ADEME (à la volée) : certifications[], isRge, rgeMessage
         ↓
-generateFinalAnalysisAndReport()   [GPT-4o-mini]
-  ├─ marketRange injecté depuis workTypePricing (prixUnitaires + verification par workType)
+generateFinalAnalysisAndReport()   [GPT-4o-mini, max_tokens: 1500]
+  ├─ marketRange via getQuoteMarketRange() — prixUnitaires ajustés par coefficientTarif régional
   ├─ visualSummary exclu du payload — l'IA ne peut pas l'utiliser pour inférer la gamme
   ├─ globalScore (0-100), expertVerdict
-  ├─ priceFeeling : croisement postes du devis vs prixUnitaires de référence
+  ├─ priceFeeling : croisement postes du devis vs prixUnitaires de référence régionalisés
   ├─ materialQuality : inféré par l'IA depuis labels + prix unitaires des postes uniquement
   ├─ strengths[], redFlags[], missingItems[]
   └─ titre
         ↓
-normalizeQuoteResult() → Supabase → Dashboard
+normalizeQuoteResult() v3.2 → Supabase → Dashboard
         ↓
 Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
 ```
@@ -211,7 +217,7 @@ Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
 ## 💾 BASE DE DONNÉES (Supabase)
 
 ### Tables principales
-* **`profiles`** : `id`, `plan_type` (free/pro/enterprise), `subscription_status` (active/inactive/past_due/canceled), `stripe_customer_id`, `analyses_remaining`, `first_name`, `last_name`, `zip_code`, `region`.
+* **`profiles`** : `id`, `plan_type` (free/pro/enterprise), `subscription_status` (active/inactive/past_due/canceled), `stripe_customer_id`, `analyses_remaining`, `first_name`, `last_name`, `zip_code`, `region`, `avatar_url`.
 * **`projects`** : `id`, `user_id`, `category`, `status` (active/archived), `name`, `current_step`, `zip_code`, `active_group_id`.
 * **`project_analyses`** : `id`, `project_id`, `user_id`, `type` (simulation/quote_analysis/comparison), `data`, `metadata`, `raw_analysis`, `group_id`, `feedback_rating` (SMALLINT 0/1 — soumis une seule fois, null = pas encore soumis).
 * **`project_messages`** : `id`, `project_id`, `group_id`, `role`, `type`, `content`, `step_id`, `job_id`, `is_streaming`.
@@ -220,6 +226,10 @@ Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
 ### Stats utilisateur
 * Route `GET /profiles/me/stats` — retourne `totalAnalysesDone`, `totalSimulations`, `totalQuoteAnalyses`, `totalProjects`, `lastActivityAt` via `Promise.all` de counts sur `project_analyses`.
 * Chargé une seule fois au mount du dashboard, silently fail si erreur.
+
+### Storage
+* Bucket `project-files` — privé, policies `service_role` full access configurées via Dashboard Supabase.
+* RLS désactivé sur toutes les tables — tout passe par le backend Fastify avec `SERVICE_ROLE_KEY`.
 
 ---
 
@@ -238,6 +248,15 @@ Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
 * `subscription.updated` : sync `plan_type` + `subscription_status`. `cancel_at_period_end` ne downgrade pas immédiatement — downgrade uniquement sur `status === "canceled"`.
 * `invoice.payment_failed` → `subscription_status: "past_due"` sans changer `plan_type`.
 * `subscription.deleted` → `plan_type: "free"` + `subscription_status: "canceled"`.
+
+---
+
+## 🔐 AUTH
+
+* **Email/Password** : signup + signin via Supabase Auth.
+* **Google OAuth** : flow géré côté frontend (Google SDK popup) → code envoyé au backend → échange direct avec Google API → création/récupération user via Supabase Admin → session via `signInWithPassword` avec mot de passe temporaire.
+* **Supabase client backend** : initialisé avec `SERVICE_ROLE_KEY` comme clé principale, `flowType: "implicit"`, sans `autoRefreshToken` ni `persistSession`.
+* **Tokens** : `accessToken` + `refreshToken` stockés en `localStorage` côté front via `STORAGE_KEYS`.
 
 ---
 
@@ -282,7 +301,7 @@ Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
 | Réparation simple | mini + mini (1500 tokens) | ~10-14s |
 | Projet moyen | mini + 4o (3000 tokens) | ~18-22s |
 | Gros projet multi-corps | mini + 4o (3000 tokens) | ~20-25s |
-| Analyze devis | 4o vision + 4o-mini | ~15-20s |
+| Analyze devis | 4o vision (4000t) + 4o-mini (1500t) | ~15-20s |
 | Comparaison 3 devis | 4o-mini | ~8-12s |
 
 ---
@@ -314,10 +333,15 @@ Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
 ## ⚠️ POINTS DE VIGILANCE TECHNIQUES
 
 * **Double majoration régionale** : coefficient régional sur taux horaires uniquement. GPT ne re-majore pas.
+* **Coefficient régional devis** : `getQuoteMarketRange()` applique le `coefficientTarif` sur les `prixUnitaires` avant injection dans le prompt — GPT ne re-majore pas.
 * **`tempsEstime`, `tauxHoraire`, `fournitures` = entiers** — pas de strings.
 * **`totalHt = 0` obligatoire** dans le JSON GPT — recalcul entièrement côté code.
 * **Forfait déplacement REPARATION** : `tempsEstime: 0, tauxHoraire: 0, fournitures: X`.
 * **Indice fiabilité supprimé** — seuls `niveauRisque` et `facteursLimitants` utilisés.
+* **`soustraitance`** : extrait par GPT depuis le devis, affiché en badge dans la fiche entreprise + redFlag dans `normalizeQuoteResult`.
+* **`tvaIntracom`** : extrait si présent, affiché informatif uniquement — pas de redFlag car indétectable si AE en franchise de TVA.
+* **`estPhantom`** : simplifié — true si `prixUnitaireHt = 0` ET `totalHt = 0`, sans condition multi-pages.
+* **`normalizeQuoteResult` v3.2** : `totalTtc`, `totalHt`, `tva` passés de `|| 0` à `?? null` — un devis à 0€ ne masque plus un champ manquant.
 * **Closures stales** : toujours utiliser `messagesRef.current` dans les callbacks async, jamais `messages` du state.
 * **`setJobs([])` tardif** : ne jamais vider les jobs avant `waitForQueue()`.
 * **`enqueuedIdsRef`** : initialisé avec les messages DB au mount, reset uniquement dans `resetQueue()`.
@@ -336,3 +360,6 @@ Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
 * **Alias email `+`** : bloqués à la validation Zod (back) et dans `isEmailValid` (front) — message `VALIDATION_MESSAGES.email.alias`.
 * **`sendAlreadyRegisteredEmail`** : envoyé uniquement si le `signIn` de fallback échoue — jamais si le login réussit.
 * **`sendAnalysisReadyEmail`** : fire and forget dans `analyzeQueue.on("completed")` — jamais si `userError`.
+* **Google OAuth** : `redirect_uri: "postmessage"` obligatoire pour le flow popup SDK — à ajouter dans les URI autorisés Google Cloud Console.
+* **Supabase `SERVICE_ROLE_KEY`** : passé comme 2ème argument de `createClient` — bypass RLS automatique sur tables et storage. Ne jamais utiliser comme header Authorization en parallèle.
+* **Avatar Google** : `referrerPolicy="no-referrer"` obligatoire sur `AvatarImage` — sans ça Google bloque la requête (429).

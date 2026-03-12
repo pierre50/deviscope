@@ -3,7 +3,7 @@ import type { FastifyInstance } from "fastify";
 import type OpenAI from "openai";
 import type { BodaccService } from "@/services/bodacc.service";
 import type { RgeService } from "@/services/rge.services";
-import type { SireneService } from "@/services/sirene.service";
+import type { BtIndex, SireneService } from "@/services/sirene.service";
 import { normalizeQuoteResult } from "../formatters/normalizeQuoteResult";
 import { buildQuotePartialMessage } from "./messages/buildQuotePartialMessage";
 import { mockExtractAndAnalyzeQuote } from "./mockScript/mockExtractAndAnalyzeQuote";
@@ -51,7 +51,8 @@ export async function generateQuoteAnalysis(
 		await onProgress("LEGAL_CHECK", analysisMessage);
 
 		// ========================================
-		// VÉRIFICATION LÉGALE (SANS APPEL IA)
+		// VÉRIFICATION LÉGALE + INDICE BT01
+		// (en parallèle, sans bloquer si l'un échoue)
 		// ========================================
 
 		let companyInfo: Awaited<ReturnType<SireneService["getCompanyBySiret"]>> =
@@ -67,6 +68,13 @@ export async function generateQuoteAnalysis(
 			message: string;
 			certifications: any[];
 		} | null = null;
+		let btIndex: BtIndex | null = null;
+
+		// BT01 lancé en parallèle dès le début — pas besoin du SIRET
+		const btIndexPromise = sirene.getBtIndex().catch((err) => {
+			fastify.log.warn("Erreur BT01 (non bloquant):", err);
+			return null;
+		});
 
 		if (quoteAnalysis.extraction?.siret || quoteAnalysis.extraction?.siren) {
 			try {
@@ -144,6 +152,9 @@ export async function generateQuoteAnalysis(
 				siretValid: false,
 			};
 		}
+
+		// Récupération du BT01 (attendu ici, lancé dès le début)
+		btIndex = await btIndexPromise;
 
 		await onProgress("FINAL_VERDICT");
 

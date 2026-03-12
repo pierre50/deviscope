@@ -35,6 +35,7 @@ export function NavUser() {
 									<AvatarImage
 										src={profile?.avatarUrl}
 										alt={profile?.firstName}
+										referrerPolicy="no-referrer"
 									/>
 									<AvatarFallback className="rounded-(--radius) bg-primary/10 text-primary font-bold">
 										{initial}

@@ -62,7 +62,7 @@ export const useChatLogic = ({
 		const uniqueGroupIds = [...new Set(messages.map((obj) => obj.groupId))];
 
 		if (nextStep === "LOCATION_CHECK") {
-			if (!profile) {
+			if (!profile || !profile.zipCode) {
 				return "LOCATION_UPDATE";
 			} else if (uniqueGroupIds.length > 1) {
 				return "ANALYZE_CONFIRM";

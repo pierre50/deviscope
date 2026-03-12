@@ -172,7 +172,7 @@ function computeStrengths(params: {
 	if (params.ecoContribution != null && !ecoMissingByGpt)
 		strengths.push("Éco-contribution REP PMCB mentionnée (conforme).");
 
-	return strengths.slice(0, 4);
+	return strengths.slice(0, 5);
 }
 
 // ─── RedFlags JS ─────────────────────────────────────────────────────────────
@@ -187,10 +187,12 @@ function computeRedFlags(params: {
 	delaiExecution: string | null;
 	numeroDevis: string | null;
 	siretValid: boolean;
+	tvaIntracom: string | null;
 	healthStatus: "OK" | "CRITICAL";
 	procedureCount: number;
 	insuranceMention: boolean;
 	assurances: Array<{ assureur: string | null; numeroPolice: string | null }>;
+	soustraitance: boolean;
 	incoherences: string[];
 }): string[] {
 	const flags: string[] = [];
@@ -252,6 +254,12 @@ function computeRedFlags(params: {
 		);
 	}
 
+	// Sous-traitance
+	if (params.soustraitance)
+		flags.push(
+			"Sous-traitance mentionnée — vérifier le contrat de sous-traitance et la garantie décennale du sous-traitant.",
+		);
+
 	// Structure devis
 	if (!params.delaiExecution)
 		flags.push("Aucun délai de réalisation précisé — risque en cas de litige.");
@@ -274,9 +282,9 @@ function computeRecommendation(
 	redFlags: string[],
 ): "SIGNER" | "NEGOCIER" | "REFUSER" {
 	const criticalKeywords = [
-		"illégale",
+		"pratique illégale",
 		"BODACC",
-		"invalide",
+		"SIRET absent ou invalide",
 		"absente — risque majeur",
 	];
 	const hasCritical = redFlags.some((f) =>
@@ -356,10 +364,12 @@ export function normalizeQuoteResult(
 		delaiExecution: extraction.delaiExecution ?? null,
 		numeroDevis: extraction.numeroDevis ?? null,
 		siretValid,
+		tvaIntracom: extraction.tvaIntracom ?? null,
 		healthStatus,
 		procedureCount,
 		insuranceMention,
 		assurances,
+		soustraitance: extraction.soustraitance ?? false,
 		incoherences: extraction.incoherences ?? [],
 	});
 
@@ -411,9 +421,11 @@ export function normalizeQuoteResult(
 				contactNom: extraction.contactNom || null,
 				contactTelephone: extraction.contactTelephone || null,
 				iban: extraction.iban || null,
-				totalTtc: extraction.totalTtc || 0,
-				totalHt: extraction.totalHt || 0,
-				tva: extraction.tva || 0,
+				tvaIntracom: extraction.tvaIntracom ?? null,
+				soustraitance: extraction.soustraitance ?? false,
+				totalTtc: extraction.totalTtc ?? null,
+				totalHt: extraction.totalHt ?? null,
+				tva: extraction.tva ?? null,
 				tauxTva: extraction.tauxTva || null,
 				dateDevis,
 				dateVisite: normalizeDate(extraction.dateVisite) ?? null,
@@ -501,7 +513,7 @@ export function normalizeQuoteResult(
 		metadata: {
 			generatedAt: new Date().toISOString(),
 			fullPrompt,
-			version: "3.1",
+			version: "3.2",
 		},
 	};
 }

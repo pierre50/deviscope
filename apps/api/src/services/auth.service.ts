@@ -50,7 +50,6 @@ export class AuthService {
 				},
 			});
 
-		// Si l'user existe déjà, on le récupère
 		let userId: string;
 		if (authError?.message?.includes("already been registered")) {
 			const { data: existing } =
@@ -87,10 +86,31 @@ export class AuthService {
 			googleUser.name?.split(" ").slice(1).join(" ") ||
 			"Nom";
 
-		const { error: profileError } = await this.fastify.supabase
+		// Vérifier si le profil existe déjà
+		const { data: existingProfile } = await this.fastify.supabase
 			.from("profiles")
-			.upsert(
-				{
+			.select("id")
+			.eq("id", userId)
+			.single();
+
+		if (existingProfile) {
+			// User existant — mettre à jour uniquement les infos non-sensibles
+			const { error: updateError } = await this.fastify.supabase
+				.from("profiles")
+				.update({
+					first_name: firstName,
+					last_name: lastName,
+					avatar_url: googleUser.picture ?? null,
+					updated_at: new Date().toISOString(),
+				})
+				.eq("id", userId);
+
+			if (updateError) throw updateError;
+		} else {
+			// Nouvel user — créer le profil complet
+			const { error: insertError } = await this.fastify.supabase
+				.from("profiles")
+				.insert({
 					id: userId,
 					first_name: firstName,
 					last_name: lastName,
@@ -99,14 +119,10 @@ export class AuthService {
 					plan_type: "free",
 					subscription_status: "inactive",
 					updated_at: new Date().toISOString(),
-				},
-				{
-					onConflict: "id",
-					ignoreDuplicates: false,
-				},
-			);
+				});
 
-		if (profileError) throw profileError;
+			if (insertError) throw insertError;
+		}
 
 		const profile = await this.profileService.getByUserId(userId);
 
@@ -119,6 +135,7 @@ export class AuthService {
 			profile,
 		};
 	}
+
 	async signUp(payload: any) {
 		const { email, password, firstName, lastName, country, region, zipCode } =
 			payload;
@@ -332,7 +349,7 @@ export class AuthService {
 		}
 
 		await this.fastify.supabase.storage
-			.from("documents")
+			.from("project-files")
 			.remove([`${userId}/`]);
 
 		const { error } = await this.fastify.supabase.auth.admin.deleteUser(userId);
