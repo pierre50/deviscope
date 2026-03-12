@@ -19,8 +19,6 @@ export const LocationFields = ({ formData, setFormData, errors }: any) => {
 						...prev,
 						region: data[0].departement.nom,
 					}));
-				} else {
-					toast.error("Code postal inconnu");
 				}
 			} catch (err) {
 				console.error("Erreur géo-api", err);

@@ -1,5 +1,4 @@
 import type { FastifyInstance } from "fastify";
-import { OAuth2Client } from "google-auth-library";
 import { BillingService } from "./billing.service";
 import { MailService } from "./mail.service";
 import { ProfileService } from "./profile.service";
@@ -8,78 +7,37 @@ export class AuthService {
 	private profileService: ProfileService;
 	private billingService: BillingService;
 	private mailService: MailService;
-	private googleClient: OAuth2Client;
 
 	constructor(private fastify: FastifyInstance) {
 		this.profileService = new ProfileService(fastify);
 		this.billingService = new BillingService(fastify);
 		this.mailService = new MailService(fastify);
-		this.googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 	}
 
-	async signInWithGoogle(credential: string) {
-		// 1. Vérifier le token JWT avec la librairie officielle Google
-		const ticket = await this.googleClient.verifyIdToken({
-			idToken: credential,
-			audience: this.fastify.config.GOOGLE_CLIENT_ID,
-		});
+	async signInWithGoogle(code: string) {
+		// Supabase échange le code contre une session
+		const { data, error } =
+			await this.fastify.supabase.auth.exchangeCodeForSession(code);
 
-		const googleUser = ticket.getPayload();
-		if (!googleUser || !googleUser.email) {
-			throw new Error("Token Google invalide ou email manquant");
+		if (error || !data.session || !data.user) {
+			throw error || new Error("Session Google invalide");
 		}
 
-		// 2. Gérer l'utilisateur dans Supabase Auth (Admin)
-		const { data: authData, error: authError } =
-			await this.fastify.supabase.auth.admin.createUser({
-				email: googleUser.email,
-				email_confirm: true,
-				user_metadata: {
-					full_name: googleUser.name,
-					avatar_url: googleUser.picture,
-					provider: "google",
-				},
-			});
+		const user = data.user;
+		const userId = user.id;
 
-		let userId: string;
-		if (authError?.message?.includes("already been registered")) {
-			// Récupérer l'ID de l'utilisateur existant
-			const { data: existing } =
-				await this.fastify.supabase.auth.admin.listUsers();
-			const existingUser = existing.users.find(
-				(u) => u.email === googleUser.email,
-			);
-			if (!existingUser) throw new Error("Utilisateur introuvable");
-			userId = existingUser.id;
-		} else if (authError) {
-			throw authError;
-		} else {
-			userId = authData.user.id;
-		}
-
-		// 3. Procédure de connexion via mot de passe temporaire
-		const tempPassword = crypto.randomUUID();
-		await this.fastify.supabase.auth.admin.updateUserById(userId, {
-			password: tempPassword,
-		});
-
-		const { data: sessionData, error: sessionError } =
-			await this.fastify.supabase.auth.signInWithPassword({
-				email: googleUser.email,
-				password: tempPassword,
-			});
-
-		if (sessionError || !sessionData.session) throw sessionError;
-
-		// 4. Préparer les données (nom/prénom) depuis le payload Google
+		// Extraire nom / prénom / avatar depuis metadata
 		const firstName =
-			googleUser.given_name || googleUser.name?.split(" ")[0] || "Prénom";
+			user.user_metadata?.given_name ||
+			user.user_metadata?.full_name?.split(" ")[0] ||
+			"Prénom";
 		const lastName =
-			googleUser.family_name ||
-			googleUser.name?.split(" ").slice(1).join(" ") ||
+			user.user_metadata?.family_name ||
+			user.user_metadata?.full_name?.split(" ").slice(1).join(" ") ||
 			"Nom";
+		const avatar = user.user_metadata?.avatar_url ?? null;
 
-		// 5. Ta logique de Profil (Sécurisée contre l'écrasement du rôle/plan)
+		// Vérifier ou créer le profil
 		const { data: existingProfile } = await this.fastify.supabase
 			.from("profiles")
 			.select("id")
@@ -87,44 +45,35 @@ export class AuthService {
 			.single();
 
 		if (existingProfile) {
-			// On met à jour uniquement les infos de base
-			const { error: updateError } = await this.fastify.supabase
+			await this.fastify.supabase
 				.from("profiles")
 				.update({
 					first_name: firstName,
 					last_name: lastName,
-					avatar_url: googleUser.picture ?? null,
+					avatar_url: avatar,
 					updated_at: new Date().toISOString(),
 				})
 				.eq("id", userId);
-
-			if (updateError) throw updateError;
 		} else {
-			// Nouveau compte : on initialise tout
-			const { error: insertError } = await this.fastify.supabase
-				.from("profiles")
-				.insert({
-					id: userId,
-					first_name: firstName,
-					last_name: lastName,
-					avatar_url: googleUser.picture ?? null,
-					role: "user",
-					plan_type: "free",
-					subscription_status: "inactive",
-					updated_at: new Date().toISOString(),
-				});
-
-			if (insertError) throw insertError;
+			await this.fastify.supabase.from("profiles").insert({
+				id: userId,
+				first_name: firstName,
+				last_name: lastName,
+				avatar_url: avatar,
+				role: "user",
+				plan_type: "free",
+				subscription_status: "inactive",
+				updated_at: new Date().toISOString(),
+			});
 		}
 
-		// 6. Récupérer le profil complet via ton service dédié
 		const profile = await this.profileService.getByUserId(userId);
 
 		return {
 			session: {
-				accessToken: sessionData.session.access_token,
-				refreshToken: sessionData.session.refresh_token,
-				expiresAt: sessionData.session.expires_at,
+				accessToken: data.session.access_token,
+				refreshToken: data.session.refresh_token,
+				expiresAt: data.session.expires_at,
 			},
 			profile,
 		};

@@ -238,21 +238,48 @@ export async function authRoutes(fastify: FastifyInstance) {
 	);
 
 	/**
-	 * POST /google/callback - Échanger le code contre une session Deviscope
+	 * GET /auth/google - Initier la connexion Google
+	 */
+	fastify.get("/auth/google", async (request, reply) => {
+		const origin = request.headers.origin || fastify.config.FRONTEND_URL;
+
+		const { data, error } = await fastify.supabase.auth.signInWithOAuth({
+			provider: "google",
+			options: {
+				redirectTo: `${origin}/auth/google/callback`,
+				queryParams: {
+					access_type: "offline",
+					prompt: "consent",
+				},
+			},
+		});
+
+		if (error) {
+			request.log.error(error);
+			return reply.redirect(`${origin}/login?error=google_auth_failed`);
+		}
+
+		return reply.redirect(data.url);
+	});
+
+	/**
+	 * GET /google/callback - Échanger le code contre une session Deviscope
 	 * C'est ici que tu créeras le profil si c'est un nouvel utilisateur
 	 */
-	fastify.post<{ Body: { credential: string } }>(
-		"/google/callback",
-		async (request, reply) => {
-			const { credential } = request.body;
+	fastify.get("/auth/google/callback", async (request, reply) => {
+		const { code } = request.query as { code: string };
 
-			try {
-				const data = await authService.signInWithGoogle(credential);
-				return reply.status(200).send({ data, success: true });
-			} catch (error: any) {
-				fastify.log.error(error);
-				return reply.status(400).send({ message: error.message });
-			}
-		},
-	);
+		try {
+			const data = await authService.signInWithGoogle(code);
+
+			return reply.redirect(
+				`${fastify.config.FRONTEND_URL}/auth/success?accessToken=${data.session.accessToken}&refreshToken=${data.session.refreshToken}`,
+			);
+		} catch (err: any) {
+			request.log.error(err);
+			return reply.redirect(
+				`${fastify.config.FRONTEND_URL}/login?error=google_callback_failed`,
+			);
+		}
+	});
 }
