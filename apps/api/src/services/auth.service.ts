@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { OAuth2Client } from "google-auth-library";
 import { BillingService } from "./billing.service";
 import { MailService } from "./mail.service";
 import { ProfileService } from "./profile.service";
@@ -7,38 +8,28 @@ export class AuthService {
 	private profileService: ProfileService;
 	private billingService: BillingService;
 	private mailService: MailService;
+	private googleClient: OAuth2Client;
 
 	constructor(private fastify: FastifyInstance) {
 		this.profileService = new ProfileService(fastify);
 		this.billingService = new BillingService(fastify);
 		this.mailService = new MailService(fastify);
+		this.googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 	}
 
-	async signInWithGoogle(code: string) {
-		const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
-			method: "POST",
-			headers: { "Content-Type": "application/x-www-form-urlencoded" },
-			body: new URLSearchParams({
-				code,
-				client_id: this.fastify.config.GOOGLE_CLIENT_ID,
-				client_secret: this.fastify.config.GOOGLE_CLIENT_SECRET,
-				redirect_uri: "postmessage",
-				grant_type: "authorization_code",
-			}),
+	async signInWithGoogle(credential: string) {
+		// 1. Vérifier le token JWT avec la librairie officielle Google
+		const ticket = await this.googleClient.verifyIdToken({
+			idToken: credential,
+			audience: this.fastify.config.GOOGLE_CLIENT_ID,
 		});
 
-		const tokens = await tokenRes.json();
-		if (!tokenRes.ok)
-			throw new Error(tokens.error_description || "Échec Google token");
+		const googleUser = ticket.getPayload();
+		if (!googleUser || !googleUser.email) {
+			throw new Error("Token Google invalide ou email manquant");
+		}
 
-		const userRes = await fetch(
-			"https://www.googleapis.com/oauth2/v3/userinfo",
-			{
-				headers: { Authorization: `Bearer ${tokens.access_token}` },
-			},
-		);
-		const googleUser = await userRes.json();
-
+		// 2. Gérer l'utilisateur dans Supabase Auth (Admin)
 		const { data: authData, error: authError } =
 			await this.fastify.supabase.auth.admin.createUser({
 				email: googleUser.email,
@@ -52,6 +43,7 @@ export class AuthService {
 
 		let userId: string;
 		if (authError?.message?.includes("already been registered")) {
+			// Récupérer l'ID de l'utilisateur existant
 			const { data: existing } =
 				await this.fastify.supabase.auth.admin.listUsers();
 			const existingUser = existing.users.find(
@@ -65,8 +57,8 @@ export class AuthService {
 			userId = authData.user.id;
 		}
 
+		// 3. Procédure de connexion via mot de passe temporaire
 		const tempPassword = crypto.randomUUID();
-
 		await this.fastify.supabase.auth.admin.updateUserById(userId, {
 			password: tempPassword,
 		});
@@ -79,6 +71,7 @@ export class AuthService {
 
 		if (sessionError || !sessionData.session) throw sessionError;
 
+		// 4. Préparer les données (nom/prénom) depuis le payload Google
 		const firstName =
 			googleUser.given_name || googleUser.name?.split(" ")[0] || "Prénom";
 		const lastName =
@@ -86,7 +79,7 @@ export class AuthService {
 			googleUser.name?.split(" ").slice(1).join(" ") ||
 			"Nom";
 
-		// Vérifier si le profil existe déjà
+		// 5. Ta logique de Profil (Sécurisée contre l'écrasement du rôle/plan)
 		const { data: existingProfile } = await this.fastify.supabase
 			.from("profiles")
 			.select("id")
@@ -94,7 +87,7 @@ export class AuthService {
 			.single();
 
 		if (existingProfile) {
-			// User existant — mettre à jour uniquement les infos non-sensibles
+			// On met à jour uniquement les infos de base
 			const { error: updateError } = await this.fastify.supabase
 				.from("profiles")
 				.update({
@@ -107,7 +100,7 @@ export class AuthService {
 
 			if (updateError) throw updateError;
 		} else {
-			// Nouvel user — créer le profil complet
+			// Nouveau compte : on initialise tout
 			const { error: insertError } = await this.fastify.supabase
 				.from("profiles")
 				.insert({
@@ -124,6 +117,7 @@ export class AuthService {
 			if (insertError) throw insertError;
 		}
 
+		// 6. Récupérer le profil complet via ton service dédié
 		const profile = await this.profileService.getByUserId(userId);
 
 		return {
