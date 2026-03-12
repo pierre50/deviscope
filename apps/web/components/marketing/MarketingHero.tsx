@@ -99,9 +99,9 @@ export function MarketingHero() {
 					{/* PRODUCT HERO */}
 					<div className="w-full max-w-4xl animate-in fade-in zoom-in-95 duration-700 delay-200">
 						<div className="relative group">
-							<div className="relative bg-white/90 backdrop-blur-sm rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.1),0_10px_15px_rgba(0,0,0,0.05)] border border-white/50 overflow-hidden">
+							<div className="relative bg-white/90 backdrop-blur-sm rounded-4xl shadow-[0_20px_50px_rgba(0,0,0,0.1),0_10px_15px_rgba(0,0,0,0.05)] border border-white/50 overflow-hidden">
 								<ConversationalForm
-									className="h-[520px] border-0"
+									className="h-130 border-0"
 									preventStartAnalyze={preventStartAnalyze}
 								/>
 							</div>

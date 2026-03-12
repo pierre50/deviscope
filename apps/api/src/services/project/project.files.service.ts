@@ -1,8 +1,6 @@
 import crypto from "node:crypto";
-import type { ExtractedContent, Message, ProjectFile } from "@deviscope/shared";
+import type { ProjectFile } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
-import { fromBuffer } from "pdf2pic";
-import { optimizeImage } from "@/utils/image";
 import { mapToCamel } from "@/utils/mapping";
 import { verifyProjectOwnership } from "./helpers";
 

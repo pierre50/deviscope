@@ -219,7 +219,7 @@ export class ProjectCoreService {
 				const newPath = oldPath.replace(`sessions/${sessionId}/`, `${userId}/`);
 
 				const { data: fileContent } = await this.fastify.supabase.storage
-					.from("projects")
+					.from("projects-files")
 					.download(oldPath);
 
 				if (fileContent) {
