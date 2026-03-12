@@ -3,14 +3,12 @@ import type { StepConfig, StepId } from "@deviscope/shared";
 export const coreSteps: Partial<Record<StepId, StepConfig>> = {
 	START: {
 		question: "Par où on commence ?",
-		description:
-			"Ce choix définit uniquement la première étape. Vous pourrez ensuite ajouter des devis ou lancer une estimation.",
 		options: [
 			{
 				value: "QUOTE_ANALYZE",
 				label: "Analyser des devis",
 				description:
-					"Importer un ou plusieurs devis pour vérifier les prix, repérer les oublis et comparer les offres.",
+					"Analysez un devis existant : vérification des prix, des oublis et de la fiabilité de l'artisan.",
 				iconName: "FileSearch",
 				colorScheme: "emerald",
 				nextStep: "QUOTE_COLLECT",
