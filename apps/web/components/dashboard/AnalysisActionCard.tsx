@@ -24,6 +24,7 @@ interface AnalysisActionCardProps extends VariantProps<typeof cardVariants> {
 	children: ReactNode;
 	footer?: ReactNode;
 	noPadding?: boolean;
+	className?: string;
 }
 
 export function AnalysisActionCard({
@@ -31,9 +32,10 @@ export function AnalysisActionCard({
 	children,
 	footer,
 	noPadding = false,
+	className,
 }: AnalysisActionCardProps) {
 	return (
-		<Card>
+		<Card className={className}>
 			{title && (
 				<CardHeader>
 					<CardTitle>{title}</CardTitle>

@@ -22,10 +22,10 @@ export const Navbar = () => {
 	return (
 		<header
 			className={cn(
-				"fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-in-out px-4 py-3",
+				"fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-in-out px-4",
 				isScrolled
-					? "bg-white/80 backdrop-blur-md border-b border-slate-200 py-3"
-					: "bg-transparent border-b border-transparent py-5",
+					? "bg-white/70 backdrop-blur-xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] py-3" // Ombre très légère et diffuse
+					: "bg-transparent py-5",
 			)}
 		>
 			<div className="max-w-7xl mx-auto flex justify-between items-center">
@@ -35,23 +35,25 @@ export const Navbar = () => {
 					</Link>
 
 					<nav className="hidden md:flex gap-8">
-						{["Features", "Pricing", "Contact"].map((item) => (
-							<Link key={item} href={`/#${item.toLowerCase()}`}>
-								<Typography
-									variant="p"
-									className={cn(
-										"text-sm font-medium transition-colors hover:text-primary",
-										isScrolled ? "text-slate-600" : "text-slate-700",
-									)}
-								>
-									{item === "Features"
-										? "Fonctionnalités"
-										: item === "Pricing"
-											? "Tarifs"
-											: item}
-								</Typography>
-							</Link>
-						))}
+						<nav className="hidden md:flex gap-8">
+							{[
+								{ name: "Fonctionnalités", href: "/#features" },
+								{ name: "Tarifs", href: "/#pricing" },
+								{ name: "Contact", href: "/contact" },
+							].map((item) => (
+								<Link key={item.name} href={item.href}>
+									<Typography
+										variant="p"
+										className={cn(
+											"text-sm font-semibold transition-colors hover:text-primary",
+											isScrolled ? "text-slate-600" : "text-slate-900",
+										)}
+									>
+										{item.name}
+									</Typography>
+								</Link>
+							))}
+						</nav>
 					</nav>
 				</div>
 
@@ -59,13 +61,16 @@ export const Navbar = () => {
 					<Link href="/login">
 						<Button
 							variant="ghost"
-							className={!isScrolled ? "hover:bg-white/20" : ""}
+							className={cn(
+								"transition-all",
+								!isScrolled ? "hover:bg-white/40 text-slate-900" : "",
+							)}
 						>
 							Connexion
 						</Button>
 					</Link>
 					<Link href="/login?mode=signup">
-						<Button className="shadow-lg shadow-primary/20">
+						<Button className="shadow-xl shadow-primary/25 hover:shadow-primary/40 transition-all duration-300">
 							Démarrer gratuitement
 						</Button>
 					</Link>

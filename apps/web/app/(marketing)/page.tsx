@@ -36,12 +36,6 @@ export default function MarketingPage() {
 			{/* Hero + Chat */}
 			<MarketingHero />
 
-			{/* Info signup */}
-			<Alert variant="primary" className="rounded-none text-center">
-				Le process : Répondez aux questions, uploadez vos devis ou décrivez
-				votre projet. Créez un compte gratuit pour voir l'analyse complète.
-			</Alert>
-
 			{/* Features */}
 			<MarketingFeatures />
 

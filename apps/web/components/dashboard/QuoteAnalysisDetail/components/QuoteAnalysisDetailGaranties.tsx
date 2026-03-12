@@ -13,6 +13,7 @@ export interface QuoteAnalysisDetailGarantiesProps {
 	categoryControls?: QuoteAnalysis.CategoryControls;
 	legalAudit: QuoteAnalysis.LegalAudit;
 	rawExtraction: QuoteAnalysis.RawExtraction;
+	className?: string;
 }
 
 function formatDate(dateStr: string | null | undefined): string {
@@ -30,6 +31,7 @@ export function QuoteAnalysisDetailGaranties({
 	legalAudit,
 	categoryControls,
 	rawExtraction,
+	className,
 }: QuoteAnalysisDetailGarantiesProps) {
 	const { expirationDate } = rawExtraction;
 	const hasValidite = !!expirationDate;
@@ -38,7 +40,10 @@ export function QuoteAnalysisDetailGaranties({
 		: false;
 
 	return (
-		<AnalysisActionCard title="Audit de conformité & Garanties">
+		<AnalysisActionCard
+			title="Audit de conformité & Garanties"
+			className={className}
+		>
 			<div className="flex flex-col gap-5">
 				<QuoteAnalysisDetailHealth legalAudit={legalAudit} />
 

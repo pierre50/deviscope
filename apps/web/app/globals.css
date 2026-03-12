@@ -211,19 +211,12 @@
   html {
     scroll-behavior: smooth;
   }
-  @keyframes progress-smooth {
-    0% {
-      transform: translateX(-100%);
-    }
-    50% {
-      transform: translateX(-20%);
-    }
-    100% {
-      transform: translateX(100%);
-    }
-  }
 
-  .animate-progress-smooth {
-    animation: progress-smooth 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  @keyframes pulseSlow {
+    0%, 100% { opacity: 0.8; }
+    50% { opacity: 1.2; }
+  }
+  .animation-pulse-slow {
+    animation: pulseSlow 8s ease-in-out infinite
   }
 }
