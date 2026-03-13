@@ -248,8 +248,7 @@ export async function authRoutes(fastify: FastifyInstance) {
 			options: {
 				redirectTo: `${origin}/auth/session`,
 				queryParams: {
-					access_type: "offline",
-					prompt: "consent",
+					access_type: "online",
 				},
 			},
 		});
