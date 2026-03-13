@@ -246,7 +246,7 @@ export async function authRoutes(fastify: FastifyInstance) {
 		const { data, error } = await fastify.supabase.auth.signInWithOAuth({
 			provider: "google",
 			options: {
-				redirectTo: `${origin}/auth/google/callback`,
+				redirectTo: `${origin}/auth/session`,
 				queryParams: {
 					access_type: "offline",
 					prompt: "consent",

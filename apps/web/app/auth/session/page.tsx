@@ -15,33 +15,6 @@ export default function AuthSessionPage() {
 	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll needs to trigger whenever messages array updates
 	useEffect(() => {
 		const handleAuthCallback = async () => {
-			const searchParams = new URLSearchParams(window.location.search);
-			const code = searchParams.get("code");
-
-			if (code) {
-				try {
-					// On appelle ta nouvelle route Fastify
-					const response = await apiClient.post("/auth/google/callback", {
-						code,
-					});
-					const { data } = response;
-
-					if (data.success && data.data.session) {
-						login(
-							data.data.session.accessToken,
-							data.data.session.refreshToken,
-						);
-						window.location.replace("/dashboard");
-						return;
-					}
-				} catch (error) {
-					console.error("Google Auth Error:", error);
-					toast.error("Échec de la connexion avec Google");
-					router.push("/login?error=google_failed");
-					return;
-				}
-			}
-
 			const hash = window.location.hash.substring(1);
 			const params = new URLSearchParams(hash);
 
