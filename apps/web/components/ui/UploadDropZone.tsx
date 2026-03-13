@@ -3,6 +3,7 @@
 import { Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { Typography } from "@/components/ui/Typography";
+import { cn } from "@/lib/utils";
 
 type UploadDropzoneProps = {
 	onFiles: (files: FileList) => void;
@@ -58,15 +59,17 @@ export function UploadDropzone({
 		<div
 			role="button"
 			tabIndex={isDisabled ? -1 : 0}
-			className={`border-2 border-dashed rounded-(--radius) p-6 text-center transition-colors${className ? ` ${className}` : ""} ${
-				isDisabled
-					? "cursor-not-allowed opacity-60 border-slate-200"
-					: "cursor-pointer"
-			} ${
-				isDragging && !isDisabled
-					? "border-primary bg-primary/5"
-					: "border-slate-200 hover:border-primary/50 hover:bg-muted/30"
-			}`}
+			className={cn(
+				"border-2 border-dashed rounded-(--radius) p-6 text-center transition-all duration-200",
+				"bg-white/90 border-slate-200",
+
+				isDisabled && "cursor-not-allowed opacity-60",
+				!isDisabled &&
+					"cursor-pointer hover:border-primary/50 hover:bg-slate-50",
+				isDragging && !isDisabled && "border-primary bg-primary/5 scale-[1.02]",
+
+				className,
+			)}
 			onDrop={handleDrop}
 			onDragOver={handleDragOver}
 			onDragLeave={handleDragLeave}

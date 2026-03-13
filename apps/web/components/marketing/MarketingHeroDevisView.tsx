@@ -83,7 +83,7 @@ export function MarketingHeroDevisView({ onBack, onSuccess }: Props) {
 				onFiles={addDevisFiles}
 				title="Déposez vos devis PDF ici"
 				description={`ou cliquez pour sélectionner — max ${MAX_FILES} fichiers, ${MAX_SIZE_MB} Mo chacun`}
-				className="rounded-2xl p-10 bg-white/90 backdrop-blur-sm"
+				className="rounded-2xl p-10 backdrop-blur-sm"
 			/>
 
 			{devisFiles.length > 0 && (

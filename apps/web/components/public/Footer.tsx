@@ -66,7 +66,7 @@ export function Footer({
 				{/* Grille principale */}
 				<div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
 					{/* Logo & Description */}
-					<div className="col-span-1 md:col-span-2 space-y-4">
+					<div className="col-span-1 md:col-span-2 space-y-1">
 						<Brand />
 						<Typography variant="sm" color="muted" className="max-w-xs">
 							{variant === "marketing"
