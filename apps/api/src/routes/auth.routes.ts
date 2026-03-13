@@ -243,15 +243,13 @@ export async function authRoutes(fastify: FastifyInstance) {
 	fastify.get("/google", async (request, reply) => {
 		const origin = request.headers.origin || fastify.config.FRONTEND_URL;
 
-		// On construit l'URL Google manuellement
-		// Cela garantit que Google affichera "Accéder à deviscope.fr"
 		const rootUrl = "https://accounts.google.com/o/oauth2/v2/auth";
 		const options = {
-			redirect_uri: `${origin}/auth/session`, // Ton front
-			client_id: fastify.config.GOOGLE_CLIENT_ID!,
+			redirect_uri: `${origin}/auth/session`,
+			client_id: fastify.config.GOOGLE_CLIENT_ID,
 			access_type: "offline",
 			response_type: "code",
-			prompt: "consent",
+			prompt: "select_account",
 			scope: [
 				"https://www.googleapis.com/auth/userinfo.profile",
 				"https://www.googleapis.com/auth/userinfo.email",
