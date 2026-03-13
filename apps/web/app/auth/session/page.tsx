@@ -20,17 +20,12 @@ export default function AuthSessionPage() {
 
 			if (code) {
 				try {
-					const response = await apiClient.post("/auth/google/callback", {
+					const { data } = await apiClient.post("/auth/google/callback", {
 						code,
 					});
 
-					const { data } = response;
-
-					if (data.success && data.data.session) {
-						login(
-							data.data.session.accessToken,
-							data.data.session.refreshToken,
-						);
+					if (data.session) {
+						login(data.session.accessToken, data.session.refreshToken);
 						window.location.replace("/dashboard");
 						return;
 					}

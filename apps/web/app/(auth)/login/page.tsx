@@ -33,7 +33,7 @@ function LoginContent() {
 				<CardContent>
 					{error ? (
 						<div>
-							<Typography variant="p">
+							<Typography variant="p" className="text-center">
 								{error === "otp_expired"
 									? "Le lien de vérification a expiré. Demandez un nouveau lien."
 									: error === "otp_invalid"

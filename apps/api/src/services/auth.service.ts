@@ -82,8 +82,7 @@ export class AuthService {
 				throw linkError || new Error("Lien de session échoué");
 
 			// 5. Échanger le hash contre une session réelle
-			const tokenHash =
-				linkData.properties?.token_hash || linkData.properties?.hashed_token;
+			const tokenHash = linkData.properties?.hashed_token;
 
 			if (!tokenHash) throw new Error("Hash de session manquant");
 
