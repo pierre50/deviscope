@@ -52,7 +52,12 @@ function ProjectLayoutContent({
 			setProjects((prev) =>
 				prev.map((p) =>
 					p.id === updated.id
-						? { ...p, name: updated.name, zipCode: updated.zipCode, status: updated.status }
+						? {
+								...p,
+								name: updated.name,
+								zipCode: updated.zipCode,
+								status: updated.status,
+							}
 						: p,
 				),
 			);
@@ -64,16 +69,16 @@ function ProjectLayoutContent({
 
 	const tabs = [
 		{
-			name: "Devis",
-			href: `/projects/${projectId}/devis`,
-			icon: FileText,
-			active: pathname === `/projects/${projectId}/devis`,
-		},
-		{
 			name: "Estimation",
 			href: `/projects/${projectId}`,
 			icon: Calculator,
 			active: pathname === `/projects/${projectId}`,
+		},
+		{
+			name: "Devis",
+			href: `/projects/${projectId}/devis`,
+			icon: FileText,
+			active: pathname === `/projects/${projectId}/devis`,
 		},
 		{
 			name: "Documents",
