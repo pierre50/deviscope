@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { PasswordRequirements } from "@/components/auth/PasswordRequirement";
-import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
 import { FormField } from "@/components/ui/FormField";
@@ -15,6 +14,16 @@ import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Typography } from "@/components/ui/Typography";
 import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
+
+const PageWrapper = ({ children }: { children: React.ReactNode }) => (
+	<div className="flex items-center justify-center min-h-screen bg-background">
+		<Card className="w-full max-w-md">
+			<CardContent className="flex flex-col items-center justify-center gap-4 text-center">
+				{children}
+			</CardContent>
+		</Card>
+	</div>
+);
 
 export default function ResetPasswordPage() {
 	const router = useRouter();
@@ -58,13 +67,16 @@ export default function ResetPasswordPage() {
 		}
 	}, []);
 
+	useEffect(() => {
+		if (!isCompleted) return;
+		const timer = setTimeout(() => {
+			router.push("/login");
+		}, 3000);
+		return () => clearTimeout(timer);
+	}, [isCompleted, router]);
+
 	const handleReset = async (e: React.FormEvent) => {
 		e.preventDefault();
-
-		if (!token) {
-			toast.error("Lien invalide ou expiré. Veuillez refaire une demande.");
-			return;
-		}
 
 		setLoading(true);
 
@@ -75,13 +87,8 @@ export default function ResetPasswordPage() {
 
 			setIsCompleted(true);
 			toast.success("Mot de passe mis à jour avec succès !");
-
 			logout();
-
-			setTimeout(() => {
-				router.push("/login");
-			}, 3000);
-		} catch (error: any) {
+		} catch (error: unknown) {
 			console.error(error);
 			toast.error("Erreur lors de la mise à jour. Le lien a peut-être expiré.");
 		} finally {
@@ -91,36 +98,28 @@ export default function ResetPasswordPage() {
 
 	if (isCompleted) {
 		return (
-			<div className="flex items-center justify-center min-h-screen bg-background">
-				<Card className="w-full max-w-md">
-					<CardContent className="flex flex-col items-center justify-center gap-4 text-center">
-						<IconBox icon={CheckCircle2} variant="success" size="xl" />
-						<Typography variant="h2">Mot de passe mis à jour !</Typography>
-						<Typography variant="p" color="muted">
-							Votre nouveau mot de passe est prêt. Redirection vers la
-							connexion...
-						</Typography>
-					</CardContent>
-				</Card>
-			</div>
+			<PageWrapper>
+				<IconBox icon={CheckCircle2} variant="success" size="xl" />
+				<Typography variant="h2">Mot de passe mis à jour !</Typography>
+				<Typography variant="p" color="muted">
+					Votre nouveau mot de passe est prêt. Redirection vers la connexion...
+				</Typography>
+			</PageWrapper>
 		);
 	}
 
 	if (error) {
 		return (
-			<div className="flex items-center justify-center min-h-screen bg-background">
-				<Card className="w-full max-w-md">
-					<CardContent className="flex flex-col items-center justify-center gap-4 text-center">
-						<Typography variant="h2">Nouveau mot de passe</Typography>
-						<Typography variant="p" color="muted">
-							{error}
-						</Typography>
-						<Button onClick={() => router.push("/login")} fullWidth>
-							Retour à la connexion
-						</Button>
-					</CardContent>
-				</Card>
-			</div>
+			<PageWrapper>
+				<IconBox icon={X} variant="error" size="xl" />
+				<Typography variant="h2">Lien invalide</Typography>
+				<Typography variant="p" color="muted">
+					{error}
+				</Typography>
+				<Button onClick={() => router.push("/login")} fullWidth>
+					Retour à la connexion
+				</Button>
+			</PageWrapper>
 		);
 	}
 
@@ -134,13 +133,6 @@ export default function ResetPasswordPage() {
 							Choisissez un mot de passe sécurisé pour votre compte Deviscope.
 						</Typography>
 					</div>
-
-					{!token && (
-						<Alert variant="default">
-							Aucun jeton de récupération détecté. Assurez-vous d'avoir cliqué
-							sur le lien reçu par email.
-						</Alert>
-					)}
 
 					<form onSubmit={handleReset} className="space-y-4">
 						<FormField
@@ -167,7 +159,7 @@ export default function ResetPasswordPage() {
 							type="submit"
 							fullWidth
 							loading={loading}
-							disabled={!passwordValidation.isValid || !token}
+							disabled={!passwordValidation.isValid}
 						>
 							Mettre à jour le mot de passe
 						</Button>

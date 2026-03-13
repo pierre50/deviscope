@@ -1,0 +1,104 @@
+"use client";
+
+import { Upload } from "lucide-react";
+import { useRef, useState } from "react";
+import { Typography } from "@/components/ui/Typography";
+
+type UploadDropzoneProps = {
+	onFiles: (files: FileList) => void;
+	accept?: string;
+	multiple?: boolean;
+	disabled?: boolean;
+	loading?: boolean;
+	title?: string;
+	description?: string;
+	className?: string;
+};
+
+export function UploadDropzone({
+	onFiles,
+	accept,
+	multiple = true,
+	disabled = false,
+	loading = false,
+	title = "Déposez des fichiers ici",
+	description,
+	className,
+}: UploadDropzoneProps) {
+	const inputRef = useRef<HTMLInputElement>(null);
+	const [isDragging, setIsDragging] = useState(false);
+
+	const isDisabled = disabled || loading;
+
+	const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+		e.preventDefault();
+		setIsDragging(false);
+		if (isDisabled) return;
+		if (e.dataTransfer.files?.length) {
+			onFiles(e.dataTransfer.files);
+		}
+	};
+
+	const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+		e.preventDefault();
+		if (!isDisabled) setIsDragging(true);
+	};
+
+	const handleDragLeave = () => setIsDragging(false);
+
+	const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		if (isDisabled) return;
+		if (e.target.files?.length) {
+			onFiles(e.target.files);
+		}
+		e.target.value = "";
+	};
+
+	return (
+		<div
+			role="button"
+			tabIndex={isDisabled ? -1 : 0}
+			className={`border-2 border-dashed rounded-(--radius) p-6 text-center transition-colors${className ? ` ${className}` : ""} ${
+				isDisabled
+					? "cursor-not-allowed opacity-60 border-slate-200"
+					: "cursor-pointer"
+			} ${
+				isDragging && !isDisabled
+					? "border-primary bg-primary/5"
+					: "border-slate-200 hover:border-primary/50 hover:bg-muted/30"
+			}`}
+			onDrop={handleDrop}
+			onDragOver={handleDragOver}
+			onDragLeave={handleDragLeave}
+			onClick={() => {
+				if (!isDisabled) inputRef.current?.click();
+			}}
+			onKeyDown={(e) => {
+				if (isDisabled) return;
+				if (e.key === "Enter" || e.key === " ") {
+					inputRef.current?.click();
+				}
+			}}
+		>
+			<input
+				ref={inputRef}
+				type="file"
+				accept={accept}
+				multiple={multiple}
+				className="hidden"
+				onChange={handleInputChange}
+				disabled={isDisabled}
+			/>
+
+			<Upload className="mx-auto h-6 w-6 text-muted-foreground mb-2" />
+
+			<Typography bold>{loading ? "Envoi en cours..." : title}</Typography>
+
+			{description && (
+				<Typography variant="sm" color="muted" className="mt-1">
+					{description}
+				</Typography>
+			)}
+		</div>
+	);
+}

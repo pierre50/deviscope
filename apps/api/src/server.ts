@@ -1,5 +1,6 @@
 import "@/types/fastify";
 
+import { MAX_FILES, MAX_SIZE_BYTES } from "@deviscope/shared";
 import fastifyCookie from "@fastify/cookie";
 import cors from "@fastify/cors";
 import fastifyEnv from "@fastify/env";
@@ -130,8 +131,8 @@ const start = async (): Promise<void> => {
 
 		await fastify.register(multipart as any, {
 			limits: {
-				fileSize: 10485760,
-				files: 1,
+				fileSize: MAX_SIZE_BYTES,
+				files: MAX_FILES,
 			},
 			onFile: async (fieldData: any) => {
 				const allowedMimes = ["image/jpeg", "image/png", "application/pdf"];

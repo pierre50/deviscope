@@ -1,4 +1,5 @@
 import type {
+	ExtractedContent,
 	Message,
 	ProjectAnalysis,
 	ProjectAnalysisType,
@@ -10,10 +11,14 @@ import type { FastifyInstance } from "fastify";
 export interface AnalyzeJobData {
 	projectId: string;
 	userId: string;
-	activeGroupId: string;
-	currentStep: StepId;
-	autoComparison: boolean;
 	type: ProjectAnalysisType;
+	autoComparison: boolean;
+	files: ExtractedContent[];
+	history: string;
+	zipCode?: string;
+	chatContext?: { activeGroupId: string; currentStep: StepId };
+	// Présent uniquement pour le flow bulk — analyse pré-créée à mettre à jour
+	analysisId?: string;
 }
 
 export interface JobResult {

@@ -19,7 +19,7 @@ export function LoginForm() {
 	const [authError, setAuthError] = useState<string | null>(null);
 
 	const handleForgotPassword = async () => {
-		setAuthError("");
+		setAuthError(null);
 
 		if (!email.trim()) {
 			setAuthError("Veuillez entrer votre email.");
@@ -35,7 +35,7 @@ export function LoginForm() {
 		try {
 			await apiClient.post("/auth/forgot-password", { email });
 			toast.success("Lien de réinitialisation envoyé !");
-		} catch (error: any) {
+		} catch (error: unknown) {
 			setAuthError("Erreur lors de l'envoi de l'email");
 		} finally {
 			setResetLoading(false);
@@ -64,7 +64,7 @@ export function LoginForm() {
 			if (session?.accessToken) {
 				await login(session.accessToken, session.refreshToken);
 			}
-		} catch (error: any) {
+		} catch (error: unknown) {
 			setAuthError("Email ou mot de passe incorrect");
 		} finally {
 			setLoading(false);

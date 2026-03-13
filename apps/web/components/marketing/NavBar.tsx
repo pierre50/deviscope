@@ -12,7 +12,6 @@ import { cn } from "@/lib/utils";
 const NAV_LINKS = [
 	{ name: "Comment ça marche", href: "/#how-it-works" },
 	{ name: "Tarifs", href: "/pricing" },
-	{ name: "FAQ", href: "/faq" },
 	{ name: "Contact", href: "/contact" },
 ];
 
@@ -52,7 +51,7 @@ export const Navbar = () => {
 			>
 				<div className="max-w-7xl mx-auto flex justify-between items-center">
 					<div className="flex items-center gap-8">
-						<Link href="/" className="text-2xl font-black tracking-tighter">
+						<Link href="/">
 							<Brand />
 						</Link>
 
@@ -74,7 +73,7 @@ export const Navbar = () => {
 													? "text-primary"
 													: isScrolled
 														? "text-slate-600"
-														: "text-slate-900",
+														: "",
 											)}
 										>
 											{item.name}

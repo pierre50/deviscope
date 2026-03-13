@@ -1,5 +1,6 @@
 "use client";
 
+import type { InitialSignupValues } from "@deviscope/shared";
 import {
 	Dialog,
 	DialogContent,
@@ -19,15 +20,11 @@ export function AuthModal({
 	open: boolean;
 	defaultMode?: "login" | "signup";
 	onOpenChange: (open: boolean) => void;
-	initialSignupValues?: any;
+	initialSignupValues?: InitialSignupValues;
 }) {
-	const handleOpenChange = (newOpen: boolean) => {
-		onOpenChange(newOpen);
-	};
-
 	return (
-		<Dialog open={open} onOpenChange={handleOpenChange}>
-			<DialogContent className="sm:max-w-[420px]">
+		<Dialog open={open} onOpenChange={onOpenChange}>
+			<DialogContent className="sm:max-w-105">
 				<DialogHeader className="space-y-3">
 					<DialogTitle className="text-center">
 						<Brand />

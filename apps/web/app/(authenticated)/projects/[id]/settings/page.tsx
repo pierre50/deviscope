@@ -42,9 +42,13 @@ export default function SettingsPage() {
 
 	const handleDelete = async () => {
 		const projectId = project?.id;
-		await deleteProject();
-		setProjects((prev) => prev.filter((p) => p.id !== projectId));
-		router.push("/dashboard");
+		try {
+			await deleteProject();
+			setProjects((prev) => prev.filter((p) => p.id !== projectId));
+			router.push("/dashboard");
+		} catch (_error) {
+			toast.error("Erreur lors de la suppression du projet");
+		}
 	};
 
 	const handleUpdate = async () => {
@@ -113,7 +117,7 @@ export default function SettingsPage() {
 						errors={null}
 					/>
 				</CardContent>
-				<CardFooter className="full-width flex items-center justify-between gap-4">
+				<CardFooter className="w-full flex items-center justify-between gap-4">
 					<Typography variant="sm" italic color="muted">
 						L'IA ne renommera plus ce projet automatiquement après
 						enregistrement.
@@ -129,7 +133,7 @@ export default function SettingsPage() {
 				description="Toutes les analyses, documents et données liés à ce projet seront définitivement effacés."
 				buttonText="Supprimer le projet"
 				dialogTitle="Confirmer la suppression"
-				dialogDescription={`Cette action est irréversible. Toutes les données liées au projet "${project?.name || "Nouveau Projet"} " seront perdues.`}
+				dialogDescription={`Cette action est irréversible. Toutes les données liées au projet "${project?.name || "Nouveau Projet"}" seront perdues.`}
 				confirmationValue={project?.name || "SUPPRIMER"}
 				onConfirm={handleDelete}
 				isLoading={isDeleting}

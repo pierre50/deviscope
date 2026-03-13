@@ -1,8 +1,9 @@
 "use client";
 
 import { STORAGE_KEYS } from "@deviscope/shared";
+import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { Typography } from "@/components/ui/Typography";
 import { useUser } from "@/context/UserContext";
@@ -11,9 +12,13 @@ import { apiClient } from "@/lib/api-client";
 export default function AuthSessionPage() {
 	const router = useRouter();
 	const { login } = useUser();
+	const hasRun = useRef(false);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll needs to trigger whenever messages array updates
 	useEffect(() => {
+		if (hasRun.current) return;
+		hasRun.current = true;
+
 		const handleAuthCallback = async () => {
 			const searchParams = new URLSearchParams(window.location.search);
 			const code = searchParams.get("code");
@@ -87,14 +92,28 @@ export default function AuthSessionPage() {
 
 			if (projectId) {
 				try {
-					await apiClient.post("/projects/migrate-from-session", {
-						projectId,
-					});
+					const result = await apiClient.post(
+						"/projects/migrate-from-session",
+						{
+							projectId,
+						},
+					);
+					if (result.data.id) {
+						const suffix =
+							localStorage.getItem(STORAGE_KEYS.TEMP_REDIRECT_SUFFIX) ?? "";
+						localStorage.removeItem(STORAGE_KEYS.TEMP_PROJECT_ID);
+						localStorage.removeItem(STORAGE_KEYS.TEMP_REDIRECT_SUFFIX);
+						localStorage.removeItem(STORAGE_KEYS.TEMP_DEVIS_FILE_IDS);
+						window.location.replace(`/projects/${result.data.id}${suffix}`);
+						return;
+					}
 				} catch (error) {
 					console.warn("Migration failed:", error);
 				}
 
 				localStorage.removeItem(STORAGE_KEYS.TEMP_PROJECT_ID);
+				localStorage.removeItem(STORAGE_KEYS.TEMP_REDIRECT_SUFFIX);
+				localStorage.removeItem(STORAGE_KEYS.TEMP_DEVIS_FILE_IDS);
 			}
 
 			window.location.replace("/dashboard");
@@ -104,15 +123,9 @@ export default function AuthSessionPage() {
 	}, []);
 
 	return (
-		<div
-			style={{
-				display: "flex",
-				justifyContent: "center",
-				alignItems: "center",
-				height: "100vh",
-			}}
-		>
-			<Typography>Finalisation en cours...</Typography>
+		<div className="flex h-screen w-full flex-col items-center justify-center gap-4 bg-background">
+			<Loader2 className="h-8 w-8 animate-spin text-primary" />
+			<Typography variant="p">Finalisation en cours... </Typography>
 		</div>
 	);
 }

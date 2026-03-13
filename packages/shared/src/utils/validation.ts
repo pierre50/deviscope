@@ -2,6 +2,7 @@ import type { ComparisonAnalysis } from "../types/analysis/comparison";
 import type { QuoteAnalysis } from "../types/analysis/quote";
 import type { SimulationAnalysis } from "../types/analysis/simulation";
 import type { ProjectAnalysis, ProjectFile } from "../types/project";
+import { MAX_SIZE_BYTES, MAX_SIZE_MB } from "../constants/storage.js";
 export const MAX_FILE_SIZE = 10 * 1024 * 1024;
 export const ALLOWED_MIME_TYPES = [
 	"application/pdf",
@@ -178,6 +179,33 @@ export const validatePasswordFrontend = (
 		hasNumber,
 	};
 };
+
+export function validateDevisFile(file: {
+	name: string;
+	size: number;
+	type: string;
+}): ValidationResult {
+	if (file.type !== "application/pdf") {
+		return {
+			isValid: false,
+			error: `"${file.name}" ignoré : seuls les PDFs sont acceptés`,
+		};
+	}
+	if (file.size > MAX_SIZE_BYTES) {
+		return {
+			isValid: false,
+			error: `"${file.name}" ignoré : taille maximale ${MAX_SIZE_MB} Mo`,
+		};
+	}
+	return { isValid: true };
+}
+
+export function isQuotaExhausted(
+	planLimits: { maxAnalyses: number },
+	analysesRemaining: number,
+): boolean {
+	return planLimits.maxAnalyses !== -1 && analysesRemaining <= 0;
+}
 
 export function isSimulation(
 	analysis: ProjectAnalysis,

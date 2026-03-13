@@ -1,7 +1,7 @@
 "use client";
 
-import type { ProjectJob, ProjectJobResult } from "@deviscope/shared";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import type { ProjectAnalysis, ProjectJob, ProjectJobResult } from "@deviscope/shared";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api-client";
 import { useUser } from "../UserContext";
@@ -18,8 +18,18 @@ export const useProjectJobs = (
 		useState<ProjectJobResult | null>(null);
 	const [isWaiting, setIsWaiting] = useState(false);
 
-	const analyzeJob = useMemo(() => jobs?.[0], [jobs]);
-	const isAnalyzing = !!analyzeJob && analyzeJob.status !== "COMPLETED";
+	// Job du chat (simulation) — celui sans analysisId
+	const analyzeJob = useMemo(
+		() => jobs.find((j) => !j.analysisId) ?? jobs[0],
+		[jobs],
+	);
+	const isAnalyzing = useMemo(
+		() => jobs.some((j) => !j.analysisId && j.status !== "COMPLETED"),
+		[jobs],
+	);
+
+	// Garde une trace des jobs déjà traités pour gérer N jobs simultanés (bulk)
+	const processedJobIds = useRef(new Set<string>());
 
 	useJobsProgress({ jobs, setJobs, projectId });
 
@@ -43,50 +53,108 @@ export const useProjectJobs = (
 		}
 	}, [analyzeJob]);
 
-	const handleAnalysisComplete = useCallback(
+	const updateAnalysesFromJob = useCallback(
+		(parsed: ProjectJobResult) => {
+			const analysis = parsed.analysis;
+			// autoComparison est un ProjectAnalysis à l'exécution malgré le type ComparisonContext
+			const autoComparison = parsed.autoComparison as unknown as ProjectAnalysis | undefined;
+			setAnalyses((prev) => {
+				let next = prev;
+				if (analysis) {
+					const exists = prev.some((a) => a.id === analysis.id);
+					next = exists
+						? prev.map((a) => (a.id === analysis.id ? analysis : a))
+						: [analysis, ...prev];
+				}
+				if (autoComparison) {
+					const exists = next.some((a) => a.id === autoComparison.id);
+					next = exists
+						? next.map((a) => (a.id === autoComparison.id ? autoComparison : a))
+						: [autoComparison, ...next];
+				}
+				return next;
+			});
+		},
+		[setAnalyses],
+	);
+
+	// Job chat (simulation) terminé → met à jour les analyses ET déclenche la suite du chat
+	const handleChatJobComplete = useCallback(
 		async (job: ProjectJob) => {
 			if (!projectId) return;
-
 			try {
 				const parsed =
 					typeof job.result === "string"
 						? JSON.parse(job.result)
 						: job.result || {};
 
+				updateAnalysesFromJob(parsed);
+
 				const { analysis, autoComparison, updatedName, userError, nextStepId } =
 					parsed;
 
-				const result: ProjectJobResult = {
+				setCompletedResult({
 					analysis,
 					autoComparison,
 					userError,
 					updatedName,
 					nextStepId,
-				};
-
-				setCompletedResult(result);
-
-				setAnalyses((prev) =>
-					[analysis, autoComparison, ...prev].filter(Boolean),
-				);
+				});
 			} catch (err) {
-				console.error("Error finalizing analysis:", err);
+				console.error("Error finalizing chat job:", err);
 				toast.error("Erreur lors de la finalisation");
 			} finally {
 				setIsWaiting(false);
 			}
 		},
-		[projectId, setAnalyses],
+		[projectId, updateAnalysesFromJob],
 	);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: status trigger
+	// Job bulk (devis) terminé → met à jour les analyses seulement, sans toucher au chat
+	const handleBulkJobComplete = useCallback(
+		async (job: ProjectJob) => {
+			try {
+				const parsed =
+					typeof job.result === "string"
+						? JSON.parse(job.result)
+						: job.result || {};
+
+				updateAnalysesFromJob(parsed);
+			} catch (err) {
+				console.error("Error finalizing bulk job:", err);
+			} finally {
+				setIsWaiting(false);
+			}
+		},
+		[updateAnalysesFromJob],
+	);
+
+	// Réinitialise la liste des jobs traités quand on change de projet
+	// biome-ignore lint/correctness/useExhaustiveDependencies: projectId sert de trigger pour clear le ref
 	useEffect(() => {
-		if (analyzeJob?.status === "COMPLETED") {
-			handleAnalysisComplete(analyzeJob);
-		} else if (analyzeJob?.status === "ERROR") {
-			setCompletedResult({ nextStepId: "ANALYZE_ERROR" });
+		processedJobIds.current.clear();
+	}, [projectId]);
+
+	// Surveille TOUS les jobs — bulk et chat traités séparément
+	useEffect(() => {
+		for (const job of jobs) {
+			if (processedJobIds.current.has(job.jobId)) continue;
+			if (job.status === "COMPLETED") {
+				processedJobIds.current.add(job.jobId);
+				if (job.analysisId) {
+					handleBulkJobComplete(job);
+				} else {
+					handleChatJobComplete(job);
+				}
+			} else if (job.status === "ERROR") {
+				processedJobIds.current.add(job.jobId);
+				// Seuls les jobs chat font avancer le flow d'erreur
+				if (!job.analysisId) {
+					setCompletedResult({ nextStepId: "ANALYZE_ERROR" });
+				}
+			}
 		}
-	}, [analyzeJob?.status, analyzeJob?.id]);
+	}, [jobs, handleChatJobComplete, handleBulkJobComplete]);
 
 	return {
 		jobs,

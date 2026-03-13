@@ -6,11 +6,7 @@ import { List } from "@/components/ui/List";
 import { Typography } from "@/components/ui/Typography";
 
 export default function MentionsLegalesPage() {
-	const lastUpdate = new Date().toLocaleDateString("fr-FR", {
-		year: "numeric",
-		month: "long",
-		day: "numeric",
-	});
+	const lastUpdate = "13 mars 2026";
 
 	const providers = [
 		{
@@ -109,8 +105,8 @@ export default function MentionsLegalesPage() {
 						Le site est hébergé et exploité par les prestataires suivants :
 					</Typography>
 					<div className="bg-slate-50 p-4 rounded-(--radius) space-y-3">
-						{providers.map((provider, i: number) => (
-							<div key={i}>
+						{providers.map((provider) => (
+							<div key={provider.label}>
 								<Typography variant="sm" bold className="uppercase">
 									{provider.label}
 								</Typography>

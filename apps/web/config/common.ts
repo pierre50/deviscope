@@ -11,15 +11,6 @@ export const commonSteps: Partial<Record<StepId, StepConfig>> = {
 		nextStep: "LOCATION_CHECK",
 	},
 
-	QUOTE_COLLECT: {
-		question: "Ajoutez le ou les fichiers liés à ce devis.",
-		description:
-			"PDF, photo du devis papier, documents annexes — tous les formats sont acceptés.",
-		inputMode: "file-only",
-		actionLabel: "J'ai terminé",
-		nextStep: "LOCATION_CHECK",
-	},
-
 	LOCATION_CHECK: {
 		question:
 			"Lieu de l'expertise, les tarifs varient selon la région. Votre projet se situe-t-il bien à **{profile.zipCode} ({profile.region})** ?",

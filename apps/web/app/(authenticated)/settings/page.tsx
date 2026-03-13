@@ -46,7 +46,8 @@ export default function ProfileSettingsPage() {
 		return (
 			formData.firstName !== (profile.firstName || "") ||
 			formData.lastName !== (profile.lastName || "") ||
-			formData.zipCode !== (profile.zipCode || "")
+			formData.zipCode !== (profile.zipCode || "") ||
+			formData.region !== (profile.region || "")
 		);
 	}, [formData, profile]);
 

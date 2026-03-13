@@ -34,7 +34,7 @@ export function Footer({
 	> = {
 		marketing: [
 			{ label: "Fonctionnalités", href: "/#features" },
-			{ label: "Tarifs", href: "/#pricing" },
+			{ label: "Tarifs", href: "/pricing" },
 			{ label: "Contact", href: "/contact" },
 		],
 		dashboard: [

@@ -7,11 +7,7 @@ import { List } from "@/components/ui/List";
 import { Typography } from "@/components/ui/Typography";
 
 export default function PrivacyPage() {
-	const lastUpdate = new Date().toLocaleDateString("fr-FR", {
-		year: "numeric",
-		month: "long",
-		day: "numeric",
-	});
+	const lastUpdate = "13 mars 2026";
 
 	return (
 		<div className="space-y-12">
@@ -203,8 +199,8 @@ export default function PrivacyPage() {
 							label: "Analytics et logs",
 							desc: "Conservés 90 jours maximum, puis anonymisés.",
 						},
-					].map((item, i: number) => (
-						<div key={i}>
+					].map((item) => (
+						<div key={item.label}>
 							<Typography variant="p" bold className="uppercase">
 								{item.label}
 							</Typography>

@@ -32,9 +32,9 @@ export default function MaintenancePage() {
 					<Typography variant="sm" color="muted">
 						Une question urgente ?
 					</Typography>
-					<Button variant="link" size="sm">
-						<Link href="mailto:support@deviscope.fr">support@deviscope.fr</Link>
-					</Button>
+					<Link href="mailto:support@deviscope.fr">
+						<Button variant="link" size="sm">support@deviscope.fr</Button>
+					</Link>
 				</div>
 			</div>
 		</div>

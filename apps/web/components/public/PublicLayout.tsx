@@ -67,7 +67,7 @@ export function PublicLayout({
 					"pb-8",
 				)}
 			>
-				<div className="w-full max-w-2xl">{children}</div>
+				<div className="w-full max-w-4xl">{children}</div>
 			</main>
 
 			{/* Footer */}

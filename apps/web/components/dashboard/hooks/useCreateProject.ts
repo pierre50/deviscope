@@ -15,7 +15,7 @@ export const useCreateProject = () => {
 
 	const [isCreating, setIsCreating] = useState(false);
 
-	const createProject = async (payload?: CreateProjectBody | FormData) => {
+	const createProject = async (payload?: CreateProjectBody | FormData, options?: { redirectSuffix?: string }) => {
 		setIsCreating(true);
 		try {
 			const data =
@@ -45,7 +45,7 @@ export const useCreateProject = () => {
 					},
 					...prev,
 				]);
-				router.push(`/projects/${newProject.id}`);
+				router.push(`/projects/${newProject.id}${options?.redirectSuffix ?? ""}`);
 			}
 
 			return newProject;

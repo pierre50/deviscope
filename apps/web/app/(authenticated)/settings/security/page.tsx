@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { DangerZoneAction } from "@/components/dashboard/DangerZoneAction";
@@ -16,7 +17,8 @@ import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 
 export default function SecuritySettingsPage() {
-	const { profile } = useUser();
+	const { profile, logout } = useUser();
+	const router = useRouter();
 	const [isDeleting, setIsDeleting] = useState(false);
 	const userEmail = profile?.email;
 
@@ -25,7 +27,8 @@ export default function SecuritySettingsPage() {
 		try {
 			await apiClient.delete("/auth/me");
 			toast.success("Compte supprimé avec succès");
-			window.location.href = "/";
+			logout();
+			router.push("/");
 		} catch (error) {
 			toast.error("Erreur lors de la suppression du compte");
 		} finally {

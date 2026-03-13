@@ -1,11 +1,10 @@
 import type {
 	AnalyseProjectBody,
 	Message,
-	ProjectAnalysisType,
 	ProjectJob,
 	ProjectJobResult,
 } from "@deviscope/shared";
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 import { useProject } from "@/context/project/ProjectProvider";
 import { useUser } from "@/context/UserContext";
@@ -24,7 +23,6 @@ export const useExpertise = () => {
 	} = useProject();
 	const {
 		currentStep,
-		messages,
 		activeGroupId,
 		handleNext,
 		stepData,
@@ -33,24 +31,16 @@ export const useExpertise = () => {
 		markJobCompleted,
 	} = useConversationalForm();
 
-	const currentAction = useMemo<ProjectAnalysisType>(() => {
-		const typed = messages.find(
-			(message) =>
-				message.groupId === activeGroupId &&
-				message.role === "bot" &&
-				["QUOTE_COLLECT", "INFO_COLLECT"].includes(message.stepId),
-		);
-		return typed?.stepId === "QUOTE_COLLECT" ? "quote_analysis" : "simulation";
-	}, [activeGroupId, messages]);
-
 	const createAnalysisJob = async (): Promise<string> => {
 		if (!project?.id) throw new Error("Project ID manquant");
 
 		const projectPayload: AnalyseProjectBody = {
-			type: currentAction,
-			activeGroupId,
-			currentStep,
-			autoComparison: true,
+			type: "simulation",
+			autoComparison: false,
+			chatContext: {
+				activeGroupId,
+				currentStep,
+			},
 		};
 
 		const enqueueResponse = await apiClient.post(
@@ -75,7 +65,6 @@ export const useExpertise = () => {
 		return job.id;
 	};
 
-	// Un seul handler pour tous les cas — nextStepId vient du back
 	const handleCompleteAnalysis = (result: ProjectJobResult) => {
 		handleNext(result.nextStepId || stepData.nextStep);
 	};

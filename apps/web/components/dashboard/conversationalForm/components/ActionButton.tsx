@@ -6,7 +6,7 @@ import { useProject } from "@/context/project/ProjectProvider";
 import { useConversationalForm } from "../context/ConversationalFormProvider";
 
 export const ActionButton = () => {
-	const { analyzeJob } = useProject();
+	const { isAnalyzing } = useProject();
 	const { stepData, messages, activeGroupId, currentStep, handleNext } =
 		useConversationalForm();
 
@@ -43,7 +43,7 @@ export const ActionButton = () => {
 	return (
 		<div className="px-6 py-2 flex justify-end">
 			<Button
-				disabled={!isStepValid || !!analyzeJob}
+				disabled={!isStepValid || isAnalyzing}
 				onClick={async () => {
 					if (stepData.nextStep) {
 						handleNext(stepData.nextStep);

@@ -8,11 +8,7 @@ import { Typography } from "@/components/ui/Typography";
 export default function TermsPage() {
 	const proPlan = SUBSCRIPTION_PLANS[0];
 
-	const lastUpdate = new Date().toLocaleDateString("fr-FR", {
-		year: "numeric",
-		month: "long",
-		day: "numeric",
-	});
+	const lastUpdate = "13 mars 2026";
 
 	return (
 		<div className="space-y-12">

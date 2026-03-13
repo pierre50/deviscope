@@ -82,7 +82,7 @@ export function CircularGauge({
 				/>
 			</svg>
 			<div className="absolute inset-0 flex flex-col items-center justify-center">
-				<span className={`${c.font} font-black`}>{value}</span>
+				<span className={`${c.font} font-extrabold`}>{value}</span>
 				<Typography variant="sm" color={dark ? "mutedDark" : "muted"}>
 					{showPercentage ? "%" : "/ 100"}
 				</Typography>

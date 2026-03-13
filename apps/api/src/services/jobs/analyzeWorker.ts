@@ -1,4 +1,4 @@
-import type { Message } from "@deviscope/shared";
+import type { ExtractedContent, Message } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import { MailService } from "../mail.service";
 import { ProjectService } from "../project";
@@ -12,11 +12,27 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 		const {
 			projectId,
 			userId,
-			activeGroupId,
-			currentStep,
 			type,
 			autoComparison,
-		} = job.data;
+			// Données résolues en amont
+			files,
+			history,
+			zipCode,
+			// Présent uniquement si on vient du chat
+			chatContext,
+			// Présent uniquement pour le flow bulk — analyse pré-créée à mettre à jour
+			analysisId,
+		} = job.data as {
+			projectId: string;
+			userId: string;
+			type: string;
+			autoComparison: boolean;
+			files: ExtractedContent[];
+			history: string;
+			zipCode?: string;
+			chatContext?: { activeGroupId: string; currentStep: string };
+			analysisId?: string;
+		};
 
 		const updateProgress = async (
 			progress: number,
@@ -72,7 +88,10 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 			}
 		};
 
+		// updateProjectStep uniquement si on vient du chat
 		const updateProjectStep = async (step: string) => {
+			if (!chatContext) return;
+
 			try {
 				const { error } = await fastify.supabase
 					.from("projects")
@@ -93,10 +112,13 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 			const projectService = new ProjectService(fastify);
 
 			const result = await projectService.analysis.analyze(projectId, userId, {
-				activeGroupId,
-				currentStep,
 				type,
 				autoComparison,
+				files,
+				history,
+				zipCode,
+				chatContext,
+				analysisId,
 				onProgress: (status: string, message?: Message) =>
 					updateProgress(50, status, { message }),
 			});
@@ -106,13 +128,15 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 					? JSON.parse(result)?.userError
 					: result?.userError;
 
-			const nextStepId = userError
-				? type === "simulation"
+			// nextStepId uniquement pertinent si on vient du chat
+			const nextStepId = chatContext
+				? userError
 					? "INFO_COLLECT"
-					: "QUOTE_COLLECT"
-				: "ANALYZE_DONE";
+					: "ANALYZE_DONE"
+				: null;
 
-			await updateProjectStep(nextStepId);
+			if (nextStepId) await updateProjectStep(nextStepId);
+
 			await updateProgress(100, "COMPLETED", {
 				result: {
 					...(typeof result === "string" ? JSON.parse(result) : result),
@@ -124,7 +148,8 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 		} catch (error: any) {
 			await updateProgress(100, "ERROR", { error: error.message });
 			fastify.log.error(`Job ${job.id} failed:`, error);
-			await updateProjectStep("ANALYZE_ERROR");
+			// En cas d'erreur sur un job bulk, on ne touche pas au currentStep
+			if (chatContext) await updateProjectStep("ANALYZE_ERROR");
 			throw error;
 		}
 	});

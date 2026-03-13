@@ -3,8 +3,8 @@
 import {
 	AlertCircle,
 	Archive,
-	Files,
-	MessageSquare,
+	Calculator,
+	FileText,
 	Settings,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
@@ -52,26 +52,28 @@ function ProjectLayoutContent({
 			setProjects((prev) =>
 				prev.map((p) =>
 					p.id === updated.id
-						? { ...p, name: updated.name, zipCode: updated.zipCode }
+						? { ...p, name: updated.name, zipCode: updated.zipCode, status: updated.status }
 						: p,
 				),
 			);
 			toast.success(isArchived ? "Projet restauré" : "Projet archivé");
-		} catch (_error) {}
+		} catch (_error) {
+			toast.error("Erreur lors de la mise à jour du projet");
+		}
 	};
 
 	const tabs = [
 		{
-			name: "Chat AI",
-			href: `/projects/${projectId}`,
-			icon: MessageSquare,
-			active: pathname === `/projects/${projectId}`,
+			name: "Devis",
+			href: `/projects/${projectId}/devis`,
+			icon: FileText,
+			active: pathname === `/projects/${projectId}/devis`,
 		},
 		{
-			name: "Expertise & Devis",
-			href: `/projects/${projectId}/expertise`,
-			icon: Files,
-			active: pathname === `/projects/${projectId}/expertise`,
+			name: "Estimation",
+			href: `/projects/${projectId}`,
+			icon: Calculator,
+			active: pathname === `/projects/${projectId}`,
 		},
 		{
 			name: "Documents",
@@ -136,7 +138,7 @@ function ProjectLayoutContent({
 			/>
 
 			<main
-				className={`flex-1 max-w-7xl w-full mx-auto 
+				className={`flex-1 max-w-7xl w-full mx-auto
                     ${isChatPage ? "p-0 lg:p-6" : "p-6"}`}
 			>
 				{isArchived && (

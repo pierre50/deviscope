@@ -116,7 +116,7 @@ export async function projectCoreRoutes(fastify: FastifyInstance) {
 				);
 			}
 
-			return reply.status(201).send({ data: newProject });
+			return reply.status(201).send({ data: newProject, fileIds: Object.values(idMap) });
 		} catch (error: unknown) {
 			return reply.status(500).send({ error: getErrorMessage(error) });
 		}

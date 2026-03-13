@@ -1,11 +1,13 @@
 "use client";
 
 import { FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { SubscriptionPlanCard } from "@/components/pricing/SubscriptionPlanCard";
 
 export function MarketingPricing() {
+	const router = useRouter();
 	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
 	return (
@@ -21,7 +23,7 @@ export function MarketingPricing() {
 					buttonText="Commencer"
 					buttonVariant="ghost"
 					className="bg-white/50 border-slate-200 rounded-[2rem] hover:bg-white transition-all shadow-sm"
-					onAction={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+					onAction={() => router.push("/")}
 				/>
 			</div>
 
@@ -29,7 +31,7 @@ export function MarketingPricing() {
 			{SUBSCRIPTION_PLANS.length > 0 &&
 				SUBSCRIPTION_PLANS.map((plan) => (
 					<div key={plan.id} className="relative order-1 md:order-2 group">
-						<div className="absolute -top-4 left-1/2 -translate-x-1/2 z-10 bg-primary text-white text-[10px] font-black uppercase tracking-widest px-4 py-1.5 rounded-full shadow-lg shadow-primary/30">
+						<div className="absolute -top-4 left-1/2 -translate-x-1/2 z-10 bg-primary text-white text-[10px] font-extrabold uppercase tracking-widest px-4 py-1.5 rounded-full shadow-lg shadow-primary/30">
 							Recommandé
 						</div>
 

@@ -4,6 +4,7 @@ import { APP_CONFIG } from "@deviscope/shared";
 import { Check, Mail, MessageSquare } from "lucide-react";
 import { ContactForm } from "@/components/public/ContactForm";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
+import { MarketingTypography } from "./MarketingTypography";
 
 export function MarketingContact() {
 	return (
@@ -12,9 +13,9 @@ export function MarketingContact() {
 				{/* Colonne gauche (5/12) */}
 				<div className="lg:col-span-5 space-y-10 order-2 lg:order-1">
 					<div className="space-y-6">
-						<h2 className="text-2xl font-black text-slate-900 uppercase tracking-tight">
+						<MarketingTypography variant="cardTitle" className="uppercase">
 							Pourquoi me contacter ?
-						</h2>
+						</MarketingTypography>
 						<ul className="space-y-6">
 							{[
 								{
@@ -29,16 +30,18 @@ export function MarketingContact() {
 									t: "Estimation précise",
 									d: "Une fourchette de prix réaliste avant de signer quoi que ce soit.",
 								},
-							].map((item, i) => (
-								<li key={i} className="flex gap-4">
+							].map((item) => (
+								<li key={item.t} className="flex gap-4">
 									<div className="mt-1 flex-shrink-0 w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center">
 										<Check size={14} className="text-emerald-600 stroke-[3]" />
 									</div>
 									<div>
-										<p className="font-bold text-slate-900">{item.t}</p>
-										<p className="text-slate-500 text-sm leading-relaxed">
+										<MarketingTypography variant="cardTitle" className="text-base">
+											{item.t}
+										</MarketingTypography>
+										<MarketingTypography variant="body" color="muted" className="text-sm">
 											{item.d}
-										</p>
+										</MarketingTypography>
 									</div>
 								</li>
 							))}
@@ -54,19 +57,21 @@ export function MarketingContact() {
 								className="text-primary mb-2 group-hover:scale-110 transition-transform"
 								size={20}
 							/>
-							<p className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+							<MarketingTypography variant="overline" color="muted" className="block mb-0.5">
 								Email
-							</p>
-							<p className="text-sm font-bold text-slate-900 truncate">
+							</MarketingTypography>
+							<MarketingTypography variant="body" className="text-sm font-bold truncate">
 								{APP_CONFIG.SUPPORT_EMAIL}
-							</p>
+							</MarketingTypography>
 						</a>
 						<div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
 							<MessageSquare className="text-primary mb-2" size={20} />
-							<p className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+							<MarketingTypography variant="overline" color="muted" className="block mb-0.5">
 								Réponse
-							</p>
-							<p className="text-sm font-bold text-slate-900">Sous 24-48h</p>
+							</MarketingTypography>
+							<MarketingTypography variant="body" className="text-sm font-bold">
+								Sous 24-48h
+							</MarketingTypography>
 						</div>
 					</div>
 				</div>
@@ -77,12 +82,12 @@ export function MarketingContact() {
 						<div className="absolute -inset-4 bg-gradient-to-tr from-primary/10 to-transparent blur-3xl opacity-50" />
 						<Card className="relative bg-white rounded-[2.5rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border border-slate-200 overflow-hidden">
 							<CardHeader className="bg-slate-50/50 border-b border-slate-100 p-8">
-								<h3 className="text-2xl font-black text-slate-900">
+								<MarketingTypography variant="cardTitle">
 									Envoyez-moi un message
-								</h3>
-								<p className="text-slate-500 font-medium">
+								</MarketingTypography>
+								<MarketingTypography variant="body" color="muted" className="text-base">
 									Je reviens vers vous avec une réponse personnalisée.
-								</p>
+								</MarketingTypography>
 							</CardHeader>
 							<CardContent className="p-8">
 								<ContactForm

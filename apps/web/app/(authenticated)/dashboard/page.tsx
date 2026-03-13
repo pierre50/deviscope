@@ -1,11 +1,9 @@
 "use client";
 
-import type { StepId } from "@deviscope/shared";
 import {
 	AlertCircle,
 	ArrowRight,
 	Calculator,
-	FileSearch,
 	FileText,
 	TrendingUp,
 	Zap,
@@ -60,34 +58,8 @@ const StatValue = ({
 const OnboardingCTA = () => {
 	const { createProject } = useCreateProject();
 
-	const actions = [
-		{
-			icon: FileSearch,
-			title: "Analyser un devis",
-			stepId: "QUOTE_COLLECT",
-			color: "primary" as const,
-			features: [
-				"Vérification SIRET & Santé financière",
-				"Contrôle Assurance Décennale & RGE",
-				"Détection des prix anormaux",
-			],
-		},
-		{
-			icon: Calculator,
-			title: "Faire une estimation",
-			stepId: "INFO_COLLECT",
-			color: "success" as const,
-			features: [
-				"Moteur de calcul hybride (Code + IA)",
-				"Taux horaires ajustés par région",
-				"Analyse visuelle via vos photos",
-			],
-		},
-	];
-
 	return (
 		<div className="space-y-8">
-			{/* Header Central */}
 			<Card variant="dashed">
 				<CardContent className="flex flex-col items-center gap-4 justify-center text-center">
 					<IconBox icon={Zap} variant="primary" size="xl" />
@@ -103,35 +75,47 @@ const OnboardingCTA = () => {
 				</CardContent>
 			</Card>
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-				{actions.map((action) => (
-					<Callout
-						key={action.title}
-						icon={action.icon}
-						isClickable
-						size="lg"
-						onClick={() => {
-							createProject({ currentStep: action.stepId as StepId });
-						}}
-					>
-						<div className="space-y-4">
-							<Typography variant="h3" bold>
-								{action.title}
-							</Typography>
-
-							<List
-								variant="checkCircle"
-								size="sm"
-								color={action.color}
-								items={action.features}
-							/>
-						</div>
-					</Callout>
-				))}
+				<Callout
+					icon={Calculator}
+					isClickable
+					size="lg"
+					onClick={() => createProject()}
+				>
+					<div className="space-y-4">
+						<Typography variant="h3" bold>Faire une estimation</Typography>
+						<List
+							variant="checkCircle"
+							size="sm"
+							color="success"
+							items={[
+								"Moteur de calcul hybride (Code + IA)",
+								"Taux horaires ajustés par région",
+								"Analyse visuelle via vos photos",
+							]}
+						/>
+					</div>
+				</Callout>
+				<Callout
+					icon={FileText}
+					isClickable
+					size="lg"
+					onClick={() => createProject(undefined, { redirectSuffix: "/devis" })}
+				>
+					<div className="space-y-4">
+						<Typography variant="h3" bold>Analyser des devis</Typography>
+						<List
+							variant="checkCircle"
+							size="sm"
+							color="primary"
+							items={[
+								"Vérification SIRET, décennale, RGE",
+								"Détection des prix anormaux",
+								"Comparaison automatique",
+							]}
+						/>
+					</div>
+				</Callout>
 			</div>
-			<Alert icon={TrendingUp} variant="primary">
-				ASTUCE : La comparaison est automatique dès 2 devis analysés. Elle ne
-				consomme pas vos crédits d'analyse.
-			</Alert>
 		</div>
 	);
 };
@@ -179,7 +163,7 @@ export default function DashboardHub() {
 		setLoadingStats(true);
 		try {
 			const res = await apiClient.get("/profiles/me/stats");
-			setStats(res.data?.stats || []);
+			setStats(res.data?.stats ?? null);
 		} catch (err) {
 			console.error("Erreur lors du stats du profile", err);
 		} finally {
@@ -248,9 +232,9 @@ export default function DashboardHub() {
 						<div className="px-1">
 							<div className="flex items-center justify-between">
 								<Typography variant="h3">Projets récents</Typography>
-								<Button variant="link" size="sm">
-									<Link href="/projects">Voir tous les projets</Link>
-								</Button>
+								<Link href="/projects">
+									<Button variant="link" size="sm">Voir tous les projets</Button>
+								</Link>
 							</div>
 
 							<Typography variant="sm" color="muted">

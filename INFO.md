@@ -80,7 +80,10 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 ### Flow de navigation
 * `PROJECT_TREE` : dictionnaire de steps (`StepConfig`) — source de vérité de la navigation.
 * `currentStep` persisté en DB sur le projet — permet de reprendre là où on en était au refresh.
-* Steps disponibles : `START`, `INFO_COLLECT`, `QUOTE_COLLECT`, `LOCATION_CHECK`, `LOCATION_UPDATE`, `ANALYZE_CONFIRM`, `ANALYZE_DONE`, `ANALYZE_ERROR`, `AFTER_ANALYSIS_HUB`.
+* Steps disponibles : `START`, `INFO_COLLECT`, `LOCATION_CHECK`, `LOCATION_UPDATE`, `ANALYZE_CONFIRM`, `ANALYZE_DONE`, `ANALYZE_ERROR`, `AFTER_ANALYSIS_HUB`.
+* `QUOTE_COLLECT` supprimé — l'analyse de devis passe exclusivement par l'onglet **Devis** (BulkUploader), plus par le chat.
+* `START` est un step input complet (`inputMode: "mixed"`, `allowedFileTypes: "all"`) qui va directement à `LOCATION_CHECK` — plus de select option unique.
+* `AFTER_ANALYSIS_HUB` : une seule option "Refaire l'estimation" → `INFO_COLLECT`. L'archivage a été supprimé ; un message invite l'utilisateur à consulter l'onglet Devis.
 
 ### Gestion des messages
 * **Pattern ref + state** : `messagesRef` (sync immédiat) + `setMessages` (rendu React). Le setter unifié met à jour les deux simultanément pour éviter les closures stales dans les callbacks async.
@@ -98,11 +101,15 @@ Deviscope est une **plateforme IA de vérification et d'estimation de devis trav
 * Polling toutes les secondes tant que le job n'est pas terminal (`COMPLETED` | `ERROR`).
 * À la complétion, le **worker back** persiste `current_step` sur le projet :
     * Succès → `ANALYZE_DONE`
-    * userError → `INFO_COLLECT` ou `QUOTE_COLLECT` selon le type
+    * userError → `INFO_COLLECT`
     * Crash → `ANALYZE_ERROR`
 * Le **résultat du job** contient `nextStepId` — le front l'utilise directement dans `handleCompleteAnalysis` sans dupliquer la logique de navigation.
 * Cas ERROR : `setCompletedResult({ nextStepId: "ANALYZE_ERROR" })` — unifie le chemin avec succès/userError dans `useExpertise`.
 * `setJobs([])` appelé après `waitForQueue().then()` — jamais avant la fin du streaming.
+* **Discrimination bulk vs chat** : les jobs bulk (devis via BulkUploader / MarketingHero) portent un `analysisId`. Les jobs chat (simulation) n'en ont pas. `useProjectJobs` sépare les deux handlers : `handleBulkJobComplete` (ne touche que l'état des analyses) et `handleChatJobComplete` (pilote le flow du chat). Un job bulk ne doit **jamais** appeler `setCompletedResult` ni avancer le chat.
+* `isAnalyzing` ne vaut `true` que pour les jobs chat (`!job.analysisId`).
+* `autoComparison: false` systématiquement pour les simulations — seuls les jobs `quote_analysis` du BulkUploader déclenchent la comparaison.
+* `resolveFromMessages` (history AI) filtre les steps `["INFO_COLLECT", "START"]` — `START` inclus pour que les messages tapés au premier écran soient bien passés à l'IA.
 
 ### États de l'AnalyzeButton
 * **Loading** : `isAnalyzing || isQueueBusy || !!completedResult` → loader avec label du step en cours.
@@ -186,7 +193,12 @@ Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
 ### Structure des routes
 * `/dashboard` : Vue résumée — stats (projets actifs, analyses réalisées, analyses restantes), 5 projets récents + lien "Voir tous les projets", OnboardingCTA si aucun projet.
 * `/projects` : Liste complète avec onglets "En cours" / "Archives", recherche, actions (archiver, restaurer, supprimer avec confirmation).
-* `/projects/[id]` : Page projet individuelle avec chat, analyses, fichiers, onglet settings (renommage, danger zone).
+* `/projects/[id]` : Page projet individuelle. Onglets : **Estimation | Devis | Documents | Réglages**.
+    * `Estimation` (ex "Chat AI") : chat conversationnel + panneau droit synthèse simulation (photos chantier uniquement — pas les PDFs devis).
+    * `Devis` : BulkUploader + cards d'analyses `quote_analysis` avec PDF preview.
+    * `Documents` : liste de tous les fichiers uploadés.
+    * `Réglages` : renommage, danger zone.
+* `/projects/[id]/expertise` : redirige vers `/projects/[id]` — onglet supprimé.
 * `/settings/*` : Paramètres compte, abonnement, danger zone.
 * `/maintenance` : Page de maintenance statique — redirige vers `/` si `NEXT_PUBLIC_MAINTENANCE_MODE !== "true"`.
 
@@ -219,7 +231,7 @@ Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
 ### Tables principales
 * **`profiles`** : `id`, `plan_type` (free/pro/enterprise), `subscription_status` (active/inactive/past_due/canceled), `stripe_customer_id`, `analyses_remaining`, `first_name`, `last_name`, `zip_code`, `region`, `avatar_url`.
 * **`projects`** : `id`, `user_id`, `category`, `status` (active/archived), `name`, `current_step`, `zip_code`, `active_group_id`.
-* **`project_analyses`** : `id`, `project_id`, `user_id`, `type` (simulation/quote_analysis/comparison), `data`, `metadata`, `raw_analysis`, `group_id`, `feedback_rating` (SMALLINT 0/1 — soumis une seule fois, null = pas encore soumis).
+* **`project_analyses`** : `id`, `project_id`, `user_id`, `type` (simulation/quote_analysis/comparison), `data`, `metadata`, `raw_analysis`, `group_id`, `file_id` (FK vers `project_files` — lien direct pour les quote_analyses), `feedback_rating` (SMALLINT 0/1 — soumis une seule fois, null = pas encore soumis).
 * **`project_messages`** : `id`, `project_id`, `group_id`, `role`, `type`, `content`, `step_id`, `job_id`, `is_streaming`.
 * **`project_files`** : `id`, `project_id`, `user_id`, `name`, `url`, `type`, `storage_path`, `group_id`.
 
@@ -319,8 +331,10 @@ Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
 ---
 
 ## 🎨 UX & FLOW UTILISATEUR
-1. **Landing** : Chat conversationnel "Par où on commence ?".
-2. **Collecte** : Code postal + Réponses aux questions du bot + Photos/Devis optionnels.
+1. **Landing** (`MarketingHero`) : Deux gros boutons — **"Estimer un projet"** affiche le chat conversationnel, **"Analyser des devis"** affiche une dropzone PDF. Les deux déclenchent le signup via leur bouton "Analyser" / "Lancer l'estimation".
+    * **Flow Estimation** : `preventStartAnalyze` → crée le projet en session + stocke `TEMP_PROJECT_ID` → ouvre `AuthModal` → après signup/migration → redirige vers `/projects/${id}`.
+    * **Flow Devis** : upload PDFs en FormData → crée le projet + fichiers en session → stocke `TEMP_PROJECT_ID`, `TEMP_REDIRECT_SUFFIX=/devis`, `TEMP_DEVIS_FILE_IDS` → ouvre `AuthModal` → après signup/migration → redirige vers `/projects/${id}/devis` → `useEffect` lance automatiquement `POST bulk-analyze-from-files` avec les fileIds.
+2. **Collecte** : Code postal + Réponses aux questions du bot + Photos du chantier (images uniquement dans le panneau droit Estimation).
 3. **Signup Wall** : Inscription obligatoire (`AuthModal`) pour générer le résultat.
 4. **Loader** : Étapes progressives avec labels métier (Analyse projet → Génération → Finalisation).
 5. **Streaming** : Messages du bot streamés mot par mot pendant l'analyse (~30s).
@@ -342,6 +356,11 @@ Auto-comparaison si ≥ 2 quote_analyses sur le projet [GPT-4o-mini ~8-12s]
 * **`tvaIntracom`** : extrait si présent, affiché informatif uniquement — pas de redFlag car indétectable si AE en franchise de TVA.
 * **`estPhantom`** : simplifié — true si `prixUnitaireHt = 0` ET `totalHt = 0`, sans condition multi-pages.
 * **`normalizeQuoteResult` v3.2** : `totalTtc`, `totalHt`, `tva` passés de `|| 0` à `?? null` — un devis à 0€ ne masque plus un champ manquant.
+* **Jobs bulk vs chat** : ne jamais laisser un job bulk (avec `analysisId`) appeler `setCompletedResult` ou avancer le currentStep du chat. Discriminer systématiquement via `job.analysisId`.
+* **`autoComparison`** : toujours `false` pour les simulations — `true` uniquement pour les `quote_analysis` passant par `bulk-analyze`.
+* **`TEMP_DEVIS_FILE_IDS`** : clé localStorage stockant les fileIds uploadés depuis la landing avant signup. Lue au mount de la page Devis pour auto-lancer `bulk-analyze-from-files`. Effacée dès le lancement (ou dans le fallback de `session/page.tsx`).
+* **`bulk-analyze-from-files`** : route `POST /:id/bulk-analyze-from-files` — prend `{ fileIds }`, télécharge les fichiers depuis le storage, crée les analyses `pending`, enqueue les jobs. Même logique de quota que `bulk-analyze`.
+* **PDF preview glitch** : le container du PDF sur les cards devis doit avoir `aspect-[1/1.414]` pour éviter que le canvas s'affiche en pleine taille avant que pdfjs calcule les dimensions.
 * **Closures stales** : toujours utiliser `messagesRef.current` dans les callbacks async, jamais `messages` du state.
 * **`setJobs([])` tardif** : ne jamais vider les jobs avant `waitForQueue()`.
 * **`enqueuedIdsRef`** : initialisé avec les messages DB au mount, reset uniquement dans `resetQueue()`.

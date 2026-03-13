@@ -58,8 +58,6 @@ function getProjectTag(currentStep: StepId): {
 		case "LOCATION_CHECK":
 		case "LOCATION_UPDATE":
 			return { label: "Estimation en cours", color: "primaryGlass" };
-		case "QUOTE_COLLECT":
-			return { label: "Devis en cours", color: "primaryGlass" };
 		case "ANALYZE_CONFIRM":
 		case "ANALYZE_DONE":
 		case "AFTER_ANALYSIS_HUB":

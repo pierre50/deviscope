@@ -1,35 +1,54 @@
-import { useEffect } from "react";
-import { toast } from "sonner";
+import { useEffect, useRef } from "react";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 
-export const LocationFields = ({ formData, setFormData, errors }: any) => {
-	const handleZipChange = async (value: string) => {
-		const zip = value.replace(/\D/g, "").slice(0, 5);
-		setFormData((prev: any) => ({ ...prev, zipCode: zip, region: "" })); // Reset région si zip change
+interface LocationFormData {
+	zipCode: string;
+	region?: string;
+}
 
-		if (zip.length === 5) {
-			try {
-				const res = await fetch(
-					`https://geo.api.gouv.fr/communes?codePostal=${zip}&fields=nom,departement`,
-				);
-				const data = await res.json();
-				if (data.length > 0) {
-					setFormData((prev: any) => ({
-						...prev,
-						region: data[0].departement.nom,
-					}));
-				}
-			} catch (err) {
-				console.error("Erreur géo-api", err);
+interface LocationFieldsProps<T extends LocationFormData> {
+	formData: T;
+	setFormData: (updater: (prev: T) => T) => void;
+	errors?: { zipCode?: string } | null;
+}
+
+export function LocationFields<T extends LocationFormData>({
+	formData,
+	setFormData,
+	errors,
+}: LocationFieldsProps<T>) {
+	const isInitialMount = useRef(true);
+
+	const fetchRegion = async (zip: string) => {
+		if (zip.length !== 5) return;
+		try {
+			const res = await fetch(
+				`https://geo.api.gouv.fr/communes?codePostal=${zip}&fields=nom,departement`,
+			);
+			const data = await res.json();
+			if (data.length > 0) {
+				setFormData((prev) => ({ ...prev, region: data[0].departement.nom }) as T);
 			}
+		} catch (err) {
+			console.error("Erreur géo-api", err);
 		}
 	};
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll needs to trigger whenever messages array updates
+	const handleZipChange = (value: string) => {
+		const zip = value.replace(/\D/g, "").slice(0, 5);
+		setFormData((prev) => ({ ...prev, zipCode: zip, region: "" }) as T);
+		fetchRegion(zip);
+	};
+
+	// Hydrate region on mount if zipCode already set (e.g. when editing)
+	// biome-ignore lint/correctness/useExhaustiveDependencies: only runs on mount
 	useEffect(() => {
-		handleZipChange(formData.zipCode);
-	}, [formData.zipCode]);
+		if (isInitialMount.current && formData.zipCode.length === 5) {
+			fetchRegion(formData.zipCode);
+		}
+		isInitialMount.current = false;
+	}, []);
 
 	return (
 		<div className="grid grid-cols-2 gap-4">
@@ -55,4 +74,4 @@ export const LocationFields = ({ formData, setFormData, errors }: any) => {
 			</FormField>
 		</div>
 	);
-};
+}

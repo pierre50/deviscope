@@ -2,10 +2,8 @@
 
 import type { PreventStartAnalyzeFn } from "@deviscope/shared";
 import { Card } from "@/components/ui/Card";
-import { useUser } from "@/context/UserContext";
 import { cn } from "@/lib/utils";
 import { ChatContent } from "./components/ChatContent";
-import { ChatHeader } from "./components/ChatHeader";
 import { ChatInput } from "./components/ChatInput";
 import { useInitChat } from "./hooks/useInitChat";
 
@@ -18,8 +16,6 @@ export const ConversationalFormContent = ({
 	preventStartAnalyze,
 	className,
 }: ConversationalFormProps) => {
-	const { profile } = useUser();
-
 	useInitChat();
 
 	return (
@@ -29,7 +25,6 @@ export const ConversationalFormContent = ({
 				className,
 			)}
 		>
-			{!profile && <ChatHeader />}
 			<ChatContent preventStartAnalyze={preventStartAnalyze} />
 			<ChatInput />
 		</Card>

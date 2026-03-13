@@ -106,7 +106,10 @@ export function UserProvider({ children }: { children: ReactNode }) {
 						);
 						if (result.data.id) {
 							toast.success("Vos projets ont été synchronisés");
-							router.push(`/projects/${result.data.id}`);
+							const suffix =
+								localStorage.getItem(STORAGE_KEYS.TEMP_REDIRECT_SUFFIX) ?? "";
+							localStorage.removeItem(STORAGE_KEYS.TEMP_REDIRECT_SUFFIX);
+							router.push(`/projects/${result.data.id}${suffix}`);
 						} else {
 							router.push("/dashboard");
 						}

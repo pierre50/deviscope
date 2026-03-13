@@ -104,7 +104,9 @@ export const List = ({
 									iconClassName,
 								)}
 							>
-								<span className={cn("text-[10px] font-black", colorMap[color])}>
+								<span
+									className={cn("text-[10px] font-extrabold", colorMap[color])}
+								>
 									{(index + 1).toString().padStart(2, "0")}
 								</span>
 							</div>

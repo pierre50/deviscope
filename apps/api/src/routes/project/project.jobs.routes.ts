@@ -15,7 +15,8 @@ export async function projectJobsRoutes(fastify: FastifyInstance) {
 	const profileService = new ProfileService(fastify);
 
 	/**
-	 * POST /:id/analyze - Lancer une analyse
+	 * POST /:id/analyze - Lancer une analyse depuis le chat
+	 * Résout messages + fichiers en amont avant d'enqueuer.
 	 */
 	fastify.post<{ Params: { id: string }; Body: AnalyseProjectBody }>(
 		"/:id/analyze",
@@ -27,11 +28,27 @@ export async function projectJobsRoutes(fastify: FastifyInstance) {
 				await guardProjectOwnership(request, reply, projectService, projectId);
 				await guardAnalysisLimit(request, reply, profileService);
 
+				const { type, autoComparison, chatContext } = request.body;
+
+				// Résolution des messages/fichiers en amont — avant d'enqueuer
+				const { files, history } =
+					await projectService.analysis.resolveFromMessages(
+						projectId,
+						chatContext?.activeGroupId ?? "",
+					);
+
 				const result = await projectService.jobs.analyzeViaQueue(
 					projectId,
 					userId,
-					request.body,
+					{
+						type,
+						autoComparison,
+						chatContext,
+						files,
+						history,
+					},
 				);
+
 				return reply.status(202).send({ data: result });
 			} catch (error: unknown) {
 				return reply.status(500).send({ error: getErrorMessage(error) });

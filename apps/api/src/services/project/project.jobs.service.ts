@@ -1,4 +1,5 @@
 import type {
+	ExtractedContent,
 	ProjectAnalysisType,
 	ProjectJob,
 	StepId,
@@ -53,16 +54,23 @@ export class ProjectJobsService {
 	}
 
 	async analyzeViaQueue(
-		id: string,
+		projectId: string,
 		userId: string,
 		context: {
-			activeGroupId: string;
-			currentStep: StepId;
 			type: ProjectAnalysisType;
 			autoComparison: boolean;
+			// Présent si on vient du chat — absent si bulk
+			chatContext?: {
+				activeGroupId: string;
+				currentStep: StepId;
+			};
+			// Données déjà résolues par l'appelant
+			files: ExtractedContent[];
+			history: string;
+			zipCode?: string;
 		},
 	) {
-		await verifyProjectOwnership(id, userId, null, this.fastify);
+		await verifyProjectOwnership(projectId, userId, null, this.fastify);
 
 		const { error: errorPricing } = await this.fastify.supabase.rpc(
 			"decrement_analyses",
@@ -80,23 +88,27 @@ export class ProjectJobsService {
 		if (profileError || !profile)
 			throw new Error("Impossible de récupérer le compteur");
 
-		const job = await enqueueAnalysis({
-			projectId: id,
+		const jobId = await enqueueAnalysis({
+			projectId,
 			userId,
-			activeGroupId: context.activeGroupId,
-			currentStep: context.currentStep,
 			autoComparison: context.autoComparison,
 			type: context.type,
+			// Données résolues passées directement au worker
+			files: context.files,
+			history: context.history,
+			zipCode: context.zipCode,
+			// chatContext optionnel — si absent, le worker ne touche pas au currentStep
+			chatContext: context.chatContext,
 		});
 
 		const { data: jobRecord, error } = await this.fastify.supabase
 			.from("project_jobs")
 			.insert({
-				project_id: id,
+				project_id: projectId,
 				type: context.type,
 				status: "START",
 				progress: 0,
-				job_id: job,
+				job_id: jobId,
 			})
 			.select()
 			.single();

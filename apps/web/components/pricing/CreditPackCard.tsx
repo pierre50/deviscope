@@ -46,7 +46,7 @@ export function CreditPackCard({
 						{title}
 					</p>
 					{highlight && (
-						<span className="text-[9px] bg-primary text-white px-2 py-0.5 rounded-full font-black uppercase tracking-widest">
+						<span className="text-[9px] bg-primary text-white px-2 py-0.5 rounded-full font-extrabold uppercase tracking-widest">
 							Populaire
 						</span>
 					)}

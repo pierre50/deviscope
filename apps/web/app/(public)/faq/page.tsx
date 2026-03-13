@@ -339,9 +339,9 @@ export default function FAQPage() {
 					<Typography variant="p">
 						Notre équipe est là pour vous aider.
 					</Typography>
-					<Button>
-						<Link href="/contact">Contactez-nous</Link>
-					</Button>
+					<Link href="/contact">
+						<Button>Contactez-nous</Button>
+					</Link>
 				</div>
 			</Alert>
 		</div>

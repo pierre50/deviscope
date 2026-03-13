@@ -67,27 +67,14 @@ export class ProjectAnalysisService {
 		return data ? mapToCamel<ProjectAnalysis>(data) : null;
 	}
 
-	async analyze(
+	/**
+	 * Résout les messages d'un groupe en fichiers + history.
+	 * Appelé en amont par la route /analyze (chat) avant d'enqueuer.
+	 */
+	async resolveFromMessages(
 		projectId: string,
-		userId: string,
-		context: {
-			currentStep: StepId;
-			activeGroupId: string;
-			type: ProjectAnalysisType;
-			autoComparison: boolean;
-			onProgress: (status: string, message?: Message) => Promise<void>;
-		},
-	) {
-		const project = await verifyProjectOwnership(
-			projectId,
-			userId,
-			"id, zip_code, name",
-			this.fastify,
-		);
-		const { activeGroupId, type, autoComparison, onProgress } = context;
-
-		await onProgress("DATA_FETCH");
-
+		activeGroupId: string,
+	): Promise<{ files: ExtractedContent[]; history: string }> {
 		const { data: rawMessages } = await this.fastify.supabase
 			.from("project_messages")
 			.select("*")
@@ -101,7 +88,7 @@ export class ProjectAnalysisService {
 			.filter(
 				(message) =>
 					message.role === "user" &&
-					["QUOTE_COLLECT", "INFO_COLLECT"].includes(message.stepId),
+					["QUOTE_COLLECT", "INFO_COLLECT", "START"].includes(message.stepId),
 			)
 			.map((message) => message.content)
 			.join("\n");
@@ -112,17 +99,70 @@ export class ProjectAnalysisService {
 			projectId,
 		);
 
-		const postalCode =
-			project.zipCode ||
-			messages.find((m) => m.stepId === "LOCATION_UPDATE")?.content;
+		return { files, history };
+	}
+
+	/**
+	 * Moteur d'analyse IA + sauvegarde.
+	 * Ne fetch plus rien — toutes les données sont passées en paramètre.
+	 */
+	async analyze(
+		projectId: string,
+		userId: string,
+		context: {
+			type: ProjectAnalysisType;
+			autoComparison: boolean;
+			onProgress: (status: string, message?: Message) => Promise<void>;
+			// Données résolues par l'appelant
+			files: ExtractedContent[];
+			history: string;
+			zipCode?: string;
+			// Présent uniquement si on vient du chat
+			chatContext?: {
+				activeGroupId: string;
+				currentStep: StepId;
+			};
+			// Présent uniquement pour le flow bulk — analyse pré-créée à mettre à jour
+			analysisId?: string;
+		},
+	) {
+		const project = await verifyProjectOwnership(
+			projectId,
+			userId,
+			"id, zip_code, name",
+			this.fastify,
+		);
+
+		const {
+			type,
+			autoComparison,
+			onProgress,
+			files,
+			history,
+			chatContext,
+			analysisId,
+		} = context;
+
+		const postalCode = context.zipCode || project.zipCode;
 
 		const baseContext = {
 			history,
 			files,
 			postalCode,
 			projectId,
-			activeGroupId,
+			// activeGroupId utilisé pour attacher les messages de résultat au bon groupe
+			activeGroupId: chatContext?.activeGroupId,
 		};
+
+		// Si on met à jour une analyse pré-créée (flow bulk), passer en processing
+		if (analysisId) {
+			await this.fastify.supabase
+				.from("project_analyses")
+				.update({ status: "processing" })
+				.eq("id", analysisId);
+		}
+
+		await onProgress("DATA_FETCH");
 
 		let aiResult: SimulationAnalysis.Result | QuoteAnalysis.Result;
 
@@ -144,16 +184,24 @@ export class ProjectAnalysisService {
 		}
 
 		if (aiResult.userError) {
-			const errorMessage = await newMessage(
-				projectId,
-				{
-					content: aiResult.userError,
-					groupId: activeGroupId,
-				},
-				this.fastify,
-			);
-
-			await onProgress("USER_ERROR", errorMessage);
+			if (analysisId) {
+				await this.fastify.supabase
+					.from("project_analyses")
+					.update({ status: "error" })
+					.eq("id", analysisId);
+			}
+			// On ne crée un message d'erreur en DB que si on vient du chat
+			if (chatContext) {
+				const errorMessage = await newMessage(
+					projectId,
+					{
+						content: aiResult.userError,
+						groupId: chatContext.activeGroupId,
+					},
+					this.fastify,
+				);
+				await onProgress("USER_ERROR", errorMessage);
+			}
 			return { userError: aiResult.userError };
 		}
 
@@ -170,40 +218,57 @@ export class ProjectAnalysisService {
 				.eq("id", projectId);
 		}
 
-		const { data: analysis, error: analysisError } = await this.fastify.supabase
-			.from("project_analyses")
-			.insert({
-				project_id: projectId,
-				type,
-				group_id: activeGroupId,
-				user_id: userId,
-				data: aiResult.data,
-				metadata: aiResult.metadata,
-			})
-			.select("*")
-			.single();
+		const { data: analysis, error: analysisError } = analysisId
+			? // Flow bulk : mettre à jour l'analyse pré-créée
+				await this.fastify.supabase
+					.from("project_analyses")
+					.update({
+						data: aiResult.data,
+						metadata: aiResult.metadata,
+						status: "done",
+					})
+					.eq("id", analysisId)
+					.select("*")
+					.single()
+			: // Flow chat : créer l'analyse
+				await this.fastify.supabase
+					.from("project_analyses")
+					.insert({
+						project_id: projectId,
+						type,
+						group_id: chatContext?.activeGroupId ?? null,
+						user_id: userId,
+						data: aiResult.data,
+						metadata: aiResult.metadata,
+						status: "done",
+					})
+					.select("*")
+					.single();
 
 		if (analysisError)
 			throw new Error("Erreur lors de l'enregistrement de l'analyse");
 
-		switch (type) {
-			case "simulation": {
-				const msg = await buildSimulationFinalMessage(
-					analysis,
-					baseContext,
-					this.fastify,
-				);
-				await onProgress("SIMULATION_GEN", msg);
-				break;
-			}
-			case "quote_analysis": {
-				const msg = await buildQuoteFinalMessage(
-					analysis,
-					baseContext,
-					this.fastify,
-				);
-				await onProgress("QUOTE_ANALYSIS", msg);
-				break;
+		// Messages de résultat uniquement si on vient du chat
+		if (chatContext) {
+			switch (type) {
+				case "simulation": {
+					const msg = await buildSimulationFinalMessage(
+						analysis,
+						baseContext,
+						this.fastify,
+					);
+					await onProgress("SIMULATION_GEN", msg);
+					break;
+				}
+				case "quote_analysis": {
+					const msg = await buildQuoteFinalMessage(
+						analysis,
+						baseContext,
+						this.fastify,
+					);
+					await onProgress("QUOTE_ANALYSIS", msg);
+					break;
+				}
 			}
 		}
 
@@ -220,7 +285,7 @@ export class ProjectAnalysisService {
 			comparisonContext.quotes.length > 1
 		) {
 			try {
-				const autoComparison = await this.aiService.generateComparison(
+				const autoComparisonResult = await this.aiService.generateComparison(
 					{ ...baseContext, ...comparisonContext },
 					onProgress,
 				);
@@ -231,22 +296,25 @@ export class ProjectAnalysisService {
 						.insert({
 							project_id: projectId,
 							type: "comparison",
-							group_id: activeGroupId,
+							group_id: chatContext?.activeGroupId ?? null,
 							user_id: userId,
-							data: autoComparison.data,
-							metadata: autoComparison.metadata,
+							data: autoComparisonResult.data,
+							metadata: autoComparisonResult.metadata,
 						})
 						.select("*")
 						.single();
 
 				if (compError) throw new Error("Erreur enregistrement comparaison");
 
-				const compMsg = await buildComparisonFinalMessage(
-					newComparison,
-					baseContext,
-					this.fastify,
-				);
-				await onProgress("SAVE_COMPARISON", compMsg);
+				// Message de comparaison uniquement si on vient du chat
+				if (chatContext) {
+					const compMsg = await buildComparisonFinalMessage(
+						newComparison,
+						baseContext,
+						this.fastify,
+					);
+					await onProgress("SAVE_COMPARISON", compMsg);
+				}
 
 				analysisComparison = newComparison;
 			} catch (error) {
@@ -266,7 +334,7 @@ export class ProjectAnalysisService {
 		};
 	}
 
-	private async extractFileContent(
+	async extractFileContent(
 		messages: Message[],
 		activeGroupId: string,
 		projectId: string,
@@ -296,33 +364,7 @@ export class ProjectAnalysisService {
 						contentType.includes("pdf") ||
 						msg.fileData.name?.endsWith(".pdf")
 					) {
-						const results: ExtractedContent[] = [];
-						try {
-							this.fastify.log.info(
-								`Buffer size: ${buffer.length}, contentType: ${contentType}`,
-							);
-							const convert = fromBuffer(buffer, {
-								saveFilename: `page_${Date.now()}`,
-								savePath: "./tmp",
-								height: 2339,
-								density: 120,
-								width: 1000,
-								preserveAspectRatio: true,
-								format: "jpeg",
-								quality: 75,
-							});
-							const output = await convert.bulk(-1, { responseType: "base64" });
-							output.forEach((page) => {
-								results.push({
-									type: "image_url" as const,
-									value: page.base64 || "",
-									mimeType: "image/jpeg",
-								});
-							});
-						} catch (err) {
-							this.fastify.log.error(err, "Erreur conversion image PDF");
-						}
-						return results;
+						return await this.convertPdfToImages(buffer);
 					}
 
 					const optimized = await optimizeImage(buffer);
@@ -339,6 +381,38 @@ export class ProjectAnalysisService {
 		);
 
 		return contents.flat().filter((c): c is ExtractedContent => c !== null);
+	}
+
+	/**
+	 * Convertit un buffer PDF en images base64.
+	 * Utilisé par extractFileContent (chat) et directement par bulk-analyze.
+	 */
+	async convertPdfToImages(buffer: Buffer): Promise<ExtractedContent[]> {
+		const results: ExtractedContent[] = [];
+		try {
+			this.fastify.log.info(`Buffer size: ${buffer.length}`);
+			const convert = fromBuffer(buffer, {
+				saveFilename: `page_${Date.now()}`,
+				savePath: "./tmp",
+				height: 2339,
+				density: 120,
+				width: 1000,
+				preserveAspectRatio: true,
+				format: "jpeg",
+				quality: 75,
+			});
+			const output = await convert.bulk(-1, { responseType: "base64" });
+			output.forEach((page) => {
+				results.push({
+					type: "image_url" as const,
+					value: page.base64 || "",
+					mimeType: "image/jpeg",
+				});
+			});
+		} catch (err) {
+			this.fastify.log.error(err, "Erreur conversion image PDF");
+		}
+		return results;
 	}
 
 	private async prepareComparisonContext(

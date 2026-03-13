@@ -3,6 +3,7 @@
 import type { InitialSignupValues } from "@deviscope/shared";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { Separator } from "../ui/Separator";
 import { Typography } from "../ui/Typography";
 import { GoogleAuthButton } from "./GoogleAuthButton";
 import { LoginForm } from "./LoginForm";
@@ -28,11 +29,7 @@ export function AuthForm({
 				<SignUpForm initialValues={initialSignupValues} />
 			)}
 
-			<div className="relative flex pt-3 justify-center">
-				<Typography variant="sm" color="muted">
-					Ou
-				</Typography>
-			</div>
+			<Separator>Ou</Separator>
 
 			<Button
 				variant="ghost"

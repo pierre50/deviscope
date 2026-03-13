@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { MarketingSection } from "@/components/marketing/MarketingSection";
+import { MarketingTypography } from "./MarketingTypography";
 
 const TRUST_LOGOS = [
 	{
@@ -27,16 +28,16 @@ const TRUST_LOGOS = [
 
 export function MarketingTrustBar() {
 	return (
-		<MarketingSection variant="slate" className="py-14">
+		<MarketingSection variant="white" className="py-14">
 			<div className="flex flex-col items-center gap-8">
-				<p className="text-xs font-bold uppercase tracking-widest text-slate-400">
-					Données officielles en temps réel
-				</p>
+				<MarketingTypography variant="body" color="muted" className="text-sm">
+					Analyses basées sur les registres officiels
+				</MarketingTypography>
 
 				<div className="flex flex-wrap justify-center items-center gap-10 md:gap-16">
-					{TRUST_LOGOS.map((logo, i) => (
-						<div key={i} className="flex flex-col items-center gap-3 group">
-							<div className="h-14 flex items-center justify-center opacity-50 grayscale group-hover:opacity-80 group-hover:grayscale-0 transition-all duration-300">
+					{TRUST_LOGOS.map((logo) => (
+						<div key={logo.alt} className="flex flex-col items-center gap-3 group">
+							<div className="h-14 flex items-center justify-center grayscale group-hover:grayscale-0 transition-all duration-300">
 								<Image
 									src={logo.src}
 									alt={logo.alt}
@@ -45,9 +46,6 @@ export function MarketingTrustBar() {
 									className="object-contain max-h-14"
 								/>
 							</div>
-							<span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-								{logo.label}
-							</span>
 						</div>
 					))}
 				</div>

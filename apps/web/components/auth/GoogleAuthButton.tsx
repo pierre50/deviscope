@@ -1,5 +1,6 @@
 "use client";
 import { Button } from "@/components/ui/Button";
+import { Separator } from "../ui/Separator";
 
 export function GoogleAuthButton() {
 	const handleLogin = () => {
@@ -30,13 +31,7 @@ export function GoogleAuthButton() {
 				Continuer avec Google
 			</Button>
 
-			<div className="relative flex items-center">
-				<div className="flex-grow border-t border-slate-100"></div>
-				<span className="flex-shrink mx-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">
-					ou
-				</span>
-				<div className="flex-grow border-t border-slate-100"></div>
-			</div>
+			<Separator>Ou</Separator>
 		</div>
 	);
 }

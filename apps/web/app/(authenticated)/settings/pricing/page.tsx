@@ -1,6 +1,6 @@
 "use client";
 
-import { SUBSCRIPTION_PLANS } from "@deviscope/shared";
+import { FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
 import { CreditCard, InfinityIcon } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -29,7 +29,7 @@ export default function PricingSettings() {
 
 	const analysesRemaining = profile?.analysesRemaining ?? 0;
 	const isUnlimited = isPro;
-	const maxAnalyses = 3;
+	const maxAnalyses = FREE_PLAN.limits.maxAnalyses;
 	const percentage = Math.min(
 		((maxAnalyses - analysesRemaining) / maxAnalyses) * 100,
 		100,

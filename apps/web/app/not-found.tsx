@@ -11,9 +11,9 @@ export default function NotFound() {
 				<Typography variant="p">
 					La page que vous recherchez n'existe pas ou a été déplacée.
 				</Typography>
-				<Button>
-					<Link href="/">Retour à l'accueil</Link>
-				</Button>
+				<Link href="/">
+					<Button>Retour à l'accueil</Button>
+				</Link>
 			</div>
 		</div>
 	);

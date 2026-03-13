@@ -73,8 +73,9 @@ export function SignUpForm({
 			if (session?.accessToken) {
 				await login(session.accessToken, session.refreshToken);
 			}
-		} catch (error: any) {
-			toast.error(error.message || "Erreur lors de l'inscription");
+		} catch (error: unknown) {
+			const msg = error instanceof Error ? error.message : "Erreur lors de l'inscription";
+			toast.error(msg);
 		} finally {
 			setLoading(false);
 		}
