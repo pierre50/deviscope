@@ -243,42 +243,41 @@ export async function authRoutes(fastify: FastifyInstance) {
 	fastify.get("/google", async (request, reply) => {
 		const origin = request.headers.origin || fastify.config.FRONTEND_URL;
 
-		const { data, error } = await fastify.supabase.auth.signInWithOAuth({
-			provider: "google",
-			options: {
-				redirectTo: `${origin}/auth/session`,
-				queryParams: {
-					access_type: "online",
-				},
-			},
-		});
+		// On construit l'URL Google manuellement
+		// Cela garantit que Google affichera "Accéder à deviscope.fr"
+		const rootUrl = "https://accounts.google.com/o/oauth2/v2/auth";
+		const options = {
+			redirect_uri: `${origin}/auth/session`, // Ton front
+			client_id: fastify.config.GOOGLE_CLIENT_ID!,
+			access_type: "offline",
+			response_type: "code",
+			prompt: "consent",
+			scope: [
+				"https://www.googleapis.com/auth/userinfo.profile",
+				"https://www.googleapis.com/auth/userinfo.email",
+			].join(" "),
+		};
 
-		if (error) {
-			request.log.error(error);
-			return reply.redirect(`${origin}/login?error=google_auth_failed`);
-		}
-
-		return reply.redirect(data.url);
+		const qs = new URLSearchParams(options);
+		return reply.redirect(`${rootUrl}?${qs.toString()}`);
 	});
 
 	/**
-	 * GET /google/callback - Échanger le code contre une session Deviscope
+	 * POST /google/callback - Échanger le code contre une session Deviscope
 	 * C'est ici que tu créeras le profil si c'est un nouvel utilisateur
 	 */
-	fastify.get("/google/callback", async (request, reply) => {
-		const { code } = request.query as { code: string };
+	fastify.post<{ Body: { code: string } }>(
+		"/google/callback",
+		async (request, reply) => {
+			const { code } = request.body;
 
-		try {
-			const data = await authService.signInWithGoogle(code);
-
-			return reply.redirect(
-				`${fastify.config.FRONTEND_URL}/auth/success?accessToken=${data.session.accessToken}&refreshToken=${data.session.refreshToken}`,
-			);
-		} catch (err: any) {
-			request.log.error(err);
-			return reply.redirect(
-				`${fastify.config.FRONTEND_URL}/login?error=google_callback_failed`,
-			);
-		}
-	});
+			try {
+				const data = await authService.signInWithGoogle(code);
+				return reply.status(200).send({ data, success: true });
+			} catch (error: any) {
+				fastify.log.error(error);
+				return reply.status(400).send({ message: error.message });
+			}
+		},
+	);
 }

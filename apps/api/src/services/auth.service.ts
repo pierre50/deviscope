@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { OAuth2Client } from "google-auth-library";
 import { BillingService } from "./billing.service";
 import { MailService } from "./mail.service";
 import { ProfileService } from "./profile.service";
@@ -7,76 +8,120 @@ export class AuthService {
 	private profileService: ProfileService;
 	private billingService: BillingService;
 	private mailService: MailService;
+	private googleClient: OAuth2Client;
 
 	constructor(private fastify: FastifyInstance) {
 		this.profileService = new ProfileService(fastify);
 		this.billingService = new BillingService(fastify);
 		this.mailService = new MailService(fastify);
+		this.googleClient = new OAuth2Client(
+			fastify.config.GOOGLE_CLIENT_ID,
+			fastify.config.GOOGLE_CLIENT_SECRET,
+		);
 	}
 
 	async signInWithGoogle(code: string) {
-		// Supabase échange le code contre une session
-		const { data, error } =
-			await this.fastify.supabase.auth.exchangeCodeForSession(code);
-
-		if (error || !data.session || !data.user) {
-			throw error || new Error("Session Google invalide");
-		}
-
-		const user = data.user;
-		const userId = user.id;
-
-		// Extraire nom / prénom / avatar depuis metadata
-		const firstName =
-			user.user_metadata?.given_name ||
-			user.user_metadata?.full_name?.split(" ")[0] ||
-			"Prénom";
-		const lastName =
-			user.user_metadata?.family_name ||
-			user.user_metadata?.full_name?.split(" ").slice(1).join(" ") ||
-			"Nom";
-		const avatar = user.user_metadata?.avatar_url ?? null;
-
-		// Vérifier ou créer le profil
-		const { data: existingProfile } = await this.fastify.supabase
-			.from("profiles")
-			.select("id")
-			.eq("id", userId)
-			.single();
-
-		if (existingProfile) {
-			await this.fastify.supabase
-				.from("profiles")
-				.update({
-					first_name: firstName,
-					last_name: lastName,
-					avatar_url: avatar,
-					updated_at: new Date().toISOString(),
-				})
-				.eq("id", userId);
-		} else {
-			await this.fastify.supabase.from("profiles").insert({
-				id: userId,
-				first_name: firstName,
-				last_name: lastName,
-				avatar_url: avatar,
-				role: "user",
-				plan_type: "free",
-				subscription_status: "inactive",
-				updated_at: new Date().toISOString(),
+		try {
+			// 1. Échanger le code reçu du front contre les tokens Google
+			const origin = this.fastify.config.FRONTEND_URL;
+			const { tokens } = await this.googleClient.getToken({
+				code,
+				redirect_uri: `${origin}/auth/session`,
 			});
+
+			this.googleClient.setCredentials(tokens);
+
+			// 2. Récupérer et vérifier l'ID Token
+			const ticket = await this.googleClient.verifyIdToken({
+				idToken: tokens.id_token!,
+				audience: this.fastify.config.GOOGLE_CLIENT_ID,
+			});
+
+			const payload = ticket.getPayload();
+			if (!payload || !payload.email) {
+				throw new Error("Impossible de récupérer les infos Google");
+			}
+
+			const { email, given_name, family_name, picture } = payload;
+
+			// 3. Récupérer ou Créer l'utilisateur dans Supabase Auth
+			// listUsers() ne prend pas de filtre, on le fait en JS
+			const { data: userData, error: userError } =
+				await this.fastify.supabase.auth.admin.listUsers();
+
+			if (userError) throw userError;
+
+			// On cherche l'utilisateur manuellement dans la liste
+			let user = userData?.users?.find((u) => u.email === email);
+
+			if (!user) {
+				this.fastify.log.info(
+					`Création d'un nouvel utilisateur Google : ${email}`,
+				);
+				const { data: newUser, error: createError } =
+					await this.fastify.supabase.auth.admin.createUser({
+						email,
+						email_confirm: true,
+						user_metadata: {
+							full_name: `${given_name} ${family_name}`,
+							avatar_url: picture,
+						},
+					});
+				if (createError) throw createError;
+				user = newUser.user;
+			}
+
+			// 4. Générer le lien de session (Magic Link interne)
+			const { data: linkData, error: linkError } =
+				await this.fastify.supabase.auth.admin.generateLink({
+					type: "magiclink",
+					email: email,
+				});
+
+			if (linkError || !linkData)
+				throw linkError || new Error("Lien de session échoué");
+
+			// 5. Échanger le hash contre une session réelle
+			const tokenHash =
+				linkData.properties?.token_hash || linkData.properties?.hashed_token;
+
+			if (!tokenHash) throw new Error("Hash de session manquant");
+
+			const { data: sessionData, error: sessionError } =
+				await this.fastify.supabase.auth.verifyOtp({
+					token_hash: tokenHash,
+					type: "magiclink",
+				});
+
+			if (sessionError || !sessionData.session) throw sessionError;
+
+			// 6. Synchroniser le profil
+			const userId = user.id;
+			await this.fastify.supabase.from("profiles").upsert(
+				{
+					id: userId,
+					first_name: given_name || "Prénom",
+					last_name: family_name || "Nom",
+					avatar_url: picture,
+					updated_at: new Date().toISOString(),
+				},
+				{ onConflict: "id" },
+			);
+
+			const profile = await this.profileService.getByUserId(userId);
+
+			return {
+				session: {
+					accessToken: sessionData.session.access_token,
+					refreshToken: sessionData.session.refresh_token,
+					expiresAt: sessionData.session.expires_at,
+				},
+				profile,
+			};
+		} catch (error: any) {
+			this.fastify.log.error(error, "Erreur signInWithGoogle");
+			throw new Error(error.message || "Erreur Auth Google");
 		}
-
-		const profile = await this.profileService.getByUserId(userId);
-
-		return {
-			session: {
-				accessToken: data.session.access_token,
-				refreshToken: data.session.refresh_token,
-				expiresAt: data.session.expires_at,
-			},
-			profile,
-		};
 	}
 
 	async signUp(payload: any) {
