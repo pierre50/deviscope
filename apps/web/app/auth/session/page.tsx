@@ -26,7 +26,6 @@ export default function AuthSessionPage() {
 
 					if (data.session) {
 						login(data.session.accessToken, data.session.refreshToken);
-						window.location.replace("/dashboard");
 						return;
 					}
 				} catch (error) {
@@ -35,6 +34,7 @@ export default function AuthSessionPage() {
 					router.push("/login?error=google_failed");
 					return;
 				}
+				return;
 			}
 
 			const hash = window.location.hash.substring(1);
