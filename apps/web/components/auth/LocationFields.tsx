@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 
@@ -18,8 +18,6 @@ export function LocationFields<T extends LocationFormData>({
 	setFormData,
 	errors,
 }: LocationFieldsProps<T>) {
-	const isInitialMount = useRef(true);
-
 	const fetchRegion = async (zip: string) => {
 		if (zip.length !== 5) return;
 		try {
@@ -38,17 +36,15 @@ export function LocationFields<T extends LocationFormData>({
 	const handleZipChange = (value: string) => {
 		const zip = value.replace(/\D/g, "").slice(0, 5);
 		setFormData((prev) => ({ ...prev, zipCode: zip, region: "" }) as T);
-		fetchRegion(zip);
 	};
 
-	// Hydrate region on mount if zipCode already set (e.g. when editing)
-	// biome-ignore lint/correctness/useExhaustiveDependencies: only runs on mount
+	// Auto-fetch region whenever zipCode reaches 5 digits and region is not yet set
+	// biome-ignore lint/correctness/useExhaustiveDependencies: fetchRegion is stable
 	useEffect(() => {
-		if (isInitialMount.current && formData.zipCode.length === 5) {
+		if (formData.zipCode.length === 5 && !formData.region) {
 			fetchRegion(formData.zipCode);
 		}
-		isInitialMount.current = false;
-	}, []);
+	}, [formData.zipCode]);
 
 	return (
 		<div className="grid grid-cols-2 gap-4">
@@ -69,7 +65,7 @@ export function LocationFields<T extends LocationFormData>({
 					id="country"
 					readOnly
 					placeholder="Auto-complété"
-					value={formData.region}
+					value={formData.region ?? ""}
 				/>
 			</FormField>
 		</div>

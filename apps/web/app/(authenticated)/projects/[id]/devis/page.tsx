@@ -6,8 +6,8 @@ import {
 	isQuoteAnalysis,
 	STORAGE_KEYS,
 } from "@deviscope/shared";
-import { FileText, TrendingUp } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { FileText, Loader2, TrendingUp } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { BulkUploader } from "@/components/dashboard/BulkUploader";
 import { DevisAnalyzeCard } from "@/components/dashboard/DevisAnalyzeCard";
@@ -20,11 +20,12 @@ import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 
 export default function DevisPage() {
-	const { analyses, files, project, refreshAnalyses, refreshJobs } =
+	const { analyses, files, jobs, project, refreshAnalyses, refreshJobs, isComparisonRunning } =
 		useProject();
 	const { openAnalysis } = useUI();
 	const { plan, profile } = useUser();
 	const launchedRef = useRef(false);
+	const [isLaunching, setIsLaunching] = useState(false);
 
 	const quotaExhausted = isQuotaExhausted(
 		plan.limits,
@@ -32,7 +33,7 @@ export default function DevisPage() {
 	);
 
 	useEffect(() => {
-		if (!project?.id || launchedRef.current || quotaExhausted) return;
+		if (!project?.id || launchedRef.current) return;
 		const raw = localStorage.getItem(STORAGE_KEYS.TEMP_DEVIS_FILE_IDS);
 		if (!raw) return;
 
@@ -48,13 +49,24 @@ export default function DevisPage() {
 			return;
 		}
 
+		if (quotaExhausted) {
+			localStorage.removeItem(STORAGE_KEYS.TEMP_DEVIS_FILE_IDS);
+			toast.error("Quota d'analyses épuisé. Passez Pro pour continuer.");
+			return;
+		}
+
 		launchedRef.current = true;
 		localStorage.removeItem(STORAGE_KEYS.TEMP_DEVIS_FILE_IDS);
+		setIsLaunching(true);
 
 		apiClient
 			.post(`/projects/${project.id}/bulk-analyze-from-files`, { fileIds })
 			.then(() => Promise.all([refreshAnalyses(), refreshJobs()]))
-			.catch(() => toast.error("Erreur lors du lancement de l'analyse."));
+			.catch((err) => {
+				const msg = err?.response?.data?.error ?? "Erreur lors du lancement de l'analyse.";
+				toast.error(msg);
+			})
+			.finally(() => setIsLaunching(false));
 	}, [project?.id, refreshAnalyses, refreshJobs, quotaExhausted]);
 
 	const quoteAnalyses = analyses.filter(isQuoteAnalysis);
@@ -66,7 +78,12 @@ export default function DevisPage() {
 				<div className="lg:col-span-2 space-y-4">
 					<BulkUploader />
 
-					{quoteAnalyses.length === 0 ? (
+					{isLaunching ? (
+						<div className="flex items-center gap-3 py-8 text-muted-foreground">
+							<Loader2 className="h-5 w-5 animate-spin" />
+							<span className="text-sm">Lancement des analyses…</span>
+						</div>
+					) : quoteAnalyses.length === 0 ? (
 						<EmptyState
 							title="Aucun devis analysé"
 							description="Déposez les devis de vos artisans ci-dessus pour comparer les prix et détecter les risques."
@@ -81,12 +98,14 @@ export default function DevisPage() {
 										(f) =>
 											f.groupId === qa.groupId && f.type === "application/pdf",
 									);
+								const activeJob = jobs.find((j) => j.analysisId === qa.id) ?? null;
 
 								return (
 									<DevisAnalyzeCard
 										key={qa.id}
 										qa={qa}
 										sourceFile={sourceFile}
+										activeJob={activeJob}
 										onOpen={() => openAnalysis(qa)}
 									/>
 								);
@@ -97,7 +116,14 @@ export default function DevisPage() {
 
 				<div className="space-y-3">
 					<Typography variant="h3">Comparaison</Typography>
-					{comparison ? (
+					{isComparisonRunning ? (
+						<Callout icon={TrendingUp} size="lg" loading>
+							<Typography bold>Comparatif en cours…</Typography>
+							<Typography variant="sm" color="muted">
+								Analyse comparative de vos devis en cours.
+							</Typography>
+						</Callout>
+					) : comparison ? (
 						<Callout
 							icon={TrendingUp}
 							onClick={() => openAnalysis(comparison)}

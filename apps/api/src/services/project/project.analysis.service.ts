@@ -11,7 +11,6 @@ import type {
 } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import { fromBuffer } from "pdf2pic";
-import { buildComparisonFinalMessage } from "@/ai/comparison/messages/buildComparisonFinalMessage";
 import { newMessage } from "@/ai/helpers/message";
 import { buildQuoteFinalMessage } from "@/ai/quote/messages/buildQuoteFinalMessage";
 import { buildSimulationFinalMessage } from "@/ai/simulation/messages/buildSimulationFinalMessage";
@@ -135,7 +134,6 @@ export class ProjectAnalysisService {
 
 		const {
 			type,
-			autoComparison,
 			onProgress,
 			files,
 			history,
@@ -272,64 +270,8 @@ export class ProjectAnalysisService {
 			}
 		}
 
-		const comparisonContext = await this.prepareComparisonContext(
-			projectId,
-			userId,
-		);
-		let analysisComparison: ProjectAnalysis<ComparisonAnalysis.Data> | null =
-			null;
-
-		if (
-			autoComparison &&
-			comparisonContext &&
-			comparisonContext.quotes.length > 1
-		) {
-			try {
-				const autoComparisonResult = await this.aiService.generateComparison(
-					{ ...baseContext, ...comparisonContext },
-					onProgress,
-				);
-
-				const { data: newComparison, error: compError } =
-					await this.fastify.supabase
-						.from("project_analyses")
-						.insert({
-							project_id: projectId,
-							type: "comparison",
-							group_id: chatContext?.activeGroupId ?? null,
-							user_id: userId,
-							data: autoComparisonResult.data,
-							metadata: autoComparisonResult.metadata,
-						})
-						.select("*")
-						.single();
-
-				if (compError) throw new Error("Erreur enregistrement comparaison");
-
-				// Message de comparaison uniquement si on vient du chat
-				if (chatContext) {
-					const compMsg = await buildComparisonFinalMessage(
-						newComparison,
-						baseContext,
-						this.fastify,
-					);
-					await onProgress("SAVE_COMPARISON", compMsg);
-				}
-
-				analysisComparison = newComparison;
-			} catch (error) {
-				this.fastify.log.error(
-					{ err: error },
-					"❌ Erreur comparaison automatique (non bloquante)",
-				);
-			}
-		}
-
 		return {
 			analysis: mapToCamel<ProjectAnalysis>(analysis),
-			autoComparison: analysisComparison
-				? mapToCamel<ProjectAnalysis>(analysisComparison)
-				: null,
 			updatedName,
 		};
 	}
@@ -415,7 +357,7 @@ export class ProjectAnalysisService {
 		return results;
 	}
 
-	private async prepareComparisonContext(
+	async prepareComparisonContext(
 		projectId: string,
 		userId: string,
 	): Promise<ComparisonContext | null> {
@@ -425,5 +367,59 @@ export class ProjectAnalysisService {
 
 		if (!quotes.length) return null;
 		return { quotes };
+	}
+
+	async runComparison(
+		projectId: string,
+		userId: string,
+		context: {
+			zipCode?: string;
+			onProgress: (status: string) => Promise<void>;
+		},
+	): Promise<{ skipped: true } | { analysis: ProjectAnalysis<ComparisonAnalysis.Data> }> {
+		const comparisonContext = await this.prepareComparisonContext(projectId, userId);
+
+		if (!comparisonContext || comparisonContext.quotes.length < 2) {
+			return { skipped: true };
+		}
+
+		await context.onProgress("COMPARISON_START");
+
+		const result = await this.aiService.generateComparison(
+			{
+				projectId,
+				postalCode: context.zipCode,
+				files: [],
+				history: "",
+				activeGroupId: undefined,
+				...comparisonContext,
+			},
+			context.onProgress,
+		);
+
+		// Delete existing comparison(s) and insert fresh one
+		await this.fastify.supabase
+			.from("project_analyses")
+			.delete()
+			.eq("project_id", projectId)
+			.eq("type", "comparison");
+
+		const { data: newComparison, error: compError } = await this.fastify.supabase
+			.from("project_analyses")
+			.insert({
+				project_id: projectId,
+				type: "comparison",
+				group_id: null,
+				user_id: userId,
+				data: result.data,
+				metadata: result.metadata,
+				status: "done",
+			})
+			.select("*")
+			.single();
+
+		if (compError || !newComparison) throw new Error("Erreur enregistrement comparaison");
+
+		return { analysis: mapToCamel<ProjectAnalysis<ComparisonAnalysis.Data>>(newComparison) };
 	}
 }

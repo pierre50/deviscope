@@ -1,5 +1,5 @@
 const MOCK_QUOTES = [
-	// Cas 1 : SDB standard bien documenté
+	// Cas 1 : SDB standard bien documenté — Plomberie Martin & Fils
 	{
 		extraction: {
 			entreprise: "Plomberie Martin & Fils",
@@ -8,13 +8,23 @@ const MOCK_QUOTES = [
 			adresse: "12 rue des Artisans, 69003 Lyon",
 			email: "contact@plomberie-martin.fr",
 			telephone: "04 72 33 44 55",
+			contactNom: "Julien Martin",
+			contactTelephone: "06 11 22 33 44",
+			iban: null,
+			tvaIntracom: "FR12482910375",
+			soustraitance: null,
 			totalTtc: 14200,
 			totalHt: 12909.09,
 			tva: 1290.91,
 			tauxTva: 10,
 			dateDevis: "2024-11-15",
+			dateVisite: "2024-11-08",
 			numeroDevis: "DEV-2024-0412",
-			validite: "4 mois",
+			validiteJours: 61,
+			expirationDate: "2025-01-15",
+			ecoContribution: 45,
+			acompte: { percent: 30, montant: 4260, echeances: ["À la commande"] },
+			remise: { percent: null, montant: null, motif: null, dateFinPromo: null },
 			postes: [
 				{
 					label: "Dépose complète + évacuation",
@@ -24,6 +34,8 @@ const MOCK_QUOTES = [
 					totalHt: 850,
 					tva: 10,
 					totalTtc: 935,
+					estVague: false,
+					estPhantom: false,
 				},
 				{
 					label: "Étanchéité SPEC zone douche",
@@ -33,6 +45,8 @@ const MOCK_QUOTES = [
 					totalHt: 270,
 					tva: 10,
 					totalTtc: 297,
+					estVague: false,
+					estPhantom: false,
 				},
 				{
 					label: "Carrelage sol grès cérame R10",
@@ -42,6 +56,8 @@ const MOCK_QUOTES = [
 					totalHt: 760,
 					tva: 10,
 					totalTtc: 836,
+					estVague: false,
+					estPhantom: false,
 				},
 				{
 					label: "Faïence murale moderne",
@@ -51,6 +67,8 @@ const MOCK_QUOTES = [
 					totalHt: 1700,
 					tva: 10,
 					totalTtc: 1870,
+					estVague: false,
+					estPhantom: false,
 				},
 				{
 					label: "Plomberie arrivées + évacuations",
@@ -60,6 +78,8 @@ const MOCK_QUOTES = [
 					totalHt: 2200,
 					tva: 10,
 					totalTtc: 2420,
+					estVague: false,
+					estPhantom: false,
 				},
 				{
 					label: "Baignoire acrylique + robinetterie",
@@ -69,6 +89,8 @@ const MOCK_QUOTES = [
 					totalHt: 1650,
 					tva: 10,
 					totalTtc: 1815,
+					estVague: false,
+					estPhantom: false,
 				},
 				{
 					label: "Meuble vasque 60cm + lavabo",
@@ -78,6 +100,8 @@ const MOCK_QUOTES = [
 					totalHt: 980,
 					tva: 10,
 					totalTtc: 1078,
+					estVague: false,
+					estPhantom: false,
 				},
 				{
 					label: "VMC hygroréglable type B",
@@ -87,6 +111,8 @@ const MOCK_QUOTES = [
 					totalHt: 480,
 					tva: 10,
 					totalTtc: 528,
+					estVague: false,
+					estPhantom: false,
 				},
 				{
 					label: "Électricité zones 0/1/2 NF C 15-100",
@@ -96,6 +122,8 @@ const MOCK_QUOTES = [
 					totalHt: 1200,
 					tva: 10,
 					totalTtc: 1320,
+					estVague: false,
+					estPhantom: false,
 				},
 				{
 					label: "Finitions joints silicone + miroir",
@@ -105,11 +133,15 @@ const MOCK_QUOTES = [
 					totalHt: 799.09,
 					tva: 10,
 					totalTtc: 879,
+					estVague: false,
+					estPhantom: false,
 				},
 			],
 			conditionsPaiement: "30% à la commande, 70% à la livraison",
 			delaiExecution: "10 jours ouvrés",
 			garanties: "Garantie parfait achèvement 1 an, garantie décennale",
+			mediateur: "Médiateur CMAP — www.mediateur-cmap.fr",
+			incoherences: [],
 		},
 		classification: {
 			intent: "PROJET",
@@ -138,9 +170,9 @@ const MOCK_QUOTES = [
 				},
 				{
 					type: "Responsabilité civile professionnelle",
-					assureur: null,
-					numeroPolice: null,
-					validiteJusquau: null,
+					assureur: "SMABTP",
+					numeroPolice: "RC-2024-0456",
+					validiteJusquau: "2025-12-31",
 				},
 			],
 		},
@@ -161,7 +193,7 @@ const MOCK_QUOTES = [
 		},
 	},
 
-	// Cas 2 : Devis toiture suspect
+	// Cas 2 : Devis toiture suspect — Couverture Rapide SARL
 	{
 		extraction: {
 			entreprise: "Couverture Rapide SARL",
@@ -170,13 +202,23 @@ const MOCK_QUOTES = [
 			adresse: "Zone industrielle, 13100 Aix-en-Provence",
 			email: null,
 			telephone: "06 12 34 56 78",
+			contactNom: null,
+			contactTelephone: null,
+			iban: null,
+			tvaIntracom: null,
+			soustraitance: null,
 			totalTtc: 8500,
 			totalHt: 7727.27,
 			tva: 772.73,
 			tauxTva: 10,
 			dateDevis: "2024-12-01",
+			dateVisite: null,
 			numeroDevis: null,
-			validite: null,
+			validiteJours: null,
+			expirationDate: null,
+			ecoContribution: null,
+			acompte: { percent: 100, montant: 8500, echeances: ["À la commande"] },
+			remise: { percent: null, montant: null, motif: null, dateFinPromo: null },
 			postes: [
 				{
 					label: "Dépose ancienne toiture",
@@ -186,6 +228,8 @@ const MOCK_QUOTES = [
 					totalHt: 1440,
 					tva: 10,
 					totalTtc: 1584,
+					estVague: false,
+					estPhantom: false,
 				},
 				{
 					label: "Tuiles terre cuite pose",
@@ -195,6 +239,8 @@ const MOCK_QUOTES = [
 					totalHt: 4160,
 					tva: 10,
 					totalTtc: 4576,
+					estVague: false,
+					estPhantom: false,
 				},
 				{
 					label: "Zinguerie complète",
@@ -204,6 +250,8 @@ const MOCK_QUOTES = [
 					totalHt: 1200,
 					tva: 10,
 					totalTtc: 1320,
+					estVague: true,
+					estPhantom: false,
 				},
 				{
 					label: "Évacuation déchets",
@@ -213,11 +261,18 @@ const MOCK_QUOTES = [
 					totalHt: 927.27,
 					tva: 10,
 					totalTtc: 1020,
+					estVague: false,
+					estPhantom: false,
 				},
 			],
 			conditionsPaiement: "100% à la commande",
 			delaiExecution: null,
 			garanties: null,
+			mediateur: null,
+			incoherences: [
+				"Aucun SIRET mentionné — entreprise non identifiable.",
+				"Paiement 100% à la commande illégal pour travaux > 3 000 €.",
+			],
 		},
 		classification: {
 			intent: "PROJET",
@@ -261,7 +316,7 @@ const MOCK_QUOTES = [
 		},
 	},
 
-	// Cas 3 : Isolation thermique RGE
+	// Cas 3 : Isolation thermique RGE — IsoRénov Expert
 	{
 		extraction: {
 			entreprise: "IsoRénov Expert",
@@ -270,13 +325,23 @@ const MOCK_QUOTES = [
 			adresse: "8 allée des Mousquetaires, 31000 Toulouse",
 			email: "devis@isorenov.fr",
 			telephone: "05 61 23 45 67",
+			contactNom: "Sophie Lemaire",
+			contactTelephone: "06 77 88 99 00",
+			iban: null,
+			tvaIntracom: "FR94738291045",
+			soustraitance: null,
 			totalTtc: 9850,
 			totalHt: 9336.49,
 			tva: 513.51,
 			tauxTva: 5.5,
 			dateDevis: "2024-10-20",
+			dateVisite: "2024-10-15",
 			numeroDevis: "ISO-2024-187",
-			validite: "2025-02-20",
+			validiteJours: 123,
+			expirationDate: "2025-02-20",
+			ecoContribution: null,
+			acompte: { percent: null, montant: null, echeances: [] },
+			remise: { percent: null, montant: null, motif: null, dateFinPromo: null },
 			postes: [
 				{
 					label: "Isolation combles perdus laine soufflée R=7",
@@ -286,6 +351,8 @@ const MOCK_QUOTES = [
 					totalHt: 4560,
 					tva: 5.5,
 					totalTtc: 4810.8,
+					estVague: false,
+					estPhantom: false,
 				},
 				{
 					label: "Isolation plancher bas vide sanitaire",
@@ -295,6 +362,8 @@ const MOCK_QUOTES = [
 					totalHt: 3360,
 					tva: 5.5,
 					totalTtc: 3544.8,
+					estVague: false,
+					estPhantom: false,
 				},
 				{
 					label: "Trappe accès isolée",
@@ -304,6 +373,8 @@ const MOCK_QUOTES = [
 					totalHt: 560,
 					tva: 5.5,
 					totalTtc: 590.8,
+					estVague: false,
+					estPhantom: false,
 				},
 				{
 					label: "Fournitures et consommables",
@@ -313,12 +384,16 @@ const MOCK_QUOTES = [
 					totalHt: 856.49,
 					tva: 5.5,
 					totalTtc: 903.6,
+					estVague: false,
+					estPhantom: false,
 				},
 			],
 			conditionsPaiement: "Après réception des aides, solde à 30 jours",
 			delaiExecution: "3 jours ouvrés",
 			garanties:
 				"Certificat ACERMI fourni, garantie décennale, attestation RGE Qualibat 7141",
+			mediateur: null,
+			incoherences: [],
 		},
 		classification: {
 			intent: "PROJET",
@@ -367,22 +442,32 @@ const MOCK_QUOTES = [
 		},
 	},
 
-	// Cas 4 : Réparation simple plomberie
+	// Cas 4 : Réparation simple plomberie — Dépannage Plomberie Express
 	{
 		extraction: {
 			entreprise: "Dépannage Plomberie Express",
 			siret: "52109384700018",
 			siren: "521093847",
-			adresse: "Paris 75011",
+			adresse: "45 rue de la Roquette, 75011 Paris",
 			email: null,
 			telephone: "01 43 55 66 77",
+			contactNom: null,
+			contactTelephone: null,
+			iban: null,
+			tvaIntracom: null,
+			soustraitance: null,
 			totalTtc: 385,
 			totalHt: 350,
 			tva: 35,
 			tauxTva: 10,
 			dateDevis: "2024-12-10",
+			dateVisite: null,
 			numeroDevis: "DP-24-1892",
-			validite: "2025-01-10",
+			validiteJours: 31,
+			expirationDate: "2025-01-10",
+			ecoContribution: null,
+			acompte: { percent: null, montant: null, echeances: [] },
+			remise: { percent: null, montant: null, motif: null, dateFinPromo: null },
 			postes: [
 				{
 					label: "Forfait déplacement et diagnostic",
@@ -392,6 +477,8 @@ const MOCK_QUOTES = [
 					totalHt: 65,
 					tva: 10,
 					totalTtc: 71.5,
+					estVague: false,
+					estPhantom: false,
 				},
 				{
 					label: "Remplacement mitigeur cuisine",
@@ -401,6 +488,8 @@ const MOCK_QUOTES = [
 					totalHt: 185,
 					tva: 10,
 					totalTtc: 203.5,
+					estVague: false,
+					estPhantom: false,
 				},
 				{
 					label: "Main d'œuvre pose + raccordement",
@@ -410,11 +499,15 @@ const MOCK_QUOTES = [
 					totalHt: 100,
 					tva: 10,
 					totalTtc: 110,
+					estVague: false,
+					estPhantom: false,
 				},
 			],
 			conditionsPaiement: "Paiement comptant à l'intervention",
 			delaiExecution: "Intervention sous 24h",
 			garanties: "Garantie pièces 6 mois",
+			mediateur: null,
+			incoherences: [],
 		},
 		classification: {
 			intent: "REPARATION",
@@ -435,9 +528,9 @@ const MOCK_QUOTES = [
 			assurances: [
 				{
 					type: "Responsabilité civile professionnelle",
-					assureur: null,
-					numeroPolice: null,
-					validiteJusquau: null,
+					assureur: "MMA",
+					numeroPolice: "RC-2024-7721",
+					validiteJusquau: "2025-12-31",
 				},
 			],
 		},

@@ -21,7 +21,7 @@ export function EmptyState({
 	action,
 }: EmptyStateProps) {
 	return (
-		<Card variant="dashed">
+		<Card variant="muted">
 			<CardContent className="flex flex-col items-center justify-center text-center">
 				{Icon && (
 					<IconBox className="mb-6" size="xl" variant="glass" icon={Icon} />

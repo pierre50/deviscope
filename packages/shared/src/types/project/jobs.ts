@@ -8,6 +8,7 @@ export type ProjectJob = {
 	jobId: string;
 	progress: number;
 	status: string;
+	type?: string;
 	result: ProjectJobResult;
 	messages: Message[];
 	analysisId?: string;

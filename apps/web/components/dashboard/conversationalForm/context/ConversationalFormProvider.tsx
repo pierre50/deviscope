@@ -23,7 +23,7 @@ export function ConversationalFormProvider({
 	children: React.ReactNode;
 	initialData?: Project | null;
 }) {
-	const { isAnalyzing, backMessages } = useProject();
+	const { isSimulating, backMessages } = useProject();
 	const messagesRef = useRef<Message[]>(backMessages || []);
 	const [messages, setMessagesState] = useState<Message[]>(backMessages || []);
 	const [currentStep, setCurrentStep] = useState<StepId>(
@@ -53,7 +53,7 @@ export function ConversationalFormProvider({
 		question: "",
 	};
 
-	const inputMode = isAnalyzing ? "none" : stepData?.inputMode || "none";
+	const inputMode = isSimulating ? "none" : stepData?.inputMode || "none";
 	const isFileAllowed = inputMode === "mixed" || inputMode === "file-only";
 	const isTextAllowed = inputMode === "mixed" || inputMode === "text-only";
 

@@ -1,7 +1,7 @@
 "use client";
 
-import type { PreventStartAnalyzeFn } from "@deviscope/shared";
-import { AlertCircle, Crown, Loader2, RefreshCw, Rocket } from "lucide-react";
+import { ANALYSIS_STEP_LABELS, type PreventStartAnalyzeFn } from "@deviscope/shared";
+import { Crown, Loader2, RefreshCw, Rocket } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { UpgradeModal } from "@/components/pricing/UpgradeModal";
@@ -11,21 +11,6 @@ import { useProject } from "@/context/project/ProjectProvider";
 import { useUser } from "@/context/UserContext";
 import { useConversationalForm } from "../context/ConversationalFormProvider";
 import { useExpertise } from "../hooks/useExpertise";
-
-export const ANALYSIS_STEP_LABELS: Record<string, string> = {
-	LEGAL_CHECK: "Vérification de l'entreprise et de sa santé légale...",
-	FINAL_VERDICT: "Génération du score final et verdict...",
-	START: "Initialisation de l'IA...",
-	QUOTE_ANALYSIS: "Analyse détaillée du devis...",
-	FILE_ANALYSIS: "Lecture des documents joints...",
-	SIMULATION_GEN: "Calcul de la simulation...",
-	DATA_FETCH: "Récupération des données d'expertise...",
-	SAVE_ANALYSIS: "Finalisation du rapport...",
-	SAVE_COMPARISON: "Sauvegarde de la comparaison...",
-	SIMULATION_ANALYSIS: "Analyse des données fournies...",
-	START_COMPARISON: "Comparaison des analyses...",
-	ERROR: "Une erreur est survenue lors de l'analyse.",
-};
 
 /* ---------- Loading ---------- */
 const AnalyzeButtonLoading = ({ label }: { label: string }) => (
@@ -102,8 +87,8 @@ export const AnalyzeButton = ({ preventStartAnalyze }: AnalyzeButtonProps) => {
 	const router = useRouter();
 
 	const {
-		analyzeJob,
-		isAnalyzing,
+		simulationJob,
+		isSimulating,
 		canCreateAnalysis,
 		files,
 		updateProject,
@@ -114,9 +99,9 @@ export const AnalyzeButton = ({ preventStartAnalyze }: AnalyzeButtonProps) => {
 	const { profile } = useUser();
 	const { handleStartExpertise } = useExpertise();
 
-	const statusKey = analyzeJob?.status || "START";
+	const statusKey = simulationJob?.status || "START";
 	const isError = currentStep === "ANALYZE_ERROR";
-	const isActive = isAnalyzing || isQueueBusy;
+	const isActive = isSimulating || isQueueBusy;
 	const currentStatusLabel =
 		ANALYSIS_STEP_LABELS[statusKey] || "Expertise en cours...";
 

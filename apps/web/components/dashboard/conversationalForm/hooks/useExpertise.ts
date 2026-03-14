@@ -17,7 +17,7 @@ export const useExpertise = () => {
 		refreshJobs,
 		project,
 		completedResult,
-		analyzeJob,
+		simulationJob,
 		setCompletedResult,
 		setJobs,
 	} = useProject();
@@ -85,9 +85,9 @@ export const useExpertise = () => {
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: onmounted init step
 	useEffect(() => {
-		if (!analyzeJob?.messages?.length) return;
-		enqueue(analyzeJob.messages as Message[]);
-	}, [analyzeJob?.messages]);
+		if (!simulationJob?.messages?.length) return;
+		enqueue(simulationJob.messages as Message[]);
+	}, [simulationJob?.messages]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: onmounted init step
 	useEffect(() => {

@@ -84,7 +84,7 @@ export function QuoteAnalysisDetail({ analysis }: QuoteAnalysisDetailProps) {
 				analysisId={analysis.id}
 				initialRating={analysis.feedbackRating ?? null}
 			/>
-			{analysis?.groupId && <AnalysisDocuments groupId={analysis.groupId} />}
+			{analysis?.fileId && <AnalysisDocuments fileId={analysis.fileId} />}
 		</div>
 	);
 }

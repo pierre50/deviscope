@@ -14,6 +14,6 @@ export const APP_CONFIG = {
 	SUPPORT_EMAIL: "contact@deviscope.fr",
 } as const;
 
-export const MAX_FILES = 10;
+export const MAX_FILES = 3;
 export const MAX_SIZE_MB = 10;
 export const MAX_SIZE_BYTES = MAX_SIZE_MB * 1024 * 1024;

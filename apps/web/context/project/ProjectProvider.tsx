@@ -46,8 +46,9 @@ export function ProjectProvider({
 	const {
 		jobs,
 		setJobs,
-		analyzeJob,
-		isAnalyzing,
+		simulationJob,
+		isSimulating,
+		isComparisonRunning,
 		isWaiting,
 		fetchJobs,
 		completedResult,
@@ -137,10 +138,11 @@ export function ProjectProvider({
 
 	const value: ProjectContextType = {
 		project,
-		isAnalyzing,
+		isSimulating,
+		isComparisonRunning,
 		isWaiting,
 		jobs,
-		analyzeJob,
+		simulationJob,
 		files,
 		analyses,
 		backMessages,

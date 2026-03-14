@@ -15,6 +15,7 @@ type Mode = "select" | "estimation" | "devis";
 export function MarketingHeroInteractive() {
 	const [mode, setMode] = useState<Mode>("select");
 	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+
 	const [zipCode, setZipCode] = useState<string>();
 	const { project, setProject } = useProject();
 	const { createProject } = useCreateProject();

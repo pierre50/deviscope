@@ -38,7 +38,7 @@ export const useChatLogic = ({
 	setActiveGroupId,
 }: UseChatLogicProps) => {
 	const { profile } = useUser();
-	const { createMessage } = useProject();
+	const { createMessage, project } = useProject();
 
 	const activeGroupIdRef = useRef(activeGroupId);
 	const currentStepRef = useRef(currentStep);
@@ -62,7 +62,7 @@ export const useChatLogic = ({
 		const uniqueGroupIds = [...new Set(messages.map((obj) => obj.groupId))];
 
 		if (nextStep === "LOCATION_CHECK") {
-			if (!profile || !profile.zipCode) {
+			if ((!profile || !profile.zipCode) && !project?.zipCode) {
 				return "LOCATION_UPDATE";
 			} else if (uniqueGroupIds.length > 1) {
 				return "ANALYZE_CONFIRM";

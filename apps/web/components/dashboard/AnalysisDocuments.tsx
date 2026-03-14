@@ -4,12 +4,17 @@ import { DocumentGrid } from "components/dashboard/DocumentGrid";
 import { Typography } from "@/components/ui/Typography";
 import { useProject } from "@/context/project/ProjectProvider";
 
-export function AnalysisDocuments({ groupId }: { groupId: string }) {
+export function AnalysisDocuments({
+	groupId,
+	fileId,
+}: { groupId?: string; fileId?: string }) {
 	const { files } = useProject();
 
-	const relatedFiles = groupId
-		? files.filter((file) => file.groupId === groupId)
-		: [];
+	const relatedFiles = fileId
+		? files.filter((file) => file.id === fileId)
+		: groupId
+			? files.filter((file) => file.groupId === groupId)
+			: [];
 
 	if (!relatedFiles || relatedFiles.length === 0) return null;
 

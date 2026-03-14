@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, type LucideIcon } from "lucide-react";
+import { ArrowRight, Loader2, type LucideIcon } from "lucide-react";
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Card } from "./Card";
@@ -23,6 +23,7 @@ interface CalloutProps extends React.HTMLAttributes<HTMLDivElement> {
 	isClickable?: boolean;
 	showArrow?: boolean;
 	actionText?: string;
+	loading?: boolean;
 }
 
 export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
@@ -34,6 +35,7 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 			iconVariant = "muted",
 			isClickable,
 			showArrow = true,
+			loading,
 			icon: Icon,
 			actionText,
 			children,
@@ -69,7 +71,12 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 					{children}
 				</div>
 
-				{isClickable && showArrow && (
+				{loading && (
+				<div className="shrink-0 self-center pl-2">
+					<Loader2 size={16} className="animate-spin text-muted-foreground" />
+				</div>
+			)}
+			{isClickable && showArrow && (
 					<div className="shrink-0 self-center flex items-center gap-2 pl-2">
 						{actionText && (
 							<Typography

@@ -58,6 +58,32 @@ export async function enqueueAnalysis(data: AnalyzeJobData): Promise<string> {
 	return job.id.toString();
 }
 
+export async function enqueueComparison(data: {
+	projectId: string;
+	userId: string;
+	zipCode?: string;
+}): Promise<string> {
+	if (!analyzeQueue) throw new Error("Queue not initialized");
+
+	const job = await analyzeQueue.add(
+		{
+			...data,
+			type: "comparison" as const,
+			autoComparison: false,
+			files: [],
+			history: "",
+		},
+		{
+			attempts: 2,
+			backoff: { type: "exponential", delay: 2000 },
+			removeOnComplete: false,
+			removeOnFail: false,
+		},
+	);
+
+	return job.id.toString();
+}
+
 export async function getJobStatus(jobId: string): Promise<JobResult> {
 	const [jobResult, messagesResult] = await Promise.all([
 		fastifyInstance.supabase

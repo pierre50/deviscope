@@ -50,7 +50,7 @@ export const ChatMessageItem = ({
 	onMultipleSelect,
 	onDeleteMessage,
 }: ChatMessageItemProps) => {
-	const { isAnalyzing, analyses } = useProject();
+	const { isSimulating, analyses } = useProject();
 	const { currentStep } = useConversationalForm();
 	const { openAnalysis } = useUI();
 
@@ -59,7 +59,7 @@ export const ChatMessageItem = ({
 	const isCurrentGroupAndStep =
 		groupId === activeGroupId && currentStep === stepId;
 	const canDelete = role === "user" && isCurrentGroupAndStep && !uploading;
-	!fromOptions && !isAnalyzing && onDeleteMessage;
+	!fromOptions && !isSimulating && onDeleteMessage;
 
 	if (role === "user" && fromOptions) {
 		return (

@@ -11,6 +11,8 @@ export const useJobsProgress = ({
 	setJobs,
 	projectId,
 }: UseJobsProgressProps) => {
+	const jobIds = jobs.map((j) => j.jobId).join(",");
+
 	// biome-ignore lint/correctness/useExhaustiveDependencies: onmounted init step
 	useEffect(() => {
 		if (!projectId || !jobs.length) return;
@@ -68,5 +70,5 @@ export const useJobsProgress = ({
 			cancelled = true;
 			clearTimeout(timeoutId);
 		};
-	}, [projectId, jobs.length]);
+	}, [projectId, jobIds]);
 };

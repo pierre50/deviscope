@@ -1,4 +1,3 @@
-import crypto from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import {
 	guardAuthenticated,
@@ -73,8 +72,6 @@ export async function projectBulkRoutes(fastify: FastifyInstance) {
 					);
 					if (!file) continue;
 
-					const activeGroupId = crypto.randomUUID();
-
 					// Télécharge le fichier depuis le storage
 					const { buffer } = await projectService.files.getFileStream(
 						projectId,
@@ -95,7 +92,7 @@ export async function projectBulkRoutes(fastify: FastifyInstance) {
 								type: "quote_analysis",
 								file_id: fileId,
 								status: "pending",
-								group_id: activeGroupId,
+								group_id: null,
 								data: {},
 								metadata: {},
 							})
@@ -108,7 +105,7 @@ export async function projectBulkRoutes(fastify: FastifyInstance) {
 					const jobId = await enqueueAnalysis({
 						projectId,
 						userId,
-						autoComparison: false,
+						autoComparison: true,
 						type: "quote_analysis",
 						files: images,
 						history: "",
@@ -145,7 +142,6 @@ export async function projectBulkRoutes(fastify: FastifyInstance) {
 	 * POST /:id/bulk-analyze — Upload N PDFs et lance une analyse par PDF
 	 *
 	 * - Extrait les images du PDF en amont (pdf2pic) avant d'enqueuer
-	 * - Chaque PDF reçoit un activeGroupId unique
 	 * - type: "quote_analysis", autoComparison: true
 	 * - Pas de chatContext — ne touche pas au currentStep du projet
 	 * - Quota décrémenté de N analyses
@@ -219,8 +215,6 @@ export async function projectBulkRoutes(fastify: FastifyInstance) {
 				const jobIds: string[] = [];
 
 				for (const file of uploadedFiles) {
-					const activeGroupId = crypto.randomUUID();
-
 					// Upload dans le storage
 					const uploadedFile = await projectService.files.uploadProjectFile(
 						project,
@@ -230,7 +224,7 @@ export async function projectBulkRoutes(fastify: FastifyInstance) {
 						file.filename,
 						file.mimetype,
 						file.size,
-						activeGroupId,
+						null,
 					);
 
 					// Pré-créer l'analyse (status: pending) — sera mise à jour par le worker
@@ -243,7 +237,7 @@ export async function projectBulkRoutes(fastify: FastifyInstance) {
 								type: "quote_analysis",
 								file_id: uploadedFile.id,
 								status: "pending",
-								group_id: activeGroupId,
+								group_id: null,
 								data: {},
 								metadata: {},
 							})
@@ -288,6 +282,76 @@ export async function projectBulkRoutes(fastify: FastifyInstance) {
 				return reply.status(202).send({
 					data: { jobIds, count: jobIds.length },
 				});
+			} catch (error: unknown) {
+				return reply.status(500).send({ error: getErrorMessage(error) });
+			}
+		},
+	);
+
+	/**
+	 * POST /:id/retry-analysis/:analysisId — Relancer une analyse en erreur
+	 */
+	fastify.post<{ Params: { id: string; analysisId: string } }>(
+		"/:id/retry-analysis/:analysisId",
+		async (request, reply) => {
+			const { id: projectId, analysisId } = request.params;
+
+			try {
+				const { userId } = guardAuthenticated(request, reply);
+				const { project } = await guardProjectOwnership(
+					request,
+					reply,
+					projectService,
+					projectId,
+				);
+
+				const { data: analysis, error: fetchError } = await fastify.supabase
+					.from("project_analyses")
+					.select("id, file_id")
+					.eq("id", analysisId)
+					.eq("project_id", projectId)
+					.single();
+
+				if (fetchError || !analysis?.file_id)
+					return reply.status(404).send({ error: "Analyse introuvable" });
+
+				await fastify.supabase
+					.from("project_analyses")
+					.update({ status: "pending", data: {}, metadata: {} })
+					.eq("id", analysisId);
+
+				await fastify.supabase
+					.from("project_jobs")
+					.delete()
+					.eq("analysis_id", analysisId);
+
+				const { buffer } = await projectService.files.getFileStream(
+					projectId,
+					analysis.file_id,
+				);
+				const images = await projectService.analysis.convertPdfToImages(buffer);
+
+				const jobId = await enqueueAnalysis({
+					projectId,
+					userId,
+					autoComparison: true,
+					type: "quote_analysis",
+					files: images,
+					history: "",
+					zipCode: project.zipCode ?? undefined,
+					analysisId,
+				});
+
+				await fastify.supabase.from("project_jobs").insert({
+					project_id: projectId,
+					type: "quote_analysis",
+					status: "START",
+					progress: 0,
+					job_id: jobId,
+					analysis_id: analysisId,
+				});
+
+				return reply.status(202).send({ data: { jobId } });
 			} catch (error: unknown) {
 				return reply.status(500).send({ error: getErrorMessage(error) });
 			}

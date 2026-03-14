@@ -18,13 +18,24 @@ export const useProjectJobs = (
 		useState<ProjectJobResult | null>(null);
 	const [isWaiting, setIsWaiting] = useState(false);
 
-	// Job du chat (simulation) — celui sans analysisId
-	const analyzeJob = useMemo(
-		() => jobs.find((j) => !j.analysisId) ?? jobs[0],
+	// Job du chat (simulation/quote_analysis via chat) — exclut les jobs comparison et bulk
+	const simulationJob = useMemo(
+		() => jobs.find((j) => !j.analysisId && j.type !== "comparison") ?? null,
 		[jobs],
 	);
-	const isAnalyzing = useMemo(
-		() => jobs.some((j) => !j.analysisId && j.status !== "COMPLETED"),
+	const isSimulating = useMemo(
+		() =>
+			jobs.some(
+				(j) =>
+					!j.analysisId &&
+					j.type !== "comparison" &&
+					j.status !== "COMPLETED" &&
+					j.status !== "ERROR",
+			),
+		[jobs],
+	);
+	const isComparisonRunning = useMemo(
+		() => jobs.some((j) => j.type === "comparison" && j.status !== "COMPLETED" && j.status !== "ERROR"),
 		[jobs],
 	);
 
@@ -47,11 +58,11 @@ export const useProjectJobs = (
 	}, [projectId, profile]);
 
 	const resetJobs = useCallback(async () => {
-		if (analyzeJob?.id && analyzeJob.status === "ERROR") {
+		if (simulationJob?.id && simulationJob.status === "ERROR") {
 			setJobs([]);
 			setIsWaiting(false);
 		}
-	}, [analyzeJob]);
+	}, [simulationJob]);
 
 	const updateAnalysesFromJob = useCallback(
 		(parsed: ProjectJobResult) => {
@@ -124,9 +135,12 @@ export const useProjectJobs = (
 				console.error("Error finalizing bulk job:", err);
 			} finally {
 				setIsWaiting(false);
+				// Rafraîchit les jobs après un court délai pour récupérer
+				// le job de comparaison créé par le worker dans l'event "completed"
+				setTimeout(() => fetchJobs(), 1500);
 			}
 		},
-		[updateAnalysesFromJob],
+		[updateAnalysesFromJob, fetchJobs],
 	);
 
 	// Réinitialise la liste des jobs traités quand on change de projet
@@ -141,26 +155,42 @@ export const useProjectJobs = (
 			if (processedJobIds.current.has(job.jobId)) continue;
 			if (job.status === "COMPLETED") {
 				processedJobIds.current.add(job.jobId);
-				if (job.analysisId) {
+				if (job.type === "comparison" || job.analysisId) {
 					handleBulkJobComplete(job);
 				} else {
 					handleChatJobComplete(job);
 				}
 			} else if (job.status === "ERROR") {
 				processedJobIds.current.add(job.jobId);
-				// Seuls les jobs chat font avancer le flow d'erreur
-				if (!job.analysisId) {
+				if (job.analysisId) {
+					setAnalyses((prev) =>
+						prev.map((a) =>
+							a.id === job.analysisId ? { ...a, status: "error" } : a,
+						),
+					);
+				} else {
+					// Seuls les jobs chat font avancer le flow d'erreur
 					setCompletedResult({ nextStepId: "ANALYZE_ERROR" });
 				}
+			} else if (job.analysisId) {
+				// Job bulk en cours → refléter le statut "processing" côté front
+				setAnalyses((prev) =>
+					prev.map((a) =>
+						a.id === job.analysisId && a.status === "pending"
+							? { ...a, status: "processing" }
+							: a,
+					),
+				);
 			}
 		}
-	}, [jobs, handleChatJobComplete, handleBulkJobComplete]);
+	}, [jobs, handleChatJobComplete, handleBulkJobComplete, setAnalyses]);
 
 	return {
 		jobs,
 		setJobs,
-		analyzeJob,
-		isAnalyzing,
+		simulationJob,
+		isSimulating,
+		isComparisonRunning,
 		isWaiting,
 		fetchJobs,
 		resetJobs,

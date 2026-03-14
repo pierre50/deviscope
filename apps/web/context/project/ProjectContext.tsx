@@ -13,10 +13,11 @@ import { createContext } from "react";
 
 export type ProjectContextType = {
 	project: Project | null;
-	isAnalyzing?: boolean;
+	isSimulating?: boolean;
+	isComparisonRunning?: boolean;
 	isWaiting?: boolean;
 	jobs: ProjectJob[];
-	analyzeJob?: ProjectJob | null;
+	simulationJob?: ProjectJob | null;
 	files: ProjectFile[];
 	analyses: ProjectAnalysis[];
 	backMessages: Message[];
@@ -57,10 +58,11 @@ export const ProjectContext = createContext<ProjectContextType | undefined>(
 
 export const fallbackProjectContext: ProjectContextType = {
 	project: null,
-	isAnalyzing: false,
+	isSimulating: false,
+	isComparisonRunning: false,
 	isWaiting: false,
 	jobs: [],
-	analyzeJob: null,
+	simulationJob: null,
 	files: [],
 	analyses: [],
 	backMessages: [],

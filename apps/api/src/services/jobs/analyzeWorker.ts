@@ -2,7 +2,7 @@ import type { ExtractedContent, Message } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import { MailService } from "../mail.service";
 import { ProjectService } from "../project";
-import { getQueue } from "./jobQueue";
+import { enqueueComparison, getQueue } from "./jobQueue";
 
 export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 	const analyzeQueue = getQueue();
@@ -111,6 +111,27 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 		try {
 			const projectService = new ProjectService(fastify);
 
+			// Mark bulk analysis as "processing" so the frontend shows it as in-progress
+			if (analysisId) {
+				await fastify.supabase
+					.from("project_analyses")
+					.update({ status: "processing" })
+					.eq("id", analysisId);
+			}
+
+			if (type === "comparison") {
+				const result = await projectService.analysis.runComparison(
+					projectId,
+					userId,
+					{
+						zipCode,
+						onProgress: (status: string) => updateProgress(50, status),
+					},
+				);
+				await updateProgress(100, "COMPLETED", { result });
+				return result;
+			}
+
 			const result = await projectService.analysis.analyze(projectId, userId, {
 				type,
 				autoComparison,
@@ -199,6 +220,49 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 				}
 			} catch (err) {
 				fastify.log.warn(`Could not send analysis ready email: ${err}`);
+			}
+		}
+
+		// Trigger a separate comparison job if needed
+		if (job.data.type === "quote_analysis" && job.data.autoComparison && !userError) {
+			try {
+				const { data: doneQuotes } = await fastify.supabase
+					.from("project_analyses")
+					.select("id")
+					.eq("project_id", projectId)
+					.eq("type", "quote_analysis")
+					.eq("status", "done");
+
+				if (doneQuotes && doneQuotes.length >= 2) {
+					const { data: runningComparisons } = await fastify.supabase
+						.from("project_jobs")
+						.select("id")
+						.eq("project_id", projectId)
+						.eq("type", "comparison")
+						.not("status", "in", '("COMPLETED","ERROR")');
+
+					if (!runningComparisons?.length) {
+						const compJobId = await enqueueComparison({
+							projectId,
+							userId,
+							zipCode: job.data.zipCode,
+						});
+
+						await fastify.supabase.from("project_jobs").insert({
+							project_id: projectId,
+							type: "comparison",
+							status: "START",
+							progress: 0,
+							job_id: compJobId,
+						});
+
+						fastify.log.info(
+							`🔀 Comparison job ${compJobId} enqueued for project ${projectId}`,
+						);
+					}
+				}
+			} catch (err) {
+				fastify.log.warn({ err }, "Failed to enqueue comparison job (non-blocking)");
 			}
 		}
 

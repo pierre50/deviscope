@@ -4,6 +4,7 @@ import { Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { Typography } from "@/components/ui/Typography";
 import { cn } from "@/lib/utils";
+import { IconBox } from "./IconBox";
 
 type UploadDropzoneProps = {
 	onFiles: (files: FileList) => void;
@@ -61,7 +62,7 @@ export function UploadDropzone({
 			tabIndex={isDisabled ? -1 : 0}
 			className={cn(
 				"border-2 border-dashed rounded-(--radius) p-6 text-center transition-all duration-200",
-				"bg-white/90 border-slate-200",
+				"bg-slate-50 border-slate-200",
 
 				isDisabled && "cursor-not-allowed opacity-60",
 				!isDisabled &&
@@ -93,7 +94,12 @@ export function UploadDropzone({
 				disabled={isDisabled}
 			/>
 
-			<Upload className="mx-auto h-6 w-6 text-muted-foreground mb-2" />
+			<IconBox
+				variant="glass"
+				className="mx-auto mb-2"
+				size="xl"
+				icon={Upload}
+			/>
 
 			<Typography bold>{loading ? "Envoi en cours..." : title}</Typography>
 
