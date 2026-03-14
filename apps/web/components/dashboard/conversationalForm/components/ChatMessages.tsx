@@ -15,7 +15,7 @@ interface ChatMessagesProps {
 	onMultipleSelect?: (
 		nextStep: StepId | null,
 		label: string,
-		value: any,
+		value: string[],
 	) => void;
 	onDeleteMessage?: (message: Message) => void;
 }

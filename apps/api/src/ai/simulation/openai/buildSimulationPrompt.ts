@@ -21,16 +21,16 @@ const metreEstimeStructure = `"metreEstime":{ "items":[{ "label":string, "valeur
 // HELPERS
 // ─────────────────────────────────────────────
 
-function formatAnalysisToText(analysis: any): string {
-	if (!analysis) return "AUCUNE DONNÉE TECHNIQUE DISPONIBLE.";
-
+function formatAnalysisToText(analysis: AnalyzeProjectResult): string {
 	const {
 		classification: c,
 		technicalObservations: t,
 		notVisibleButCritical: nvc,
 	} = analysis;
 
-	const fmtList = (list: string[]) =>
+	if (!c || !t) return "AUCUNE DONNÉE TECHNIQUE DISPONIBLE.";
+
+	const fmtList = (list: string[] | undefined) =>
 		list && list.length > 0 ? list.join(", ") : "Non renseigné";
 
 	const dims = t.dimensionsEstimated || {};
@@ -45,7 +45,7 @@ function formatAnalysisToText(analysis: any): string {
 - Gamme : ${c.standing}
 - Urgence : ${c.isEmergency ? "OUI (+20% main d'œuvre)" : "Non"}
 - Taille : ${c.estimatedSize}
-- Corps de métier : ${c.activeWorkTypes?.map((w: any) => `${w.workType} (${w.pourcentage}%)`).join(", ") || "N/A"}
+- Corps de métier : ${c.activeWorkTypes?.map((w) => `${w.workType} (${w.pourcentage}%)`).join(", ") || "N/A"}
 - Confiance globale : ${c.confidence || 0}
 
 ### 2. DONNÉES TECHNIQUES
@@ -63,7 +63,7 @@ function formatAnalysisToText(analysis: any): string {
 `.trim();
 }
 
-function cleanProjectAnalysis(obj: any): any {
+function cleanProjectAnalysis(obj: unknown): unknown {
 	if (Array.isArray(obj)) {
 		const cleanedArray = obj
 			.map(cleanProjectAnalysis)
@@ -78,8 +78,8 @@ function cleanProjectAnalysis(obj: any): any {
 	}
 
 	if (typeof obj === "object" && obj !== null) {
-		const cleanedObj: any = {};
-		Object.entries(obj).forEach(([key, value]) => {
+		const cleanedObj: Record<string, unknown> = {};
+		Object.entries(obj as Record<string, unknown>).forEach(([key, value]) => {
 			const cleanedValue = cleanProjectAnalysis(value);
 			if (
 				cleanedValue !== undefined &&
@@ -98,7 +98,9 @@ function cleanProjectAnalysis(obj: any): any {
 	return obj === "" ? undefined : obj;
 }
 
-function extractSurface(visualAnalysis?: any): number | undefined {
+function extractSurface(
+	visualAnalysis?: AnalyzeProjectResult,
+): number | undefined {
 	const surface =
 		visualAnalysis?.technicalObservations?.dimensionsEstimated?.surface;
 	return surface ? parseFloat(surface) : undefined;
@@ -173,7 +175,7 @@ function buildCalculationRules(
 `;
 }
 
-function buildVisualContext(visualAnalysis?: any) {
+function buildVisualContext(visualAnalysis?: AnalyzeProjectResult) {
 	if (!visualAnalysis) {
 		return `
 ### AUCUNE DONNÉE VISUELLE
@@ -242,7 +244,7 @@ Coefficient : x${coefficient.toFixed(2)} (Déjà appliqué aux tarifs).
 function buildSystemPrompt(
 	{ postalCode }: AIContext,
 	classification: ProjectClassification,
-	visualAnalysis?: any,
+	visualAnalysis?: AnalyzeProjectResult,
 ): string {
 	const regionInfo = resolveRegion(postalCode);
 	const surface = extractSurface(visualAnalysis);
@@ -299,7 +301,7 @@ export async function buildSimulationPrompt(
 	textFromFiles: string,
 	openai: OpenAI,
 ): Promise<{
-	result: any;
+	result: Record<string, unknown>;
 	fullPromptCapture: { system: string; user: string };
 }> {
 	const userDescription = context.history;
@@ -313,7 +315,7 @@ export async function buildSimulationPrompt(
 
 	const userPrompt = `
 ### DONNÉES TECHNIQUES
-${formatAnalysisToText(cleanedAnalysis)}
+${formatAnalysisToText(cleanedAnalysis as AnalyzeProjectResult)}
 
 ${textFromFiles ? `### DOCUMENTS\n${textFromFiles}` : ""}
 

@@ -14,7 +14,6 @@ export const useProjectMessages = (projectId?: string | null) => {
 				new Date(b.createdAt ?? 0).getTime(),
 		);
 		setBackMessages(sorted);
-		
 	}, [projectId]);
 
 	const createMessage = useCallback(
@@ -31,7 +30,10 @@ export const useProjectMessages = (projectId?: string | null) => {
 	);
 
 	const updateMessage = useCallback(
-		async (messageId: string, patch: { content?: string; metadata?: any }) => {
+		async (
+			messageId: string,
+			patch: { content?: string; metadata?: Message["metadata"] },
+		) => {
 			if (!projectId) return;
 			const { data } = await apiClient.patch(
 				`/projects/${projectId}/messages/${messageId}`,

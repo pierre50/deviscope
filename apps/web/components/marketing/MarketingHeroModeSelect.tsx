@@ -13,7 +13,7 @@ export function MarketingHeroModeSelect({
 	onSelectDevis,
 }: Props) {
 	return (
-		<div className="w-full max-w-2xl grid grid-cols-1 sm:grid-cols-2 gap-4 animate-in fade-in zoom-in-95 duration-700 delay-200">
+		<div className="w-full max-w-2xl grid grid-cols-1 sm:grid-cols-2 gap-4 animate-in fade-in zoom-in-95 duration-300">
 			<button
 				type="button"
 				onClick={onSelectEstimation}

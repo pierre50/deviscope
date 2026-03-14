@@ -58,7 +58,9 @@ export function AnalysisHeaderCard({
 							</Typography>
 						)}
 
-						{badges && <div className="flex flex-wrap gap-3 mt-6">{badges}</div>}
+						{badges && (
+							<div className="flex flex-wrap gap-3 mt-6">{badges}</div>
+						)}
 					</div>
 
 					{score && (

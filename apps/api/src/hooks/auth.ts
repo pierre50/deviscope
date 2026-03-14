@@ -6,7 +6,7 @@ import type { FastifyReply, FastifyRequest } from "fastify";
  */
 export const optionalAuthenticate = async (
 	request: FastifyRequest,
-	reply: FastifyReply,
+	_reply: FastifyReply,
 ) => {
 	const authHeader = request.headers.authorization;
 
@@ -15,7 +15,7 @@ export const optionalAuthenticate = async (
 		return;
 	}
 
-	const token = authHeader.replace("Bearer ", "");
+	const token = authHeader.slice(7);
 
 	try {
 		const {
@@ -25,9 +25,13 @@ export const optionalAuthenticate = async (
 
 		// Si on trouve un user, on le met dans la requête
 		if (!error && user) {
-			(request as any).user = user;
+			request.user = {
+				id: user.id,
+				email: user.email ?? "",
+				role: "user",
+			};
 		}
-	} catch (err) {
+	} catch (_err) {
 		// En mode hybride, on ignore silencieusement les erreurs de token
 		request.log.debug("Optional Auth failed: Token invalide");
 	}
@@ -45,7 +49,7 @@ export const authenticate = async (
 	await optionalAuthenticate(request, reply);
 
 	// Si après l'appel, l'user n'est toujours pas là -> 401
-	if (!(request as any).user) {
+	if (!request.user?.id) {
 		return reply.status(401).send({ error: "Authentification requise" });
 	}
 };

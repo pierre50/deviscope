@@ -6,30 +6,24 @@ export class ProfileService {
 	constructor(private fastify: FastifyInstance) {}
 
 	async getByUserId(userId: string) {
-		const { data: profile, error } = await this.fastify.supabase
-			.from("profiles")
-			.select("*")
-			.eq("id", userId)
-			.single();
+		const [profileResult, authResult] = await Promise.all([
+			this.fastify.supabase.from("profiles").select("*").eq("id", userId).single(),
+			this.fastify.supabase.auth.admin.getUserById(userId),
+		]);
 
-		if (error) {
-			this.fastify.log.error(error, `Erreur profil ID ${userId}`);
-			throw error;
+		if (profileResult.error) {
+			this.fastify.log.error(profileResult.error, `Erreur profil ID ${userId}`);
+			throw profileResult.error;
 		}
 
-		const {
-			data: { user },
-			error: authError,
-		} = await this.fastify.supabase.auth.admin.getUserById(userId);
-
-		if (authError || !user) {
-			this.fastify.log.error(authError, `Erreur auth ID ${userId}`);
+		if (authResult.error || !authResult.data.user) {
+			this.fastify.log.error(authResult.error, `Erreur auth ID ${userId}`);
 			throw new Error("Utilisateur non trouvé dans Auth");
 		}
 
 		return mapToCamel<UserProfile>({
-			...profile,
-			email: user.email,
+			...profileResult.data,
+			email: authResult.data.user.email,
 		});
 	}
 
@@ -127,9 +121,9 @@ export class ProfileService {
 			});
 
 		if (signInError) {
-			const error = new Error("Mot de passe actuel incorrect");
-			(error as any).statusCode = 401;
-			throw error;
+			throw Object.assign(new Error("Mot de passe actuel incorrect"), {
+				statusCode: 401,
+			});
 		}
 
 		const { error: updateError } =

@@ -33,7 +33,9 @@ export default function MaintenancePage() {
 						Une question urgente ?
 					</Typography>
 					<Link href="mailto:support@deviscope.fr">
-						<Button variant="link" size="sm">support@deviscope.fr</Button>
+						<Button variant="link" size="sm">
+							support@deviscope.fr
+						</Button>
 					</Link>
 				</div>
 			</div>

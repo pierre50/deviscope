@@ -36,10 +36,17 @@ export function MarketingContact() {
 										<Check size={14} className="text-emerald-600 stroke-[3]" />
 									</div>
 									<div>
-										<MarketingTypography variant="cardTitle" className="text-base">
+										<MarketingTypography
+											variant="cardTitle"
+											className="text-base"
+										>
 											{item.t}
 										</MarketingTypography>
-										<MarketingTypography variant="body" color="muted" className="text-sm">
+										<MarketingTypography
+											variant="body"
+											color="muted"
+											className="text-sm"
+										>
 											{item.d}
 										</MarketingTypography>
 									</div>
@@ -57,16 +64,27 @@ export function MarketingContact() {
 								className="text-primary mb-2 group-hover:scale-110 transition-transform"
 								size={20}
 							/>
-							<MarketingTypography variant="overline" color="muted" className="block mb-0.5">
+							<MarketingTypography
+								variant="overline"
+								color="muted"
+								className="block mb-0.5"
+							>
 								Email
 							</MarketingTypography>
-							<MarketingTypography variant="body" className="text-sm font-bold truncate">
+							<MarketingTypography
+								variant="body"
+								className="text-sm font-bold truncate"
+							>
 								{APP_CONFIG.SUPPORT_EMAIL}
 							</MarketingTypography>
 						</a>
 						<div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
 							<MessageSquare className="text-primary mb-2" size={20} />
-							<MarketingTypography variant="overline" color="muted" className="block mb-0.5">
+							<MarketingTypography
+								variant="overline"
+								color="muted"
+								className="block mb-0.5"
+							>
 								Réponse
 							</MarketingTypography>
 							<MarketingTypography variant="body" className="text-sm font-bold">
@@ -85,7 +103,11 @@ export function MarketingContact() {
 								<MarketingTypography variant="cardTitle">
 									Envoyez-moi un message
 								</MarketingTypography>
-								<MarketingTypography variant="body" color="muted" className="text-base">
+								<MarketingTypography
+									variant="body"
+									color="muted"
+									className="text-base"
+								>
 									Je reviens vers vous avec une réponse personnalisée.
 								</MarketingTypography>
 							</CardHeader>

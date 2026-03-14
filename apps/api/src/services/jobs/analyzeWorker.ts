@@ -1,4 +1,9 @@
-import type { ExtractedContent, Message } from "@deviscope/shared";
+import type {
+	ExtractedContent,
+	Message,
+	ProjectAnalysisType,
+	StepId,
+} from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import { MailService } from "../mail.service";
 import { ProjectService } from "../project";
@@ -25,12 +30,12 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 		} = job.data as {
 			projectId: string;
 			userId: string;
-			type: string;
+			type: ProjectAnalysisType;
 			autoComparison: boolean;
 			files: ExtractedContent[];
 			history: string;
 			zipCode?: string;
-			chatContext?: { activeGroupId: string; currentStep: string };
+			chatContext?: { activeGroupId: string; currentStep: StepId };
 			analysisId?: string;
 		};
 
@@ -38,8 +43,8 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 			progress: number,
 			status: string = "processing",
 			payload?: {
-				result?: any;
-				error?: any;
+				result?: unknown;
+				error?: string;
 				message?: Message;
 			},
 		) => {
@@ -49,7 +54,12 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 			}
 
 			const safeProgress = Math.max(0, Math.min(progress, 100));
-			const updateData: any = { progress: safeProgress, status };
+			const updateData: {
+				progress: number;
+				status: string;
+				result?: unknown;
+				error?: string | null;
+			} = { progress: safeProgress, status };
 
 			if (payload?.result) {
 				updateData.result = payload.result;
@@ -166,9 +176,11 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 			});
 
 			return result;
-		} catch (error: any) {
-			await updateProgress(100, "ERROR", { error: error.message });
-			fastify.log.error(`Job ${job.id} failed:`, error);
+		} catch (error: unknown) {
+			await updateProgress(100, "ERROR", {
+				error: error instanceof Error ? error.message : String(error),
+			});
+			fastify.log.error({ err: error }, `Job ${job.id} failed`);
 			// En cas d'erreur sur un job bulk, on ne touche pas au currentStep
 			if (chatContext) await updateProjectStep("ANALYZE_ERROR");
 			throw error;
@@ -214,7 +226,7 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 							projectName,
 							projectId,
 						})
-						.catch((err: any) => {
+						.catch((err: unknown) => {
 							fastify.log.warn(`Failed to send analysis ready email: ${err}`);
 						});
 				}
@@ -224,7 +236,11 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 		}
 
 		// Trigger a separate comparison job if needed
-		if (job.data.type === "quote_analysis" && job.data.autoComparison && !userError) {
+		if (
+			job.data.type === "quote_analysis" &&
+			job.data.autoComparison &&
+			!userError
+		) {
 			try {
 				const { data: doneQuotes } = await fastify.supabase
 					.from("project_analyses")
@@ -262,7 +278,10 @@ export async function setupAnalyzeWorker(fastify: FastifyInstance) {
 					}
 				}
 			} catch (err) {
-				fastify.log.warn({ err }, "Failed to enqueue comparison job (non-blocking)");
+				fastify.log.warn(
+					{ err },
+					"Failed to enqueue comparison job (non-blocking)",
+				);
 			}
 		}
 

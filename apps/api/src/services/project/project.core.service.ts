@@ -74,7 +74,13 @@ export class ProjectCoreService {
 
 		if (fetchError || !current) throw new Error("Projet introuvable");
 
-		const updateData: any = {};
+		const updateData: {
+			current_step?: StepId;
+			active_group_id?: string;
+			status?: string;
+			zip_code?: string;
+			name?: string;
+		} = {};
 		if (payload.currentStep !== undefined)
 			updateData.current_step = payload.currentStep;
 		if (payload.activeGroupId !== undefined)

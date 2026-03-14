@@ -138,9 +138,9 @@ STRUCTURE JSON STRICTE (omettre les champs null/vides) :
 		const content = message?.content;
 		if (!content) throw new Error("Réponse vide de l'IA");
 
-		let result: any;
+		let result: Record<string, unknown>;
 		try {
-			result = JSON.parse(content);
+			result = JSON.parse(content) as Record<string, unknown>;
 		} catch {
 			throw new Error("JSON invalide retourné par l'IA");
 		}

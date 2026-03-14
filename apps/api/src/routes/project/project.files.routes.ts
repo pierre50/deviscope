@@ -1,3 +1,4 @@
+import type { MultipartValue } from "@fastify/multipart";
 import type { FastifyInstance } from "fastify";
 import {
 	guardAuthenticated,
@@ -25,7 +26,9 @@ export async function projectFilesRoutes(fastify: FastifyInstance) {
 				return reply.status(400).send({ error: "Aucun fichier détecté" });
 
 			const projectId = request.params.id;
-			const groupId = (data.fields?.groupId as any)?.value || null;
+			const groupId =
+				(data.fields?.groupId as MultipartValue<string> | undefined)?.value ??
+				null;
 
 			try {
 				const { project, userId, sessionId } = await guardProjectOwnership(

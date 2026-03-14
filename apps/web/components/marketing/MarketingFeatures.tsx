@@ -28,7 +28,10 @@ export function MarketingFeatures() {
 						<MarketingTypography variant="cardTitle" className="mb-3">
 							Audit de Fiabilité
 						</MarketingTypography>
-						<MarketingTypography variant="body" className="text-slate-600 mb-8 text-base">
+						<MarketingTypography
+							variant="body"
+							className="text-slate-600 mb-8 text-base"
+						>
 							Vérification instantanée de l'artisan auprès des registres
 							officiels.
 						</MarketingTypography>
@@ -60,10 +63,18 @@ export function MarketingFeatures() {
 							size="xl"
 							className="mb-6 bg-primary text-white ring-4 ring-primary/20"
 						/>
-						<MarketingTypography variant="cardTitle" color="white" className="mb-3">
+						<MarketingTypography
+							variant="cardTitle"
+							color="white"
+							className="mb-3"
+						>
 							Estimation Financière
 						</MarketingTypography>
-						<MarketingTypography variant="body" color="mutedDark" className="mb-8 text-base">
+						<MarketingTypography
+							variant="body"
+							color="mutedDark"
+							className="mb-8 text-base"
+						>
 							Détection des surcoûts et estimation technique avant de signer.
 						</MarketingTypography>
 						<ul className="space-y-3">
@@ -96,7 +107,11 @@ export function MarketingFeatures() {
 						<MarketingTypography variant="cardTitle" className="mb-3">
 							Lequel choisir ?
 						</MarketingTypography>
-						<MarketingTypography variant="body" color="muted" className="mb-8 text-base">
+						<MarketingTypography
+							variant="body"
+							color="muted"
+							className="mb-8 text-base"
+						>
 							Comparaison objective de vos devis avec recommandation d'expert.
 						</MarketingTypography>
 						<ul className="space-y-3">

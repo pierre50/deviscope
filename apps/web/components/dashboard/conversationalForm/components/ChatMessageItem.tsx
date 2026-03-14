@@ -11,7 +11,7 @@ import { StreamingText } from "@/components/dashboard/conversationalForm/compone
 import { Button } from "@/components/ui/Button";
 import { Typography } from "@/components/ui/Typography";
 import { useProject } from "@/context/project/ProjectProvider";
-import { useUI } from "@/context/UIContext";
+import { type AnyAnalysis, useUI } from "@/context/UIContext";
 import { cn } from "@/lib/utils";
 import { FilePreview } from "../../FilePreview";
 import { useConversationalForm } from "../context/ConversationalFormProvider";
@@ -24,7 +24,7 @@ interface ChatMessageItemProps extends Message {
 	onMultipleSelect?: (
 		nextStep: StepId | null,
 		label: string,
-		value: any,
+		value: string[],
 	) => void;
 	fromOptions?: boolean;
 	isLast: boolean;
@@ -143,7 +143,9 @@ export const ChatMessageItem = ({
 												<Button
 													fullWidth
 													variant="outline"
-													onClick={() => openAnalysis(linkedAnalysis)}
+													onClick={() =>
+														openAnalysis(linkedAnalysis as AnyAnalysis)
+													}
 												>
 													<ExternalLink size={14} />
 													Consulter l'expertise

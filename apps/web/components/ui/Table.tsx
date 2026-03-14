@@ -4,20 +4,20 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Typography } from "./Typography";
 
-export interface TableColumn {
-	key: string;
+export interface TableColumn<TRow extends object = Record<string, unknown>> {
+	key: string & keyof TRow;
 	label: ReactNode;
 	align?: "left" | "center" | "right";
-	render?: (value: any, row?: any) => ReactNode;
+	render?: (value: TRow[string & keyof TRow], row: TRow) => ReactNode;
 }
 
-interface TableProps {
-	columns: TableColumn[];
-	data: Record<string, any>[];
+interface TableProps<TRow extends object> {
+	columns: TableColumn<TRow>[];
+	data: TRow[];
 	horizontalScroll?: boolean;
 }
 
-export function Table({ columns, data, horizontalScroll = true }: TableProps) {
+export function Table<TRow extends object>({ columns, data, horizontalScroll = true }: TableProps<TRow>) {
 	return (
 		<div className={horizontalScroll ? "overflow-x-auto -mx-6" : ""}>
 			<table className="w-full border-collapse">
@@ -35,11 +35,7 @@ export function Table({ columns, data, horizontalScroll = true }: TableProps) {
 									col.align === "center" ? "text-center" : "",
 								)}
 							>
-								<Typography
-									color="muted"
-								>
-									{col.label}
-								</Typography>
+								<Typography color="muted">{col.label}</Typography>
 							</th>
 						))}
 					</tr>
@@ -61,8 +57,8 @@ export function Table({ columns, data, horizontalScroll = true }: TableProps) {
 									)}
 								>
 									{col.render
-										? col.render(row[col.key], row)
-										: row[col.key] || "—"}
+										? col.render(row[col.key as keyof TRow] as TRow[string & keyof TRow], row)
+										: (row[col.key as keyof TRow] as ReactNode) || "—"}
 								</td>
 							))}
 						</tr>

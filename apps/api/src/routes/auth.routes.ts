@@ -6,6 +6,7 @@ import {
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { AuthService } from "@/services/auth.service";
+import { getErrorMessage, getErrorStatusCode } from "@/utils/utils";
 
 const signUpSchema = z.object({
 	email: z
@@ -64,11 +65,11 @@ export async function authRoutes(fastify: FastifyInstance) {
 			try {
 				const data = await authService.signUp(validation.data);
 				return reply.status(200).send({ data, success: true });
-			} catch (error: any) {
+			} catch (error) {
 				fastify.log.error(error);
-				return reply
-					.status(error.statusCode || 400)
-					.send({ message: error.message || "Erreur lors de l'inscription" });
+				return reply.status(getErrorStatusCode(error) || 400).send({
+					message: getErrorMessage(error) || "Erreur lors de l'inscription",
+				});
 			}
 		},
 	);
@@ -97,7 +98,7 @@ export async function authRoutes(fastify: FastifyInstance) {
 					data,
 					success: true,
 				});
-			} catch (error: any) {
+			} catch (error) {
 				fastify.log.error(error);
 
 				return reply.status(401).send({
@@ -134,7 +135,7 @@ export async function authRoutes(fastify: FastifyInstance) {
 					message:
 						"Si cet email existe, un lien de réinitialisation a été envoyé",
 				});
-			} catch (error: any) {
+			} catch (error) {
 				fastify.log.error(error);
 
 				return reply.status(500).send({
@@ -181,16 +182,18 @@ export async function authRoutes(fastify: FastifyInstance) {
 					success: true,
 					message: "Mot de passe mis à jour avec succès",
 				});
-			} catch (error: any) {
+			} catch (error) {
 				fastify.log.error(error);
 
-				if (error.message.includes("expired")) {
+				const msg = getErrorMessage(error);
+
+				if (msg.includes("expired")) {
 					return reply.status(401).send({
 						message: "Le lien a expiré, demandez une nouvelle réinitialisation",
 					});
 				}
 
-				if (error.message.includes("invalid")) {
+				if (msg.includes("invalid")) {
 					return reply.status(401).send({
 						message: "Token invalide",
 					});
@@ -228,7 +231,7 @@ export async function authRoutes(fastify: FastifyInstance) {
 					success: true,
 					message: "Lien de vérification envoyé",
 				});
-			} catch (error: any) {
+			} catch (error) {
 				fastify.log.error(error);
 				return reply.status(500).send({
 					message: "Erreur lors de l'envoi du lien",
@@ -262,7 +265,6 @@ export async function authRoutes(fastify: FastifyInstance) {
 
 	/**
 	 * POST /google/callback - Échanger le code contre une session Deviscope
-	 * C'est ici que tu créeras le profil si c'est un nouvel utilisateur
 	 */
 	fastify.post<{ Body: { code: string } }>(
 		"/google/callback",
@@ -272,9 +274,9 @@ export async function authRoutes(fastify: FastifyInstance) {
 			try {
 				const data = await authService.signInWithGoogle(code);
 				return reply.status(200).send({ data, success: true });
-			} catch (error: any) {
+			} catch (error) {
 				fastify.log.error(error);
-				return reply.status(400).send({ message: error.message });
+				return reply.status(400).send({ message: getErrorMessage(error) });
 			}
 		},
 	);

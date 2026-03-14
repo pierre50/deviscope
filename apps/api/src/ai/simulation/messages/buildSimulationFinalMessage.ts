@@ -60,7 +60,7 @@ export async function buildSimulationFinalMessage(
 	/* ---------- Métrés ---------- */
 
 	const surfaces = metreEstime?.items?.filter(
-		(i: any) =>
+		(i: SimulationAnalysis.MetreItem) =>
 			i.label?.toLowerCase().includes("surface") ||
 			i.label?.toLowerCase().includes("linéaire") ||
 			i.label?.toLowerCase().includes("quantité"),
@@ -69,7 +69,7 @@ export async function buildSimulationFinalMessage(
 	if (surfaces?.length) {
 		const lignes = surfaces
 			.map(
-				(i: any) =>
+				(i: SimulationAnalysis.MetreItem) =>
 					`- **${i.label} :** ${i.valeur}${i.precision ? ` *(${i.precision})*` : ""}`,
 			)
 			.join("\n");

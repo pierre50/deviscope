@@ -1,8 +1,9 @@
+import type { PlanLimits } from "../constants/pricing.js";
+import { MAX_SIZE_BYTES, MAX_SIZE_MB } from "../constants/storage.js";
 import type { ComparisonAnalysis } from "../types/analysis/comparison";
 import type { QuoteAnalysis } from "../types/analysis/quote";
 import type { SimulationAnalysis } from "../types/analysis/simulation";
 import type { ProjectAnalysis, ProjectFile } from "../types/project";
-import { MAX_SIZE_BYTES, MAX_SIZE_MB } from "../constants/storage.js";
 export const MAX_FILE_SIZE = 10 * 1024 * 1024;
 export const ALLOWED_MIME_TYPES = [
 	"application/pdf",
@@ -31,7 +32,7 @@ export function validateProjectFile(
 	constraints: {
 		allowedMode?: "images" | "pdfs" | "all";
 		activeGroupId?: string | null;
-		planLimits: any;
+		planLimits: PlanLimits;
 	},
 ): ValidationResult {
 	if (constraints.activeGroupId) {

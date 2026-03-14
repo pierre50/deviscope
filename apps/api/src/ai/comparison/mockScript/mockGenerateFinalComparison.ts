@@ -252,12 +252,12 @@ export async function mockGenerateFinalComparison({
 	preGeneratedData,
 }: {
 	preGeneratedData: ComparisonPreGeneratedData;
-	openai?: any;
-	preparedQuotes?: any;
-	tableauComparatif?: any;
-	context?: any;
+	openai?: unknown;
+	preparedQuotes?: unknown;
+	tableauComparatif?: unknown;
+	context?: unknown;
 }): Promise<{
-	result: any;
+	result: (typeof MOCK_COMPARISONS)[number];
 	fullPromptCapture: { system: string; user: string };
 }> {
 	// Simule le délai GPT (~4-8s)

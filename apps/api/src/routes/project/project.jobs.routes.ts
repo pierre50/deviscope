@@ -62,8 +62,10 @@ export async function projectJobsRoutes(fastify: FastifyInstance) {
 	fastify.get<{ Params: { id: string; jobId: string } }>(
 		"/:id/analyze/:jobId",
 		async (request, reply) => {
+			const { id: projectId, jobId } = request.params;
 			try {
-				const jobStatus = await getJobStatus(request.params.jobId);
+				await guardProjectOwnership(request, reply, projectService, projectId);
+				const jobStatus = await getJobStatus(jobId);
 				return reply.status(200).send({ data: jobStatus });
 			} catch (error: unknown) {
 				return reply.status(500).send({ error: getErrorMessage(error) });

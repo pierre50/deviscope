@@ -48,7 +48,7 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 		return (
 			<Card
 				ref={ref}
-				variant={variant as any}
+				variant={variant}
 				className={cn(
 					"flex flex-row items-start gap-4 group",
 					variant === "minimal" ? "p-0" : size === "default" ? "p-3" : "p-5",
@@ -62,7 +62,7 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 					<IconBox
 						icon={Icon}
 						variant={iconVariant}
-						size={iconBoxSize as any}
+						size={iconBoxSize}
 						className="shrink-0"
 					/>
 				)}
@@ -72,11 +72,11 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
 				</div>
 
 				{loading && (
-				<div className="shrink-0 self-center pl-2">
-					<Loader2 size={16} className="animate-spin text-muted-foreground" />
-				</div>
-			)}
-			{isClickable && showArrow && (
+					<div className="shrink-0 self-center pl-2">
+						<Loader2 size={16} className="animate-spin text-muted-foreground" />
+					</div>
+				)}
+				{isClickable && showArrow && (
 					<div className="shrink-0 self-center flex items-center gap-2 pl-2">
 						{actionText && (
 							<Typography

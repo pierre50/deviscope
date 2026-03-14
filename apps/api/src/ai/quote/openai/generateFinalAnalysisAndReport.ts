@@ -1,7 +1,9 @@
 import type { AIContext } from "@deviscope/shared";
 import type OpenAI from "openai";
 import { getRegionFromPostalCode } from "@/ai/helpers/regionHelper";
+import type { RgeCertification } from "@/services/rge.services";
 import { getQuoteMarketRange } from "../../helpers/getWorkTypes";
+import type { RawOpenAIQuote } from "./extractAndAnalyzeQuote";
 
 export async function generateFinalAnalysisAndReport({
 	quoteAnalysis,
@@ -10,7 +12,7 @@ export async function generateFinalAnalysisAndReport({
 	rgeInfo,
 	context,
 }: {
-	quoteAnalysis: any;
+	quoteAnalysis: RawOpenAIQuote;
 	openai: OpenAI;
 	healthInfo?: {
 		siretValid: boolean;
@@ -18,7 +20,11 @@ export async function generateFinalAnalysisAndReport({
 		lastProcedureType?: string;
 		historique?: Array<{ type: string; date: string; daysAgo: number }>;
 	};
-	rgeInfo?: { isRge: boolean; message: string; certifications: any[] };
+	rgeInfo?: {
+		isRge: boolean;
+		message: string;
+		certifications: RgeCertification[];
+	};
 	context: AIContext;
 }) {
 	if (!quoteAnalysis?.extraction) {
@@ -30,8 +36,8 @@ export async function generateFinalAnalysisAndReport({
 
 	const postes =
 		quoteAnalysis.extraction?.postes
-			?.filter((p: any) => p.label && p.label.length < 100)
-			.map((p: any) => ({
+			?.filter((p) => p.label && p.label.length < 100)
+			.map((p) => ({
 				label: p.label,
 				prixUnitaireHt: p.prixUnitaireHt,
 				estVague: p.estVague,
@@ -104,9 +110,11 @@ export async function generateFinalAnalysisAndReport({
 	};
 }
 
-function buildQualitativePrompt(classification?: any): string {
+function buildQualitativePrompt(
+	classification?: RawOpenAIQuote["classification"],
+): string {
 	const workTypesStr =
-		classification?.activeWorkTypes?.map((w: any) => w.workType).join(", ") ||
+		classification?.activeWorkTypes?.map((w) => w.workType).join(", ") ||
 		"construction générale";
 
 	return `Tu es un expert auditeur en devis de construction, spécialisé en : ${workTypesStr}.

@@ -1,6 +1,11 @@
 "use client";
 
-import { MAX_FILES, MAX_SIZE_MB, STORAGE_KEYS, validateDevisFile } from "@deviscope/shared";
+import {
+	MAX_FILES,
+	MAX_SIZE_MB,
+	STORAGE_KEYS,
+	validateDevisFile,
+} from "@deviscope/shared";
 import { ArrowLeftIcon, FileSearch, FileText, X } from "lucide-react";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
@@ -77,7 +82,7 @@ export function MarketingHeroDevisView({ onBack, onSuccess }: Props) {
 	};
 
 	return (
-		<div className="w-full max-w-2xl animate-in fade-in zoom-in-95 duration-700 delay-200 space-y-3">
+		<div className="w-full max-w-2xl animate-in fade-in zoom-in-95 duration-300 space-y-3">
 			<UploadDropzone
 				accept="application/pdf"
 				onFiles={addDevisFiles}
@@ -118,7 +123,9 @@ export function MarketingHeroDevisView({ onBack, onSuccess }: Props) {
 					<div className="flex justify-end pt-1">
 						<Button leftIcon={FileSearch} onClick={handleDevisAnalyze}>
 							Analyser{" "}
-							{devisFiles.length > 1 ? `${devisFiles.length} devis` : "le devis"}
+							{devisFiles.length > 1
+								? `${devisFiles.length} devis`
+								: "le devis"}
 						</Button>
 					</div>
 				</div>

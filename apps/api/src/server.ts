@@ -6,9 +6,11 @@ import cors from "@fastify/cors";
 import fastifyEnv from "@fastify/env";
 import helmet from "@fastify/helmet";
 import fastifyJwt from "@fastify/jwt";
+import type { MultipartFile } from "@fastify/multipart";
 import multipart from "@fastify/multipart";
 import rateLimit from "@fastify/rate-limit";
 import Fastify, {
+	type FastifyError,
 	type FastifyInstance,
 	type FastifyReply,
 	type FastifyRequest,
@@ -18,60 +20,10 @@ import supabasePlugin from "@/plugins/supabase";
 import { apiRoutes } from "@/routes/api";
 import { cleanupOldJobs, initializeQueue } from "@/services/jobs/jobQueue";
 import { DEFAULT_COOKIE_OPTIONS } from "./config/cookies";
+import { envOptions } from "./config/env";
 import { sessionHook } from "./hooks/session";
 import { setupAnalyzeWorker } from "./services/jobs/analyzeWorker";
 import { stripeWebhook } from "./webhooks/stripe.webhook";
-
-// ===== CONFIGURATION =====
-
-const schema = {
-	type: "object",
-	required: [
-		"SUPABASE_URL",
-		"SUPABASE_SERVICE_ROLE_KEY",
-		"BACKEND_URL",
-		"FRONTEND_URL",
-		"STRIPE_SECRET_KEY",
-		"STRIPE_WEBHOOK_SECRET",
-		"OPENAI_API_KEY",
-		"INSEE_API_KEY",
-		"REDIS_URL",
-		"RESEND_API_KEY",
-		"JWT_SECRET",
-		"COOKIE_SECRET",
-		"GOOGLE_CLIENT_ID",
-		"GOOGLE_CLIENT_SECRET",
-	],
-	properties: {
-		BACKEND_URL: { type: "string", default: "http://localhost:3002" },
-		FRONTEND_URL: { type: "string", default: "http://localhost:3000" },
-		SUPABASE_URL: { type: "string" },
-		SUPABASE_SERVICE_ROLE_KEY: { type: "string" },
-		NODE_ENV: {
-			type: "string",
-			enum: ["development", "production", "test"],
-			default: "development",
-		},
-		PORT: { type: "string", default: "3002" },
-		STRIPE_SECRET_KEY: { type: "string" },
-		STRIPE_WEBHOOK_SECRET: { type: "string" },
-		OPENAI_API_KEY: { type: "string" },
-		INSEE_API_KEY: { type: "string" },
-		REDIS_URL: { type: "string" },
-		RESEND_API_KEY: { type: "string" },
-		JWT_SECRET: { type: "string" },
-		COOKIE_SECRET: { type: "string" },
-		FAKE_DATA: { type: "string", default: "false" },
-		GOOGLE_CLIENT_ID: { type: "string" },
-		GOOGLE_CLIENT_SECRET: { type: "string" },
-	},
-};
-
-const options = {
-	confKey: "config",
-	schema,
-	dotenv: true,
-};
 
 // ===== CRÉATION DE L'INSTANCE =====
 
@@ -85,7 +37,7 @@ const fastify: FastifyInstance = Fastify({
 
 const start = async (): Promise<void> => {
 	try {
-		await fastify.register(fastifyEnv as any, options);
+		await fastify.register(fastifyEnv, envOptions);
 
 		const redis = new Redis(fastify.config.REDIS_URL, {
 			maxRetriesPerRequest: null,
@@ -95,14 +47,14 @@ const start = async (): Promise<void> => {
 			fastify.log.error(`Redis Error: ${err.message}`);
 		});
 
-		await fastify.register(supabasePlugin as any);
+		await fastify.register(supabasePlugin);
 
-		await fastify.register(fastifyCookie as any, {
+		await fastify.register(fastifyCookie, {
 			secret: fastify.config.COOKIE_SECRET,
 			parseOptions: DEFAULT_COOKIE_OPTIONS,
 		});
 
-		await fastify.register(helmet as any, {
+		await fastify.register(helmet, {
 			contentSecurityPolicy: {
 				directives: {
 					defaultSrc: ["'self'"],
@@ -121,7 +73,7 @@ const start = async (): Promise<void> => {
 			},
 		});
 
-		await fastify.register(rateLimit as any, {
+		await fastify.register(rateLimit, {
 			max: 100,
 			timeWindow: "1 minute",
 			allowList: ["/health"],
@@ -129,12 +81,12 @@ const start = async (): Promise<void> => {
 			skipOnError: true,
 		});
 
-		await fastify.register(multipart as any, {
+		await fastify.register(multipart, {
 			limits: {
 				fileSize: MAX_SIZE_BYTES,
 				files: MAX_FILES,
 			},
-			onFile: async (fieldData: any) => {
+			onFile: async (fieldData: MultipartFile) => {
 				const allowedMimes = ["image/jpeg", "image/png", "application/pdf"];
 				if (!allowedMimes.includes(fieldData.mimetype)) {
 					throw new Error("Type de fichier non autorisé");
@@ -142,7 +94,7 @@ const start = async (): Promise<void> => {
 			},
 		});
 
-		await fastify.register(cors as any, {
+		await fastify.register(cors, {
 			origin:
 				fastify.config.NODE_ENV === "production"
 					? ["https://www.deviscope.fr", "https://deviscope.fr"]
@@ -152,7 +104,7 @@ const start = async (): Promise<void> => {
 			credentials: true,
 		});
 
-		await fastify.register(fastifyJwt as any, {
+		await fastify.register(fastifyJwt, {
 			secret: fastify.config.JWT_SECRET,
 			sign: {
 				expiresIn: "7d",
@@ -161,7 +113,7 @@ const start = async (): Promise<void> => {
 
 		// ===== GESTION DES ERREURS =====
 		fastify.setErrorHandler(
-			(error: any, request: FastifyRequest, reply: FastifyReply) => {
+			(error: FastifyError, _request: FastifyRequest, reply: FastifyReply) => {
 				fastify.log.error(error);
 
 				if (error.code === "FST_REQ_FILE_TOO_LARGE") {
@@ -188,9 +140,14 @@ const start = async (): Promise<void> => {
 		}));
 
 		// API routes
-		fastify.addHook("preHandler", sessionHook);
 		await fastify.register(stripeWebhook, { prefix: "/api/webhooks" });
-		await fastify.register(apiRoutes, { prefix: "/api" });
+		await fastify.register(
+			async (scoped) => {
+				scoped.addHook("preHandler", sessionHook);
+				await scoped.register(apiRoutes);
+			},
+			{ prefix: "/api" },
+		);
 
 		// ===== JOBS & WORKERS =====
 

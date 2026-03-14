@@ -3,7 +3,10 @@ import type { QuoteAnalysis } from "../analysis/quote/index.js";
 import type { SimulationAnalysis } from "../analysis/simulation/index.js";
 import type { StepId } from "../steps.js";
 
-export type ProjectAnalysisType = "simulation" | "quote_analysis" | "comparison";
+export type ProjectAnalysisType =
+	| "simulation"
+	| "quote_analysis"
+	| "comparison";
 
 export type ProjectAnalysisStatus = "pending" | "processing" | "done" | "error";
 
@@ -17,7 +20,10 @@ export interface ProjectAnalysis<T = AnalysisData> {
 	id: string;
 	type: ProjectAnalysisType;
 	data: T;
-	metadata?: any;
+	metadata?:
+		| QuoteAnalysis.Result["metadata"]
+		| SimulationAnalysis.Metadata
+		| Record<string, unknown>;
 	groupId: string;
 	createdAt: string;
 	feedbackRating: 0 | 1;

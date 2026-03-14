@@ -28,8 +28,8 @@ export interface JobResult {
 	createdAt?: Date;
 	completedAt?: Date;
 	messages?: Message[];
-	error?: any;
-	result?: any;
+	error?: string | null;
+	result?: unknown;
 }
 
 let fastifyInstance: FastifyInstance;
@@ -150,7 +150,7 @@ export async function cleanupOldJobs(daysOld = 7) {
 	await fastifyInstance.supabase
 		.from("project_jobs")
 		.delete()
-		.lt("updated_at", new Date(Date.now() - daysOld * 24 * 60 * 1000))
+		.lt("updated_at", new Date(Date.now() - daysOld * 24 * 60 * 60 * 1000))
 		.not("updated_at", "is", null);
 }
 

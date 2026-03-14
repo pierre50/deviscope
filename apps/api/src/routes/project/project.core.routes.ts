@@ -22,13 +22,22 @@ export async function projectCoreRoutes(fastify: FastifyInstance) {
 	fastify.post<{ Body: CreateProjectBody }>("/", async (request, reply) => {
 		const identifiers = getIdentifiers(request);
 		let projectData: CreateProjectBody = {} as CreateProjectBody;
-		const fileParts: any[] = [];
+		const fileParts: {
+			buffer: Buffer;
+			filename: string;
+			mimetype: string;
+			tempId: string | null;
+		}[] = [];
 
 		if (request.isMultipart()) {
 			const parts = request.parts();
 			for await (const part of parts) {
 				if (part.type === "field" && part.fieldname === "project") {
-					projectData = JSON.parse(part.value as string);
+					try {
+						projectData = JSON.parse(part.value as string);
+					} catch {
+						return reply.status(400).send({ error: "Données projet invalides" });
+					}
 				} else if (part.type === "file" && part.fieldname === "files") {
 					const buffer = await part.toBuffer();
 					const currentFileMetadata = (projectData.files ?? [])[
@@ -75,7 +84,7 @@ export async function projectCoreRoutes(fastify: FastifyInstance) {
 				for (let i = 0; i < fileParts.length; i++) {
 					const fileStream = fileParts[i];
 					const fileMetadata = projectData.files[i];
-					if (!fileMetadata) continue;
+					if (!fileStream || !fileMetadata) continue;
 
 					const newFile = await projectService.files.uploadProjectFile(
 						newProject,
@@ -116,7 +125,9 @@ export async function projectCoreRoutes(fastify: FastifyInstance) {
 				);
 			}
 
-			return reply.status(201).send({ data: newProject, fileIds: Object.values(idMap) });
+			return reply
+				.status(201)
+				.send({ data: newProject, fileIds: Object.values(idMap) });
 		} catch (error: unknown) {
 			return reply.status(500).send({ error: getErrorMessage(error) });
 		}

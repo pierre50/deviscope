@@ -74,7 +74,7 @@ export async function mockGenerateFinalAnalysisAndReport(
 	const mockIndex = quoteAnalysis._mockIndex as number | undefined;
 	const mockResult =
 		mockIndex !== undefined
-			? MOCK_FINAL_RESULTS[mockIndex] ?? MOCK_FINAL_RESULTS[0]
+			? (MOCK_FINAL_RESULTS[mockIndex] ?? MOCK_FINAL_RESULTS[0])
 			: (() => {
 					const classification = quoteAnalysis.classification as
 						| { intent?: string }
@@ -83,7 +83,10 @@ export async function mockGenerateFinalAnalysisAndReport(
 					const pool = isReparation
 						? MOCK_FINAL_RESULTS.filter((_, i) => i === 3)
 						: MOCK_FINAL_RESULTS.filter((_, i) => i !== 3);
-					return pool[Math.floor(Math.random() * pool.length)] ?? MOCK_FINAL_RESULTS[0];
+					return (
+						pool[Math.floor(Math.random() * pool.length)] ??
+						MOCK_FINAL_RESULTS[0]
+					);
 				})();
 
 	// Nettoyage du _mockIndex avant de retourner

@@ -31,7 +31,7 @@ const PdfPage = ({
 	pageNumber: number;
 }) => {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
-	const renderTaskRef = useRef<any>(null);
+	const renderTaskRef = useRef<pdfjs.RenderTask | null>(null);
 	const [rendered, setRendered] = useState(false);
 
 	useEffect(() => {
@@ -69,8 +69,10 @@ const PdfPage = ({
 				await renderTask.promise;
 
 				if (!cancelled) setRendered(true);
-			} catch (err: any) {
-				if (err.name !== "RenderingCancelledException") {
+			} catch (err: unknown) {
+				if (
+					(err as { name?: string })?.name !== "RenderingCancelledException"
+				) {
 					console.error("Erreur rendu page:", err);
 				}
 			}

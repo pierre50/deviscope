@@ -7,7 +7,10 @@ import { useProject } from "@/context/project/ProjectProvider";
 export function AnalysisDocuments({
 	groupId,
 	fileId,
-}: { groupId?: string; fileId?: string }) {
+}: {
+	groupId?: string;
+	fileId?: string;
+}) {
 	const { files } = useProject();
 
 	const relatedFiles = fileId

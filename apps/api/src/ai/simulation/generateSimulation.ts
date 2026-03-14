@@ -2,7 +2,6 @@ import type { AIContext, Message, SimulationAnalysis } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import type OpenAI from "openai";
 import { normalizeSimulationResult } from "../formatters/normalizeSimulationResult";
-import { newMessage } from "../helpers/message";
 import { buildPartialMessage } from "./messages/buildPartialMessage";
 import { mockAnalyzeProjectContext } from "./mockScript/mockAnalyzeProjectContext";
 import { mockRunSimulationGeneration } from "./mockScript/mockRunSimulationGeneration";
@@ -19,7 +18,6 @@ export async function generateSimulation(
 ): Promise<SimulationAnalysis.Result> {
 	const { openai, fastify } = apis;
 	const userDescription = context.history;
-	const { activeGroupId } = context;
 
 	const images = (context.files || [])
 		.filter((f) => f.type === "image_url")
@@ -74,7 +72,10 @@ export async function generateSimulation(
 	try {
 		const { result, fullPromptCapture } =
 			fastify.config.FAKE_DATA === "true"
-				? await mockRunSimulationGeneration(classification)
+				? await mockRunSimulationGeneration({
+						...classification,
+						_mockIndex: (visualAnalysis as { _mockIndex?: number })._mockIndex,
+					})
 				: await buildSimulationPrompt(
 						context,
 						classification,
@@ -88,7 +89,6 @@ export async function generateSimulation(
 			visualAnalysis,
 			classification,
 			fullPromptCapture,
-			context,
 		);
 	} catch (error) {
 		throw error instanceof Error ? error : new Error("Erreur inconnue");

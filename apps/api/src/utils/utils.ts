@@ -7,3 +7,9 @@ export function getErrorMessage(error: unknown): string {
 	if (error instanceof Error) return error.message;
 	return String(error);
 }
+
+export function getErrorStatusCode(error: unknown): number | undefined {
+	if (error instanceof Error && "statusCode" in error)
+		return (error as Error & { statusCode: number }).statusCode;
+	return undefined;
+}

@@ -20,8 +20,15 @@ import { useUser } from "@/context/UserContext";
 import { apiClient } from "@/lib/api-client";
 
 export default function DevisPage() {
-	const { analyses, files, jobs, project, refreshAnalyses, refreshJobs, isComparisonRunning } =
-		useProject();
+	const {
+		analyses,
+		files,
+		jobs,
+		project,
+		refreshAnalyses,
+		refreshJobs,
+		isComparisonRunning,
+	} = useProject();
 	const { openAnalysis } = useUI();
 	const { plan, profile } = useUser();
 	const launchedRef = useRef(false);
@@ -63,7 +70,9 @@ export default function DevisPage() {
 			.post(`/projects/${project.id}/bulk-analyze-from-files`, { fileIds })
 			.then(() => Promise.all([refreshAnalyses(), refreshJobs()]))
 			.catch((err) => {
-				const msg = err?.response?.data?.error ?? "Erreur lors du lancement de l'analyse.";
+				const msg =
+					err?.response?.data?.error ??
+					"Erreur lors du lancement de l'analyse.";
 				toast.error(msg);
 			})
 			.finally(() => setIsLaunching(false));
@@ -98,7 +107,8 @@ export default function DevisPage() {
 										(f) =>
 											f.groupId === qa.groupId && f.type === "application/pdf",
 									);
-								const activeJob = jobs.find((j) => j.analysisId === qa.id) ?? null;
+								const activeJob =
+									jobs.find((j) => j.analysisId === qa.id) ?? null;
 
 								return (
 									<DevisAnalyzeCard

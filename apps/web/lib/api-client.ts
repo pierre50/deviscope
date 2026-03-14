@@ -36,7 +36,7 @@ async function handleResponse(res: Response) {
 		try {
 			const errorData = await res.json();
 			errorMessage = errorData.message || errorMessage;
-		} catch (e) {}
+		} catch (_error) {}
 
 		throw new Error(errorMessage);
 	}
@@ -70,7 +70,7 @@ export const apiClient = {
 
 	async post(
 		endpoint: string,
-		data: any = {},
+		data: Record<string, unknown> | FormData = {},
 		isFormData = false,
 		customHeaders = {},
 	) {
@@ -79,12 +79,12 @@ export const apiClient = {
 			method: "POST",
 			headers: { ...defaultHeaders, ...customHeaders },
 			credentials: "include",
-			body: isFormData ? data : JSON.stringify(data),
+			body: isFormData ? (data as FormData) : JSON.stringify(data),
 		});
 		return handleResponse(res);
 	},
 
-	async patch(endpoint: string, data: any) {
+	async patch(endpoint: string, data: Record<string, unknown>) {
 		const headers = await getAuthHeaders(false, true);
 		const res = await fetch(`${API_URL}${endpoint}`, {
 			method: "PATCH",

@@ -35,7 +35,7 @@ export namespace ComparisonAnalysis {
 		poste: string;
 		ecartMax?: string;
 		alerte?: string;
-		[key: string]: any;
+		[key: string]: string | number | boolean | null | undefined;
 	}
 
 	export interface FinalRecommendation {

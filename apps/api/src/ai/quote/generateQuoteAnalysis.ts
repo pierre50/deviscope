@@ -1,11 +1,10 @@
-import type { AIContext, Message, QuoteAnalysis } from "@deviscope/shared";
+import type { AIContext, QuoteAnalysis } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import type OpenAI from "openai";
 import type { BodaccService } from "@/services/bodacc.service";
-import type { RgeService } from "@/services/rge.services";
+import type { RgeCertification, RgeService } from "@/services/rge.services";
 import type { SireneService } from "@/services/sirene.service";
 import { normalizeQuoteResult } from "../formatters/normalizeQuoteResult";
-import { buildQuotePartialMessage } from "./messages/buildQuotePartialMessage";
 import { mockExtractAndAnalyzeQuote } from "./mockScript/mockExtractAndAnalyzeQuote";
 import { mockGenerateFinalAnalysisAndReport } from "./mockScript/mockGenerateFinalAnalysisAndReport";
 import { mockGetCompanyBySiret } from "./mockScript/mockGetCompanyBySiret";
@@ -21,7 +20,7 @@ export async function generateQuoteAnalysis(
 		bodacc: BodaccService;
 		fastify: FastifyInstance;
 	},
-	onProgress: (status: string, message?: Message) => Promise<void>,
+	onProgress: (status: string) => Promise<void>,
 ): Promise<QuoteAnalysis.Result> {
 	const { openai, sirene, bodacc, rge, fastify } = apis;
 
@@ -43,12 +42,7 @@ export async function generateQuoteAnalysis(
 			return { userError: "Analyse technique invalide" };
 		}
 
-		const analysisMessage = await buildQuotePartialMessage(
-			quoteAnalysis,
-			context,
-			fastify,
-		);
-		await onProgress("LEGAL_CHECK", analysisMessage);
+		await onProgress("LEGAL_CHECK");
 
 		// ========================================
 		// VÉRIFICATION LÉGALE + INDICE BT01
@@ -66,7 +60,7 @@ export async function generateQuoteAnalysis(
 		let rgeInfo: {
 			isRge: boolean;
 			message: string;
-			certifications: any[];
+			certifications: RgeCertification[];
 		} | null = null;
 
 		if (quoteAnalysis.extraction?.siret || quoteAnalysis.extraction?.siren) {
@@ -124,7 +118,8 @@ export async function generateQuoteAnalysis(
 						historique: healthInfo.historique,
 						isRge: rgeInfo?.isRge || false,
 						rgeMessage: rgeInfo?.message || "Non applicable",
-						certifications: rgeInfo?.certifications || [],
+						certifications: (rgeInfo?.certifications ||
+							[]) as QuoteAnalysis.LegalAudit["certifications"],
 					};
 				} else {
 					quoteAnalysis.legalAudit = {

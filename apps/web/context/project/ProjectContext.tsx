@@ -46,7 +46,7 @@ export type ProjectContextType = {
 	createMessage: (message: Partial<Message>) => Promise<Message | undefined>;
 	updateMessage: (
 		messageId: string,
-		patch: { content?: string; metadata?: any },
+		patch: { content?: string; metadata?: Message["metadata"] },
 	) => Promise<Message | undefined>;
 	deleteMessage: (messageId: string) => Promise<void>;
 	submitFeedback: (analysisId: string, rating: 0 | 1) => Promise<void>;

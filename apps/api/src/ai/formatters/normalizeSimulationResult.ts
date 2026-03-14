@@ -1,6 +1,6 @@
-import type { AIContext, SimulationAnalysis } from "@deviscope/shared";
-import { workTypePricing } from "../helpers/getWorkTypes";
+import type { SimulationAnalysis } from "@deviscope/shared";
 import { aidesParWorkType } from "../helpers/aidesParWorkType";
+import { workTypePricing } from "../helpers/getWorkTypes";
 import type {
 	AnalyzeProjectResult,
 	ProjectClassification,
@@ -71,16 +71,39 @@ function resolveTvaRate(
 	return 0.1;
 }
 
+interface RawDetailItem {
+	tempsEstime?: string | number;
+	tauxHoraire?: string | number;
+	fournitures?: string | number;
+	gamme?: string;
+	item?: string;
+	poste?: string;
+	quantite?: string;
+	remarque?: string;
+}
+
+interface RawSimulationResult {
+	chiffrage?: { detailsGeneraux?: RawDetailItem[] };
+	fiabiliteEstimation?: {
+		niveauRisque?: "STABLE" | "INCERTAIN" | "RISQUÉ";
+		facteursLimitants?: string[];
+	};
+	scenariosDecouverte?: SimulationAnalysis.RiskScenario[];
+	entete?: SimulationAnalysis.Entete;
+	expertiseVisuelle?: string;
+	conseilsTechniques?: string[];
+	metreEstime?: SimulationAnalysis.EstimatedMeasurements;
+}
+
 // ─────────────────────────────────────────────
 // FONCTION PRINCIPALE
 // ─────────────────────────────────────────────
 
 export function normalizeSimulationResult(
-	result: any,
+	result: RawSimulationResult,
 	visualAnalysis: AnalyzeProjectResult | null,
 	classification: ProjectClassification,
 	fullPrompt: { system: string; user: string },
-	context: AIContext,
 ): SimulationAnalysis.Result {
 	const chiffrage = result.chiffrage || {};
 
@@ -94,7 +117,7 @@ export function normalizeSimulationResult(
 	// ─────────────────────────────────────────────
 	// 1. Normalisation des détails
 	// ─────────────────────────────────────────────
-	const detailsGeneraux = (chiffrage.detailsGeneraux || []).map((d: any) => {
+	const detailsGeneraux = (chiffrage.detailsGeneraux || []).map((d) => {
 		const h = parseAmount(d.tempsEstime);
 		const taux = parseAmount(d.tauxHoraire);
 		const matos = parseAmount(d.fournitures);
@@ -123,7 +146,7 @@ export function normalizeSimulationResult(
 	// 2. Totaux HT
 	// ─────────────────────────────────────────────
 	const totalHtCalcule = detailsGeneraux.reduce(
-		(sum: number, item: any) => sum + item.totalHt,
+		(sum, item) => sum + item.totalHt,
 		0,
 	);
 
@@ -202,7 +225,7 @@ export function normalizeSimulationResult(
 	];
 
 	const totalFournitures = detailsGeneraux.reduce(
-		(sum: number, d: any) => sum + d.fournitures,
+		(sum, d) => sum + d.fournitures,
 		0,
 	);
 	const ratioFournitures =
@@ -250,14 +273,23 @@ export function normalizeSimulationResult(
 				"",
 			conseilsTechniques: result.conseilsTechniques || [],
 			scenariosDecouverte: result.scenariosDecouverte || [],
-			metreEstime: result.metreEstime || null,
+			metreEstime: result.metreEstime ?? undefined,
 			chiffrage: {
 				totalHtProbable: Math.round(totalHtCalcule * 100) / 100,
 				tva: Math.round(tvaCalculee * 100) / 100,
 				totalTtcProbable: Math.round(totalTtcCalcule),
 				tauxTva: tauxFinal,
 				fourchetteEstimation,
-				detailsGeneraux,
+				detailsGeneraux: detailsGeneraux.map((d) => ({
+					item: d.item,
+					quantite: d.quantite,
+					remarque: d.remarque,
+					totalHt: String(d.totalHt),
+					fournitures: String(d.fournitures),
+					tauxHoraire: String(d.tauxHoraire),
+					tempsEstime: String(d.tempsEstime),
+					gamme: d.gamme,
+				})),
 			},
 			fiabilite: {
 				niveauRisque,

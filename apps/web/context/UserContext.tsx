@@ -121,7 +121,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
 				} else {
 					router.push("/dashboard");
 				}
-			} catch (error: any) {
+			} catch (error: unknown) {
 				console.error("Login error:", error);
 				logout();
 				throw error;

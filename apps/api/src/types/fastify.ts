@@ -54,35 +54,15 @@ declare module "@fastify/jwt" {
 declare module "fastify" {
 	interface FastifyInstance {
 		config: EnvConfig;
-		jwt: any;
-		authenticate: any;
+		authenticate: (
+			request: import("fastify").FastifyRequest,
+			reply: import("fastify").FastifyReply,
+		) => Promise<void>;
 	}
 
 	interface FastifyRequest {
 		sessionId: string;
-		config: EnvConfig;
 		user: AuthUser;
-		cookies: { [key: string]: string | undefined };
-		file: () => Promise<import("@fastify/multipart").MultipartFile>;
-		files: () => AsyncIterableIterator<
-			import("@fastify/multipart").MultipartFile
-		>;
-		saveRequestFiles: () => Promise<
-			Array<import("@fastify/multipart").MultipartFile>
-		>;
-	}
-
-	interface FastifyReply {
-		setCookie(
-			name: string,
-			value: string,
-			options?: import("@fastify/cookie").CookieSerializeOptions,
-		): this;
-
-		clearCookie(
-			name: string,
-			options?: import("@fastify/cookie").CookieSerializeOptions,
-		): this;
 	}
 }
 

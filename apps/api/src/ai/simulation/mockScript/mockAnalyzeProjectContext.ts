@@ -1,6 +1,7 @@
 import type { AnalyzeProjectResult } from "../openai/analyzeProjectContext";
 
 const MOCK_CASES: AnalyzeProjectResult[] = [
+	// Cas 0 : SDB standard
 	{
 		classification: {
 			intent: "PROJET",
@@ -27,7 +28,7 @@ const MOCK_CASES: AnalyzeProjectResult[] = [
 		notVisibleButCritical: ["état des évacuations", "étanchéité existante"],
 	},
 
-	// Cas 2 : Réparation urgente plomberie
+	// Cas 1 : Réparation urgente plomberie
 	{
 		classification: {
 			intent: "REPARATION",
@@ -51,7 +52,7 @@ const MOCK_CASES: AnalyzeProjectResult[] = [
 		estimatedWorkDuration: "1-2 heures",
 	},
 
-	// Cas 3 : Rénovation intérieure multi-postes
+	// Cas 2 : Peinture appartement
 	{
 		classification: {
 			intent: "PROJET",
@@ -77,7 +78,7 @@ const MOCK_CASES: AnalyzeProjectResult[] = [
 		estimatedWorkDuration: "1-2 semaines",
 	},
 
-	// Cas 4 : LUXE Haussmannien
+	// Cas 3 : LUXE Haussmannien
 	{
 		classification: {
 			intent: "PROJET",
@@ -109,7 +110,7 @@ const MOCK_CASES: AnalyzeProjectResult[] = [
 		notVisibleButCritical: ["état chape sous parquet", "solidité des moulures"],
 	},
 
-	// Cas 5 : Extension
+	// Cas 4 : Extension bois
 	{
 		classification: {
 			intent: "PROJET",
@@ -141,11 +142,15 @@ const MOCK_CASES: AnalyzeProjectResult[] = [
 	},
 ];
 
-export async function mockAnalyzeProjectContext(): Promise<AnalyzeProjectResult> {
+export async function mockAnalyzeProjectContext(): Promise<
+	AnalyzeProjectResult & { _mockIndex: number }
+> {
 	await new Promise((resolve) =>
 		setTimeout(resolve, 5000 + Math.random() * 1000),
 	);
 
 	const randomIndex = Math.floor(Math.random() * MOCK_CASES.length);
-	return MOCK_CASES[randomIndex]!;
+	const picked = MOCK_CASES[randomIndex] ?? MOCK_CASES[0];
+	if (!picked) throw new Error("No mock case available");
+	return { ...picked, _mockIndex: randomIndex };
 }

@@ -19,7 +19,6 @@ export const ConversationalForm = ({
 	const { project, loading } = useProject();
 	const [formKey, setFormKey] = useState(0);
 
-	
 	if (loading) {
 		return <ChatLoading className={className} />;
 	}

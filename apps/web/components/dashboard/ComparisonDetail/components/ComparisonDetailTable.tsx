@@ -19,15 +19,17 @@ export function ComparisonDetailTable({
 			key: "poste",
 			label: "Poste",
 			align: "left" as const,
-			render: (val: string) => <Typography variant="sm">{val}</Typography>,
+			render: (val: unknown) => (
+				<Typography variant="sm">{val as string}</Typography>
+			),
 		},
 		...colonnesDevis.map((col) => ({
 			key: col,
 			label: col,
 			align: "center" as const,
-			render: (val: any) => (
+			render: (val: unknown) => (
 				<Typography variant="p">
-					{val ? val.toLocaleString("fr-FR") : "—"}
+					{typeof val === "number" ? val.toLocaleString("fr-FR") : "\u2014"}
 				</Typography>
 			),
 		})),
@@ -35,17 +37,20 @@ export function ComparisonDetailTable({
 			key: "ecart",
 			label: "Écart",
 			align: "right" as const,
-			render: (val: string, row: ComparisonAnalysis.ComparisonRow) => (
-				<div className="flex flex-col items-end gap-1">
-					<Typography
-						variant="sm"
-						bold
-						color={row.alerte ? "error" : "default"}
-					>
-						{row.ecartMax || "—"}
-					</Typography>
-				</div>
-			),
+			render: (_val: unknown, row?: Record<string, unknown>) => {
+				const r = row as ComparisonAnalysis.ComparisonRow | undefined;
+				return (
+					<div className="flex flex-col items-end gap-1">
+						<Typography
+							variant="sm"
+							bold
+							color={r?.alerte ? "error" : "default"}
+						>
+							{r?.ecartMax || "\u2014"}
+						</Typography>
+					</div>
+				);
+			},
 		},
 	];
 

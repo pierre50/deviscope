@@ -1,3 +1,9 @@
+export interface PlanLimits {
+	maxAnalyses: number;
+	maxFilesPerAnalysis: number;
+	canExportPdf: boolean;
+}
+
 export const FREE_PLAN = {
 	id: "free",
 	title: "Découverte",

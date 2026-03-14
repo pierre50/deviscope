@@ -1,6 +1,10 @@
 "use client";
 
-import { ANALYSIS_STEP_LABELS, type PreventStartAnalyzeFn } from "@deviscope/shared";
+import {
+	ANALYSIS_STEP_LABELS,
+	type PreventStartAnalyzeFn,
+	type UserProfile,
+} from "@deviscope/shared";
 import { Crown, Loader2, RefreshCw, Rocket } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -49,7 +53,7 @@ const AnalyzeButtonStart = ({
 }: {
 	loading: boolean;
 	canCreateAnalysis: boolean;
-	profile: any;
+	profile: UserProfile | null;
 	onClick: () => void;
 }) => (
 	<div className="flex flex-col items-center gap-2 pt-4 w-full px-4">

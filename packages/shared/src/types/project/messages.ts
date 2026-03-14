@@ -26,7 +26,7 @@ export interface Message {
 	fromOptions?: boolean;
 	groupId: string;
 	removeAfterUse?: boolean;
-	metadata?: any;
+	metadata?: { analysisId?: string; type?: string } | null;
 	isStreaming?: boolean;
 }
 

@@ -30,10 +30,7 @@ export default function PricingPage() {
 						Prêt à lancer <br className="md:hidden" />
 						<span className="text-primary">vos travaux ?</span>
 					</MarketingTypography>
-					<MarketingTypography
-						variant="body"
-						className="max-w-2xl mx-auto"
-					>
+					<MarketingTypography variant="body" className="max-w-2xl mx-auto">
 						Analysez vos premiers devis gratuitement. Passez au niveau supérieur
 						pour une expertise illimitée et une sécurité totale.
 					</MarketingTypography>
@@ -45,7 +42,10 @@ export default function PricingPage() {
 
 				<div className="max-w-3xl mx-auto pb-20">
 					<div className="text-center mb-12 space-y-3">
-						<MarketingTypography variant="sectionTitle" className="text-3xl md:text-4xl">
+						<MarketingTypography
+							variant="sectionTitle"
+							className="text-3xl md:text-4xl"
+						>
 							Questions fréquentes
 						</MarketingTypography>
 					</div>
@@ -59,7 +59,11 @@ export default function PricingPage() {
 								<MarketingTypography variant="cardTitle" className="text-lg">
 									{faq.q}
 								</MarketingTypography>
-								<MarketingTypography variant="body" color="muted" className="text-sm leading-relaxed">
+								<MarketingTypography
+									variant="body"
+									color="muted"
+									className="text-sm leading-relaxed"
+								>
 									{faq.a}
 								</MarketingTypography>
 							</div>
@@ -68,10 +72,18 @@ export default function PricingPage() {
 				</div>
 
 				<div className="mt-8 text-center space-y-2 pb-8">
-					<MarketingTypography variant="body" color="muted" className="text-sm italic">
+					<MarketingTypography
+						variant="body"
+						color="muted"
+						className="text-sm italic"
+					>
 						Pas de carte bancaire requise pour le plan gratuit.
 					</MarketingTypography>
-					<MarketingTypography variant="body" color="muted" className="text-sm italic">
+					<MarketingTypography
+						variant="body"
+						color="muted"
+						className="text-sm italic"
+					>
 						Propulsé par Stripe • 100% Sécurisé
 					</MarketingTypography>
 				</div>

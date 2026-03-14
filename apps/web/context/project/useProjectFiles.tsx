@@ -26,9 +26,7 @@ export const useProjectFiles = (projectId?: string | null) => {
 			if (!projectId) return;
 
 			try {
-				await apiClient.delete(
-					`/projects/${projectId}/documents/${fileId}`,
-				);
+				await apiClient.delete(`/projects/${projectId}/documents/${fileId}`);
 				setFiles((prev) => prev.filter((f) => f.id !== fileId));
 				return true;
 			} catch (error) {

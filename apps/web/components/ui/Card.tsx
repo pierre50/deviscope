@@ -84,7 +84,7 @@ const CardDescription = React.forwardRef<HTMLDivElement, CardTypographyProps>(
 	({ className, asChild, ...props }, ref) => {
 		return (
 			<Typography
-				ref={ref as any}
+				ref={ref}
 				variant="p"
 				asChild={asChild}
 				className={cn(className)}

@@ -15,8 +15,7 @@ const marketingTypoVariants = cva("", {
 			// Large body text used in marketing sections
 			body: "text-xl leading-relaxed",
 			// Tiny all-caps label (badge sub-text, overline)
-			overline:
-				"text-[10px] uppercase font-extrabold tracking-[0.2em]",
+			overline: "text-[10px] uppercase font-extrabold tracking-[0.2em]",
 			// Stat value in CTA badges
 			stat: "font-bold text-lg md:text-xl tracking-tighter uppercase",
 		},
@@ -69,10 +68,7 @@ export const MarketingTypography = React.forwardRef<
 
 		return (
 			<Tag
-				className={cn(
-					marketingTypoVariants({ variant, color }),
-					className,
-				)}
+				className={cn(marketingTypoVariants({ variant, color }), className)}
 				ref={ref as any}
 				{...props}
 			/>

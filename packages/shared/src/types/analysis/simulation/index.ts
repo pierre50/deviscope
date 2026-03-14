@@ -99,7 +99,7 @@ export namespace SimulationAnalysis {
 
 	export interface Metadata {
 		generatedAt: string;
-		fullPrompt: any;
+		fullPrompt: { system: string; user: string };
 		visualAnalysisUsed: boolean;
 		correctionPricingApplied: boolean;
 		version: string;

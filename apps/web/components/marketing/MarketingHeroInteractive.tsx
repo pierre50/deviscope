@@ -1,6 +1,11 @@
 "use client";
 
-import { type Message, type ProjectFile, STORAGE_KEYS } from "@deviscope/shared";
+import {
+	type Message,
+	type Project,
+	type ProjectFile,
+	STORAGE_KEYS,
+} from "@deviscope/shared";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AuthModal } from "@/components/auth/AuthModal";
@@ -21,7 +26,7 @@ export function MarketingHeroInteractive() {
 	const { createProject } = useCreateProject();
 
 	const preventStartAnalyze = async (
-		projectToCreate: any,
+		projectToCreate: Partial<Project> & { messages?: Message[] },
 		files: ProjectFile[],
 	) => {
 		const zip = (projectToCreate?.messages || []).find(

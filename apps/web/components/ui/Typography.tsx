@@ -47,6 +47,7 @@ interface TypographyProps
 	extends Omit<React.HTMLAttributes<HTMLElement>, "color">,
 		VariantProps<typeof typoVariants> {
 	asChild?: boolean;
+	children?: React.ReactNode;
 }
 
 const variantMapping = {
@@ -75,9 +76,13 @@ export const Typography = React.forwardRef<HTMLElement, TypographyProps>(
 		},
 		ref,
 	) => {
-		const Tag = asChild
-			? Slot
-			: variantMapping[variant as keyof typeof variantMapping] || "span";
+		const Tag = (
+			asChild
+				? Slot
+				: variantMapping[variant as keyof typeof variantMapping] || "span"
+		) as React.ComponentType<
+			React.HTMLAttributes<HTMLElement> & { ref?: React.Ref<HTMLElement> }
+		>;
 
 		return (
 			<Tag
@@ -85,7 +90,7 @@ export const Typography = React.forwardRef<HTMLElement, TypographyProps>(
 					typoVariants({ variant, color, italic, bold, truncate }),
 					className,
 				)}
-				ref={ref as any}
+				ref={ref}
 				{...props}
 			/>
 		);

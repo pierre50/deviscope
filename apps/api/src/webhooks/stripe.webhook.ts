@@ -8,7 +8,7 @@ export async function stripeWebhook(fastify: FastifyInstance) {
 	fastify.addContentTypeParser(
 		"application/json",
 		{ parseAs: "buffer" },
-		(req, body, done) => {
+		(_req, body, done) => {
 			done(null, body);
 		},
 	);
@@ -58,9 +58,10 @@ export async function stripeWebhook(fastify: FastifyInstance) {
 				sig,
 				webhookSecret,
 			);
-		} catch (err: any) {
-			fastify.log.error(`❌ Webhook Signature Error: ${err.message}`);
-			return reply.status(400).send(`Webhook Error: ${err.message}`);
+		} catch (err) {
+			const message = err instanceof Error ? err.message : "Signature invalide";
+			fastify.log.error(`❌ Webhook Signature Error: ${message}`);
+			return reply.status(400).send(`Webhook Error: ${message}`);
 		}
 
 		try {

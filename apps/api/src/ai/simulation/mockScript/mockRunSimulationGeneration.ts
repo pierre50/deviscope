@@ -1,12 +1,51 @@
 import type { ProjectClassification } from "../openai/analyzeProjectContext";
 
+interface SimulationDetail {
+	item: string;
+	quantite: string;
+	tempsEstime: number;
+	tauxHoraire: number;
+	fournitures: number;
+	remarque: string;
+	gamme: "bas" | "moyen" | "haut";
+}
+
+interface SimulationResult {
+	entete: {
+		titre: string;
+		syntheseProjet: string;
+		localisationStylisee: string;
+	};
+	expertiseVisuelle: string;
+	metreEstime: {
+		items: Array<{
+			label: string;
+			valeur: string;
+			precision: string;
+			description: string;
+		}>;
+	};
+	chiffrage: { detailsGeneraux: SimulationDetail[] };
+	scenariosDecouverte: Array<{
+		risque: string;
+		impact: string;
+		probabilite: string;
+		action: string;
+	}>;
+	conseilsTechniques: string[];
+	fiabiliteEstimation: {
+		niveauRisque: "STABLE" | "INCERTAIN" | "RISQUÉ";
+		facteursLimitants: string[];
+	};
+}
+
 interface SimulationGenerationResult {
-	result: any;
+	result: SimulationResult;
 	fullPromptCapture: { system: string; user: string };
 }
 
-const MOCK_RESULTS: any[] = [
-	// Cas 1 : SDB standard
+const MOCK_RESULTS: SimulationResult[] = [
+	// Cas 0 : SDB standard
 	{
 		entete: {
 			titre: "Rénovation Salle de Bain",
@@ -150,7 +189,7 @@ const MOCK_RESULTS: any[] = [
 		},
 	},
 
-	// Cas 2 : Réparation robinet
+	// Cas 1 : Réparation robinet (urgence)
 	{
 		entete: {
 			titre: "Réparation Robinet Cuisine",
@@ -163,7 +202,7 @@ const MOCK_RESULTS: any[] = [
 		chiffrage: {
 			detailsGeneraux: [
 				{
-					item: "Forfait Déplacement et Prise en charge",
+					item: "Forfait déplacement et prise en charge",
 					quantite: "1 forfait",
 					tempsEstime: 0,
 					tauxHoraire: 0,
@@ -200,7 +239,7 @@ const MOCK_RESULTS: any[] = [
 		},
 	},
 
-	// Cas 3 : Peinture appartement
+	// Cas 2 : Peinture appartement
 	{
 		entete: {
 			titre: "Peinture Appartement Complet",
@@ -330,7 +369,7 @@ const MOCK_RESULTS: any[] = [
 		},
 	},
 
-	// Cas 4 : LUXE Haussmannien
+	// Cas 3 : LUXE Haussmannien
 	{
 		entete: {
 			titre: "Rénovation Haussmannien Luxe",
@@ -371,7 +410,7 @@ const MOCK_RESULTS: any[] = [
 					tauxHoraire: 65,
 					fournitures: 800,
 					remarque: "Protection moulures, parquet, boiseries.",
-					gamme: "moyen",
+					gamme: "haut",
 				},
 				{
 					item: "Ponçage parquet point de Hongrie",
@@ -419,7 +458,7 @@ const MOCK_RESULTS: any[] = [
 					gamme: "haut",
 				},
 				{
-					item: "Peinture plafonds rosaces",
+					item: "Peinture plafonds + rosaces",
 					quantite: "120 m²",
 					tempsEstime: 40,
 					tauxHoraire: 70,
@@ -472,27 +511,183 @@ const MOCK_RESULTS: any[] = [
 			],
 		},
 	},
+
+	// Cas 4 : Extension bois RE2020
+	{
+		entete: {
+			titre: "Extension Ossature Bois RE2020",
+			syntheseProjet:
+				"Extension de 25m² en ossature bois avec isolation et électricité.",
+			localisationStylisee: "Région parisienne",
+		},
+		expertiseVisuelle:
+			"Jardin plat avec accès chantier dégagé, extension bois RE2020 envisageable.",
+		metreEstime: {
+			items: [
+				{
+					label: "Surface extension",
+					valeur: "25",
+					precision: "m²",
+					description: "Surface habitable créée",
+				},
+				{
+					label: "Bardage extérieur",
+					valeur: "40",
+					precision: "m²",
+					description: "Surface bardage bois",
+				},
+				{
+					label: "Toiture",
+					valeur: "30",
+					precision: "m²",
+					description: "Surface toiture à couvrir",
+				},
+			],
+		},
+		chiffrage: {
+			detailsGeneraux: [
+				{
+					item: "Terrassement + dalle béton",
+					quantite: "25 m²",
+					tempsEstime: 16,
+					tauxHoraire: 60,
+					fournitures: 2500,
+					remarque: "Fouilles + coulage dalle 15cm armée.",
+					gamme: "moyen",
+				},
+				{
+					item: "Ossature bois + charpente",
+					quantite: "25 m²",
+					tempsEstime: 40,
+					tauxHoraire: 65,
+					fournitures: 6000,
+					remarque: "Structure Douglas traité classe 3.",
+					gamme: "moyen",
+				},
+				{
+					item: "Couverture toiture bac acier",
+					quantite: "30 m²",
+					tempsEstime: 16,
+					tauxHoraire: 60,
+					fournitures: 2400,
+					remarque: "Bac acier isolé, étanchéité garantie.",
+					gamme: "moyen",
+				},
+				{
+					item: "Isolation thermique RE2020",
+					quantite: "25 m²",
+					tempsEstime: 24,
+					tauxHoraire: 55,
+					fournitures: 3500,
+					remarque: "Laine de roche R=6 murs + plancher.",
+					gamme: "moyen",
+				},
+				{
+					item: "Bardage bois extérieur",
+					quantite: "40 m²",
+					tempsEstime: 24,
+					tauxHoraire: 58,
+					fournitures: 3200,
+					remarque: "Bardage douglas huilé naturel.",
+					gamme: "moyen",
+				},
+				{
+					item: "Menuiseries (baie + porte)",
+					quantite: "2 unités",
+					tempsEstime: 8,
+					tauxHoraire: 65,
+					fournitures: 4500,
+					remarque: "Baie coulissante + porte d'entrée aluminium.",
+					gamme: "moyen",
+				},
+				{
+					item: "Électricité complète",
+					quantite: "25 m²",
+					tempsEstime: 16,
+					tauxHoraire: 65,
+					fournitures: 1800,
+					remarque: "Tableau, prises, éclairage NF C 15-100.",
+					gamme: "moyen",
+				},
+				{
+					item: "Finitions intérieures",
+					quantite: "1 forfait",
+					tempsEstime: 16,
+					tauxHoraire: 52,
+					fournitures: 1200,
+					remarque: "Placo, enduit, peinture blanche.",
+					gamme: "moyen",
+				},
+			],
+		},
+		scenariosDecouverte: [
+			{
+				risque: "Sol instable nécessitant fondations renforcées",
+				impact: "+3000€ à +8000€",
+				probabilite: "faible",
+				action: "Étude de sol G2 avant démarrage.",
+			},
+			{
+				risque: "Réseaux enterrés (eau, gaz, électricité)",
+				impact: "+500€ à +2000€",
+				probabilite: "moyenne",
+				action: "Déclaration DT-DICT obligatoire avant travaux.",
+			},
+			{
+				risque: "Permis de construire requis (> 20m²)",
+				impact: "+1000€ à +2500€ (architecte)",
+				probabilite: "haute",
+				action: "Vérifier PLU et déposer permis de construire.",
+			},
+		],
+		conseilsTechniques: [
+			"Déposer un permis de construire si surface > 20m².",
+			"Réaliser une étude de sol avant coulage de dalle.",
+			"Prévoir un pare-vapeur côté chaud pour éviter la condensation.",
+		],
+		fiabiliteEstimation: {
+			niveauRisque: "INCERTAIN",
+			facteursLimitants: [
+				"Nature du sol inconnue",
+				"Raccordements existants non vérifiés",
+				"Démarches administratives non incluses",
+			],
+		},
+	},
 ];
 
 export async function mockRunSimulationGeneration(
-	classification: ProjectClassification,
+	classification: ProjectClassification & { _mockIndex?: number },
 ): Promise<SimulationGenerationResult> {
-	// Simule le délai GPT (~8-15s)
 	await new Promise((resolve) =>
 		setTimeout(resolve, 8000 + Math.random() * 5000),
 	);
 
-	// Essaie de matcher un cas cohérent avec l'intent
+	// Priorité : utiliser l'index propagé depuis mockAnalyzeProjectContext
+	if (classification._mockIndex !== undefined) {
+		const result = MOCK_RESULTS[classification._mockIndex] ?? MOCK_RESULTS[0];
+		if (!result) throw new Error("No mock result available");
+		return {
+			result,
+			fullPromptCapture: {
+				system: "[MOCK] System prompt non généré en mode dev.",
+				user: "[MOCK] User prompt non généré en mode dev.",
+			},
+		};
+	}
+
+	// Fallback : sélection par intent
 	const pool =
 		classification.intent === "REPARATION"
-			? MOCK_RESULTS.filter((_, i) => i === 1) // cas réparation
-			: MOCK_RESULTS.filter((_, i) => i !== 1); // tous sauf réparation
+			? MOCK_RESULTS.filter((_, i) => i === 1)
+			: MOCK_RESULTS.filter((_, i) => i !== 1);
 
-	const randomIndex = Math.floor(Math.random() * pool.length);
-	const result = pool[randomIndex]!;
+	const picked =
+		pool[Math.floor(Math.random() * pool.length)] ?? MOCK_RESULTS[0];
+	if (!picked) throw new Error("No mock result available");
 
 	return {
-		result,
+		result: picked,
 		fullPromptCapture: {
 			system: "[MOCK] System prompt non généré en mode dev.",
 			user: "[MOCK] User prompt non généré en mode dev.",

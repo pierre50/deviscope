@@ -49,7 +49,7 @@ export async function contactRoutes(fastify: FastifyInstance) {
 				success: true,
 				data: { message: "Message envoyé avec succès." },
 			});
-		} catch (error: any) {
+		} catch (error) {
 			fastify.log.error(error);
 
 			return reply.status(500).send({

@@ -26,7 +26,9 @@ export function LocationFields<T extends LocationFormData>({
 			);
 			const data = await res.json();
 			if (data.length > 0) {
-				setFormData((prev) => ({ ...prev, region: data[0].departement.nom }) as T);
+				setFormData(
+					(prev) => ({ ...prev, region: data[0].departement.nom }) as T,
+				);
 			}
 		} catch (err) {
 			console.error("Erreur géo-api", err);

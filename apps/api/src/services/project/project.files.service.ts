@@ -52,7 +52,7 @@ export class ProjectFilesService {
 	}
 
 	async uploadProjectFile(
-		project: any,
+		project: { id: string },
 		userId: string | null,
 		sessionId: string,
 		file: Buffer,
@@ -117,8 +117,10 @@ export class ProjectFilesService {
 		const { data: file, error: fetchError } = await fileQuery.single();
 
 		if (fetchError || !file) {
-			const err = new Error("Fichier non trouvé ou accès refusé");
-			(err as any).statusCode = 404;
+			const err = Object.assign(
+				new Error("Fichier non trouvé ou accès refusé"),
+				{ statusCode: 404 },
+			);
 			throw err;
 		}
 

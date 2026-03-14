@@ -296,10 +296,118 @@ function computeRecommendation(
 	return "SIGNER";
 }
 
+// ─── Local types for AI output ───────────────────────────────────────────────
+
+type RawWorkType = {
+	workType?: string;
+	confidence?: number;
+	pourcentage?: number;
+};
+type RawPoste = {
+	label?: string;
+	quantite?: number;
+	unite?: string;
+	prixUnitaireHt?: number;
+	totalHt?: number;
+	tva?: number;
+	totalTtc?: number | null;
+	estVague?: boolean;
+	estPhantom?: boolean;
+};
+type RawAssurance = {
+	type?: string;
+	assureur: string | null;
+	numeroPolice: string | null;
+	validiteJusquau: string | null;
+};
+
+interface RawFinalAnalysis {
+	titre?: string;
+	classification?: {
+		intent?: string;
+		standing?: string;
+		complexity?: string;
+		activeWorkTypes?: RawWorkType[];
+	};
+	extraction?: {
+		entreprise?: string;
+		siret?: string | null;
+		adresse?: string;
+		email?: string | null;
+		telephone?: string | null;
+		contactNom?: string | null;
+		contactTelephone?: string | null;
+		iban?: string | null;
+		tvaIntracom?: string;
+		soustraitance?: string | boolean | null;
+		totalTtc?: number | null;
+		totalHt?: number | null;
+		tva?: number | null;
+		tauxTva?: number | string | null;
+		dateDevis?: string | null;
+		dateVisite?: string | null;
+		numeroDevis?: string | null;
+		validiteJours?: number | null;
+		ecoContribution?: number | null;
+		acompte?: {
+			percent?: number | null;
+			montant?: number | null;
+			echeances?: string[];
+		};
+		remise?: {
+			percent?: number | null;
+			montant?: number | null;
+			motif?: string | null;
+			dateFinPromo?: string | null;
+		};
+		postes?: RawPoste[];
+		conditionsPaiement?: string | null;
+		delaiExecution?: string | null;
+		garanties?: string | null;
+		mediateur?: string | null;
+		incoherences?: string[];
+	};
+	legalAudit?: {
+		siret?: string | null;
+		healthStatus?: "OK" | "CRITICAL";
+		siretValid?: boolean;
+		companyName?: string | null;
+		address?: string | null;
+		activityCode?: string | null;
+		creationDate?: string | null;
+		isClosed?: boolean;
+		lastProcedureType?: string;
+		historique?: Array<{ type: string; date: string; daysAgo: number }>;
+		insuranceMention?: boolean;
+		missingLegalFields?: string[];
+		assurances?: RawAssurance[];
+		isRge?: boolean;
+		rgeMessage?: string | null;
+		certifications?: Array<{
+			qualification: string;
+			organisme: string;
+			dateDebut: string;
+			dateFin: string;
+		}>;
+	};
+	expertAnalysis?: {
+		priceFeeling?: string;
+		materialQuality?: string;
+		missingItems?: string[];
+		expertVerdict?: string;
+	};
+	technicalAnalysis?: { visualSummary?: string };
+	categoryControls?: {
+		category?: string;
+		detected?: Record<string, boolean>;
+		missing?: Array<{ label: string; obligatoire: boolean }>;
+	};
+}
+
 // ─── Main normalize ──────────────────────────────────────────────────────────
 
 export function normalizeQuoteResult(
-	finalAnalysis: any,
+	finalAnalysis: RawFinalAnalysis,
 	fullPrompt: { system: string; user: string },
 ): QuoteAnalysis.Result {
 	const classification = finalAnalysis.classification || {};
@@ -327,11 +435,19 @@ export function normalizeQuoteResult(
 	const assurances = legalAudit.assurances ?? [];
 	const isRge = legalAudit.isRge ?? false;
 	const activeWorkTypes = (classification.activeWorkTypes ?? []).map(
-		(w: any) => w.workType,
+		(w: RawWorkType) => w.workType ?? "",
 	);
 
-	const priceFeeling = expertAnalysis.priceFeeling ?? "NON_EVALUABLE";
-	const materialQuality = expertAnalysis.materialQuality ?? "NON_PRECISÉE";
+	const priceFeeling = (expertAnalysis.priceFeeling ?? "NON_EVALUABLE") as
+		| "COHERENT"
+		| "ELEVE"
+		| "BAS"
+		| "NON_EVALUABLE";
+	const materialQuality = (expertAnalysis.materialQuality ?? "NON_PRECISÉE") as
+		| "HAUTE"
+		| "CORRECTE"
+		| "BASSE"
+		| "NON_PRECISÉE";
 	const missingItems = expertAnalysis.missingItems ?? [];
 
 	// Calculs JS
@@ -346,7 +462,7 @@ export function normalizeQuoteResult(
 		isRge,
 		postesCount: extraction.postes?.length ?? 0,
 		hasPrixUnitaires: (extraction.postes ?? []).some(
-			(p: any) => p.prixUnitaireHt && p.prixUnitaireHt > 0,
+			(p: RawPoste) => p.prixUnitaireHt && p.prixUnitaireHt > 0,
 		),
 		dateVisite: normalizeDate(extraction.dateVisite) ?? null,
 		mediateur: extraction.mediateur ?? null,
@@ -369,7 +485,7 @@ export function normalizeQuoteResult(
 		procedureCount,
 		insuranceMention,
 		assurances,
-		soustraitance: extraction.soustraitance ?? false,
+		soustraitance: !!extraction.soustraitance,
 		incoherences: extraction.incoherences ?? [],
 	});
 
@@ -400,11 +516,17 @@ export function normalizeQuoteResult(
 			entete: { titre: finalAnalysis.titre ?? "Analyse de devis" },
 
 			classification: {
-				intent: classification.intent || "PROJET",
-				standing: classification.standing || "STANDARD",
-				complexity: classification.complexity || "moyenne",
+				intent: (classification.intent || "PROJET") as "PROJET" | "REPARATION",
+				standing: (classification.standing || "STANDARD") as
+					| "LUXE"
+					| "STANDARD"
+					| "BAS",
+				complexity: (classification.complexity || "moyenne") as
+					| "simple"
+					| "moyenne"
+					| "complexe",
 				activeWorkTypes: (classification.activeWorkTypes || []).map(
-					(w: any) => ({
+					(w: RawWorkType) => ({
 						workType: w.workType || "Inconnu",
 						confidence: w.confidence || 0,
 						pourcentage: w.pourcentage || 0,
@@ -421,30 +543,35 @@ export function normalizeQuoteResult(
 				contactNom: extraction.contactNom || null,
 				contactTelephone: extraction.contactTelephone || null,
 				iban: extraction.iban || null,
-				tvaIntracom: extraction.tvaIntracom ?? null,
-				soustraitance: extraction.soustraitance ?? false,
-				totalTtc: extraction.totalTtc ?? null,
-				totalHt: extraction.totalHt ?? null,
+				tvaIntracom: extraction.tvaIntracom ?? undefined,
+				soustraitance: String(
+					extraction.soustraitance ?? false,
+				) as unknown as string,
+				totalTtc: extraction.totalTtc ?? 0,
+				totalHt: extraction.totalHt ?? 0,
 				tva: extraction.tva ?? null,
-				tauxTva: extraction.tauxTva || null,
+				tauxTva:
+					typeof extraction.tauxTva === "string"
+						? parseFloat(extraction.tauxTva) || null
+						: (extraction.tauxTva ?? null),
 				dateDevis,
 				dateVisite: normalizeDate(extraction.dateVisite) ?? null,
 				numeroDevis: extraction.numeroDevis || null,
 				validiteJours: extraction.validiteJours || null,
 				expirationDate,
 				ecoContribution: extraction.ecoContribution ?? null,
-				acompte: extraction.acompte ?? {
-					percent: null,
-					montant: null,
-					echeances: [],
+				acompte: {
+					percent: extraction.acompte?.percent ?? null,
+					montant: extraction.acompte?.montant ?? null,
+					echeances: extraction.acompte?.echeances ?? [],
 				},
-				remise: extraction.remise ?? {
-					percent: null,
-					montant: null,
-					motif: null,
-					dateFinPromo: null,
+				remise: {
+					percent: extraction.remise?.percent ?? null,
+					montant: extraction.remise?.montant ?? null,
+					motif: extraction.remise?.motif ?? null,
+					dateFinPromo: extraction.remise?.dateFinPromo ?? null,
 				},
-				postes: (extraction.postes || []).map((p: any) => ({
+				postes: (extraction.postes || []).map((p: RawPoste) => ({
 					label: p.label || "Poste non identifié",
 					quantite: p.quantite || 1,
 					unite: p.unite || "unité",
@@ -475,7 +602,7 @@ export function normalizeQuoteResult(
 				historique: legalAudit.historique,
 				insuranceMention,
 				missingLegalFields: legalAudit.missingLegalFields || [],
-				assurances: assurances.map((a: any) => ({
+				assurances: assurances.map((a: RawAssurance) => ({
 					type: a.type || "Inconnue",
 					assureur: a.assureur || null,
 					numeroPolice: a.numeroPolice || null,
@@ -503,7 +630,7 @@ export function normalizeQuoteResult(
 
 			categoryControls: finalAnalysis.categoryControls
 				? {
-						category: finalAnalysis.categoryControls.category,
+						category: finalAnalysis.categoryControls.category || "",
 						detected: finalAnalysis.categoryControls.detected || {},
 						missing: finalAnalysis.categoryControls.missing || [],
 					}

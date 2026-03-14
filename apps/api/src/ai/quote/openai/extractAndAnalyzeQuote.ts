@@ -1,5 +1,31 @@
 import type { AIContext, AIMessage, QuoteAnalysis } from "@deviscope/shared";
 import type OpenAI from "openai";
+
+export type RawOpenAIQuote = {
+	userError?: string;
+	error?: string;
+	message?: string;
+	_mockIndex?: number;
+	extraction?: Omit<
+		QuoteAnalysis.RawExtraction,
+		"siret" | "postes" | "soustraitance"
+	> & {
+		siren?: string | null;
+		siret: string | null;
+		soustraitance?: string | boolean | null;
+		postes: Array<
+			Omit<QuoteAnalysis.Poste, "totalTtc"> & { totalTtc: number | null }
+		>;
+	};
+	legalAudit?: Partial<QuoteAnalysis.LegalAudit>;
+	classification?: QuoteAnalysis.Data["classification"];
+	technicalAnalysis?: QuoteAnalysis.TechnicalAnalysis;
+	categoryControls?: {
+		detected: Record<string, boolean>;
+		missing: Array<{ label: string; obligatoire: boolean }>;
+	};
+};
+
 import { BUILDING_CONTROLS } from "../../helpers/categoryControls";
 import { AVAILABLE_WORKTYPES } from "../../helpers/getWorkTypes";
 
@@ -19,7 +45,7 @@ async function withRetry<T>(fn: () => Promise<T>, retries = 2): Promise<T> {
 export async function extractAndAnalyzeQuote(
 	context: AIContext,
 	openai: OpenAI,
-) {
+): Promise<RawOpenAIQuote> {
 	const images = (context.files || [])
 		.filter((file) => file.type === "image_url")
 		.map((file) => ({
@@ -70,7 +96,7 @@ export async function extractAndAnalyzeQuote(
 		const content = message?.content;
 		if (!content) throw new Error("No content returned from OpenAI");
 
-		let result: any;
+		let result: RawOpenAIQuote;
 		try {
 			result = JSON.parse(content);
 		} catch {
@@ -100,17 +126,15 @@ export async function extractAndAnalyzeQuote(
 		// Calcul totalTtc par poste si absent
 		if (result.extraction?.postes) {
 			const tauxTva = result.extraction.tauxTva ?? 0;
-			result.extraction.postes = result.extraction.postes.map(
-				(p: QuoteAnalysis.Poste) => ({
-					...p,
-					totalTtc:
-						p.totalTtc && p.totalTtc !== 0
-							? p.totalTtc
-							: p.totalHt != null
-								? Math.round(p.totalHt * (1 + tauxTva / 100) * 100) / 100
-								: null,
-				}),
-			);
+			result.extraction.postes = result.extraction.postes.map((p) => ({
+				...p,
+				totalTtc:
+					p.totalTtc && p.totalTtc !== 0
+						? p.totalTtc
+						: p.totalHt != null
+							? Math.round(p.totalHt * (1 + tauxTva / 100) * 100) / 100
+							: null,
+			}));
 		}
 
 		// Détection des contrôles catégorie
@@ -141,8 +165,8 @@ export async function extractAndAnalyzeQuote(
 }
 
 function extractCategoryControls(
-	extraction: any,
-	legalAudit: any,
+	extraction: RawOpenAIQuote["extraction"],
+	legalAudit: RawOpenAIQuote["legalAudit"],
 ): Record<string, boolean> {
 	const text = (
 		JSON.stringify(extraction) + JSON.stringify(legalAudit ?? {})
@@ -171,7 +195,7 @@ function extractCategoryControls(
 }
 
 function findMissingControls(
-	controls: Record<string, any>,
+	controls: Record<string, { label: string; obligatoire: boolean }>,
 	detected: Record<string, boolean>,
 ) {
 	return Object.entries(controls)

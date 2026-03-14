@@ -5,12 +5,7 @@ import { HelpCircle, type LucideIcon, Mail, MessageSquare } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { ContactForm } from "@/components/public/ContactForm";
 import { Callout } from "@/components/ui/Callout";
-import {
-	Card,
-	CardContent,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/Card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Typography } from "@/components/ui/Typography";
 import { useUser } from "@/context/UserContext";
 

@@ -1,11 +1,68 @@
 import type { ComparisonAnalysis } from "@deviscope/shared";
 
+type ComparisonRow = ComparisonAnalysis.ComparisonRow;
+
+interface RawClassementItem {
+	rang?: number;
+	devis?: string;
+	entreprise?: string;
+	note?: number;
+	noteGlobale?: number;
+	justification?: string;
+}
+
+interface RawDevis {
+	devisId?: string;
+	entreprise?: string;
+	totalHt?: number;
+	totalTtc?: number;
+	noteGlobale?: number;
+	note?: number;
+	conformite?: {
+		mentionsLegales?: boolean;
+		mentions_legales?: boolean;
+		assurances?: boolean;
+		garanties?: boolean;
+		delais?: boolean;
+		delai?: boolean;
+	};
+	pointsForts?: unknown[];
+	pointsFaibles?: unknown[];
+}
+
+interface RawAlerte {
+	type?: string;
+	gravite?: string;
+	devisConcerne?: string;
+	entreprise?: string;
+	description?: string;
+	montantImpacte?: string;
+	recommandation?: string;
+}
+
+interface RawComparisonData {
+	classementFinal?: RawClassementItem[];
+	analyseParDevis?: RawDevis[];
+	alertesCritiques?: RawAlerte[];
+	recommandationFinale?: {
+		devisRecommande?: string;
+		devis_recommande?: string;
+		raisons?: unknown[];
+		conditions?: unknown[];
+		alternatives?: string;
+	};
+	nextSteps?: unknown[];
+	prochainesEtapes?: unknown[];
+	syntheseExecutive?: string;
+	tableauComparatif?: ComparisonRow[];
+}
+
 export function normalizeComparisonResult(
-	rawData: any,
+	rawData: RawComparisonData,
 	fullPrompt: { system: string; user: string },
 ): ComparisonAnalysis.Result {
 	const classementFinal = (rawData.classementFinal || []).map(
-		(item: any, index: number) => ({
+		(item, index) => ({
 			rang: item.rang || index + 1,
 			devis: item.devis || item.entreprise || `Devis ${index + 1}`,
 			note: Number(item.note || item.noteGlobale || 0),
@@ -14,7 +71,7 @@ export function normalizeComparisonResult(
 	);
 
 	const analyseParDevis = (rawData.analyseParDevis || []).map(
-		(devis: any, index: number) => ({
+		(devis, index) => ({
 			devisId: devis.devisId || `Devis ${index + 1}`,
 			entreprise: devis.entreprise || devis.devisId || `Devis ${index + 1}`,
 			totalHt: Number(devis.totalHt || 0),
@@ -41,17 +98,15 @@ export function normalizeComparisonResult(
 		}),
 	);
 
-	const alertesCritiques = (rawData.alertesCritiques || []).map(
-		(alerte: any) => ({
-			type: String(alerte.type || "autre"),
-			gravite: String(alerte.gravite || "moyenne"),
-			devisConcerne:
-				alerte.devisConcerne || alerte.entreprise || "Devis non identifié",
-			description: String(alerte.description || ""),
-			montantImpacte: String(alerte.montantImpacte || ""),
-			recommandation: String(alerte.recommandation || ""),
-		}),
-	);
+	const alertesCritiques = (rawData.alertesCritiques || []).map((alerte) => ({
+		type: String(alerte.type || "autre"),
+		gravite: String(alerte.gravite || "moyenne"),
+		devisConcerne:
+			alerte.devisConcerne || alerte.entreprise || "Devis non identifié",
+		description: String(alerte.description || ""),
+		montantImpacte: String(alerte.montantImpacte || ""),
+		recommandation: String(alerte.recommandation || ""),
+	}));
 
 	const recommandationFinale = {
 		devisRecommande:

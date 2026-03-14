@@ -1,5 +1,4 @@
 import { STORAGE_KEYS } from "@deviscope/shared";
-import { randomUUID } from "crypto";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { DEFAULT_COOKIE_OPTIONS } from "@/config/cookies";
 
@@ -18,7 +17,7 @@ export async function sessionHook(
 	let sessionId = request.cookies[STORAGE_KEYS.SESSION_ID];
 
 	if (!sessionId) {
-		sessionId = randomUUID();
+		sessionId = crypto.randomUUID();
 		reply.setCookie(STORAGE_KEYS.SESSION_ID, sessionId, DEFAULT_COOKIE_OPTIONS);
 	}
 

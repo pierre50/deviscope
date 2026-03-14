@@ -8,6 +8,7 @@ import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { apiClient } from "@/lib/api-client";
+import { getErrorMessage } from "@/lib/utils";
 import { Typography } from "../ui/Typography";
 
 interface ContactFormProps {
@@ -52,12 +53,8 @@ export function ContactForm({ defaultValues }: ContactFormProps) {
 			await apiClient.post("/contact", formData);
 			setIsSent(true);
 			toast.success("Message envoyé !");
-		} catch (error: any) {
-			toast.error(
-				error.response?.data?.message ||
-					error.message ||
-					"Erreur lors de l'envoi",
-			);
+		} catch (error: unknown) {
+			toast.error(getErrorMessage(error, "Erreur lors de l'envoi"));
 		} finally {
 			setIsSubmitting(false);
 		}

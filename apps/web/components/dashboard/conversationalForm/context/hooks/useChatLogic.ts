@@ -75,14 +75,20 @@ export const useChatLogic = ({
 	const formatQuestion = (step: StepConfig): string => {
 		if (!step.question) return "";
 
-		return step.question.replace(/{([\w.]+)}/g, (match, key) => {
-			if (key.startsWith("profile.")) {
-				const profileKey = key.replace("profile.", "");
-				return (profile as any)?.[profileKey] ?? match;
-			}
+		return step.question.replace(
+			/{([\w.]+)}/g,
+			(match, key: string): string => {
+				if (key.startsWith("profile.")) {
+					const profileKey = key.replace("profile.", "");
+					const value = (profile as unknown as Record<string, unknown>)?.[
+						profileKey
+					];
+					return typeof value === "string" ? value : match;
+				}
 
-			return match;
-		});
+				return match;
+			},
+		);
 	};
 
 	const askStep: AskStepFn = (stepId, currentMessages, { groupId }) => {

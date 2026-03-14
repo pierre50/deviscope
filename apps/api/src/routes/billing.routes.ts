@@ -10,6 +10,15 @@ const checkoutSchema = z.object({
 
 type CheckoutInput = z.infer<typeof checkoutSchema>;
 
+function isStripeInvalidRequest(error: unknown): boolean {
+	return (
+		typeof error === "object" &&
+		error !== null &&
+		"type" in error &&
+		(error as { type: string }).type === "StripeInvalidRequestError"
+	);
+}
+
 export async function billingRoutes(fastify: FastifyInstance) {
 	const billingService = new BillingService(fastify);
 
@@ -33,7 +42,7 @@ export async function billingRoutes(fastify: FastifyInstance) {
 			);
 
 			return reply.status(200).send({ success: true, data });
-		} catch (error: any) {
+		} catch (error) {
 			fastify.log.error(error);
 			return reply.status(500).send({
 				success: false,
@@ -81,10 +90,10 @@ export async function billingRoutes(fastify: FastifyInstance) {
 				);
 
 				return reply.status(201).send({ success: true, data: { url } });
-			} catch (error: any) {
+			} catch (error) {
 				fastify.log.error(error);
 
-				if (error.type === "StripeInvalidRequestError") {
+				if (isStripeInvalidRequest(error)) {
 					return reply.status(400).send({
 						success: false,
 						message: "Paramètres Stripe invalides",
@@ -128,10 +137,10 @@ export async function billingRoutes(fastify: FastifyInstance) {
 			const url = await billingService.createPortalSession(customerId);
 
 			return reply.status(201).send({ success: true, data: { url } });
-		} catch (error: any) {
+		} catch (error) {
 			fastify.log.error(error);
 
-			if (error.type === "StripeInvalidRequestError") {
+			if (isStripeInvalidRequest(error)) {
 				return reply.status(400).send({
 					success: false,
 					message: "Erreur Stripe: client invalide",

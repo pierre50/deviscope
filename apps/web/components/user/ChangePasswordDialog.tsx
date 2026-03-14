@@ -18,6 +18,7 @@ import { FormField } from "@/components/ui/FormField";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Separator } from "@/components/ui/Separator";
 import { apiClient } from "@/lib/api-client";
+import { getErrorMessage } from "@/lib/utils";
 import { PasswordRequirements } from "../auth/PasswordRequirement";
 
 export function ChangePasswordDialog() {
@@ -64,9 +65,8 @@ export function ChangePasswordDialog() {
 			setCurrentPassword("");
 			setNewPassword("");
 			setConfirmPassword("");
-		} catch (error: any) {
-			const message = error.response?.data?.message || "Erreur de mise à jour";
-			toast.error(message);
+		} catch (error: unknown) {
+			toast.error(getErrorMessage(error, "Erreur de mise à jour"));
 		} finally {
 			setIsLoading(false);
 		}

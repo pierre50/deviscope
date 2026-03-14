@@ -549,7 +549,9 @@ const MOCK_QUOTES = [
 	},
 ];
 
-export async function mockExtractAndAnalyzeQuote(): Promise<any> {
+import type { RawOpenAIQuote } from "../openai/extractAndAnalyzeQuote";
+
+export async function mockExtractAndAnalyzeQuote(): Promise<RawOpenAIQuote> {
 	await new Promise((resolve) =>
 		setTimeout(resolve, 5000 + Math.random() * 3000),
 	);
@@ -558,5 +560,5 @@ export async function mockExtractAndAnalyzeQuote(): Promise<any> {
 	return {
 		...MOCK_QUOTES[randomIndex]!,
 		_mockIndex: randomIndex,
-	};
+	} as unknown as RawOpenAIQuote;
 }

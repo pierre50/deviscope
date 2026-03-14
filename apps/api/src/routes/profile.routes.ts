@@ -10,6 +10,7 @@ import {
 } from "@/routes/guards/profile.guards";
 import { AuthService } from "@/services/auth.service";
 import { ProfileService } from "@/services/profile.service";
+import { getErrorMessage, getErrorStatusCode } from "@/utils/utils";
 
 export async function profileRoutes(fastify: FastifyInstance) {
 	const profileService = new ProfileService(fastify);
@@ -29,8 +30,8 @@ export async function profileRoutes(fastify: FastifyInstance) {
 			}
 
 			return { data: profile };
-		} catch (error: any) {
-			if (error.message === "UNAUTHORIZED") {
+		} catch (error) {
+			if (getErrorMessage(error) === "UNAUTHORIZED") {
 				return reply.status(401).send({ message: "Non authentifié" });
 			}
 			fastify.log.error(error);
@@ -60,8 +61,8 @@ export async function profileRoutes(fastify: FastifyInstance) {
 			const profile = await profileService.update(userId, validation.data);
 
 			return { data: profile, success: true };
-		} catch (error: any) {
-			if (error.message === "UNAUTHORIZED") {
+		} catch (error) {
+			if (getErrorMessage(error) === "UNAUTHORIZED") {
 				return reply.status(401).send({ message: "Non authentifié" });
 			}
 			fastify.log.error(error);
@@ -90,11 +91,14 @@ export async function profileRoutes(fastify: FastifyInstance) {
 			reply.clearCookie(STORAGE_KEYS.SESSION_ID);
 
 			return reply.status(204).send();
-		} catch (error: any) {
-			if (error.statusCode) {
-				return error;
+		} catch (error) {
+			const statusCode = getErrorStatusCode(error);
+			if (statusCode) {
+				return reply
+					.status(statusCode)
+					.send({ message: getErrorMessage(error) });
 			}
-			if (error.message === "UNAUTHORIZED") {
+			if (getErrorMessage(error) === "UNAUTHORIZED") {
 				return reply.status(401).send({ message: "Non authentifié" });
 			}
 			fastify.log.error(error);
@@ -155,11 +159,13 @@ export async function profileRoutes(fastify: FastifyInstance) {
 					success: true,
 					message: "Mot de passe mis à jour. Veuillez vous reconnecter.",
 				};
-			} catch (error: any) {
-				if (error.statusCode) {
-					return error;
+			} catch (error) {
+				if (getErrorStatusCode(error)) {
+					return reply
+						.status(getErrorStatusCode(error)!)
+						.send({ message: getErrorMessage(error) });
 				}
-				if (error.message === "UNAUTHORIZED") {
+				if (getErrorMessage(error) === "UNAUTHORIZED") {
 					return reply.status(401).send({ message: "Non authentifié" });
 				}
 
@@ -178,8 +184,8 @@ export async function profileRoutes(fastify: FastifyInstance) {
 
 			const stats = await profileService.getStats(userId);
 			return { data: { stats } };
-		} catch (error: any) {
-			if (error.message === "UNAUTHORIZED") {
+		} catch (error) {
+			if (getErrorMessage(error) === "UNAUTHORIZED") {
 				return reply.status(401).send({ message: "Non authentifié" });
 			}
 			fastify.log.error(error);

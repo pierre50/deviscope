@@ -1,6 +1,7 @@
 import type { AIContext, Message } from "@deviscope/shared";
 import type { FastifyInstance } from "fastify";
 import { newMessage } from "@/ai/helpers/message";
+import type { AnalyzeProjectResult } from "../openai/analyzeProjectContext";
 import {
 	isWorkType,
 	WORKTYPES_FR,
@@ -14,7 +15,7 @@ const COMPLEXITY_FR = {
 } as const;
 
 export async function buildPartialMessage(
-	visualAnalysis: any,
+	visualAnalysis: AnalyzeProjectResult,
 	context: AIContext,
 	fastify: FastifyInstance,
 ): Promise<Message> {
@@ -31,10 +32,15 @@ export async function buildPartialMessage(
 
 	/* ---------- Intro + WorkTypes ---------- */
 
+	type WorkTypeItem = {
+		workType: string;
+		confidence: number;
+		pourcentage: number;
+	};
 	const topWorkTypes = (classification?.activeWorkTypes ?? [])
-		.sort((a: any, b: any) => b.pourcentage - a.pourcentage)
+		.sort((a: WorkTypeItem, b: WorkTypeItem) => b.pourcentage - a.pourcentage)
 		.slice(0, 3)
-		.map((wt: any) =>
+		.map((wt: WorkTypeItem) =>
 			isWorkType(wt.workType)
 				? WORKTYPES_FR[wt.workType as WorkType]
 				: wt.workType.replace(/_/g, " "),

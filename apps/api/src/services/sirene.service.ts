@@ -205,7 +205,20 @@ export class SireneService {
 /**
  * Construit une adresse complète depuis un objet adresseEtablissement Sirene
  */
-function buildAddress(adresse: any): string {
+type InseeAdresse = {
+	numeroVoieEtablissement?: string;
+	numeroVoie?: string;
+	indiceRepetitionEtablissement?: string;
+	typeVoieEtablissement?: string;
+	typeVoie?: string;
+	libelleVoieEtablissement?: string;
+	libelleVoie?: string;
+	complementAdresseEtablissement?: string;
+	codePostalEtablissement?: string;
+	libelleCommuneEtablissement?: string;
+};
+
+function buildAddress(adresse: InseeAdresse): string {
 	const parts = [
 		adresse.numeroVoieEtablissement || adresse.numeroVoie || "",
 		adresse.indiceRepetitionEtablissement || "",
@@ -217,12 +230,8 @@ function buildAddress(adresse: any): string {
 		.filter(Boolean)
 		.join(" ");
 
-	const codePostal =
-		adresse.codePostalEtablissement || adresse.codePostalEtablissement || "";
-	const commune =
-		adresse.libelleCommuneEtablissement ||
-		adresse.libelleCommuneEtablissement ||
-		"";
+	const codePostal = adresse.codePostalEtablissement || "";
+	const commune = adresse.libelleCommuneEtablissement || "";
 
 	return [parts, `${codePostal} ${commune}`.trim()].filter(Boolean).join(", ");
 }

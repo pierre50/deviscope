@@ -12,7 +12,6 @@ import type {
 import type { FastifyInstance } from "fastify";
 import { fromBuffer } from "pdf2pic";
 import { newMessage } from "@/ai/helpers/message";
-import { buildQuoteFinalMessage } from "@/ai/quote/messages/buildQuoteFinalMessage";
 import { buildSimulationFinalMessage } from "@/ai/simulation/messages/buildSimulationFinalMessage";
 import { optimizeImage } from "@/utils/image";
 import { mapToCamel } from "@/utils/mapping";
@@ -132,14 +131,8 @@ export class ProjectAnalysisService {
 			this.fastify,
 		);
 
-		const {
-			type,
-			onProgress,
-			files,
-			history,
-			chatContext,
-			analysisId,
-		} = context;
+		const { type, onProgress, files, history, chatContext, analysisId } =
+			context;
 
 		const postalCode = context.zipCode || project.zipCode;
 
@@ -259,12 +252,7 @@ export class ProjectAnalysisService {
 					break;
 				}
 				case "quote_analysis": {
-					const msg = await buildQuoteFinalMessage(
-						analysis,
-						baseContext,
-						this.fastify,
-					);
-					await onProgress("QUOTE_ANALYSIS", msg);
+					await onProgress("QUOTE_ANALYSIS");
 					break;
 				}
 			}
@@ -376,8 +364,13 @@ export class ProjectAnalysisService {
 			zipCode?: string;
 			onProgress: (status: string) => Promise<void>;
 		},
-	): Promise<{ skipped: true } | { analysis: ProjectAnalysis<ComparisonAnalysis.Data> }> {
-		const comparisonContext = await this.prepareComparisonContext(projectId, userId);
+	): Promise<
+		{ skipped: true } | { analysis: ProjectAnalysis<ComparisonAnalysis.Data> }
+	> {
+		const comparisonContext = await this.prepareComparisonContext(
+			projectId,
+			userId,
+		);
 
 		if (!comparisonContext || comparisonContext.quotes.length < 2) {
 			return { skipped: true };
@@ -404,22 +397,27 @@ export class ProjectAnalysisService {
 			.eq("project_id", projectId)
 			.eq("type", "comparison");
 
-		const { data: newComparison, error: compError } = await this.fastify.supabase
-			.from("project_analyses")
-			.insert({
-				project_id: projectId,
-				type: "comparison",
-				group_id: null,
-				user_id: userId,
-				data: result.data,
-				metadata: result.metadata,
-				status: "done",
-			})
-			.select("*")
-			.single();
+		const { data: newComparison, error: compError } =
+			await this.fastify.supabase
+				.from("project_analyses")
+				.insert({
+					project_id: projectId,
+					type: "comparison",
+					group_id: null,
+					user_id: userId,
+					data: result.data,
+					metadata: result.metadata,
+					status: "done",
+				})
+				.select("*")
+				.single();
 
-		if (compError || !newComparison) throw new Error("Erreur enregistrement comparaison");
+		if (compError || !newComparison)
+			throw new Error("Erreur enregistrement comparaison");
 
-		return { analysis: mapToCamel<ProjectAnalysis<ComparisonAnalysis.Data>>(newComparison) };
+		return {
+			analysis:
+				mapToCamel<ProjectAnalysis<ComparisonAnalysis.Data>>(newComparison),
+		};
 	}
 }

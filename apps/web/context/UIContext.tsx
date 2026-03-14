@@ -1,17 +1,30 @@
+import type {
+	ComparisonAnalysis,
+	ProjectAnalysis,
+	QuoteAnalysis,
+	SimulationAnalysis,
+} from "@deviscope/shared";
 import { createContext, useContext, useState } from "react";
 import { ComparisonDetail } from "@/components/dashboard/ComparisonDetail/ComparisonDetail";
 import { QuoteAnalysisDetail } from "@/components/dashboard/QuoteAnalysisDetail/QuoteAnalysisDetail";
 import { SimulationDetail } from "@/components/dashboard/SimulationDetail/SimulationDetail";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/Sheet";
 
+export type AnyAnalysis =
+	| ProjectAnalysis<SimulationAnalysis.Data>
+	| ProjectAnalysis<QuoteAnalysis.Data>
+	| ProjectAnalysis<ComparisonAnalysis.Data>;
+
 const UIContext = createContext<{
-	openAnalysis: (analysis: any) => void;
+	openAnalysis: (analysis: AnyAnalysis) => void;
 } | null>(null);
 
 export function UIProvider({ children }: { children: React.ReactNode }) {
-	const [activeAnalysis, setActiveAnalysis] = useState<any>(null);
+	const [activeAnalysis, setActiveAnalysis] = useState<AnyAnalysis | null>(
+		null,
+	);
 
-	const openAnalysis = (analysis: any) => setActiveAnalysis(analysis);
+	const openAnalysis = (analysis: AnyAnalysis) => setActiveAnalysis(analysis);
 
 	return (
 		<UIContext.Provider value={{ openAnalysis }}>
@@ -28,13 +41,23 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
 					<SheetTitle className="sr-only">Détail de l’analyse</SheetTitle>
 
 					{activeAnalysis?.type === "simulation" && (
-						<SimulationDetail analysis={activeAnalysis} />
+						<SimulationDetail
+							analysis={
+								activeAnalysis as ProjectAnalysis<SimulationAnalysis.Data>
+							}
+						/>
 					)}
 					{activeAnalysis?.type === "quote_analysis" && (
-						<QuoteAnalysisDetail analysis={activeAnalysis} />
+						<QuoteAnalysisDetail
+							analysis={activeAnalysis as ProjectAnalysis<QuoteAnalysis.Data>}
+						/>
 					)}
 					{activeAnalysis?.type === "comparison" && (
-						<ComparisonDetail analysis={activeAnalysis} />
+						<ComparisonDetail
+							analysis={
+								activeAnalysis as ProjectAnalysis<ComparisonAnalysis.Data>
+							}
+						/>
 					)}
 				</SheetContent>
 			</Sheet>

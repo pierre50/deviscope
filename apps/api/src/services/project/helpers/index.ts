@@ -39,7 +39,7 @@ export async function getFileStream(
 		.from("project-files")
 		.download(dbFile.storage_path);
 
-	if (storageError) throw storageError;
+	if (storageError) throw new Error(storageError.message);
 
 	const buffer = Buffer.from(await data.arrayBuffer());
 

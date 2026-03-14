@@ -106,7 +106,10 @@ export function buildComparisonTable(
 
 	allPostes.forEach((poste) => {
 		if (poste === "TOTAL TTC") {
-			const row: any = { poste: "TOTAL TTC" };
+			const row: Record<string, string | number> = {
+				poste: "TOTAL TTC",
+				ecartMax: "",
+			};
 			preparedQuotes.forEach((q) => {
 				row[q.entreprise] = `${q.totalTtc.toFixed(2)} €`;
 			});
@@ -116,9 +119,9 @@ export function buildComparisonTable(
 			const ecart = min > 0 ? ((max - min) / min) * 100 : 0;
 			row.ecartMax = `${ecart.toFixed(0)}%`;
 			if (ecart > 30) row.alerte = "Écart significatif détecté";
-			tableau.push(row);
+			tableau.push(row as ComparisonTableRow);
 		} else {
-			const row: any = { poste };
+			const row: Record<string, string | number> = { poste, ecartMax: "" };
 			const prices: number[] = [];
 			preparedQuotes.forEach((q) => {
 				const found = q.postes.find((p) => p.label.substring(0, 50) === poste);
@@ -140,7 +143,7 @@ export function buildComparisonTable(
 					row.alerte = `${devisLeMoinsCher} anormalement bas`;
 				}
 			}
-			tableau.push(row);
+			tableau.push(row as ComparisonTableRow);
 		}
 	});
 
@@ -221,7 +224,7 @@ export function preGenerateComparisonData(
 		};
 	});
 
-	const alertesCritiques: any[] = [];
+	const alertesCritiques: ComparisonPreGeneratedData["alertesCritiques"] = [];
 	const rgeRelevant = isRgeRelevant(quotes);
 
 	if (ecartTotal > 30) {

@@ -12,6 +12,12 @@ export interface BodaccStatus {
 	}>;
 }
 
+interface BodaccAnnonce {
+	dateparution: string;
+	familleavis_lib?: string;
+	jugement?: string | { nature?: string };
+}
+
 export class BodaccService {
 	private readonly apiUrl =
 		"https://www.bodacc.fr/api/explore/v2.1/catalog/datasets/annonces-commerciales/records";
@@ -56,7 +62,7 @@ export class BodaccService {
 			}
 
 			// Construit l'historique
-			const historique = data.results.map((annonce: any) => {
+			const historique = data.results.map((annonce: BodaccAnnonce) => {
 				let type = "Procédure collective";
 				if (annonce.jugement) {
 					try {

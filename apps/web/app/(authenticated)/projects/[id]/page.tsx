@@ -39,12 +39,14 @@ export default function ProjectPage() {
 
 	const lastSimulation = useMemo(() => {
 		if (!analyses) return null;
-		return analyses
-			.filter(isSimulation)
-			.sort(
-				(a, b) =>
-					new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-			)[0] ?? null;
+		return (
+			analyses
+				.filter(isSimulation)
+				.sort(
+					(a, b) =>
+						new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+				)[0] ?? null
+		);
 	}, [analyses]);
 
 	if (!project) {
@@ -55,7 +57,7 @@ export default function ProjectPage() {
 		<div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-104px)] lg:h-[calc(100vh-160px)] min-h-0">
 			<div className="lg:col-span-8 flex flex-col h-full min-h-0 order-first">
 				<ConversationalForm className="border-0 lg:border border-slate-200 rounded-none lg:rounded-(--radius) shadow-none lg:shadow-sm" />
-	</div>
+			</div>
 			<div className="hidden lg:flex lg:col-span-4 flex-col gap-4 lg:pr-2 order-last">
 				{lastSimulation && (
 					<Callout
@@ -65,14 +67,20 @@ export default function ProjectPage() {
 						onClick={() => openAnalysis(lastSimulation)}
 					>
 						<div className="space-y-2 w-full">
-							<Typography variant="sm" color="muted" bold>Budget Estimé</Typography>
+							<Typography variant="sm" color="muted" bold>
+								Budget Estimé
+							</Typography>
 							{lastSimulation.data?.entete?.syntheseProjet && (
 								<Typography bold className="leading-tight">
 									{lastSimulation.data.entete.syntheseProjet}
 								</Typography>
 							)}
 							{lastSimulation.data?.entete?.localisationStylisee && (
-								<Typography variant="sm" color="muted" className="flex items-center gap-1">
+								<Typography
+									variant="sm"
+									color="muted"
+									className="flex items-center gap-1"
+								>
 									<MapPin className="h-3 w-3 shrink-0" />
 									{lastSimulation.data.entete.localisationStylisee}
 								</Typography>
@@ -82,13 +90,22 @@ export default function ProjectPage() {
 									style: "currency",
 									currency: "EUR",
 									maximumFractionDigits: 0,
-								}).format(lastSimulation.data?.chiffrage?.totalTtcProbable ?? 0)}
+								}).format(
+									lastSimulation.data?.chiffrage?.totalTtcProbable ?? 0,
+								)}
 							</Typography>
 							{lastSimulation.data?.chiffrage?.fourchetteEstimation && (
 								<Typography variant="sm" color="muted">
 									Fourchette :{" "}
-									{Math.round(lastSimulation.data.chiffrage.fourchetteEstimation.min ?? 0).toLocaleString("fr-FR")} €
-									{" — "}{Math.round(lastSimulation.data.chiffrage.fourchetteEstimation.max ?? 0).toLocaleString("fr-FR")} €
+									{Math.round(
+										lastSimulation.data.chiffrage.fourchetteEstimation.min ?? 0,
+									).toLocaleString("fr-FR")}
+									 €
+									{" — "}
+									{Math.round(
+										lastSimulation.data.chiffrage.fourchetteEstimation.max ?? 0,
+									).toLocaleString("fr-FR")}
+									 €
 								</Typography>
 							)}
 						</div>
@@ -99,14 +116,16 @@ export default function ProjectPage() {
 						<Callout isClickable icon={Files}>
 							<Typography variant="p">Photos du chantier</Typography>
 							<Typography variant="sm" color="muted">
-								{photos.length} photo{photos.length !== 1 ? "s" : ""} transmise{photos.length !== 1 ? "s" : ""}
+								{photos.length} photo{photos.length !== 1 ? "s" : ""} transmise
+								{photos.length !== 1 ? "s" : ""}
 							</Typography>
 						</Callout>
 					</SheetTrigger>
 					<SheetContent className="sm:max-w-md overflow-y-auto">
 						<SheetHeader className="mb-6">
 							<SheetTitle className="flex items-center gap-2">
-								<Building2 className="h-5 w-5 text-primary" /> Photos du chantier
+								<Building2 className="h-5 w-5 text-primary" /> Photos du
+								chantier
 							</SheetTitle>
 							<SheetDescription>
 								Photos transmises à l'IA pour l'estimation.

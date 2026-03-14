@@ -6,7 +6,7 @@ import { z } from "zod";
  * Centralisé et réutilisable
  */
 export function getAuthenticatedUser(request: FastifyRequest) {
-	const userId = (request.user as any)?.id;
+	const userId = request.user?.id;
 
 	if (!userId) {
 		throw new Error("UNAUTHORIZED");
@@ -73,15 +73,15 @@ export type UpdatePasswordInput = z.infer<typeof updatePasswordSchema>;
  * Middleware pour valider le body avec Zod
  */
 export function createValidationMiddleware<T>(schema: z.ZodSchema) {
-	return (body: any): T => {
+	return (body: unknown): T => {
 		const validation = schema.safeParse(body);
 
 		if (!validation.success) {
 			const errors = validation.error.flatten().fieldErrors;
-			const err = new Error("Validation failed");
-			(err as any).statusCode = 400;
-			(err as any).validation = errors;
-			throw err;
+			throw Object.assign(new Error("Validation failed"), {
+				statusCode: 400,
+				validation: errors,
+			});
 		}
 
 		return validation.data as T;
@@ -90,12 +90,6 @@ export function createValidationMiddleware<T>(schema: z.ZodSchema) {
 
 /**
  * Guard pour les opérations sensibles (suppression, changement de mot de passe)
- * Vérifier que l'utilisateur a confirmé son identité récemment
- *
- * En production, tu pourrais vouloir:
- * - Vérifier un JWT récent (dernier 5 minutes)
- * - Utiliser un système de verification par email
- * - Implémenter rate limiting
  */
 export function validateSensitiveOperation(
 	request: FastifyRequest,
@@ -103,7 +97,7 @@ export function validateSensitiveOperation(
 ) {
 	const userId = getAuthenticatedUser(request);
 
-	const tokenIssuedAt = (request.user as any).iat;
+	const tokenIssuedAt = request.user.iat;
 
 	if (tokenIssuedAt) {
 		const ageInSeconds = Math.floor(Date.now() / 1000) - tokenIssuedAt;
@@ -120,10 +114,15 @@ export function validateSensitiveOperation(
 	return userId;
 }
 
+interface ValidationErrorShape {
+	message?: string;
+	validation?: Record<string, string[]>;
+}
+
 /**
  * Helper pour gérer les erreurs de validation
  */
-export function formatValidationError(error: any) {
+export function formatValidationError(error: ValidationErrorShape) {
 	if (error.validation) {
 		return {
 			message: "Erreur de validation",

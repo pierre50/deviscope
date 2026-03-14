@@ -21,7 +21,7 @@ export interface RequestIdentifiers {
  */
 export function getIdentifiers(request: FastifyRequest): RequestIdentifiers {
 	return {
-		userId: (request.user as any)?.id || null,
+		userId: request.user?.id || null,
 		sessionId: request.sessionId,
 	};
 }
@@ -34,25 +34,13 @@ export function isProjectOwner(
 	identifiers: RequestIdentifiers,
 ): boolean {
 	return (
-		(identifiers.userId && project.userId === identifiers.userId) ||
+		(!!identifiers.userId && project.userId === identifiers.userId) ||
 		(project.sessionId === identifiers.sessionId && !project.userId)
 	);
 }
 
 /**
  * Guard pour vérifier la propriété d'un projet dans les routes
- * Automatise les vérifications répétitives
- *
- * @example
- * fastify.patch("/:id", async (request, reply) => {
- *   const { project, ...ids } = await guardProjectOwnership(
- *     request,
- *     reply,
- *     projectService,
- *     request.params.id
- *   );
- *   // project et identifiers sont garantis valides
- * });
  */
 export async function guardProjectOwnership(
 	request: FastifyRequest,
@@ -62,27 +50,21 @@ export async function guardProjectOwnership(
 ) {
 	const identifiers = getIdentifiers(request);
 
-	try {
-		const project = await projectService.core.getById(projectId);
+	const project = await projectService.core.getById(projectId);
 
-		if (!project) {
-			throw reply.status(404).send({ error: "Projet non trouvé" });
-		}
-
-		if (!isProjectOwner(project, identifiers)) {
-			throw reply.status(403).send({ error: "Accès non autorisé" });
-		}
-
-		return { project, ...identifiers };
-	} catch (error: any) {
-		if (error.statusCode) throw error;
-		throw error;
+	if (!project) {
+		throw reply.status(404).send({ error: "Projet non trouvé" });
 	}
+
+	if (!isProjectOwner(project, identifiers)) {
+		throw reply.status(403).send({ error: "Accès non autorisé" });
+	}
+
+	return { project, ...identifiers };
 }
 
 /**
  * Guard pour les opérations sur les fichiers
- * Vérifie que l'utilisateur possède le projet et le fichier
  */
 export async function guardFileOwnership(
 	request: FastifyRequest,
@@ -93,39 +75,33 @@ export async function guardFileOwnership(
 ) {
 	const identifiers = getIdentifiers(request);
 
-	try {
-		const project = await projectService.core.getById(projectId);
+	const project = await projectService.core.getById(projectId);
 
-		if (!project) {
-			throw reply.status(404).send({ error: "Projet non trouvé" });
-		}
-
-		if (!isProjectOwner(project, identifiers)) {
-			throw reply.status(403).send({ error: "Accès non autorisé" });
-		}
-
-		const file = await projectService.files.getFileById(projectId, fileId);
-
-		if (!file) {
-			throw reply.status(404).send({ error: "Fichier non trouvé" });
-		}
-
-		return { project, file, ...identifiers };
-	} catch (error: any) {
-		if (error.statusCode) throw error;
-		throw error;
+	if (!project) {
+		throw reply.status(404).send({ error: "Projet non trouvé" });
 	}
+
+	if (!isProjectOwner(project, identifiers)) {
+		throw reply.status(403).send({ error: "Accès non autorisé" });
+	}
+
+	const file = await projectService.files.getFileById(projectId, fileId);
+
+	if (!file) {
+		throw reply.status(404).send({ error: "Fichier non trouvé" });
+	}
+
+	return { project, file, ...identifiers };
 }
 
 /**
  * Guard pour les routes protégées (authentifiées seulement)
- * À utiliser pour les routes qui ne supportent PAS les utilisateurs anonymes
  */
 export function guardAuthenticated(
 	request: FastifyRequest,
 	reply: FastifyReply,
 ) {
-	const userId = (request.user as any)?.id;
+	const userId = request.user?.id;
 
 	if (!userId) {
 		throw reply.status(401).send({ error: "Non authentifié" });
@@ -136,7 +112,6 @@ export function guardAuthenticated(
 
 /**
  * Guard pour vérifier si l'utilisateur a atteint sa limite de projets
- * basé sur son plan (Free ou Pro)
  */
 export async function guardProjectLimit(
 	request: FastifyRequest,
@@ -164,7 +139,6 @@ export async function guardProjectLimit(
 
 /**
  * Guard pour vérifier si l'utilisateur a atteint sa limite d'analyses sur un projet
- * Ignore les types "comparison" qui ne comptent pas dans la limite.
  */
 export async function guardAnalysisLimit(
 	request: FastifyRequest,

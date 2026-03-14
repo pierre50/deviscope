@@ -23,10 +23,8 @@ import {
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
-import { IconBox } from "@/components/ui/IconBox";
 import { Typography } from "@/components/ui/Typography";
 import { useProject } from "@/context/project/ProjectProvider";
-import { cn } from "@/lib/utils";
 
 interface ChatOptionsProps {
 	options: StepConfigOption[];
@@ -36,7 +34,7 @@ interface ChatOptionsProps {
 	onMultipleSelect?: (
 		nextStep: StepId | null,
 		label: string,
-		value: any,
+		value: string[],
 	) => void;
 }
 

@@ -118,7 +118,7 @@ export const ChatContent = ({ preventStartAnalyze }: ChatContentFormProps) => {
 					const targetStep = stepId || stepData.nextStep;
 					addMessage("user", {
 						content,
-						value,
+						value: value.join(","),
 						fromOptions: true,
 					});
 					handleNext(targetStep);

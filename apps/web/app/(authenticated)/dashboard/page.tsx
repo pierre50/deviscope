@@ -13,7 +13,6 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useCreateProject } from "@/components/dashboard/hooks/useCreateProject";
 import { ProjectItem } from "@/components/dashboard/ProjectItem";
-import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -39,7 +38,7 @@ const StatValue = ({
 }: {
 	value: React.ReactNode;
 	isLoading: boolean;
-	color?: any;
+	color?: React.ComponentProps<typeof Typography>["color"];
 }) => {
 	if (isLoading) {
 		return (
@@ -82,7 +81,9 @@ const OnboardingCTA = () => {
 					onClick={() => createProject()}
 				>
 					<div className="space-y-4">
-						<Typography variant="h3" bold>Faire une estimation</Typography>
+						<Typography variant="h3" bold>
+							Faire une estimation
+						</Typography>
 						<List
 							variant="checkCircle"
 							size="sm"
@@ -102,7 +103,9 @@ const OnboardingCTA = () => {
 					onClick={() => createProject(undefined, { redirectSuffix: "/devis" })}
 				>
 					<div className="space-y-4">
-						<Typography variant="h3" bold>Analyser des devis</Typography>
+						<Typography variant="h3" bold>
+							Analyser des devis
+						</Typography>
 						<List
 							variant="checkCircle"
 							size="sm"
@@ -233,7 +236,9 @@ export default function DashboardHub() {
 							<div className="flex items-center justify-between">
 								<Typography variant="h3">Projets récents</Typography>
 								<Link href="/projects">
-									<Button variant="link" size="sm">Voir tous les projets</Button>
+									<Button variant="link" size="sm">
+										Voir tous les projets
+									</Button>
 								</Link>
 							</div>
 

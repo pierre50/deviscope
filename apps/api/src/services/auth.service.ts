@@ -117,13 +117,23 @@ export class AuthService {
 				},
 				profile,
 			};
-		} catch (error: any) {
+		} catch (error) {
 			this.fastify.log.error(error, "Erreur signInWithGoogle");
-			throw new Error(error.message || "Erreur Auth Google");
+			const message =
+				error instanceof Error ? error.message : "Erreur Auth Google";
+			throw new Error(message);
 		}
 	}
 
-	async signUp(payload: any) {
+	async signUp(payload: {
+		email: string;
+		password: string;
+		firstName: string;
+		lastName: string;
+		country?: string;
+		region?: string;
+		zipCode?: string;
+	}) {
 		const { email, password, firstName, lastName, country, region, zipCode } =
 			payload;
 
@@ -215,7 +225,7 @@ export class AuthService {
 		}
 	}
 
-	async signIn(payload: any) {
+	async signIn(payload: { email: string; password: string }) {
 		const { email, password } = payload;
 
 		const { data: authData, error: authError } =
@@ -226,9 +236,10 @@ export class AuthService {
 
 		if (authError || !authData.user || !authData.session) {
 			this.fastify.log.warn({ email }, "Échec de connexion Supabase Auth");
-			const error = new Error(authError?.message || "Identifiants invalides");
-			(error as any).statusCode = 401;
-			throw error;
+			throw Object.assign(
+				new Error(authError?.message || "Identifiants invalides"),
+				{ statusCode: 401 },
+			);
 		}
 
 		const userId = authData.user.id;
@@ -244,16 +255,15 @@ export class AuthService {
 				},
 				profile,
 			};
-		} catch (err) {
+		} catch (_err) {
 			this.fastify.log.error(
 				{ userId },
 				"Utilisateur authentifié mais profil introuvable",
 			);
-			const profileError = new Error(
-				"Profil utilisateur incomplet ou inexistant",
+			throw Object.assign(
+				new Error("Profil utilisateur incomplet ou inexistant"),
+				{ statusCode: 403 },
 			);
-			(profileError as any).statusCode = 403;
-			throw profileError;
 		}
 	}
 

@@ -18,7 +18,10 @@ import { apiClient } from "@/lib/api-client";
 
 const RECO_CONFIG: Record<
 	QuoteAnalysis.Recommendation,
-	{ label: string; variant: "successGlass" | "warningGlass" | "destructiveGlass" }
+	{
+		label: string;
+		variant: "successGlass" | "warningGlass" | "destructiveGlass";
+	}
 > = {
 	SIGNER: { label: "Signer", variant: "successGlass" },
 	NEGOCIER: { label: "Négocier", variant: "warningGlass" },
@@ -56,7 +59,11 @@ export function DevisAnalyzeCard({ qa, sourceFile, activeJob, onOpen }: Props) {
 	};
 
 	return (
-		<Callout size="lg" isClickable={!isLoading && !isError} onClick={() => !isLoading && !isError && onOpen()}>
+		<Callout
+			size="lg"
+			isClickable={!isLoading && !isError}
+			onClick={() => !isLoading && !isError && onOpen()}
+		>
 			<div className="flex gap-4 items-start w-full">
 				{sourceFile?.url && (
 					<div
@@ -69,12 +76,18 @@ export function DevisAnalyzeCard({ qa, sourceFile, activeJob, onOpen }: Props) {
 					{sourceFile && (
 						<div className="flex items-center gap-1.5">
 							<FileText className="h-3 w-3 text-muted-foreground shrink-0" />
-							<Typography variant="sm" color="muted" className="truncate text-[11px]">
+							<Typography
+								variant="sm"
+								color="muted"
+								className="truncate text-[11px]"
+							>
 								{sourceFile.name}
 							</Typography>
 						</div>
 					)}
-					<Typography bold>{extraction?.entreprise || "Analyse Devis"}</Typography>
+					<Typography bold>
+						{extraction?.entreprise || "Analyse Devis"}
+					</Typography>
 					{reco ? (
 						<Badge variant={reco.variant} className="w-fit">
 							{reco.label}

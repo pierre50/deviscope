@@ -36,7 +36,10 @@ export function MarketingTrustBar() {
 
 				<div className="flex flex-wrap justify-center items-center gap-10 md:gap-16">
 					{TRUST_LOGOS.map((logo) => (
-						<div key={logo.alt} className="flex flex-col items-center gap-3 group">
+						<div
+							key={logo.alt}
+							className="flex flex-col items-center gap-3 group"
+						>
 							<div className="h-14 flex items-center justify-center grayscale group-hover:grayscale-0 transition-all duration-300">
 								<Image
 									src={logo.src}

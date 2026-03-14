@@ -32,7 +32,7 @@ export function UploadDropzone({
 
 	const isDisabled = disabled || loading;
 
-	const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+	const handleDrop = (e: React.DragEvent<HTMLButtonElement>) => {
 		e.preventDefault();
 		setIsDragging(false);
 		if (isDisabled) return;
@@ -41,7 +41,7 @@ export function UploadDropzone({
 		}
 	};
 
-	const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+	const handleDragOver = (e: React.DragEvent<HTMLButtonElement>) => {
 		e.preventDefault();
 		if (!isDisabled) setIsDragging(true);
 	};
@@ -57,11 +57,11 @@ export function UploadDropzone({
 	};
 
 	return (
-		<div
-			role="button"
-			tabIndex={isDisabled ? -1 : 0}
+		<button
+			type="button"
+			disabled={isDisabled}
 			className={cn(
-				"border-2 border-dashed rounded-(--radius) p-6 text-center transition-all duration-200",
+				"border-2 w-full border-dashed rounded-(--radius) p-6 text-center transition-all duration-200",
 				"bg-slate-50 border-slate-200",
 
 				isDisabled && "cursor-not-allowed opacity-60",
@@ -77,18 +77,13 @@ export function UploadDropzone({
 			onClick={() => {
 				if (!isDisabled) inputRef.current?.click();
 			}}
-			onKeyDown={(e) => {
-				if (isDisabled) return;
-				if (e.key === "Enter" || e.key === " ") {
-					inputRef.current?.click();
-				}
-			}}
 		>
 			<input
 				ref={inputRef}
 				type="file"
 				accept={accept}
 				multiple={multiple}
+				aria-label={title}
 				className="hidden"
 				onChange={handleInputChange}
 				disabled={isDisabled}
@@ -108,6 +103,6 @@ export function UploadDropzone({
 					{description}
 				</Typography>
 			)}
-		</div>
+		</button>
 	);
 }

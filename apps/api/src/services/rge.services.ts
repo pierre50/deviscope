@@ -13,6 +13,13 @@ export interface RgeCertification {
 	dateFin: string | null;
 }
 
+interface RgeApiResult {
+	nom_qualification?: string;
+	organisme?: string;
+	lien_date_debut?: string;
+	lien_date_fin?: string;
+}
+
 const RGE_API_URL =
 	"https://data.ademe.fr/data-fair/api/v1/datasets/liste-des-entreprises-rge-2/lines";
 
@@ -51,7 +58,7 @@ export class RgeService {
 			}
 
 			const now = new Date();
-			const valid = results.filter((c: any) => {
+			const valid = results.filter((c: RgeApiResult) => {
 				if (!c.lien_date_fin) return true;
 				return new Date(c.lien_date_fin) > now;
 			});
@@ -66,7 +73,7 @@ export class RgeService {
 
 			return {
 				isRge: true,
-				certifications: valid.map((c: any) => ({
+				certifications: valid.map((c: RgeApiResult) => ({
 					qualification: c.nom_qualification ?? null,
 					organisme: c.organisme ?? null,
 					dateDebut: c.lien_date_debut ?? null,

@@ -1,6 +1,11 @@
 "use client";
 
-import { isQuotaExhausted, MAX_FILES, MAX_SIZE_MB, validateDevisFile } from "@deviscope/shared";
+import {
+	isQuotaExhausted,
+	MAX_FILES,
+	MAX_SIZE_MB,
+	validateDevisFile,
+} from "@deviscope/shared";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { useProject } from "@/context/project/ProjectProvider";
@@ -57,10 +62,14 @@ export function BulkUploader() {
 					`${valid.length} analyse${valid.length > 1 ? "s" : ""} lancée${valid.length > 1 ? "s" : ""}`,
 				);
 				await Promise.all([refreshJobs(), refreshAnalyses(), refreshFiles()]);
-			} catch (err: any) {
+			} catch (err: unknown) {
+				const axiosError = err as {
+					response?: { data?: { error?: string } };
+					message?: string;
+				};
 				const message =
-					err?.response?.data?.error ||
-					err?.message ||
+					axiosError?.response?.data?.error ||
+					axiosError?.message ||
 					"Erreur lors du lancement des analyses";
 				toast.error(message);
 			} finally {

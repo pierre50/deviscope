@@ -10,7 +10,7 @@ interface SimulationDetailTechnicalProps {
 	details: SimulationAnalysis.SimulationItem[];
 }
 
-const formatEuro = (amount: number | string) => {
+const formatEuro = (amount: number | string | undefined) => {
 	const val = typeof amount === "string" ? parseFloat(amount) : amount;
 	if (!val || Number.isNaN(val)) return "—";
 	return new Intl.NumberFormat("fr-FR", {

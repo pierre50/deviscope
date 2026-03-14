@@ -1,6 +1,10 @@
 "use client";
 
-import type { ProjectAnalysis, ProjectJob, ProjectJobResult } from "@deviscope/shared";
+import type {
+	ProjectAnalysis,
+	ProjectJob,
+	ProjectJobResult,
+} from "@deviscope/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api-client";
@@ -8,7 +12,7 @@ import { useUser } from "../UserContext";
 import { useJobsProgress } from "./hooks/useJobsProgress";
 
 export const useProjectJobs = (
-	setAnalyses: React.Dispatch<React.SetStateAction<any[]>>,
+	setAnalyses: React.Dispatch<React.SetStateAction<ProjectAnalysis[]>>,
 	projectId?: string | null,
 ) => {
 	const { profile } = useUser();
@@ -35,7 +39,13 @@ export const useProjectJobs = (
 		[jobs],
 	);
 	const isComparisonRunning = useMemo(
-		() => jobs.some((j) => j.type === "comparison" && j.status !== "COMPLETED" && j.status !== "ERROR"),
+		() =>
+			jobs.some(
+				(j) =>
+					j.type === "comparison" &&
+					j.status !== "COMPLETED" &&
+					j.status !== "ERROR",
+			),
 		[jobs],
 	);
 
@@ -68,7 +78,9 @@ export const useProjectJobs = (
 		(parsed: ProjectJobResult) => {
 			const analysis = parsed.analysis;
 			// autoComparison est un ProjectAnalysis à l'exécution malgré le type ComparisonContext
-			const autoComparison = parsed.autoComparison as unknown as ProjectAnalysis | undefined;
+			const autoComparison = parsed.autoComparison as unknown as
+				| ProjectAnalysis
+				| undefined;
 			setAnalyses((prev) => {
 				let next = prev;
 				if (analysis) {
