@@ -1,10 +1,18 @@
 import { APP_CONFIG } from "@deviscope/shared";
 import { EyeOff, Lock, ShieldCheck } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Alert } from "@/components/ui/Alert";
 import { Card, CardContent } from "@/components/ui/Card";
 import { List } from "@/components/ui/List";
 import { Typography } from "@/components/ui/Typography";
+
+export const metadata: Metadata = {
+	title: "Politique de confidentialité | Deviscope",
+	alternates: {
+		canonical: "https://www.deviscope.fr/privacy",
+	},
+};
 
 export default function PrivacyPage() {
 	const lastUpdate = "13 mars 2026";

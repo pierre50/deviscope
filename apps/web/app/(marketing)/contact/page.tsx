@@ -1,6 +1,16 @@
+import type { Metadata } from "next";
 import { MarketingContact } from "@/components/marketing/MarketingContact";
 import { MarketingSection } from "@/components/marketing/MarketingSection";
 import { MarketingTypography } from "@/components/marketing/MarketingTypography";
+
+export const metadata: Metadata = {
+	title: "Contact | Deviscope",
+	description:
+		"Contactez l'équipe Deviscope pour toute question sur nos services.",
+	alternates: {
+		canonical: "https://www.deviscope.fr/contact",
+	},
+};
 
 export default function ContactPage() {
 	return (

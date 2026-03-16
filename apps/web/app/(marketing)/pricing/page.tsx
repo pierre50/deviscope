@@ -1,6 +1,16 @@
+import type { Metadata } from "next";
 import { MarketingPricing } from "@/components/marketing/MarketingPricing";
 import { MarketingSection } from "@/components/marketing/MarketingSection";
 import { MarketingTypography } from "@/components/marketing/MarketingTypography";
+
+export const metadata: Metadata = {
+	title: "Tarifs | Deviscope",
+	description:
+		"Découvrez nos offres gratuites et premium pour analyser vos devis de travaux avec l'IA.",
+	alternates: {
+		canonical: "https://www.deviscope.fr/pricing",
+	},
+};
 
 const FAQ = [
 	{

@@ -1,9 +1,17 @@
 import { FREE_PLAN, SUBSCRIPTION_PLANS } from "@deviscope/shared";
 import { AlertTriangle, CreditCard, Zap } from "lucide-react";
+import type { Metadata } from "next";
 import { SubscriptionPlanCard } from "@/components/pricing/SubscriptionPlanCard";
 import { Card, CardContent } from "@/components/ui/Card";
 import { List } from "@/components/ui/List";
 import { Typography } from "@/components/ui/Typography";
+
+export const metadata: Metadata = {
+	title: "Conditions générales | Deviscope",
+	alternates: {
+		canonical: "https://www.deviscope.fr/terms",
+	},
+};
 
 export default function TermsPage() {
 	const proPlan = SUBSCRIPTION_PLANS[0];

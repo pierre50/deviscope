@@ -1,9 +1,17 @@
 import { APP_CONFIG } from "@deviscope/shared";
 import { Globe, Mail, User } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/Card";
 import { List } from "@/components/ui/List";
 import { Typography } from "@/components/ui/Typography";
+
+export const metadata: Metadata = {
+	title: "Mentions légales | Deviscope",
+	alternates: {
+		canonical: "https://www.deviscope.fr/mentions",
+	},
+};
 
 export default function MentionsLegalesPage() {
 	const lastUpdate = "13 mars 2026";

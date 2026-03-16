@@ -18,6 +18,9 @@ export const metadata = {
 		"vérification RGE",
 		"assurance décennale artisan",
 	],
+	alternates: {
+		canonical: "https://www.deviscope.fr",
+	},
 	openGraph: {
 		title: "Deviscope | Analysez vos devis travaux avec l'IA",
 		description:

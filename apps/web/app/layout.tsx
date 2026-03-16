@@ -16,6 +16,7 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
+	metadataBase: new URL("https://www.deviscope.fr"),
 	title: "Deviscope | Expertise et Comparaison de Devis Travaux",
 	description:
 		"Analysez, comparez et estimez vos devis de travaux grâce à l'IA. Obtenez un chiffrage précis et évitez les mauvaises surprises pour vos projets de rénovation.",
